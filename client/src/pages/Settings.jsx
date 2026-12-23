@@ -53,13 +53,16 @@ function Background({ user }) {
 function Reminders({ user }) {
   const { t } = useTranslation()
   const save = useSaveSettings()
+  // Kept here too, so that a box changes at once and does not jump back while it is saved.
+  const [on, setOn] = useState(user.reminders)
+  const change = (next) => { setOn(next); save.mutate({ reminders: next }, { onError: () => setOn(user.reminders) }) }
   return (
     <section className="sec">
       <h2>{t('settings.emails')}</h2>
       <div className="mt-2">
         {['rent', 'notice', 'refund'].map((key) => (
           <label key={key} className="tick">
-            <input className="ck" type="checkbox" checked={user.reminders[key]} onChange={(e) => save.mutate({ reminders: { ...user.reminders, [key]: e.target.checked } })} />
+            <input className="ck" type="checkbox" checked={on[key]} onChange={(e) => change({ ...on, [key]: e.target.checked })} />
             <span>{t(`settings.reminders.${key}`)}</span>
           </label>
         ))}
