@@ -29,8 +29,9 @@ export function authRoutes({ env, google, limits, now }) {
   router.use(limiter(limits.signin))
 
   // Returns the address to open next. A new session number stops anyone who planted the old one.
-  async function finish(req, { sub, email, name }, intent) {
-    const role = staffRole(env, email.toLowerCase())
+  async function finish(req, { sub, name, ...profile }, intent) {
+    const email = profile.email.toLowerCase()
+    const role = staffRole(env, email)
     if (intent.staff && !role) return '/staff/signin?problem=not_staff'
     const at = new Date(now())
     const set = { email, name, ...(intent.staff ? { role } : { adultConfirmedAt: at, consentAt: at, consentVersion: RULES.consentVersion }) }

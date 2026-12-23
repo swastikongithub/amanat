@@ -23,7 +23,7 @@ const GOOGLE = /(^|\.)(google(\.[a-z]{2,3}){0,2}|goo\.gl|g\.page|g\.co|googleuse
 export function source(v) {
   const url = URL.parse(v)
   const host = url?.hostname.replace(/\.$/, '')
-  if (host ? GOOGLE.test(host) && host !== 'sites.google.com' : /\bgoogle\b/i.test(v)) bad('google')
+  if (host ? GOOGLE.test(host) && host !== 'sites.google.com' : /\bgoogle\b|\bgoo\.gl\b|\bg\.page\b/i.test(v)) bad('google')
   return text(300)(v)
 }
 

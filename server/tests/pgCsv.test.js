@@ -38,6 +38,7 @@ describe('reading a PG list', () => {
   it.each([
     'https://www.google.com/maps/place/x', 'https://maps.google.co.in/?cid=1', 'https://maps.app.goo.gl/abc', 'https://goo.gl/maps/abc',
     'https://g.page/x', 'https://www.google.co.in/search?q=pg', 'https://share.google/abc', 'http://GOOGLE.com./maps', 'https://lh3.googleusercontent.com/p/x',
+    'goo.gl/maps/abc', 'maps.app.goo.gl/abc', 'www.google.com/maps', 'Seen on Google', 'g.page/test-pg',
   ])('refuses Google as a source: %s', (source) => {
     expect(read(row({ source })).errors).toEqual([{ row: 2, field: 'source_url', problem: 'google' }])
   })

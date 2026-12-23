@@ -75,6 +75,13 @@ describe('signing in with Google', () => {
     expect((await agent.get('/api/me')).body.staff).toBeNull()
   })
 
+  it('knows a staff email with capital letters, on every page after signing in', async () => {
+    const agent = request.agent(testApp({ google: fakeGoogle({ sub: 'google:capital', email: 'Admin@Example.Test' }) }))
+    const state = stateOf(await start(agent, { staff: true }))
+    expect((await agent.get(`/api/auth/google/callback?code=x&state=${state}`)).headers.location).toBe('/staff/pgs')
+    expect((await agent.get('/api/staff/pgs')).status).toBe(200)
+  })
+
   it('asks the real Google for the least it can', () => {
     const google = createGoogle(testEnv({ GOOGLE_CLIENT_ID: 'test-id', GOOGLE_CLIENT_SECRET: 'test-secret' }))
     const { searchParams: q } = new URL(google.authUrl({ state: 's', nonce: 'n', challenge: 'c' }))
