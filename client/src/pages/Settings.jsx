@@ -49,6 +49,25 @@ function Background({ user }) {
   )
 }
 
+function Reminders({ user }) {
+  const { t } = useTranslation()
+  const save = useSaveSettings()
+  return (
+    <section className="sec">
+      <h2>{t('settings.emails')}</h2>
+      <div className="mt-2">
+        {['rent', 'notice', 'refund'].map((key) => (
+          <label key={key} className="tick">
+            <input className="ck" type="checkbox" checked={user.reminders[key]} onChange={(e) => save.mutate({ reminders: { ...user.reminders, [key]: e.target.checked } })} />
+            <span>{t(`settings.reminders.${key}`)}</span>
+          </label>
+        ))}
+      </div>
+      {save.isError && <p role="alert" className="bad mt-3">{t('settings.failed')}</p>}
+    </section>
+  )
+}
+
 function YourData() {
   const { t } = useTranslation()
   const [asking, setAsking] = useState(false)
@@ -94,6 +113,7 @@ export default function Settings() {
               <p className="s mt-3">{t('settings.languageText')}</p>
             </section>
             <Background user={user} />
+            <Reminders user={user} />
             <section className="sec"><h2>{t('settings.opened')}</h2><p className="mt-3">{t('settings.openedText')}</p></section>
             <YourData />
             <section className="sec"><button className="btn2" disabled={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</button></section>

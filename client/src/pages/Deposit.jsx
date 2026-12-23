@@ -4,13 +4,15 @@ import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
 import { MovingSky } from '../components/MovingSky.jsx'
 import { Page } from '../components/Page.jsx'
+import { Message } from '../components/Message.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
+import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { STUDENT_PAGES } from '../components/StudentTabs.jsx'
 import { todayInIndia } from '../lib/days.js'
 import { inr } from '../lib/format.js'
 import { moments } from '../lib/moments.js'
-import { BY_DATE, moment, pickSky } from '../lib/sky.js'
+import { BY_DATE, looking, pickSky } from '../lib/sky.js'
 
 function Overview({ stay, user }) {
   const { t } = useTranslation()
@@ -20,9 +22,8 @@ function Overview({ stay, user }) {
   const at = picked ?? now
   const here = list[at]
   const sky = BY_DATE[at]
-  // The header above follows the same moment.
-  useEffect(() => { moment.set(sky) }, [sky])
-  useEffect(() => () => moment.set(BY_DATE[now]), [now])
+  // The header above follows the same moment, until this page is left.
+  useEffect(() => { looking.set(sky); return looking.clear }, [sky])
 
   const amount = inr(stay.deposit)
   return (
@@ -39,6 +40,7 @@ function Overview({ stay, user }) {
           <div className="now-act">
             {here.to && <Link className="btn" to={here.to}>{here.button}</Link>}
             {here.sheet && <button className="btn" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
+            {here.more && <Link className="lnk" to={here.more.to}>{here.more.button}</Link>}
           </div>
           <div className="now-rail">
             <div className="ends">
@@ -62,7 +64,7 @@ function Overview({ stay, user }) {
                 <li key={s.title} className="step">
                   <span className="when">{s.when}</span>
                   <div><p className="font-semibold">{s.title}</p>{s.text && <p className="s">{s.text}</p>}</div>
-                  <span className={s.state === 'now' ? 's font-semibold text-ink' : 's'}>{s.state && t(`deposit.steps.${s.state}`)}</span>
+                  <span className={['now', 'late'].includes(s.state) ? 's font-semibold text-ink' : 's'}>{s.state && t(`deposit.steps.${s.state}`)}</span>
                 </li>
               ))}
             </ol>
@@ -83,17 +85,7 @@ function Overview({ stay, user }) {
         </div>
       </div>
       {sheet === 'rent' && <SaveRent stay={stay} month={todayInIndia().slice(0, 7)} onClose={() => setSheet(null)} />}
-    </Page>
-  )
-}
-
-function Unfinished({ stay }) {
-  const { t } = useTranslation()
-  return (
-    <Page title={t('deposit.title')}>
-      <h1>{t('deposit.unfinished')}</h1>
-      <p className="lead mt-3">{t('deposit.unfinishedText', { n: stay.step })}</p>
-      <Link className="btn mt-6" to="/me/start">{t('deposit.carryOn')}</Link>
+      {sheet === 'ask' && <Sheet title={t('refund.steps.demand')} onClose={() => setSheet(null)} wide><div className="mt-5"><Message stay={stay} type="demand" onSent={() => setSheet(null)} /></div></Sheet>}
     </Page>
   )
 }
@@ -103,8 +95,8 @@ export default function Deposit() {
   return (
     <StudentOnly title={t('deposit.title')}>
       {(user) => (
-        <StayPage title={t('deposit.title')} failed={t('deposit.failed')}>
-          {(stay) => (stay.deposit ? <Overview key={stay.id} stay={stay} user={user} /> : <Unfinished stay={stay} />)}
+        <StayPage title={t('deposit.title')} failed={t('deposit.failed')} needsDeposit>
+          {(stay) => <Overview key={stay.id} stay={stay} user={user} />}
         </StayPage>
       )}
     </StudentOnly>

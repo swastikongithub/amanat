@@ -7,9 +7,11 @@ import { Page } from './components/Page.jsx'
 import { PhoneBar } from './components/PhoneBar.jsx'
 import { Sky } from './components/Sky.jsx'
 import { StudentTabs } from './components/StudentTabs.jsx'
+import { todayInIndia } from './lib/days.js'
+import { placeOf } from './lib/place.js'
 import { useMe } from './lib/session.js'
 import { SKIES, skyVars } from './lib/skies.js'
-import { moment, pickSky } from './lib/sky.js'
+import { BY_DATE, looking, pickSky } from './lib/sky.js'
 import { useStays } from './lib/stays.js'
 import FindPg from './pages/FindPg.jsx'
 
@@ -36,12 +38,14 @@ function Frame({ children }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { data: me } = useMe()
-  const { data: stays } = useStays({ enabled: !!me?.user && pathname === '/me' })
+  const { data: stays } = useStays({ enabled: !!me?.user && pathname.startsWith('/me') })
   const { signin, staff, student, tabs, dock } = frame(pathname, me?.user)
   // My deposit fills the first screen with its own sky. Other student pages have a strip behind the header.
-  const big = student && pathname === '/me' && !!stays?.stays[0]?.deposit
+  const stay = stays?.stays[0]
+  const big = student && pathname === '/me' && !!stay?.deposit
   const strip = student && !big
-  const sky = moment.use()
+  const looked = looking.use()
+  const sky = (big && looked) || (stay ? BY_DATE[placeOf(stay, todayInIndia())] : 'Sky')
   const look = ['am', (signin || student) && 'airy', signin && 'join-on', strip && 'slimmed', big && 'on-page', dock && 'docked'].filter(Boolean).join(' ')
   const vars = signin ? skyVars(SKIES.Sky) : student ? { ...skyVars(pickSky(me.user.background, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
   return (
@@ -87,6 +91,10 @@ export const router = createBrowserRouter([{
     { path: '/me/rent', element: page(() => import('./pages/Rent.jsx')) },
     { path: '/me/proof', element: page(() => import('./pages/Proof.jsx')) },
     { path: '/me/photos', element: page(() => import('./pages/Photos.jsx')) },
+    { path: '/me/leaving', element: page(() => import('./pages/Leaving.jsx')) },
+    { path: '/me/last-day', element: page(() => import('./pages/LastDay.jsx')) },
+    { path: '/me/refund', element: page(() => import('./pages/Refund.jsx')) },
+    { path: '/me/case-file', element: page(() => import('./pages/CaseFile.jsx')) },
     { path: '/me/settings', element: page(() => import('./pages/Settings.jsx')) },
     { path: '/how', element: page(() => import('./pages/How.jsx')) },
     { path: '/help', element: page(() => import('./pages/Help.jsx')) },
@@ -94,6 +102,7 @@ export const router = createBrowserRouter([{
     { path: '/staff', element: <Navigate to="/staff/pgs" replace /> },
     { path: '/staff/signin', element: page(() => import('./pages/StaffSignIn.jsx')) },
     { path: '/staff/pgs', element: page(() => import('./pages/StaffPgs.jsx')) },
+    { path: '/staff/messages', element: page(() => import('./pages/StaffMessages.jsx')) },
     { path: '*', element: page(() => import('./pages/NotFound.jsx')) },
   ],
 }])

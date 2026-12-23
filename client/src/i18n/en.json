@@ -13,7 +13,8 @@
     "leave": "Leave",
     "deposit": "My deposit",
     "settings": "Settings",
-    "back": "Back"
+    "back": "Back",
+    "messages": "Messages"
   },
   "foot": {
     "all": "All PGs",
@@ -492,7 +493,9 @@
     "overview": "Overview",
     "proof": "Proof",
     "photos": "Room photos",
-    "rent": "Rent"
+    "rent": "Rent",
+    "leaving": "Leaving",
+    "refund": "Refund"
   },
   "proof": {
     "title": "Saved proof",
@@ -670,7 +673,8 @@
     "empty": "No photos yet. Take them before you unpack, and include every mark.",
     "caption": "{{name}}, {{date}}",
     "lastDay": "On your last day, we open these photos one by one so you can take the same shots again.",
-    "notShown": "This photo did not load"
+    "notShown": "This photo did not load",
+    "plan": "Plan my leaving date"
   },
   "deposit": {
     "title": "My deposit",
@@ -722,6 +726,10 @@
         "Save each payment. It proves that you live there."
       ],
       "notice": [
+        "Last day to give notice",
+        "To leave on {{last}}, tell them by this date, in writing."
+      ],
+      "noticeOpen": [
         "Give notice",
         "Tell them in writing. Check the notice period in your agreement."
       ],
@@ -740,7 +748,9 @@
       "back": [
         "It comes back",
         "Write down what came back, and when."
-      ]
+      ],
+      "prepare": "Prepare my notice",
+      "seeLast": "See the last-day page"
     },
     "steps": {
       "done": "Done",
@@ -768,7 +778,24 @@
       "range": "{{from}} to {{to}}",
       "saveMonth": "Save {{month}}’s rent",
       "monthSaved": "{{month}}’s rent saved",
-      "seeNext": "See what comes next"
+      "seeNext": "See what comes next",
+      "lastNotice": "Last day to give notice",
+      "lastNoticeWhy": "If you want to leave on {{date}}, tell them in writing.",
+      "moveOut": "Move out",
+      "moveOutWhy": "Take the same room photos again.",
+      "gaveNotice": "You gave notice",
+      "gaveNoticeText": "The date is saved.",
+      "movedOut": "You moved out",
+      "movedOutText": "{{count}} last-day photos saved.",
+      "wasDue": "Deposit was due back",
+      "notReceived": "Not received",
+      "partReceived": "{{amount}} received so far",
+      "cameBack": "Deposit came back",
+      "onTime": "All of it, on time",
+      "lateBy_one": "All of it, {{count}} day late",
+      "lateBy_other": "All of it, {{count}} days late",
+      "late": "Late",
+      "next": "Next"
     },
     "living": {
       "held_one": "Held for {{count}} day",
@@ -779,7 +806,11 @@
       "photos": "Your rent is saved. Your room photos are still missing.",
       "save": "Save {{month}}’s rent",
       "see": "See my rent",
-      "todayDate": "Today, {{date}}"
+      "todayDate": "Today, {{date}}",
+      "notice": "You gave notice. Your last day is {{date}}.",
+      "lastDay": "Open the last-day page",
+      "planned": "{{month}}’s rent is saved. Next date to watch: {{date}}.",
+      "plan": "Plan my leaving date"
     },
     "past": {
       "paid": [
@@ -787,8 +818,37 @@
         "The day your record begins."
       ],
       "lived": [
-        "You lived there"
-      ]
+        "You lived there",
+        "{{count}} months of rent are saved."
+      ],
+      "notice": [
+        "You gave notice",
+        "In writing, {{count}} days before you left."
+      ],
+      "noNotice": [
+        "No notice saved",
+        "You can still write down when you gave it."
+      ],
+      "left": [
+        "You moved out",
+        "{{count}} last-day photos are saved."
+      ],
+      "due": [
+        "It was due back",
+        "That was {{count}} days after you moved out."
+      ],
+      "late": [
+        "It was {{count}} days late",
+        "Every step you took is saved."
+      ],
+      "notLate": [
+        "It was never late",
+        "It came back in time."
+      ],
+      "seeRent": "See my rent",
+      "seeNotice": "See my notice",
+      "seePhotos": "See the photos",
+      "seeSteps": "See every step"
     },
     "proofs": {
       "agreement": "Rent agreement",
@@ -800,6 +860,26 @@
       "months_other": "{{count}} months",
       "photos_one": "{{count}} photo",
       "photos_other": "{{count}} photos"
+    },
+    "left": {
+      "wait": "You moved out",
+      "waitText": "They have until {{date}} to return it. We will email you that day.",
+      "came": "It came back",
+      "today": "Due back today",
+      "todayText": "If it has not come by tonight, ask in writing tomorrow.",
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "lateText": "Ask in writing now. Your proof is ready to go with it.",
+      "askedText": "You asked on {{date}}. If they have not paid by {{until}}, send the final letter.",
+      "open": "Open the message",
+      "every": "See every step",
+      "back": "It came back",
+      "backOnTime": "{{name}} returned all of it on time.",
+      "backLate_one": "{{name}} returned all of it, {{count}} day late.",
+      "backLate_other": "{{name}} returned all of it, {{count}} days late.",
+      "none": "Nothing is owed",
+      "noneText": "You accepted cuts for the whole deposit.",
+      "partText": "{{returned}} came back. {{owed}} is still owed."
     }
   },
   "settings": {
@@ -837,7 +917,13 @@
     "deleteAll": "Delete everything",
     "deleting": "Deleting",
     "keep": "Keep my account",
-    "deleteFailed": "Your account was not deleted. Try again."
+    "deleteFailed": "Your account was not deleted. Try again.",
+    "emails": "Email reminders",
+    "reminders": {
+      "rent": "Save this month’s rent, on the 5th",
+      "notice": "Last day to give notice",
+      "refund": "Deposit is due, and when it is late"
+    }
   },
   "rent": {
     "title": "Rent",
@@ -975,6 +1061,208 @@
     "firstDay": "first day",
     "lastDay": "last day",
     "foot": "This file was put together by the student with Amanat. Amanat has not checked these facts, and this is not legal advice.",
-    "pdfs": "Some proof is saved as PDF files. They are not inside this file. Add them yourself when you share it."
+    "pdfs": "Some proof is saved as PDF files. They are not inside this file. Add them yourself when you share it.",
+    "page": "Your case file",
+    "include": "What to include",
+    "parts": {
+      "timeline": "What happened, by date",
+      "rent": "Rent payments",
+      "photos": "Room photos"
+    },
+    "language": "In English. Hindi and Punjabi notes that you wrote stay as they are.",
+    "download": "Download PDF",
+    "making": "Making your PDF",
+    "failed": "The PDF was not made. Try again.",
+    "tooMany": "You made a lot of PDFs in the last hour. Wait a little, then try again.",
+    "check": "Check it before you share it. It has your name and payments.",
+    "back": "Refund",
+    "attached": "Your saved photos and screenshots are added at the end."
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिन्दी",
+    "pa": "ਪੰਜਾਬੀ"
+  },
+  "message": {
+    "language": "Language",
+    "copy": "Copy the message",
+    "copied": "Copied",
+    "whatsapp": "Open in WhatsApp",
+    "sent": "I sent it",
+    "own": "I sent it in my own words",
+    "failed": "The message did not load",
+    "sendFailed": "That was not saved. Try again.",
+    "waiting": "Awaiting legal review",
+    "waitingText": "A lawyer has not approved our wording for this message yet, so we do not show it. Write your own, with these facts. Then tell us that you sent it.",
+    "youSend": "You send it yourself. We never contact the PG for you.",
+    "facts": {
+      "pg": "PG",
+      "deposit": "Deposit",
+      "owed": "Still owed",
+      "moved_in": "Moved in",
+      "last_day": "Last day",
+      "due": "Refund due",
+      "reply_by": "Ask for an answer by",
+      "notice_days": "Days of notice"
+    }
+  },
+  "leaving": {
+    "title": "Leaving the PG",
+    "pick": "1. Pick your last day",
+    "when": "I want to leave on",
+    "tellBy": "Tell them by {{date}}.",
+    "agreed_one": "Your agreement asks for {{count}} day of notice.",
+    "agreed_other": "Your agreement asks for {{count}} days of notice.",
+    "notAgreed": "You have not told us your notice period, so we count 30 days. Check your agreement.",
+    "tooLate": "The last day to give notice for this date was {{date}}. Tell them today, and ask if they accept it. Or pick a later day.",
+    "tell": "2. Tell them in writing",
+    "pickFirst": "Pick your last day first. Then we work out the dates for your message.",
+    "given": "You gave notice on {{date}}.",
+    "undo": "That is wrong, undo it",
+    "lastDay": "3. On your last day",
+    "lastDayText": "Take the same photos again and write down anything they want to cut.",
+    "open": "Open the last-day page",
+    "dates": "Your dates",
+    "noticeBy": "Give notice by",
+    "last": "Last day",
+    "due": "Refund due",
+    "remind": "We will email you 7 days before each one. You can switch that off in Settings.",
+    "notPicked": "Not picked yet",
+    "failed": "The date was not saved. Try again.",
+    "badDate": "Pick a day after you moved in.",
+    "gone": "You moved out on {{date}}."
+  },
+  "lastDay": {
+    "title": "Your last day",
+    "compare": "Compare each photo",
+    "photo": "Photo",
+    "first": "First day",
+    "last": "Last day",
+    "noFirst": "No photo from your first day.",
+    "addLast": "Add the last-day photo",
+    "again": "Take another",
+    "noAreas": "You have no room photos from your first day. Take some now anyway: they show how you left the room.",
+    "changed": "Did it change?",
+    "same": "Looks the same",
+    "diff": "Something changed",
+    "what": "What changed, and why?",
+    "saveNote": "Save",
+    "saved": "Saved",
+    "notSaved": "Not saved. Try again.",
+    "cuts": "What do they want to cut?",
+    "cutsText": "Accept only what you think is fair. You can change your mind until you send your case.",
+    "fair": "Fair",
+    "unfair": "Not fair",
+    "remove": "Remove",
+    "removeLabel": "Remove {{reason}}",
+    "noCuts": "Nothing yet. If they ask to keep part of your deposit, write it down here.",
+    "addCut": "Add a cut",
+    "another": "Add another cut",
+    "whatFor": "What for?",
+    "amount": "Amount in rupees",
+    "addIt": "Add it",
+    "badCut": "Write what it is for, and the amount as a number.",
+    "owe": "They owe you",
+    "deposit": "Deposit",
+    "accepted": "Cuts you accept",
+    "due": "Due by",
+    "on": "I moved out on",
+    "save_one": "Save and start the {{count}} day",
+    "save_other": "Save and start the {{count}} days",
+    "sameDay": "Save my last day",
+    "failed": "It was not saved. What you typed is still here.",
+    "badDate": "Pick the day you moved out. It cannot be in the future.",
+    "done": "You moved out on {{date}}.",
+    "next": "See every refund step",
+    "undo": "I have not moved out yet"
+  },
+  "refund": {
+    "title": "Getting your money back",
+    "notYet": "This page helps once you have moved out. Until then, plan your last day.",
+    "plan": "Plan my leaving date",
+    "waiting": "{{amount}} is due on {{date}}.",
+    "today": "{{amount}} is due today.",
+    "late_one": "{{amount}} was due on {{date}}. It is {{count}} day late.",
+    "late_other": "{{amount}} was due on {{date}}. It is {{count}} days late.",
+    "allBack": "All of it came back.",
+    "nothingOwed": "You accepted cuts for the whole deposit, so nothing is owed.",
+    "steps": {
+      "first_request": "First request",
+      "demand": "Ask in writing",
+      "final": "Final letter",
+      "outside": "Help from outside"
+    },
+    "from": "From {{date}}",
+    "after": "After that",
+    "sent": "Sent",
+    "now": "Do this now",
+    "notYetStep": "Not yet",
+    "sentOn": "You asked on {{date}}.",
+    "sentText": "This is what you sent:",
+    "ownWords": "You sent it in your own words.",
+    "firstWhy": "Ask for the deposit on the day you leave, and say when it is due.",
+    "demandLater": "This opens on {{date}}, the day after the due date, if the money has not come.",
+    "finalLater": "This opens 8 days after you ask in writing, if they have not paid.",
+    "finalOn": "This opens on {{date}} if they have not paid.",
+    "helpline": "National Consumer Helpline, 1915.",
+    "helplineText": "A free call to ask about your options.",
+    "commission": "Consumer commission.",
+    "commissionText": "You can file a complaint, usually within 2 years. It can take many months, and a case only about a deposit may not be accepted.",
+    "limit": "Counted from your due date, 2 years end on {{date}}. Ask a lawyer to confirm the date for your case.",
+    "aid": "Free legal aid.",
+    "aidText": "Some people qualify. Ask at your district court.",
+    "general": "This is general information, not legal advice.",
+    "came": "Did any of it come back?",
+    "amount": "Amount in rupees",
+    "date": "Date",
+    "save": "Save",
+    "bad": "Type the amount as a number, and pick the day it came. It cannot be more than your deposit, or in the future.",
+    "failed": "It was not saved. Try again.",
+    "full": "All of it came back on time.",
+    "fullLate_one": "All of it came back, {{count}} day late.",
+    "fullLate_other": "All of it came back, {{count}} days late.",
+    "part": "{{returned}} came back. {{owed}} is still owed.",
+    "line": "{{amount}} on {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{line}}",
+    "file": "Your case file",
+    "fileText": "Your dates, payments, photos and messages in one PDF. Useful for a helpline, a complaint or a lawyer.",
+    "openFile": "Open the case file"
+  },
+  "templates": {
+    "title": "Messages",
+    "lead": "Students can use a message only after a lawyer has approved it.",
+    "message": "Message",
+    "types": {
+      "notice": "Notice to leave",
+      "first_request": "First request",
+      "demand": "Late, ask in writing",
+      "final": "Final letter"
+    },
+    "names": {
+      "en": "English",
+      "hi": "Hindi",
+      "pa": "Punjabi"
+    },
+    "status": {
+      "not_written": "Not written",
+      "with_lawyer": "With the lawyer",
+      "needs_speaker": "Needs a native speaker",
+      "approved": "Approved"
+    },
+    "open": "{{message}} in {{language}}: {{status}}",
+    "older": "Version {{version}} is in use",
+    "text": "Words",
+    "places": "These are filled in for each student: {{list}}",
+    "save": "Save as a new version",
+    "saveNote": "New words need a new approval. Until then, students keep the last approved version, or see “Awaiting legal review”.",
+    "unknown": "These places do not exist: {{list}}",
+    "approve": "Approve these words",
+    "approvedBy": "Name of the lawyer who approved version {{version}}",
+    "approveText": "Do this only when the lawyer has said yes in writing to exactly these words.",
+    "approvedOn": "Approved by {{name}} on {{date}}.",
+    "failed": "That was not saved. Try again.",
+    "loadFailed": "The messages did not load",
+    "empty": "Write the message first."
   }
 }

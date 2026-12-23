@@ -1,4 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/familjen-grotesk';
+/* Hindi and Punjabi letters. A browser downloads these only when a page shows them. */
+@import '@fontsource/mukta/devanagari-400.css';
+@import '@fontsource/mukta/devanagari-600.css';
+@import '@fontsource/mukta-mahee/gurmukhi-400.css';
+@import '@fontsource/mukta-mahee/gurmukhi-600.css';
 @import './tokens.css';
 @import './app.css';

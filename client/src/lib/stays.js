@@ -21,6 +21,15 @@ export function useSaveRent(stay) {
   })
 }
 
+// Any change to what happened after living there: dates, cuts, photos, messages and refunds.
+export function useCase(stay) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ method, path, body }) => api(`/stays/${stay}/${path}`, { method, body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['stays'] }),
+  })
+}
+
 export const toPaise = (rupees) => Math.round(Number(rupees) * 100)
 export const isAmount = (text) => /^\d{1,6}(\.\d{1,2})?$/.test(text) && Number(text) > 0
 

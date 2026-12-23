@@ -5,7 +5,7 @@ import { useMe, useSignOut } from '../lib/session.js'
 import { onDeposit } from './StudentTabs.jsx'
 
 const SITE = [['/pgs', 'find'], ['/compare', 'compare'], ['/how', 'how']]
-const STAFF = [['/staff/pgs', 'pgList']]
+const STAFF = [['/staff/pgs', 'pgList'], ['/staff/messages', 'messages']]
 
 export function Header({ staff }) {
   const { t } = useTranslation()

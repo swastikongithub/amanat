@@ -20,13 +20,27 @@ export function StudentOnly({ title, children }) {
   return children(me.user)
 }
 
+// A record without an amount cannot show anything yet.
+export function Unfinished({ title, stay }) {
+  const { t } = useTranslation()
+  return (
+    <Page title={title}>
+      <h1>{t('deposit.unfinished')}</h1>
+      <p className="lead mt-3">{t('deposit.unfinishedText', { n: stay.step })}</p>
+      <Link className="btn mt-6" to="/me/start">{t('deposit.carryOn')}</Link>
+    </Page>
+  )
+}
+
 // A page about the newest stay.
-export function StayPage({ title, failed, children }) {
+export function StayPage({ title, failed, needsDeposit, children }) {
   const { t } = useTranslation()
   const { data, isPending, error, refetch } = useStays()
   if (isPending) return <LoadingPage title={title} />
   if (!data) return <Page title={title}><h1>{title}</h1><Problem title={failed} error={error} retry={refetch} /></Page>
-  if (data.stays.length) return children(data.stays[0])
+  const [stay] = data.stays
+  if (stay && !(needsDeposit && !stay.deposit)) return children(stay)
+  if (stay) return <Unfinished title={title} stay={stay} />
   return (
     <Page title={title}>
       <h1>{t('deposit.none')}</h1>

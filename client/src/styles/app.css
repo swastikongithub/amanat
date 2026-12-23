@@ -23,7 +23,7 @@
   .page{padding-top:40px;padding-bottom:72px}
   .skip{position:absolute;left:16px;top:8px;z-index:9;transform:translateY(-200%)}
   .skip:focus{transform:none}
-  .tall{height:52px}
+  .btn2.tall{height:52px}
   .in.short{height:44px;margin-top:0;margin-bottom:0;font-size:17px}
   .btn2.short{height:44px}
   .sheet.wide{width:min(680px,100% - 32px)}
@@ -43,6 +43,7 @@
   .btn2:hover{background:var(--mist)}
   .btn2:active{background:var(--blue-wash)}
   .btn2[aria-pressed=true]{background:var(--blue-wash);border-color:var(--blue)}
+  .lead-3{font-size:19px;line-height:26px;font-weight:600}
   .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
   .lnk:hover{color:var(--blue)}
   button:disabled{cursor:default}

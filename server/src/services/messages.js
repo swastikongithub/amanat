@@ -28,7 +28,9 @@ export async function messageFor({ type, language, stay, pgName, c, today }) {
     due: day(c.dueOn ?? (c.leaveOn && addDays(c.leaveOn, stay.refundDays ?? RULES.refundDays))), reply_by: day(addDays(today, RULES.replyDays)),
     notice_days: String(stay.noticeDays ?? RULES.noticeDays),
   }
+  // Only what fits this message. `reply_by` and `owed` mean nothing before moving out.
+  const useful = Object.fromEntries(Object.entries(facts).filter(([key]) => (type === 'notice' ? !['owed', 'reply_by'].includes(key) : key !== 'notice_days')))
   const approved = usable(await Template.find({ type, language }).lean())
-  if (!approved) return { status: 'awaiting_review', facts }
-  return { status: 'approved', facts, version: approved.version, text: fillTemplate(approved.text, facts) }
+  if (!approved) return { status: 'awaiting_review', facts: useful }
+  return { status: 'approved', facts: useful, version: approved.version, text: fillTemplate(approved.text, facts) }
 }

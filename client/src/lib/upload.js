@@ -9,9 +9,9 @@ const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
 const backOnline = () => (navigator.onLine ? pause(1500) : new Promise((resolve) => { window.addEventListener('online', resolve, { once: true }) }))
 
 // Sends a file in small parts. After a dropped connection it asks how far we got, and carries on from there.
-export async function sendFile(stay, { file, type, area }, onProgress) {
+export async function sendFile(stay, { file, type, area, lastDay }, onProgress) {
   if (file.size > MAX_BYTES) throw new ApiError(413, { code: 'too_large' })
-  const { id } = await api(`/stays/${stay}/uploads`, { method: 'POST', body: { type, area, size: file.size } })
+  const { id } = await api(`/stays/${stay}/uploads`, { method: 'POST', body: { type, area, lastDay, size: file.size } })
   const address = `/stays/${stay}/uploads/${id}`
   let at = 0
   let faults = 0
@@ -32,7 +32,7 @@ export async function sendFile(stay, { file, type, area }, onProgress) {
         at = (await api(address)).at
       } catch (again) {
         // The last part had arrived and only its answer was lost: the file is saved.
-        if (again.status === 404 && at + PART >= file.size) return (await api(`/stays/${stay}`)).stay.files.find((f) => f.type === type && f.area === area)
+        if (again.status === 404 && at + PART >= file.size) return (await api(`/stays/${stay}`)).stay.files.find((f) => f.type === type && f.area === area && f.lastDay === lastDay)
         if (again.status !== 0) throw again
       }
     }

@@ -51,6 +51,11 @@ export async function addStay(page, { pg = 'Test PG 1', movedIn, photos = false,
   return id
 }
 
+// Moved out some days ago, with 30 days to pay the deposit back.
+export async function leave(page, stay, days, { cuts = [] } = {}) {
+  await request(page, 'PUT', `/stays/${stay}/moved-out`, { on: daysAgo(days), cuts })
+}
+
 export async function noSidewaysScroll(page) {
   const { wide, view } = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth, view: window.innerWidth }))
   expect(wide, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(view)

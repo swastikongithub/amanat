@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 20_000,
   expect: { timeout: 5_000 },
   reporter: [['line']],
-  use: { baseURL: `http://localhost:${PORT}`, viewport: { width: 1440, height: 900 }, trace: process.env.TRACE ? 'on' : 'off' },
+  use: { baseURL: `http://localhost:${PORT}`, viewport: { width: 1440, height: 900 }, trace: process.env.TRACE ? 'on' : 'off', screenshot: 'only-on-failure' },
   webServer: {
     // Set E2E_BUILT to run several halves side by side on one build.
     command: process.env.E2E_BUILT ? 'node e2e/server.js' : 'npm run build && node e2e/server.js',

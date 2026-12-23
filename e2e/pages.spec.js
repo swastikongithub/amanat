@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { WIDTHS, accessible, addFile, addStay, daysAgo, newStudent, noSidewaysScroll, nothingSpills, signIn } from './helpers.js'
+import { WIDTHS, accessible, addFile, addStay, daysAgo, leave, newStudent, noSidewaysScroll, nothingSpills, request, signIn } from './helpers.js'
 
 const firstPg = async (page) => (await (await page.request.get('/api/pgs?q=Test%20PG%201')).json()).pgs[0].id
 
@@ -19,6 +19,13 @@ const PAGES = {
   'My deposit, no record yet': { path: '/me', student: true },
   'My deposit, living there': { path: '/me', stay: { photos: true, movedIn: daysAgo(141) } },
   rent: { path: '/me/rent', stay: { movedIn: daysAgo(70) } },
+  'My deposit, moved out': { path: '/me', stay: { movedIn: daysAgo(300) }, left: 10 },
+  'My deposit, late': { path: '/me', stay: { movedIn: daysAgo(300) }, left: 33 },
+  leaving: { path: '/me/leaving', stay: { movedIn: daysAgo(70) }, leaveOn: daysAgo(-60) },
+  'last day': { path: '/me/last-day', stay: { movedIn: daysAgo(70), photos: true } },
+  refund: { path: '/me/refund', stay: { movedIn: daysAgo(300) }, left: 33 },
+  'case file': { path: '/me/case-file', stay: { movedIn: daysAgo(300), photos: true }, left: 33 },
+  'staff messages': { path: '/staff/messages', staff: 'admin' },
   'start a record': { path: '/me/start', student: true },
   'saved proof': { path: '/me/proof', stay: {} },
   'room photos': { path: '/me/photos', stay: { photos: true } },
@@ -29,7 +36,12 @@ for (const [name, target] of Object.entries(PAGES)) {
   test(`${name}: fits at every width and is accessible`, async ({ page }) => {
     if (target.staff) await signIn(page, target.staff, { staff: true })
     if (target.student || target.stay) await newStudent(page)
-    if (target.stay) await addFile(page, await addStay(page, target.stay), { type: 'agreement' })
+    if (target.stay) {
+      const stay = await addStay(page, target.stay)
+      await addFile(page, stay, { type: 'agreement' })
+      if (target.leaveOn) await request(page, 'PUT', `/stays/${stay}/leave-on`, { on: target.leaveOn })
+      if (target.left) await leave(page, stay, target.left)
+    }
     const path = typeof target === 'function' ? await target(page) : target.path ?? target
     const problems = []
     page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
