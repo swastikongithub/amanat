@@ -1,0 +1,22 @@
+{
+  "name": "client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "i18next": "^27.2.16",
+    "react": "19.3",
+    "react-dom": "19.3",
+    "react-i18next": "^18.0.4",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  }
+}

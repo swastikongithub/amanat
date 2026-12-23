@@ -30,3 +30,7 @@ CLAUDE.local.md
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Night run notes, and local stand-ins for the database, files and email
+NIGHT_*.md
+.local/

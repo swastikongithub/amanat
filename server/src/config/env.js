@@ -1,0 +1,36 @@
+import { z } from 'zod'
+
+const flag = z.enum(['true', 'false']).default('false').transform((v) => v === 'true')
+const emails = z.string().default('').transform((s) => s.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean))
+
+const schema = z.object({
+  // Anything that forgets to say where it runs gets the strictest rules.
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5173),
+  APP_URL: z.url({ protocol: /^https?$/ }).transform((u) => new URL(u).origin),
+  MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://'),
+  SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  ADMIN_EMAILS: emails,
+  REVIEWER_EMAILS: emails,
+  ALLOW_DEV_SIGNIN: flag,
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+}).superRefine((env, ctx) => {
+  const problem = (key, message) => ctx.addIssue({ code: 'custom', path: [key], message })
+  if (env.ALLOW_DEV_SIGNIN && env.NODE_ENV !== 'development') problem('ALLOW_DEV_SIGNIN', 'works only with NODE_ENV=development')
+  if (env.NODE_ENV !== 'production') return
+  if (!env.GOOGLE_CLIENT_ID) problem('GOOGLE_CLIENT_ID', 'is missing')
+  if (!env.GOOGLE_CLIENT_SECRET) problem('GOOGLE_CLIENT_SECRET', 'is missing')
+  if (!env.APP_URL.startsWith('https://')) problem('APP_URL', 'must start with https:// on the live site')
+})
+
+export function loadEnv(source) {
+  // A line left blank in .env means "not set".
+  const filled = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== ''))
+  const result = schema.safeParse(filled)
+  if (result.success) return Object.freeze(result.data)
+  // Name the setting, never its value: this text goes to the logs.
+  const lines = result.error.issues.map((i) => `- ${i.path[0]}: ${filled[i.path[0]] === undefined && i.code === 'invalid_type' ? 'is missing' : i.message}`)
+  throw new Error(`The site cannot start. Fix these settings in .env:\n${lines.join('\n')}`)
+}

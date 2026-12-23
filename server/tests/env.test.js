@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { loadEnv } from '../src/config/env.js'
+
+const good = {
+  APP_URL: 'https://amanat.example/',
+  MONGODB_URI: 'mongodb+srv://example.test/amanat',
+  SESSION_SECRET: 'x'.repeat(32),
+  GOOGLE_CLIENT_ID: 'id',
+  GOOGLE_CLIENT_SECRET: 'secret',
+}
+
+describe('settings', () => {
+  it('treats a missing NODE_ENV as the live site', () => {
+    expect(loadEnv(good).NODE_ENV).toBe('production')
+  })
+
+  it('names every missing setting at once', () => {
+    expect(() => loadEnv({})).toThrow(/APP_URL: is missing\n- MONGODB_URI: is missing\n- SESSION_SECRET: is missing/)
+  })
+
+  it('treats a blank line as missing', () => {
+    expect(() => loadEnv({ ...good, GOOGLE_CLIENT_SECRET: '' })).toThrow('GOOGLE_CLIENT_SECRET: is missing')
+  })
+
+  it('never repeats a secret in the message', () => {
+    let message
+    try { loadEnv({ ...good, SESSION_SECRET: 'short-secret' }) } catch (err) { message = err.message }
+    expect(message).toContain('SESSION_SECRET: must be at least 32 characters')
+    expect(message).not.toContain('short-secret')
+  })
+
+  it('refuses the developer sign-in outside development', () => {
+    for (const NODE_ENV of ['production', 'test']) {
+      expect(() => loadEnv({ ...good, NODE_ENV, ALLOW_DEV_SIGNIN: 'true' })).toThrow('ALLOW_DEV_SIGNIN')
+    }
+  })
+
+  it('needs https on the live site', () => {
+    expect(() => loadEnv({ ...good, APP_URL: 'http://amanat.example' })).toThrow('APP_URL')
+  })
+
+  it('reads the staff lists without caring about spaces or capitals', () => {
+    expect(loadEnv({ ...good, ADMIN_EMAILS: ' A@Example.test , b@example.test,' }).ADMIN_EMAILS).toEqual(['a@example.test', 'b@example.test'])
+  })
+})
