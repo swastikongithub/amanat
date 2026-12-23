@@ -38,16 +38,20 @@ function Mine({ review: r }) {
 function Question({ question: q }) {
   const { t } = useTranslation()
   const send = useChangeReview()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(q.mine?.text ?? '')
+  const waiting = q.mine?.status === 'waiting'
   return (
     <li className="border-t border-line py-5">
       <h3 className="wrap-anywhere">{q.text}</h3>
       <p className="s">{q.pg}</p>
-      <form className="mt-4" onSubmit={(e) => { e.preventDefault(); send.mutate({ path: `/questions/${q.id}/answers`, body: { text: text.trim() } }) }}>
-        <Field label={t('myReviews.answer')} as="textarea" maxLength={600} hint={t('myReviews.answerHint')} value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn2 mt-3" disabled={text.trim().length < 2 || send.isPending}>{t('myReviews.post')}</button>
-        {send.isError && <p role="alert" className="bad mt-2">{t('myReviews.postFailed')}</p>}
-      </form>
+      {waiting ? <div className="msg mt-4"><p className="whitespace-pre-line wrap-anywhere">{q.mine.text}</p><p className="s mt-1" role="status">{t('myPg.words.waiting')}</p></div> : (
+        <form className="mt-4" onSubmit={(e) => { e.preventDefault(); send.mutate({ path: `/questions/${q.id}/answers`, body: { text: text.trim() } }) }}>
+          {q.mine && <p className="err mb-4 wrap-anywhere">{t('myPg.wordsRefused')} {t('myReviews.reason', { reason: q.mine.reason })}</p>}
+          <Field label={t('myReviews.answer')} as="textarea" maxLength={600} hint={t('myReviews.answerHint')} value={text} onChange={(e) => setText(e.target.value)} />
+          <button className="btn2 mt-3" disabled={text.trim().length < 2 || text.trim() === q.mine?.text || send.isPending}>{t('myReviews.post')}</button>
+          {send.isError && <p role="alert" className="bad mt-2">{t('myReviews.postFailed')}</p>}
+        </form>
+      )}
     </li>
   )
 }

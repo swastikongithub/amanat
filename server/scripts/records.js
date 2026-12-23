@@ -54,7 +54,7 @@ export async function seedRecords(now = Date.now()) {
       })
       if (name === 'Test PG 1' && i === 0) {
         const question = await Question.create({ building, text: 'Test question: is there a study room?' })
-        await Answer.create({ question: question._id, stay: stay._id, text: 'Test answer: yes, on the first floor.' })
+        await Answer.create({ question: question._id, stay: stay._id, text: 'Test answer: yes, on the first floor.', status: 'passed' })
       }
     }
   }

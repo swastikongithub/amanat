@@ -12,6 +12,9 @@ const answer = new mongoose.Schema({
   question: { type: mongoose.ObjectId, ref: 'Question', required: true },
   stay: { type: mongoose.ObjectId, ref: 'Stay', required: true, index: true },
   text: { type: String, required: true },
+  // A person reads it before it is public, because it can name someone.
+  status: { type: String, enum: ['waiting', 'passed', 'refused'], default: 'waiting', index: true },
+  reason: String,
 }, { timestamps: true })
 answer.index({ question: 1, stay: 1 }, { unique: true })
 

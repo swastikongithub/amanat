@@ -75,7 +75,7 @@ function Crash() {
   )
 }
 
-const page = (load) => { const View = lazy(load); return <View /> }
+const page = (load, props) => { const View = lazy(load); return <View {...props} /> }
 
 export const router = createBrowserRouter([{
   element: <Frame><Outlet /><ScrollRestoration /></Frame>,
@@ -112,7 +112,8 @@ export const router = createBrowserRouter([{
     { path: '/staff/stays/:id', element: page(() => import('./pages/StaffStay.jsx')) },
     { path: '/staff/reviews/:id', element: page(() => import('./pages/StaffReview.jsx')) },
     { path: '/staff/claims/:id', element: page(() => import('./pages/StaffClaim.jsx')) },
-    { path: '/staff/words/:id', element: page(() => import('./pages/StaffWords.jsx')) },
+    { path: '/staff/words/:id', element: page(() => import('./pages/StaffWords.jsx'), { kind: 'words' }) },
+    { path: '/staff/answers/:id', element: page(() => import('./pages/StaffWords.jsx'), { kind: 'answers' }) },
     { path: '/staff/log', element: page(() => import('./pages/StaffLog.jsx')) },
     { path: '/staff/signin', element: page(() => import('./pages/StaffSignIn.jsx')) },
     { path: '/staff/pgs', element: page(() => import('./pages/StaffPgs.jsx')) },

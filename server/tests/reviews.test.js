@@ -179,6 +179,23 @@ describe('questions', () => {
     expect((await answer(asker)).status).toBe(403)
     expect((await answer(proven.student)).status).toBe(201)
     expect((await answer(proven.student)).status).toBe(409)
+    // A person reads it first, because an answer can name someone.
+    expect(await read()).toEqual([])
+    const waiting = (await proven.student.get('/api/me/reviews')).body.questions
+    expect(waiting).toMatchObject([{ mine: { text: 'Yes, on the first floor.', status: 'waiting' } }])
+    const newest = async () => (await checker.get('/api/staff/check')).body.items.find((i) => i.what === 'answer' && i.pg === proven.pg.name).id
+    let id = await newest()
+    const decide = (decision, reason) => checker.post(`/api/staff/check/answers/${id}/decide`).set('Origin', ORIGIN).send({ decision, reason })
+    expect((await decide('passed', 'It names nobody.')).body.error.code).toBe('declare_first')
+    await checker.post(`/api/staff/check/answers/${id}/declare`).set('Origin', ORIGIN).send({ free: true })
+    expect((await checker.get(`/api/staff/check/answers/${id}`)).body).toEqual({ pg: proven.pg.name, text: 'Yes, on the first floor.', question: 'Is there a study room?', status: 'waiting' })
+    // Refused: the student reads why, and can answer again.
+    await decide('refused', 'It names the caretaker.')
+    expect((await proven.student.get('/api/me/reviews')).body.questions).toMatchObject([{ mine: { status: 'refused', reason: 'It names the caretaker.' } }])
+    expect(await read()).toEqual([])
+    expect((await answer(proven.student)).status).toBe(201)
+    id = await newest()
+    await decide('passed', 'Now it names nobody.')
     expect(await read()).toEqual([{ id: questions[0].id, text: 'Is there a study room?', answers: ['Yes, on the first floor.'] }])
   })
 })

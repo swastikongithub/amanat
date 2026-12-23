@@ -169,6 +169,14 @@ export async function decideWords({ words, staff, decision, reason, now }) {
   })
 }
 
+export async function decideAnswer({ answer, staff, decision, reason, now }) {
+  if (answer.status === decision) throw new HttpError(409, 'wrong_state')
+  await together(async (session) => {
+    await answer.set({ status: decision, reason: decision === 'refused' ? reason : undefined }).save({ session })
+    await logActivity({ staff, at: new Date(now()), session }, { action: `answer_${decision}`, about: answer.question.building.name, reason })
+  })
+}
+
 // ---- A case ----
 
 export const caseWithStay = async (id) => {

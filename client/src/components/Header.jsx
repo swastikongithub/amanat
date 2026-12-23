@@ -9,7 +9,7 @@ const SITE = [['/pgs', 'find'], ['/compare', 'compare'], ['/how', 'how']]
 // Checkers only see what they can open.
 const STAFF = { reviewer: [['/staff', 'queue']], admin: [['/staff', 'queue'], ['/staff/pgs', 'pgList'], ['/staff/messages', 'messages'], ['/staff/log', 'log']] }
 // Pages without a link of their own belong to one that has it.
-const HOME = [[/^\/owners\//, '/pgs'], [/^\/staff\/(cases|stays|reviews|words|claims)\//, '/staff']]
+const HOME = [[/^\/owners\//, '/pgs'], [/^\/staff\/(cases|stays|reviews|words|answers|claims)\//, '/staff']]
 
 export function Header({ staff, owner }) {
   const { t } = useTranslation()

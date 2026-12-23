@@ -1,12 +1,14 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import sharp from 'sharp'
 import { RULES } from '../config/rules.js'
+import { addMonths, todayInIndia } from '../domain/dates.js'
 import { HttpError } from '../middleware/errors.js'
 import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
 import { OwnerFile } from '../models/OwnerFile.js'
 import { StudentReview } from '../models/StudentReview.js'
 import { Upload } from '../models/Upload.js'
+import { User } from '../models/User.js'
 
 const starts = (body, bytes, at = 0) => body.subarray(at, at + bytes.length).equals(Buffer.from(bytes))
 
@@ -99,6 +101,16 @@ export async function purge({ files, now }) {
   await StudentReview.deleteMany({ deletedAt: { $lt: before } })
   // Receipts of an owner that no reply uses: never sent, or the case started again.
   await removeFiles(files, await OwnerFile.find({ uploadedAt: { $lt: before }, _id: { $nin: await Case.distinct('replies.file') } }))
+}
+
+// Deletes the files of cases that closed long ago. A case is closed when it was decided, or when all the money came back.
+export async function forgetOldProof({ files, now }) {
+  const day = addMonths(todayInIndia(now()), -RULES.keepProofMonths)
+  const closed = await Case.find({ $or: [{ state: { $in: ['counted', 'disputed', 'excluded'] }, countedAt: { $lt: new Date(`${day}T00:00:00+05:30`) } }, { state: 'refunded_full', refunds: { $not: { $elemMatch: { on: { $gte: day } } } } }] }, 'stay student').lean()
+  const keeps = new Set((await User.distinct('_id', { _id: { $in: closed.map((c) => c.student) }, keepProof: true })).map(String))
+  const over = closed.filter((c) => !keeps.has(String(c.student)))
+  await removeEverything(files, over.map((c) => c.stay))
+  await removeFiles(files, await OwnerFile.find({ case: { $in: over.map((c) => c._id) } }))
 }
 
 // Everything of these stays, at once: for deleting an account.

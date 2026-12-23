@@ -12,9 +12,10 @@ import { Evidence } from '../models/Evidence.js'
 import { OwnerFile } from '../models/OwnerFile.js'
 import { OwnerWords } from '../models/OwnerWords.js'
 import { Payment } from '../models/Payment.js'
+import { Answer } from '../models/Question.js'
 import { Stay } from '../models/Stay.js'
 import { StudentReview } from '../models/StudentReview.js'
-import { caseWithStay, decideCase, decideReport, decideReview, decideStay, decideWords, declare, findings, flagsFor, knownPayees, mustBeFree, tellOwner } from '../services/checking.js'
+import { caseWithStay, decideAnswer, decideCase, decideReport, decideReview, decideStay, decideWords, declare, findings, flagsFor, knownPayees, mustBeFree, tellOwner } from '../services/checking.js'
 import { makeLink } from '../services/files.js'
 import { hasOwner, shareable } from '../services/owners.js'
 import { queue } from '../services/queue.js'
@@ -183,6 +184,30 @@ export function checkRoutes(deps) {
     const words = await openWords(req)
     const body = z.strictObject({ decision: z.enum(['passed', 'refused']), reason }).parse(req.body)
     await decideWords({ words, staff: req.staff, ...body, now })
+    res.json({ ok: true })
+  })
+
+  // Answers of students. The same rule: anything about the PG, nobody by name.
+  router.param('answer', checkId)
+  const answerOf = async (req) => {
+    const answer = await Answer.findById(req.params.answer).populate({ path: 'question', select: 'text building', populate: { path: 'building', select: 'name' } })
+    if (!answer?.question) throw notFound()
+    return answer
+  }
+  const openAnswer = async (req) => {
+    const answer = await answerOf(req)
+    await mustBeFree({ staff: req.staff, building: answer.question.building })
+    return answer
+  }
+  router.post('/answers/:answer/declare', say(async (req) => (await answerOf(req)).question))
+  router.get('/answers/:answer', async (req, res) => {
+    const a = await openAnswer(req)
+    res.json({ pg: a.question.building.name, text: a.text, question: a.question.text, status: a.status })
+  })
+  router.post('/answers/:answer/decide', async (req, res) => {
+    const answer = await openAnswer(req)
+    const body = z.strictObject({ decision: z.enum(['passed', 'refused']), reason }).parse(req.body)
+    await decideAnswer({ answer, staff: req.staff, ...body, now })
     res.json({ ok: true })
   })
 

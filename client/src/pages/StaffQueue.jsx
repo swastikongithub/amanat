@@ -9,7 +9,7 @@ import { StaffOnly } from '../components/StaffOnly.jsx'
 import { api } from '../lib/api.js'
 
 const KINDS = ['case', 'stay', 'review', 'report', 'words', 'claim', 'pg']
-const PLACE = { case: '/staff/cases/', stay: '/staff/stays/', review: '/staff/reviews/', report: '/staff/reviews/', words: '/staff/words/', claim: '/staff/claims/' }
+const PLACE = { case: '/staff/cases/', stay: '/staff/stays/', review: '/staff/reviews/', report: '/staff/reviews/', words: '/staff/words/', answer: '/staff/answers/', claim: '/staff/claims/' }
 
 function Queue() {
   const { t } = useTranslation()
@@ -44,7 +44,7 @@ function Queue() {
                         <td className="wrap-anywhere">{i.pg}</td>
                         <td>{waiting(i.since)}</td>
                         <td>{flagWords(i.flags, t)}</td>
-                        <td className="text-right"><Link className="lnk -my-2.25" to={i.kind === 'pg' ? '/staff/pgs' : PLACE[i.kind] + i.id} aria-label={t('queue.checkLabel', { what, pg: i.pg })}>{t('queue.check')}</Link></td>
+                        <td className="text-right"><Link className="lnk -my-2.25" to={i.kind === 'pg' ? '/staff/pgs' : (PLACE[i.what] ?? PLACE[i.kind]) + i.id} aria-label={t('queue.checkLabel', { what, pg: i.pg })}>{t('queue.check')}</Link></td>
                       </tr>
                     )
                   })}

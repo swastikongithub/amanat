@@ -43,7 +43,6 @@ export function useUpload(stay) {
   const client = useQueryClient()
   const [progress, setProgress] = useState(null)
   const send = useMutation({
-    networkMode: 'always',
     mutationFn: (chosen) => { setProgress({ percent: 0 }); return sendFile(stay, chosen, setProgress) },
     onSettled: () => { setProgress(null); return client.invalidateQueries({ queryKey: ['stays'] }) },
   })

@@ -27,6 +27,8 @@ export const RULES = Object.freeze({
   linkMs: 5 * MINUTE,
   // A deleted file can be brought back for this long. After that it is gone for good.
   undoMs: DAY,
+  // Files of a closed case. A lawyer must confirm this period.
+  keepProofMonths: 24,
   // Proving a stay
   monthsNeeded: 2,
   payeeSeenInStays: 3,

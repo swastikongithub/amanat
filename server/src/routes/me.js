@@ -26,9 +26,10 @@ const settings = z.strictObject({
   background: z.strictObject({ name: z.enum(BACKGROUNDS), colours: z.array(colour).length(3).optional() })
     .refine((b) => b.name !== 'My colours' || b.colours, { path: ['colours'] }),
   reminders: z.strictObject({ rent: z.boolean(), notice: z.boolean(), refund: z.boolean() }),
+  keepProof: z.boolean(),
 }).partial()
 
-const showUser = (user) => ({ name: user.name, email: user.email, language: user.language, background: { name: user.background.name, colours: user.background.colours }, reminders: { rent: user.reminders.rent, notice: user.reminders.notice, refund: user.reminders.refund } })
+const showUser = (user) => ({ name: user.name, email: user.email, language: user.language, background: { name: user.background.name, colours: user.background.colours }, reminders: { rent: user.reminders.rent, notice: user.reminders.notice, refund: user.reminders.refund }, keepProof: user.keepProof })
 
 export function meRoutes({ env, files, now }) {
   const router = Router()

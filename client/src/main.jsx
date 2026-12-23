@@ -16,6 +16,8 @@ const client = new QueryClient({
       // Try a server fault once more. A refusal or a missing page will not change.
       retry: (count, error) => count < 1 && error.status >= 500,
     },
+    // Fail at once without internet, and say so. Nothing is sent later without the person knowing.
+    mutations: { networkMode: 'always' },
   },
 })
 

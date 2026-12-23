@@ -45,9 +45,9 @@ export async function reviewsOfPg(building, user) {
 // What the owner says beside the deposit record, once a checker has read it.
 export const ownerSays = async (building) => (await OwnerWords.findOne({ building, review: null, status: 'passed' }).lean())?.text
 
-// Only questions that someone answered. The names of both stay with us.
+// Only questions with an answer that a checker has read. The names of both stay with us.
 export async function questionsOfPg(building) {
   const questions = await Question.find({ building }).sort('-createdAt').limit(100).lean()
-  const answers = await Answer.find({ question: { $in: questions.map((q) => q._id) } }).sort('createdAt').lean()
+  const answers = await Answer.find({ question: { $in: questions.map((q) => q._id) }, status: 'passed' }).sort('createdAt').lean()
   return questions.map((q) => ({ id: q._id, text: q.text, answers: answers.filter((a) => a.question.equals(q._id)).map((a) => a.text) })).filter((q) => q.answers.length)
 }

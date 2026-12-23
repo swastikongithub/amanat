@@ -106,6 +106,7 @@ export function reviewRoutes({ env, limits, now }) {
     const body = z.strictObject({ text: z.string().trim().min(2).max(600) }).parse(req.body)
     const stay = await Stay.findOne({ student: req.user._id, building: question.building, 'verification.status': 'proven' })
     if (!stay) throw new HttpError(403, 'proven_stay_only')
+    await Answer.deleteOne({ question: question._id, stay: stay._id, status: 'refused' })
     await Answer.create({ question: question._id, stay: stay._id, text: body.text }).catch((err) => { throw err.code === 11000 ? new HttpError(409, 'answered') : err })
     res.status(201).json({ ok: true })
   })
@@ -116,14 +117,17 @@ export function reviewRoutes({ env, limits, now }) {
       StudentReview.find({ student: req.user._id, deletedAt: null }).populate('building', 'name').lean(),
       Stay.find({ student: req.user._id, 'verification.status': 'proven' }, 'building').lean(),
     ])
-    const [cases, answered] = await Promise.all([Case.find({ student: req.user._id }, 'stay movedOutOn').lean(), Answer.distinct('question', { stay: { $in: stays.map((s) => s._id) } })])
-    const questions = await Question.find({ building: { $in: stays.map((s) => s.building) }, user: { $ne: req.user._id }, _id: { $nin: answered } }).sort('-createdAt').limit(20).populate('building', 'name').lean()
+    const [cases, answered] = await Promise.all([Case.find({ student: req.user._id }, 'stay movedOutOn').lean(), Answer.find({ stay: { $in: stays.map((s) => s._id) } }).lean()])
+    const questions = await Question.find({ building: { $in: stays.map((s) => s.building) }, user: { $ne: req.user._id }, _id: { $nin: answered.filter((a) => a.status === 'passed').map((a) => a.question) } }).sort('-createdAt').limit(20).populate('building', 'name').lean()
     res.json({
       reviews: reviews.map((r) => ({
         stay: r.stay, pg: { id: r.building._id, name: r.building.name }, scores: r.scores, text: r.text, when: r.when, status: r.status,
         ...((c) => ({ left: !!c.movedOutOn, live: showsReview(r, c) }))(cases.find((c) => c.stay.equals(r.stay)) ?? {}), reason: r.removal?.reason ?? r.reason,
       })),
-      questions: questions.map((q) => ({ id: q._id, text: q.text, pg: q.building.name, at: q.createdAt })),
+      questions: questions.map((q) => {
+        const a = answered.find((x) => x.question.equals(q._id))
+        return { id: q._id, text: q.text, pg: q.building.name, at: q.createdAt, mine: a && { text: a.text, status: a.status, reason: a.reason } }
+      }),
     })
   })
   return router

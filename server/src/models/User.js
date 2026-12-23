@@ -13,6 +13,8 @@ const schema = new mongoose.Schema({
   consentAt: Date,
   background: { name: { type: String, enum: BACKGROUNDS, default: 'By date' }, colours: { type: [String], default: undefined } },
   reminders: { rent: { type: Boolean, default: true }, notice: { type: Boolean, default: true }, refund: { type: Boolean, default: true } },
+  // Their files are not deleted when a case has been closed for a long time.
+  keepProof: { type: Boolean, default: false },
   status: { type: String, enum: ['active', 'blocked'], default: 'active' },
 }, { timestamps: true })
 

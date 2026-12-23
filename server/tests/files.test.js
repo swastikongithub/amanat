@@ -1,12 +1,16 @@
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import mongoose from 'mongoose'
 import request from 'supertest'
 import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { RULES } from '../src/config/rules.js'
+import { Case } from '../src/models/Case.js'
 import { Evidence } from '../src/models/Evidence.js'
+import { Stay } from '../src/models/Stay.js'
 import { Upload } from '../src/models/Upload.js'
-import { purge } from '../src/services/files.js'
+import { User } from '../src/models/User.js'
+import { forgetOldProof, purge } from '../src/services/files.js'
 import { localStore } from '../src/services/store.js'
 import { ORIGIN, PNG, addPg, cookieOf, memoryStore, post, signIn, testApp, uploadFile, useDb } from './helpers.js'
 
@@ -164,6 +168,32 @@ describe('deleting', () => {
     await purge({ files, now: () => clock + RULES.undoMs + 1000 })
     expect(files.keys().some((k) => k.startsWith('parts/'))).toBe(false)
     expect(await Upload.countDocuments()).toBe(0)
+  })
+})
+
+describe('old proof', () => {
+  it('is deleted 24 months after a case closed, unless the student wants to keep it', async () => {
+    const at = Date.parse('2030-01-15T06:00:00Z')
+    const make = async (change, keepProof = false) => {
+      const user = await User.create({ googleId: `old:${Math.random()}`, name: 'Test Old', email: 'old@example.test', consentAt: new Date(), keepProof })
+      const [s, building] = [new mongoose.Types.ObjectId(), new mongoose.Types.ObjectId()]
+      await Stay.create({ _id: s, student: user._id, building, startedAt: new Date(at), movedIn: '2026-08-04', deposit: 1400000 })
+      await Case.create({ stay: s, student: user._id, building, movedOutOn: '2027-05-31', dueOn: '2027-06-30', ...change })
+      await files.put(`old/${s}`, PNG)
+      await Evidence.create({ stay: s, student: user._id, type: 'agreement', mime: 'image/png', size: 1, sha256: 'x', key: `old/${s}`, uploadedAt: new Date(at) })
+      return `old/${s}`
+    }
+    const back = (on) => ({ state: 'refunded_full', refunds: [{ amount: 1400000, on }] })
+    const gone = [await make({ state: 'counted', countedAt: new Date('2028-01-14T06:00:00Z') }), await make(back('2028-01-14'))]
+    const stays = [
+      await make({ state: 'counted', countedAt: new Date('2028-01-16T06:00:00Z') }), await make(back('2028-01-16')),
+      // Still owed money: the file may be needed, however old the case is.
+      await make({ state: 'not_refunded' }), await make({ state: 'refunded_part', refunds: [{ amount: 100, on: '2027-07-01' }] }),
+      await make({ state: 'counted', countedAt: new Date('2028-01-01T06:00:00Z') }, true),
+    ]
+    await forgetOldProof({ files, now: () => at })
+    expect(files.keys().filter((k) => k.startsWith('old/')).sort()).toEqual([...stays].sort())
+    for (const key of gone) expect(await Evidence.exists({ key })).toBeNull()
   })
 })
 

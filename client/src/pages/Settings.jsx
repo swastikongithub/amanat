@@ -72,8 +72,10 @@ function Reminders({ user }) {
   )
 }
 
-function YourData() {
+function YourData({ user }) {
   const { t } = useTranslation()
+  const save = useSaveSettings()
+  const [keep, setKeep] = useState(user.keepProof)
   const [asking, setAsking] = useState(false)
   const remove = useMutation({
     mutationFn: () => api('/me', { method: 'DELETE', body: { sure: true } }),
@@ -83,6 +85,8 @@ function YourData() {
     <section className="sec">
       <h2>{t('settings.data')}</h2>
       <p className="mt-3">{t('settings.dataText')}</p>
+      <label className="tick mt-3"><input className="ck" type="checkbox" checked={keep} onChange={(e) => { setKeep(e.target.checked); save.mutate({ keepProof: e.target.checked }, { onError: () => setKeep(user.keepProof) }) }} /><span>{t('settings.keepProof')}<span className="s block">{t('settings.keepProofText')}</span></span></label>
+      {save.isError && <p role="alert" className="bad mt-2">{t('settings.failed')}</p>}
       <div className="mt-4 flex flex-wrap gap-3">
         <a className="btn2" href="/api/me/data" download>{t('settings.download')}</a>
         <button className="btn2" aria-expanded={asking} onClick={() => setAsking(true)}>{t('settings.delete')}</button>
@@ -119,7 +123,7 @@ export default function Settings() {
             <Background user={user} />
             <Reminders user={user} />
             <section className="sec"><h2>{t('settings.opened')}</h2><p className="mt-3">{t('settings.openedText')}</p><div className="mt-3"><Looks /></div></section>
-            <YourData />
+            <YourData user={user} />
             <section className="sec"><button className="btn2" disabled={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</button></section>
           </div>
         </Page>
