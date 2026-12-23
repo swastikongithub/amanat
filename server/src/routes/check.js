@@ -133,7 +133,7 @@ export function checkRoutes(deps) {
       movedIn: stay.movedIn, movedOutOn: doc.movedOutOn, dueOn: doc.dueOn, refundDays: stay.refundDays, deposit: stay.deposit, owed: result.owed, returned: result.returned, onTime: result.onTime, result: result.state,
       cuts: doc.cuts, checks: doc.checks, refunds: doc.refunds.map(({ amount, on }) => ({ amount, on })), sent: doc.sent,
       replies: doc.replies.map(({ kind, amount, on, text: words, file, at, appeal }) => ({ kind, amount, on, text: words, file, at, appeal })), appealing: !!doc.appealAt,
-      shared: doc.shared.map(({ file, agreed }) => ({ file, agreed })), ownerSaid: stay.ownerAsk?.answer, claimed: await hasOwner(doc.building._id),
+      shared: doc.shared.map(({ file, agreed }) => ({ file, agreed })), claimed: await hasOwner(doc.building._id),
       notices: doc.notices.map(({ how, reached, note, on }) => ({ how, reached, note, on })), replyBy: doc.replyBy, ownerUnreached: doc.ownerUnreached,
       myVote: doc.votes.find((v) => v.reviewer.equals(req.staff.user._id))?.decision, files: files.map(showFile), findings: await findings(doc, today()),
     })

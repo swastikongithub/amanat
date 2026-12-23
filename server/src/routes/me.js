@@ -18,6 +18,7 @@ import { ReviewVote, StudentReview } from '../models/StudentReview.js'
 import { Suggestion } from '../models/Suggestion.js'
 import { showCase } from '../services/cases.js'
 import { removeEverything, removeFiles } from '../services/files.js'
+import { removeReviews } from '../services/publicInfo.js'
 import { forgetCases } from '../services/publish.js'
 import { showFile } from './stays.js'
 
@@ -97,8 +98,8 @@ export function meRoutes({ env, files, now }) {
     // The log keeps what staff did, but no longer whose file it was.
     await Activity.updateMany({ student: req.user._id }, { $unset: { student: 1 } })
     const stays = await Stay.distinct('_id', mine)
-    await ReviewVote.deleteMany({ $or: [{ user: req.user._id }, { review: { $in: await StudentReview.distinct('_id', mine) } }] })
-    await StudentReview.deleteMany(mine)
+    await ReviewVote.deleteMany({ user: req.user._id })
+    await removeReviews(mine)
     await Answer.deleteMany({ stay: { $in: stays } })
     await Question.updateMany({ user: req.user._id }, { $unset: { user: 1 } })
     await Payment.deleteMany(mine)

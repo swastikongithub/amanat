@@ -18,7 +18,8 @@ const client = new QueryClient({
       networkMode: 'always',
       refetchOnReconnect: true,
       // Try a server fault once more. A refusal or a missing page will not change.
-      retry: (count, error) => count < 1 && error.status >= 500,
+      // A request can also fail just before the internet comes back. Then nothing else would ask again.
+      retry: (count, error) => (error.status === 0 ? navigator.onLine && count < 2 : count < 1 && error.status >= 500),
     },
   },
 })

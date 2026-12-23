@@ -27,6 +27,13 @@ export async function publicReviews(buildings) {
   return reviews.map((r) => ({ ...r, movedIn: movedIn.get(String(r.stay)), movedOutOn: movedOut.get(String(r.stay)) })).filter((r) => showsReview(r, r))
 }
 
+// A review that goes for good takes its votes and the owner's reply with it.
+export async function removeReviews(filter) {
+  const review = { $in: await StudentReview.distinct('_id', filter) }
+  await Promise.all([ReviewVote.deleteMany({ review }), OwnerWords.deleteMany({ review })])
+  await StudentReview.deleteMany({ _id: review })
+}
+
 // The review score of every PG. Reads only what a score needs.
 export async function allScores() {
   const reviews = await StudentReview.find({ status: 'passed', deletedAt: null }, 'building stay scores status when').lean()

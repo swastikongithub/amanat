@@ -1,9 +1,10 @@
 import request from 'supertest'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { RULES } from '../src/config/rules.js'
+import { OwnerWords } from '../src/models/OwnerWords.js'
 import { RatingSnapshot } from '../src/models/RatingSnapshot.js'
 import { Stay } from '../src/models/Stay.js'
-import { StudentReview } from '../src/models/StudentReview.js'
+import { ReviewVote, StudentReview } from '../src/models/StudentReview.js'
 import { purge } from '../src/services/files.js'
 import { publishMonth } from '../src/services/publish.js'
 import { ORIGIN, addPg, memoryStore, post, signIn, testApp, useDb } from './helpers.js'
@@ -108,8 +109,13 @@ describe('changing and taking down', () => {
     await s.call('post', '/review/restore')
     expect((await shown(s)).list).toHaveLength(1)
     await s.call('delete', '/review')
+    // What belongs to it goes with it: the votes and the owner's reply.
+    const review = await s.id()
+    await ReviewVote.create({ review, user: review })
+    await OwnerWords.create({ building: s.pg._id, review, text: 'Test reply of the owner.', status: 'passed', sentAt: new Date() })
     await purge({ files, now: () => clock + RULES.undoMs + 1000 })
     expect(await StudentReview.countDocuments({ stay: s.stay })).toBe(0)
+    expect([await ReviewVote.countDocuments({ review }), await OwnerWords.countDocuments({ review })]).toEqual([0, 0])
   })
 })
 

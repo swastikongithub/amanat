@@ -10,6 +10,7 @@ import { Case } from '../models/Case.js'
 import { Answer, Question } from '../models/Question.js'
 import { Stay } from '../models/Stay.js'
 import { ReviewVote, StudentReview } from '../models/StudentReview.js'
+import { removeReviews } from '../services/publicInfo.js'
 
 const words = z.strictObject({ scores: z.array(z.number().int().min(1).max(5)).length(5), text: z.string().trim().min(20).max(600), when: z.enum(['after', 'now']) })
 
@@ -34,7 +35,7 @@ export function ownReviewRoutes(router, { env, now }) {
 
   router.post('/:stay/review', async (req, res) => {
     const body = words.parse(req.body)
-    await StudentReview.deleteOne({ stay: req.stay._id, deletedAt: { $ne: null } })
+    await removeReviews({ stay: req.stay._id, deletedAt: { $ne: null } })
     await StudentReview.create({ ...body, stay: req.stay._id, student: req.user._id, building: req.stay.building, sentAt: at() })
       .catch((err) => { throw err.code === 11000 ? new HttpError(409, 'one_per_stay') : err })
     await askForProof(req.stay)

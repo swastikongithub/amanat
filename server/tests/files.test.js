@@ -185,12 +185,14 @@ describe('old proof', () => {
       return `old/${s}`
     }
     const back = (on) => ({ state: 'refunded_full', refunds: [{ amount: 1400000, on }] })
-    const gone = [await make({ state: 'counted', countedAt: new Date('2028-01-14T06:00:00Z') }), await make(back('2028-01-14'))]
+    const gone = [await make({ state: 'refunded_full', refunds: [], movedOutOn: '2027-12-31', dueOn: '2028-01-30' }), await make({ state: 'counted', countedAt: new Date('2028-01-14T06:00:00Z') }), await make(back('2028-01-14'))]
     const stays = [
       await make({ state: 'counted', countedAt: new Date('2028-01-16T06:00:00Z') }), await make(back('2028-01-16')),
       // Still owed money: the file may be needed, however old the case is.
       await make({ state: 'not_refunded' }), await make({ state: 'refunded_part', refunds: [{ amount: 100, on: '2027-07-01' }] }),
       await make({ state: 'counted', countedAt: new Date('2028-01-01T06:00:00Z') }, true),
+      // Nothing was owed, so no refund has a date. The day they left decides.
+      await make({ state: 'refunded_full', refunds: [], movedOutOn: '2028-01-20', dueOn: '2028-02-19' }), await make({ state: 'refunded_full', refunds: [], movedOutOn: '2030-01-14', dueOn: '2030-02-13' }),
     ]
     await forgetOldProof({ files, now: () => at })
     expect(files.keys().filter((k) => k.startsWith('old/')).sort()).toEqual([...stays].sort())
