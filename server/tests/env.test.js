@@ -11,6 +11,8 @@ const good = {
   S3_ENDPOINT: 'https://files.example.test',
   S3_ACCESS_KEY_ID: 'id',
   S3_SECRET_ACCESS_KEY: 'secret',
+  EMAIL_API_KEY: 'key',
+  EMAIL_FROM: 'Amanat <hello@example.test>',
 }
 
 describe('settings', () => {

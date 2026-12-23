@@ -9,7 +9,7 @@ useDb()
 
 // Read from the router itself, so a route that is added later is tested without anyone remembering to.
 const adminAddresses = () => adminRoutes({}).stack.filter((l) => l.route).flatMap(({ route }) =>
-  Object.keys(route.methods).map((method) => [method, `/api/staff${route.path.replace(/:\w+/g, '0123456789abcdef01234567')}`]))
+  Object.keys(route.methods).map((method) => [method, `/api/staff${route.path.replace(':type', 'notice').replace(':language', 'en').replace(/:\w+/g, '0123456789abcdef01234567')}`]))
 
 const call = (agent, [method, path]) => agent[method](path).set('Origin', ORIGIN).send(method === 'get' ? undefined : {})
 

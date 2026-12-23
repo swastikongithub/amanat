@@ -6,6 +6,7 @@ const schema = new mongoose.Schema({
   stay: { type: mongoose.ObjectId, ref: 'Stay', required: true, index: true },
   type: { type: String, enum: PROOF_TYPES, required: true },
   area: { type: String, enum: ROOM_AREAS },
+  lastDay: Boolean,
   size: { type: Number, required: true },
   received: { type: Number, default: 0 },
   parts: [String],

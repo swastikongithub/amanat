@@ -899,5 +899,82 @@
     "yes": "Yes, save it",
     "split": "Split the costs instead",
     "badAmount": "Type the amount as a number, such as 7850."
+  },
+  "email": {
+    "stop": "You can change these emails on the Settings page.",
+    "rent": {
+      "subject": "Save your rent for {{date}}",
+      "text": "Have you paid the rent for {{date}} at {{pg}}? Save it with the payment screenshot. It takes less than a minute, and it proves that you live there."
+    },
+    "notice_soon": {
+      "subject": "One week left to give notice at {{pg}}",
+      "text": "To leave {{pg}} on the day you chose, give notice in writing by {{date}}. That is one week from now."
+    },
+    "notice_today": {
+      "subject": "Give notice at {{pg}} today",
+      "text": "Today, {{date}}, is the last day to give notice for the day you chose. Do it in writing, and mark it as sent."
+    },
+    "last_day": {
+      "subject": "Your last day at {{pg}} is one week away",
+      "text": "Your last day is {{date}}. Take the same room photos again before you hand over the key, and write down anything they want to cut."
+    },
+    "refund_soon": {
+      "subject": "Your deposit from {{pg}} is due in one week",
+      "text": "The deposit is due back on {{date}}. You do not need to do anything yet."
+    },
+    "refund_today": {
+      "subject": "Your deposit from {{pg}} is due today",
+      "text": "The deposit is due back today, {{date}}. If it arrives, write down the amount and the day. If not, ask in writing tomorrow."
+    },
+    "refund_late": {
+      "subject": "Your deposit from {{pg}} is late",
+      "text": "The deposit was due on {{date}}. Ask for it in writing today. Your dates and proof are ready."
+    },
+    "limit": {
+      "subject": "A date to know about your deposit from {{pg}}",
+      "text": "Consumer complaints usually have a limit of two years. Counted from the day your deposit was due, that is {{date}}. Ask a lawyer to confirm the date for your case."
+    }
+  },
+  "caseFile": {
+    "file": "Case file",
+    "title": {
+      "held": "Deposit held",
+      "waiting": "Deposit not due yet",
+      "notBack": "Deposit not returned",
+      "part": "Deposit returned in part",
+      "back": "Deposit returned"
+    },
+    "prepared": "Prepared by {{name}} on {{date}}.",
+    "deposit": "Deposit paid, {{date}}",
+    "accepted": "Cuts accepted",
+    "returned": "Returned so far",
+    "owed": "Still owed",
+    "timeline": "What happened",
+    "movedIn": "Moved in and paid the deposit",
+    "movedInBy": "Moved in and paid the deposit. Paid by {{how}}",
+    "notice": "Gave notice in writing",
+    "movedOut": "Moved out",
+    "due": "Deposit was due",
+    "sent": {
+      "first_request": "Asked for the deposit in writing",
+      "demand": "Asked again in writing",
+      "final": "Sent the final letter"
+    },
+    "came": "{{amount}} came back",
+    "cuts": "What the PG wants to cut",
+    "cut": {
+      "accepted": "Accepted",
+      "refused": "Not accepted",
+      "open": "No answer yet"
+    },
+    "messages": "Messages sent",
+    "rent": "Rent paid",
+    "months_one": "{{count}} month, {{amount}} in total.",
+    "months_other": "{{count}} months, {{amount}} in total.",
+    "photos": "Room photos",
+    "firstDay": "first day",
+    "lastDay": "last day",
+    "foot": "This file was put together by the student with Amanat. Amanat has not checked these facts, and this is not legal advice.",
+    "pdfs": "Some proof is saved as PDF files. They are not inside this file. Add them yourself when you share it."
   }
 }

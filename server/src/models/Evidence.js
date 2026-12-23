@@ -6,6 +6,8 @@ const schema = new mongoose.Schema({
   student: { type: mongoose.ObjectId, ref: 'User', required: true, index: true },
   type: { type: String, enum: PROOF_TYPES, required: true },
   area: { type: String, enum: ROOM_AREAS },
+  // A room photo from the day of moving out, or later.
+  lastDay: Boolean,
   mime: { type: String, required: true },
   size: { type: Number, required: true },
   sha256: { type: String, required: true, index: true },

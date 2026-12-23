@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { AREAS, PG_STATUSES, PG_TYPES, RULES } from '../config/rules.js'
 import { todayInIndia } from '../domain/dates.js'
 import { compareWithList } from '../domain/duplicates.js'
+import { checkTemplate, usable } from '../domain/messages.js'
 import { source } from '../domain/pgCsv.js'
 import { requireStaff } from '../middleware/access.js'
 import { HttpError, notFound } from '../middleware/errors.js'
@@ -10,7 +11,9 @@ import { calendarDate, checkId, optionalText, text } from '../middleware/fields.
 import { logActivity } from '../models/Activity.js'
 import { Building, FACTS } from '../models/Building.js'
 import { findOrAddOperator } from '../models/Operator.js'
+import { LANGUAGES, MESSAGE_TYPES } from '../models/Case.js'
 import { Suggestion } from '../models/Suggestion.js'
+import { Template } from '../models/Template.js'
 import { importPgs } from '../services/importPgs.js'
 import { together } from '../services/together.js'
 
@@ -121,6 +124,47 @@ export function adminRoutes({ now }) {
       const taken = await Suggestion.findOneAndUpdate({ _id: req.params.id, status: 'new' }, { status: 'declined' }, { session })
       if (!taken) throw notFound()
       await logActivity(by(req, session), { action: 'declined_suggestion', about: taken.name, reason })
+    })
+    res.json({ ok: true })
+  })
+
+  // Messages to PG owners. New words are always a new version, and a version is used only after a lawyer approved it.
+  router.param('type', (req, res, next, type) => next(MESSAGE_TYPES.includes(type) ? undefined : notFound()))
+  router.param('language', (req, res, next, language) => next(LANGUAGES.includes(language) ? undefined : notFound()))
+
+  router.get('/templates', async (req, res) => {
+    const all = await Template.find().lean()
+    res.json({
+      templates: MESSAGE_TYPES.flatMap((type) => LANGUAGES.map((language) => {
+        const versions = all.filter((x) => x.type === type && x.language === language).sort((a, b) => b.version - a.version)
+        const [last] = versions
+        const status = !last ? 'not_written' : last.approvedOn ? 'approved' : language === 'en' ? 'with_lawyer' : 'needs_speaker'
+        return { type, language, status, version: last?.version, text: last?.text, approvedBy: last?.approvedBy, approvedOn: last?.approvedOn, usedVersion: usable(versions)?.version }
+      })),
+    })
+  })
+
+  router.put('/templates/:type/:language', async (req, res) => {
+    const { text: words } = z.strictObject({ text: text(4000) }).parse(req.body)
+    const places = checkTemplate(words)
+    if (places.length) throw new HttpError(400, 'unknown_places', { places })
+    const { type, language } = req.params
+    await together(async (session) => {
+      const last = await Template.findOne({ type, language }, null, { session }).sort('-version')
+      await Template.create([{ type, language, version: (last?.version ?? 0) + 1, text: words }], { session })
+      await logActivity(by(req, session), { action: 'wrote_message', about: type, detail: language })
+    })
+    res.json({ ok: true })
+  })
+
+  router.post('/templates/:type/:language/approve', async (req, res) => {
+    const body = z.strictObject({ version: z.number().int().positive(), approvedBy: text(120) }).parse(req.body)
+    const { type, language } = req.params
+    await together(async (session) => {
+      const last = await Template.findOne({ type, language }, null, { session }).sort('-version')
+      if (last?.version !== body.version || last.approvedOn) throw notFound()
+      await last.set({ approvedBy: body.approvedBy, approvedOn: todayInIndia(now()) }).save({ session })
+      await logActivity(by(req, session), { action: 'approved_message', about: type, detail: language, reason: body.approvedBy })
     })
     res.json({ ok: true })
   })

@@ -7,12 +7,15 @@ import { HttpError, notFound } from '../middleware/errors.js'
 import { calendarDate, checkId, optionalText } from '../middleware/fields.js'
 import { limiter } from '../middleware/security.js'
 import { Building } from '../models/Building.js'
+import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
 import { Upload } from '../models/Upload.js'
+import { changeCase, showCase } from '../services/cases.js'
 import { addPart, makeLink } from '../services/files.js'
 import { saveRent } from '../services/rent.js'
+import { leavingRoutes } from './leaving.js'
 
 const paise = z.number().int().min(100).max(100_000_000)
 const days = z.number().int().min(0).max(365)
@@ -33,8 +36,9 @@ const change = z.strictObject({
 const newUpload = z.strictObject({
   type: z.enum(PROOF_TYPES),
   area: z.enum(ROOM_AREAS).optional(),
+  lastDay: z.literal(true).optional(),
   size: z.number().int().positive(),
-}).refine((u) => (u.type === 'room_photo') === !!u.area, { path: ['area'] })
+}).refine((u) => (u.type === 'room_photo') === !!u.area && (u.area || !u.lastDay), { path: ['area'] })
 
 const part = z.number().int().min(0).max(100_000_000).default(0)
 const rentBody = z.strictObject({
@@ -54,14 +58,15 @@ const showPayment = (p) => ({
   method: p.method, paidOn: p.paidOn, payee: p.payee, transactionId: p.transactionId, file: p.evidence,
 })
 
-export const showFile = (f) => ({ id: f._id, type: f.type, area: f.area, kind: f.mime === 'application/pdf' ? 'pdf' : 'image', uploadedAt: f.uploadedAt })
+export const showFile = (f) => ({ id: f._id, type: f.type, area: f.area, lastDay: f.lastDay, kind: f.mime === 'application/pdf' ? 'pdf' : 'image', uploadedAt: f.uploadedAt })
 
-const showStay = ({ _id, student, building, __v, createdAt, updatedAt, ...stay }, files, payments) => ({
+const showStay = ({ _id, student, building, __v, createdAt, updatedAt, ...stay }, { files, payments, found, today }) => ({
   ...stay,
   id: _id,
   pg: building && { id: building._id, name: building.name, area: building.area },
   files: files.map(showFile),
   payments: payments.map(showPayment),
+  case: showCase(found, stay, today),
 })
 
 // Every address here belongs to one signed-in student. Someone else's record looks like it does not exist.
@@ -88,14 +93,26 @@ export function stayRoutes(deps) {
     if (building && !await Building.exists({ _id: building, status: { $ne: 'hidden' } })) throw new HttpError(404, 'no_such_pg')
   }
 
+  const loadStay = async ({ _id }) => {
+    const [stay, files, payments, found] = await Promise.all([
+      Stay.findById(_id).populate('building', 'name area').lean(),
+      Evidence.find({ stay: _id, deletedAt: null }).sort('-uploadedAt').lean(),
+      Payment.find({ stay: _id }).sort('-month').lean(),
+      Case.findOne({ stay: _id }).lean(),
+    ])
+    return showStay(stay, { files, payments, found, today: todayInIndia(now()) })
+  }
+
   router.get('/', async (req, res) => {
     const stays = await Stay.find({ student: req.user._id }).sort('-startedAt').populate('building', 'name area').lean()
-    const [files, payments] = await Promise.all([
-      Evidence.find({ student: req.user._id, deletedAt: null }).sort('-uploadedAt').lean(),
-      Payment.find({ student: req.user._id }).sort('-month').lean(),
+    const mine = { student: req.user._id }
+    const [files, payments, cases] = await Promise.all([
+      Evidence.find({ ...mine, deletedAt: null }).sort('-uploadedAt').lean(),
+      Payment.find(mine).sort('-month').lean(),
+      Case.find(mine).lean(),
     ])
     const of = (list, stay) => list.filter((x) => x.stay.equals(stay._id))
-    res.json({ stays: stays.map((s) => showStay(s, of(files, s), of(payments, s))) })
+    res.json({ stays: stays.map((s) => showStay(s, { files: of(files, s), payments: of(payments, s), found: of(cases, s)[0], today: todayInIndia(now()) })) })
   })
 
   router.post('/', async (req, res) => {
@@ -106,12 +123,7 @@ export function stayRoutes(deps) {
   })
 
   router.get('/:stay', async (req, res) => {
-    await req.stay.populate('building', 'name area')
-    const [files, payments] = await Promise.all([
-      Evidence.find({ stay: req.stay._id, deletedAt: null }).sort('-uploadedAt').lean(),
-      Payment.find({ stay: req.stay._id }).sort('-month').lean(),
-    ])
-    res.json({ stay: showStay(req.stay.toObject(), files, payments) })
+    res.json({ stay: await loadStay(req.stay) })
   })
 
   router.patch('/:stay', async (req, res) => {
@@ -119,6 +131,8 @@ export function stayRoutes(deps) {
     await checkHome(body)
     for (const [key, value] of Object.entries(body)) req.stay.set(key, value ?? undefined)
     if (req.stay.finished && !req.stay.deposit) throw new HttpError(400, 'deposit_missing')
+    // The due date and the amount owed may follow from what changed here. A case that was sent is locked.
+    if (await Case.exists({ stay: req.stay._id })) await changeCase({ stay: req.stay, who: req.user._id, action: 'stay_changed', now }, () => {})
     await req.stay.save()
     res.json({ ok: true })
   })
@@ -170,5 +184,6 @@ export function stayRoutes(deps) {
     await req.file.set('deletedAt', undefined).save()
     res.json({ ok: true })
   })
+  leavingRoutes(router, deps, loadStay)
   return router
 }

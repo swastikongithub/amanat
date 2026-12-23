@@ -37,7 +37,7 @@ async function finish({ files, now }, upload, student) {
     await files.put(name, body)
     if (copy) await files.put(`${name}.copy`, copy)
     return await Evidence.create({
-      stay: upload.stay, student, type: upload.type, area: upload.area, mime, size: body.length,
+      stay: upload.stay, student, type: upload.type, area: upload.area, lastDay: upload.lastDay, mime, size: body.length,
       sha256: createHash('sha256').update(body).digest('hex'),
       key: name, copyKey: copy ? `${name}.copy` : undefined, uploadedAt: new Date(now()),
     })

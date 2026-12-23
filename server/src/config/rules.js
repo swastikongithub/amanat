@@ -31,6 +31,18 @@ export const RULES = Object.freeze({
   monthsNeeded: 2,
   payeeSeenInStays: 3,
   loggedLateDays: 30,
+  // Leaving and refunds. The two 30s are our own defaults, not a law.
+  refundDays: 30,
+  noticeDays: 30,
+  notRefundedAfterDays: 30,
+  replyDays: 7,
+  complaintYears: 2,
+  // Emails
+  remindDaysBefore: 7,
+  rentReminderDay: '05',
+  limitReminderMonths: [6, 3, 1],
+  emailAttempts: 5,
+  pdfsAtOnce: 2,
   earliestStay: '2015-01-01',
   daysAhead: 180,
   // How many requests one address may send in each window. Keep these high:
@@ -41,5 +53,6 @@ export const RULES = Object.freeze({
     search: { windowMs: MINUTE, limit: 1200 },
     suggestions: { windowMs: HOUR, limit: 10 },
     uploads: { windowMs: HOUR, limit: 120 },
+    pdfs: { windowMs: HOUR, limit: 20 },
   }),
 })
