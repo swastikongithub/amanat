@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test'
+import { WIDTHS, accessible, noSidewaysScroll, nothingSpills, signIn } from './helpers.js'
+
+const firstPg = async (page) => (await (await page.request.get('/api/pgs?q=Test%20PG%201')).json()).pgs[0].id
+
+const PAGES = {
+  'find a PG': '/pgs',
+  'one PG': async (page) => `/pgs/${await firstPg(page)}`,
+  compare: '/compare',
+  'add a missing PG': '/pgs/new',
+  'sign up': '/signin',
+  'how it works': '/how',
+  help: '/help',
+  'privacy and terms': '/privacy',
+  'not found': '/nothing/here',
+  'staff sign in': '/staff/signin',
+  'staff PG list': { path: '/staff/pgs', staff: 'admin' },
+}
+
+for (const [name, target] of Object.entries(PAGES)) {
+  test(`${name}: fits at every width and is accessible`, async ({ page }) => {
+    if (target.staff) await signIn(page, target.staff, { staff: true })
+    const path = typeof target === 'function' ? await target(page) : target.path ?? target
+    const problems = []
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
+    page.on('pageerror', (e) => problems.push(e.message))
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
+      await noSidewaysScroll(page)
+      await nothingSpills(page)
+      if (width === 390 || width === 1440) await accessible(page)
+    }
+    expect(problems).toEqual([])
+  })
+}
+
+test('the site opens on the PG list, and the logo leads there', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveURL('/pgs')
+  await page.goto('/help')
+  await page.getByRole('link', { name: 'Amanat', exact: true }).click()
+  await expect(page).toHaveURL('/pgs')
+})
+
+test('every link on every public page leads to a page that exists', async ({ page }) => {
+  const seen = new Set()
+  const queue = ['/pgs']
+  while (queue.length) {
+    const path = queue.pop()
+    if (seen.has(path)) continue
+    seen.add(path)
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toHaveCount(0)
+    const links = await page.locator('a[href^="/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')))
+    queue.push(...links)
+  }
+  expect(seen.size).toBeGreaterThan(8)
+  expect([...seen].filter((p) => p.startsWith('/staff'))).toEqual([])
+})
+
+test('the first load needs less than 200 KB of JavaScript', async ({ page }) => {
+  let bytes = 0
+  page.on('response', async (res) => {
+    if (!res.url().endsWith('.js')) return
+    const { gzipSync } = await import('node:zlib')
+    bytes += gzipSync(await res.body()).length
+  })
+  await page.goto('/pgs', { waitUntil: 'networkidle' })
+  expect(bytes).toBeGreaterThan(50_000)
+  expect(bytes).toBeLessThan(200_000)
+})
+
+test('a keyboard alone can skip the header, search, and open a PG', async ({ page }) => {
+  await page.goto('/pgs')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to the page' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('PG name')).toBeFocused()
+  await page.keyboard.type('pg 2')
+  await expect(page.getByRole('heading', { name: '1 PG near LPU' })).toBeVisible()
+  for (let i = 0; i < 6 && !(await page.getByRole('link', { name: 'Test PG 2' }).evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 2' })).toBeVisible()
+  await expect(page.locator('main')).toBeFocused()
+})
+
+test('the phone menu opens, closes with Escape, and closes on a new page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/pgs')
+  const menu = page.locator('details.menu')
+  await menu.getByText('Menu').click()
+  await expect(menu.getByRole('link', { name: 'How it works' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu.getByRole('link', { name: 'How it works' })).toBeHidden()
+  await menu.getByText('Menu').click()
+  await menu.getByRole('link', { name: 'How it works' }).click()
+  await expect(page).toHaveURL('/how')
+  await expect(menu.getByRole('link', { name: 'Compare' })).toBeHidden()
+})
+
+test('the phone bar stays at the bottom of the screen, and hides where a page has its own button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const bar = page.getByRole('navigation', { name: 'Quick links' })
+  for (const path of ['/pgs', '/compare', '/nothing/here']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const box = await bar.boundingBox()
+    expect(Math.round(box.y + box.height)).toBe(844)
+  }
+  for (const path of ['/signin', `/pgs/${await firstPg(page)}`]) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(bar).toHaveCount(0)
+  }
+})

@@ -1,0 +1,25 @@
+// The built site with an empty database of its own, for the browser tests. Playwright starts and stops it.
+import mongoose from 'mongoose'
+import { startLocalDb } from '../server/scripts/localDb.js'
+import { seedPgs } from '../server/scripts/seed.js'
+import { createApp } from '../server/src/app.js'
+import { builtClient } from '../server/src/client.js'
+import { loadEnv } from '../server/src/config/env.js'
+import { RULES } from '../server/src/config/rules.js'
+
+const db = await startLocalDb()
+const env = loadEnv({
+  NODE_ENV: 'development',
+  ALLOW_DEV_SIGNIN: 'true',
+  PORT: process.env.PORT,
+  APP_URL: `http://localhost:${process.env.PORT}`,
+  MONGODB_URI: db.getUri('e2e'),
+  SESSION_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
+  ADMIN_EMAILS: 'admin@example.test',
+  REVIEWER_EMAILS: 'reviewer@example.test,reviewer2@example.test',
+})
+await mongoose.connect(env.MONGODB_URI)
+await seedPgs(env.MONGODB_URI)
+// Every test comes from one address, so the limits are higher here.
+const limits = Object.fromEntries(Object.entries(RULES.limits).map(([name, rule]) => [name, { ...rule, limit: 100_000 }]))
+createApp({ env, limits, client: builtClient() }).listen(env.PORT)

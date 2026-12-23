@@ -165,4 +165,13 @@ Then commit and push the documents and the design folder as the first commit, be
 
 ## 7. Commands
 
-Fill this in during Stage 1, once they exist: start the site, start the server, run the tests.
+Run these in PowerShell, inside the project folder.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Once, and after `package.json` changes |
+| `$env:PLAYWRIGHT_BROWSERS_PATH=0; npx playwright install --only-shell chromium` | Once: puts the test browser inside `node_modules` |
+| `npm run dev` | Starts the site at http://localhost:5173 with a local database, test users and fake PGs. It needs no `.env`. The first start downloads the database into `.local/` |
+| `npm test` | Runs every test: server, then screens in a real browser |
+| `npm run test:unit` | Only the quick tests |
+| `npm run build`, then `npm start` | The live version. It needs a filled-in `.env` |
