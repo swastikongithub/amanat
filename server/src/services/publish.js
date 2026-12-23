@@ -17,7 +17,7 @@ import { together } from './together.js'
 // What a record needs to know about one case. No student, no stay.
 function factsOf(c, today) {
   const { returned, fullOn } = resultOf({ deposit: c.stay.deposit, cuts: c.cuts, refunds: c.refunds, dueOn: c.dueOn, today })
-  return { building: c.building, state: c.state, points: c.points, tracked: c.tracked, movedOutOn: c.movedOutOn, deposit: c.stay.deposit, returned, fullOn, countedAt: c.countedAt, told: !!c.notifiedOn, replied: c.replies.length > 0 }
+  return { building: c.building, state: c.state, points: c.points, tracked: c.tracked, movedOutOn: c.movedOutOn, deposit: c.stay.deposit, returned, fullOn, countedAt: c.countedAt, told: !!c.notifiedOn, replied: !!c.replies?.length }
 }
 
 // Someone deletes their account. What already counts for a PG stays, without them.

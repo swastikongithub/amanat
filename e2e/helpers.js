@@ -105,11 +105,11 @@ async function nothingSpills(page) {
   expect(spills).toEqual([])
 }
 
-export async function accessible(page) {
+export async function accessible(page, { resize = true } = {}) {
   // Show the whole page at once, so that a bar at the bottom of the screen does not cover anything.
   const { width } = page.viewportSize()
   await page.waitForLoadState('networkidle')
-  await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) })
+  if (resize) await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) })
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }

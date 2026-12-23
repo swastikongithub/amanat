@@ -189,3 +189,44 @@ test('an owner replies to a review, and everyone reads it once a checker has', a
   await expect(reader.getByText('Test reply: we fixed the Wi-Fi.')).toBeVisible()
   await reader.context().close()
 })
+
+test('a review can be written, and checked, with a keyboard alone', async ({ page, browser }) => {
+  await newStudent(page)
+  await provable(page, { pg: 'Test PG 5', left: 0 })
+  await openPg(page, 'Test PG 5')
+  const press = async (p, ...keys) => { for (const key of keys) await p.keyboard.press(key) }
+  const focused = (p) => p.evaluate(() => (document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent).trim())
+  // From the page to a control, with Tab only.
+  const tabTo = async (p, name) => { for (let i = 0; i < 80; i++) { if ((await focused(p)).startsWith(name)) return; await press(p, 'Tab') } throw new Error(`Tab never reached "${name}"`) }
+  await tabTo(page, 'Write a review')
+  await press(page, 'Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Review Test PG 5' })).toBeVisible()
+  for (const [i, name] of ['Food', 'Cleanliness', 'Wi-Fi and power', 'Owner and staff', 'Safety'].entries()) {
+    await tabTo(page, '1 out of 5')
+    // Arrow keys move and choose, as in every group of radio buttons.
+    await press(page, 'ArrowRight', 'ArrowRight', ...(i ? ['ArrowRight'] : []))
+    await expect(page.getByRole('radiogroup', { name }).getByRole('radio', { name: i ? '4 out of 5' : '3 out of 5' })).toBeChecked()
+    await press(page, 'Tab')
+  }
+  await expect(page.getByLabel('What should the next student know?')).toBeFocused()
+  await page.keyboard.type('Test words, written with a keyboard alone.')
+  await tabTo(page, 'Send for checking')
+  await press(page, 'Enter')
+  await expect(page.getByText('Your review is waiting for a check.')).toBeVisible()
+
+  const checker = await (await browser.newContext()).newPage()
+  await signIn(checker, 'reviewer', { staff: true })
+  await checker.goto('/staff')
+  await tabTo(checker, 'Check: Review, 3.8 out of 5, Test PG 5')
+  await press(checker, 'Enter')
+  await tabTo(checker, 'No, I have no link to it')
+  await press(checker, 'Enter')
+  await expect(checker.getByText('Test words, written with a keyboard alone.')).toBeVisible()
+  await tabTo(checker, 'Check the stay')
+  await press(checker, 'Enter')
+  await expect(checker.getByRole('heading', { level: 1, name: 'Proof of a stay, Test PG 5' })).toBeVisible()
+  await tabTo(checker, 'Open the file: Rent agreement')
+  await press(checker, 'Enter')
+  await expect(checker.getByRole('img', { name: 'Rent agreement' })).toBeVisible()
+  await checker.context().close()
+})

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
@@ -6,7 +6,11 @@ import { router } from './App.jsx'
 import './lib/i18n.js'
 import './styles/main.css'
 
+// A sign-in can end while a page is open. Asking again who this is leads them to sign in.
+const onError = (err) => { if (err.status === 401 || err.code === 'staff_only') client.invalidateQueries({ queryKey: ['me'] }) }
 const client = new QueryClient({
+  queryCache: new QueryCache({ onError }),
+  mutationCache: new MutationCache({ onError }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

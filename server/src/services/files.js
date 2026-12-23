@@ -5,6 +5,7 @@ import { addMonths, todayInIndia } from '../domain/dates.js'
 import { HttpError } from '../middleware/errors.js'
 import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
+import { OldResult } from '../models/OldResult.js'
 import { OwnerFile } from '../models/OwnerFile.js'
 import { StudentReview } from '../models/StudentReview.js'
 import { Upload } from '../models/Upload.js'
@@ -111,6 +112,8 @@ export async function forgetOldProof({ files, now }) {
   const over = closed.filter((c) => !keeps.has(String(c.student)))
   await removeEverything(files, over.map((c) => c.stay))
   await removeFiles(files, await OwnerFile.find({ case: { $in: over.map((c) => c._id) } }))
+  // Results of deleted accounts, once they are too old to count.
+  await OldResult.deleteMany({ movedOutOn: { $lt: addMonths(todayInIndia(now()), -RULES.ratingMonths) } })
 }
 
 // Everything of these stays, at once: for deleting an account.

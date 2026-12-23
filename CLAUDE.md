@@ -172,6 +172,7 @@ Run these in PowerShell, inside the project folder.
 | `npm install` | Once, and after `package.json` changes |
 | `$env:PLAYWRIGHT_BROWSERS_PATH=0; npx playwright install --only-shell chromium` | Once: puts the test browser inside `node_modules` |
 | `npm run dev` | Starts the site at http://localhost:5173 with a local database, test users and fake PGs. It needs no `.env`. The first start downloads the database into `.local/` |
+| `$env:PUBLIC_RATINGS='true'; npm run dev` | The same, with ratings, reviews and questions switched on and clearly fake records. The live site refuses this setting |
 | `npm test` | Runs every test: server, then screens in a real browser |
 | `npm run test:unit` | Only the quick tests |
 | `npm run build`, then `npm start` | The live version. It needs a filled-in `.env` |

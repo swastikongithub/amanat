@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { RULES } from '../src/config/rules.js'
 import { Case } from '../src/models/Case.js'
 import { Evidence } from '../src/models/Evidence.js'
+import { OldResult } from '../src/models/OldResult.js'
 import { Stay } from '../src/models/Stay.js'
 import { Upload } from '../src/models/Upload.js'
 import { User } from '../src/models/User.js'
@@ -194,6 +195,13 @@ describe('old proof', () => {
     await forgetOldProof({ files, now: () => at })
     expect(files.keys().filter((k) => k.startsWith('old/')).sort()).toEqual([...stays].sort())
     for (const key of gone) expect(await Evidence.exists({ key })).toBeNull()
+  })
+
+  it('and results of deleted accounts go once they are too old to count', async () => {
+    const result = (movedOutOn) => OldResult.create({ building: new mongoose.Types.ObjectId(), state: 'counted', movedOutOn, countedAt: new Date() })
+    await Promise.all(['2028-01-14', '2028-01-15'].map(result))
+    await forgetOldProof({ files, now: () => Date.parse('2030-01-15T06:00:00Z') })
+    expect((await OldResult.find()).map((r) => r.movedOutOn)).toEqual(['2028-01-15'])
   })
 })
 
