@@ -51,6 +51,10 @@ describe('the case file', () => {
     const facts = { student: { name: 'Test' }, stay: { movedIn: '2026-08-04', deposit: 1400000, payments: [], files: [], pg: { name: 'X', area: 'Law Gate' }, case: { state: 'refund_due', owed: 1400000, returned: 0, cuts: [], refunds: [], checks: [], sent: [] } }, today: '2027-07-03', pictures: new Map() }
     expect(buildCaseFile({ ...facts, include: ['timeline', 'rent', 'photos'] })).toContain('What happened')
     expect(buildCaseFile({ ...facts, include: [] })).not.toContain('What happened')
+    // Sent for the record: the title still says what happened to the money.
+    const sent = (result) => buildCaseFile({ ...facts, include: [], stay: { ...facts.stay, case: { ...facts.stay.case, state: 'submitted', result } } })
+    expect(sent('refunded_full')).toContain('Deposit returned')
+    expect(sent('not_refunded')).toContain('Deposit not returned')
   })
 
   it('opens for nobody else', async () => {

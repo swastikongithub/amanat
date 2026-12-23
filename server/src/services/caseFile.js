@@ -14,7 +14,7 @@ td:last-child{padding-right:0}tr{break-inside:avoid}.when{width:32%}.sum td:last
 .pair{display:flex;gap:12pt;margin-top:10pt;break-inside:avoid}figure{min-width:0}.pair figure{flex:0 0 calc(50% - 6pt)}img{display:block;width:100%;max-height:210mm;object-fit:contain;object-position:left top}figcaption,.note{color:#4C5672;font-size:9.5pt;line-height:14pt}
 .file{margin-top:0;break-before:page}.quote{margin-top:6pt;padding:8pt 10pt;background:#F1F6FC;white-space:pre-wrap}.note{margin-top:26pt}`
 
-const title = (c) => ({ refunded_full: 'back', refunded_part: 'part', moved_out: 'waiting', active: 'held', notice_given: 'held' }[c.state] ?? 'notBack')
+const title = (c) => ({ refunded_full: 'back', refunded_part: 'part', moved_out: 'waiting', active: 'held', notice_given: 'held' }[c.result ?? c.state] ?? 'notBack')
 
 function timeline(stay, c, today) {
   const how = stay.depositHow ? words(`start.ways.${stay.depositHow}`) : null

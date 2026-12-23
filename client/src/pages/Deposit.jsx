@@ -9,6 +9,7 @@ import { Message } from '../components/Message.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
+import { WriteBox } from '../components/WriteBox.jsx'
 import { useStudentPages } from '../components/StudentTabs.jsx'
 import { todayInIndia } from '../lib/days.js'
 import { inr } from '../lib/format.js'
@@ -86,7 +87,7 @@ function Overview({ stay, user }) {
                 ))}
               </ul>
             </nav>
-            {canReview && <div className="mt-8"><h3 className="wrap-anywhere">{t('myReviews.write', { name: stay.pg.name })}</h3><p className="mt-1">{t('myReviews.writeText')}</p><Link className="btn2 mt-3" to={`/pgs/${stay.pg.id}/review`}>{t('reviews.write')}</Link></div>}
+            {canReview && <WriteBox stay={stay} />}
           </aside>
         </div>
       </div>

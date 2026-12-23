@@ -34,5 +34,9 @@ export const toPaise = (rupees) => Math.round(Number(rupees) * 100)
 export const isAmount = (text) => /^\d{1,6}(\.\d{1,2})?$/.test(text) && Number(text) > 0
 
 export const hasPaper = (stay) => stay.files.some((f) => f.type === 'agreement' || f.type === 'police_form')
+// Rent months whose screenshot or receipt is saved too.
+export const withProof = (stay) => stay.payments.filter((p) => stay.files.some((f) => f.id === p.file))
+export const MONTHS_NEEDED = 2
+export const enoughProof = (stay) => stay.verification.status === 'proven' || (hasPaper(stay) && withProof(stay).length >= MONTHS_NEEDED)
 export const filesDone = (stay) => Number(hasPaper(stay)) + Number(stay.files.some((f) => f.type === 'deposit_receipt'))
 export const photosDone = (stay) => ROOM_AREAS.filter((area) => stay.files.some((f) => f.area === area)).length

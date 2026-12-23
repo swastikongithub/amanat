@@ -44,7 +44,9 @@ function ClaimForm({ me, taken }) {
   const send = useOwnerSend()
   const list = useQuery({ queryKey: ['pgs', 'sort=cost'], queryFn: () => api('/pgs?sort=cost') })
   const pgs = (list.data?.pgs ?? []).filter((p) => !taken.includes(p.id))
-  const missing = { ...(!pgs.some((p) => p.id === form.building) && { building: t('claim.noPg') }), ...(!form.name.trim() && { name: t('claim.noName') }) }
+  // The list may still be on its way. Then the server checks the choice.
+  const known = list.data ? pgs.some((p) => p.id === form.building) : !!form.building
+  const missing = { ...(!known && { building: t('claim.noPg') }), ...(!form.name.trim() && { name: t('claim.noName') }) }
   const errors = attempt ? missing : {}
   const field = (key) => ({ id: key, value: form[key], error: errors[key], onChange: (e) => draft.set({ ...form, [key]: e.target.value }) })
   const submit = (e) => {

@@ -282,3 +282,19 @@ describe('a stay that was checked', () => {
     expect(await Stay.findById(c.stay)).toMatchObject({ building: c.pg._id, movedIn: '2026-08-04', noticeDays: 15 })
   })
 })
+
+describe('after the case is sent', () => {
+  it('the student can still mark a message as sent, and the check goes on', async () => {
+    const c = await newCase()
+    await Case.updateOne({ _id: c.id }, { state: 'owner_notified', replyBy: '2027-09-01' })
+    expect((await c.call('post', '/messages/demand/sent', { language: 'en', own: true })).status).toBe(200)
+    expect(await Case.findById(c.id)).toMatchObject({ state: 'owner_notified', replyBy: '2027-09-01', sent: [{ type: 'demand' }] })
+    // Everything else stays locked.
+    expect((await c.call('put', '/cuts', { cuts: [] })).status).toBe(409)
+  })
+
+  it('no message about money that came back', async () => {
+    const c = await newCase({ returned: 1400000 })
+    expect((await c.call('get', '/messages/demand')).body.error.code).toBe('not_yet')
+  })
+})

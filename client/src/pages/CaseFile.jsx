@@ -40,7 +40,7 @@ function Preview({ stay, include }) {
   const pair = [[photos.findLast((f) => f.area === area && !f.lastDay), 'firstDay'], [photos.find((f) => f.area === area && f.lastDay), 'lastDay']].filter(([f]) => f)
   return (
     <div className="paper">
-      <h2>{w(`title.${TITLES[c.state] ?? 'notBack'}`)}</h2>
+      <h2>{w(`title.${TITLES[c.result ?? c.state] ?? 'notBack'}`)}</h2>
       <p className="mt-2">{stay.pg.name}, {stay.pg.area}. {showDate(today)}.</p>
       <dl className="kv mt-6">
         <dt>{w('deposit', { date: showDate(stay.movedIn) })}</dt><dd>{inr(stay.deposit)}</dd>

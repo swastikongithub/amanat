@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { Case } from '../src/models/Case.js'
 import { Job } from '../src/models/Job.js'
 import { runReminders } from '../src/services/reminders.js'
 import { ORIGIN, addPg, post, signIn, testApp, testEnv, useDb } from './helpers.js'
@@ -46,6 +47,21 @@ describe('reminder emails', () => {
     expect(fails).toBe(10)
     expect(await Job.countDocuments({ status: 'failed' })).toBe(2)
     expect((await Job.findOne()).lastError).toBe('mail server down')
+  })
+
+  it('about the two-year limit still come after the case was sent, as long as money is owed', async () => {
+    clock = Date.parse('2028-12-30T06:00:00Z')
+    for (const state of ['not_refunded', 'counted']) {
+      await Job.deleteMany({}); sent.length = 0
+      await Case.updateOne({ stay }, { state })
+      await run()
+      expect([state, sent.map((m) => m.key)]).toEqual([state, [`${stay}:limit:2028-12-30`]])
+    }
+    await Case.updateOne({ stay }, { refunds: [{ amount: 1400000, on: '2028-01-01' }] })
+    await Job.deleteMany({}); sent.length = 0
+    await run()
+    expect(sent).toEqual([])
+    await Case.updateOne({ stay }, { state: 'refund_due', refunds: [] })
   })
 
   it('stop when the student switches them off', async () => {

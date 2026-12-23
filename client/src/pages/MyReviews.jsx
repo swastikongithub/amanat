@@ -7,6 +7,7 @@ import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { LoadingPage } from '../components/Loading.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
+import { WriteBox } from '../components/WriteBox.jsx'
 import { averageOf, useChangeReview, useMyReviews } from '../lib/reviews.js'
 import { useMe } from '../lib/session.js'
 import { useStays } from '../lib/stays.js'
@@ -70,9 +71,7 @@ function List({ reviews, questions, stays }) {
       {gone.map((r) => <p key={r.stay} className="note mb-4" role="status">{t('myReviews.deleted', { name: r.pg.name })} <button className="lnk mx-1" disabled={undo.isPending} onClick={() => undo.mutate({ path: `/stays/${r.stay}/review/restore` })}>{t('proof.undo')}</button> <span className="s">{t('proof.undoNote')}</span></p>)}
       {reviews.length > 0 && <ul className="grid gap-4">{reviews.map((r) => <Mine key={r.stay} review={r} />)}</ul>}
       {!reviews.length && !gone.length && <p className="lead">{t(open.length ? 'myReviews.none' : 'myReviews.noStay')}</p>}
-      {open.map((s) => (
-        <div key={s.id} className="mt-6"><h2 className="wrap-anywhere">{t('myReviews.write', { name: s.pg.name })}</h2><p className="mt-2">{t('myReviews.writeText')}</p><Link className="btn2 mt-3" to={`/pgs/${s.pg.id}/review`}>{t('reviews.write')}</Link></div>
-      ))}
+      {open.map((s) => <WriteBox key={s.id} stay={s} />)}
       {!open.length && !reviews.length && !gone.length && <Link className="btn2 mt-6" to="/pgs">{t('myReviews.find')}</Link>}
       {questions.length > 0 && (
         <section className="mt-12"><h2>{t('myReviews.questions')}</h2><p className="mt-3">{t('myReviews.questionsText')}</p><ul className="mt-5">{questions.map((q) => <Question key={q.id} question={q} />)}</ul></section>

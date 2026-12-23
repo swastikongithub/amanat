@@ -11,7 +11,7 @@ const inr = (paise) => (paise == null ? undefined : `₹${(paise / 100).toLocale
 // When each message makes sense. The answer is the day it opens, or false when it does not fit now.
 function opensOn(type, c) {
   if (type === 'notice') return !c.movedOutOn && (c.leaveOn ? '0000' : false)
-  if (!c.movedOutOn || c.state === 'refunded_full') return false
+  if (!c.movedOutOn || c.returned >= c.owed) return false
   if (type === 'first_request') return c.movedOutOn
   if (type === 'demand') return addDays(c.dueOn, 1)
   const asked = c.sent.findLast((m) => m.type === 'demand')

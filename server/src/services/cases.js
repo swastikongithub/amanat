@@ -22,15 +22,17 @@ export function changeCase({ stay, who, action, now, reason }, change) {
     const found = await Case.findOne({ stay: stay._id }, null, { session })
     const doc = found ?? new Case({ stay: stay._id, student: stay.student, building: stay.building })
     const from = doc.state
-    // After it was sent, only money that comes back may change a case.
-    if (isSent(from) && action !== 'refund') throw new HttpError(409, 'locked')
+    // After it was sent, only money that comes back may change the result. A message to the PG changes nothing about it.
+    const isMessage = action.startsWith('sent_')
+    if (isSent(from) && action !== 'refund' && !isMessage) throw new HttpError(409, 'locked')
     change(doc)
     doc.building = stay.building
-    doc.state = settle(doc, stay, todayInIndia(now()))
+    const stays = isSent(from) && isMessage
+    if (!stays) doc.state = settle(doc, stay, todayInIndia(now()))
     await doc.save({ session })
     const line = { case: doc._id, who, at: new Date(now()) }
     await CaseEvent.create([{ ...line, action, from, to: doc.state, reason }], { session })
-    if (isSent(from)) {
+    if (isSent(from) && !stays) {
       // More money came back. The case goes to the checkers again by itself, so that the PG gets the better result.
       await CaseEvent.create([{ ...line, action: 'sent_again', from: doc.state, to: 'submitted' }], { session })
       await doc.set({ state: 'submitted', submittedAt: new Date(now()), points: undefined, countedAt: undefined, votes: [], notices: [], notifiedOn: undefined, replyBy: undefined, ownerUnreached: undefined, replies: [], shared: [], appealAt: undefined }).save({ session })

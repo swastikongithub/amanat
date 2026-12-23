@@ -18,12 +18,11 @@ import { monthsBetween, todayInIndia } from '../lib/days.js'
 import { showDate, showMonth } from '../lib/format.js'
 import { averageOf, useChangeReview, useMyReviews } from '../lib/reviews.js'
 import { useMe } from '../lib/session.js'
-import { hasPaper, isAmount, toPaise, useStays } from '../lib/stays.js'
+import { MONTHS_NEEDED, hasPaper, isAmount, toPaise, useStays, withProof } from '../lib/stays.js'
 import { stored } from '../lib/stored.js'
 import { useUpload } from '../lib/upload.js'
 import NotFound from './NotFound.jsx'
 
-const MONTHS_NEEDED = 2
 const EMPTY = { scores: [0, 0, 0, 0, 0], text: '' }
 // Kept in this tab, one for each PG, so that a reload does not lose what they wrote.
 const drafts = stored('amanat.review', {}, 'sessionStorage')
@@ -85,8 +84,6 @@ function StayForm({ pg }) {
     </form>
   )
 }
-
-const withProof = (stay) => stay.payments.filter((p) => stay.files.some((f) => f.id === p.file))
 
 function Proof({ stay }) {
   const { t } = useTranslation()

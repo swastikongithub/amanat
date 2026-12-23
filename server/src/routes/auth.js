@@ -21,7 +21,7 @@ const devUser = z.string().regex(/^((student|owner)\d{1,5}|reviewer2?|admin)$/).
 function safeReturn(env, returnTo) {
   if (!returnTo?.startsWith('/')) return '/pgs'
   const url = URL.parse(returnTo, env.APP_URL)
-  return url?.origin === env.APP_URL ? url.pathname + url.search : '/pgs'
+  return url?.origin === env.APP_URL ? url.pathname + url.search + url.hash : '/pgs'
 }
 
 export function authRoutes({ env, google, limits, now }) {

@@ -19,9 +19,9 @@ describe('signing in with Google', () => {
   it('creates one account, keeps the consent, and returns to the page they came from', async () => {
     const agent = request.agent(testApp())
     for (let i = 0; i < 2; i++) {
-      const state = stateOf(await start(agent, { ...agree, returnTo: '/pgs/new?x=1' }))
+      const state = stateOf(await start(agent, { ...agree, returnTo: '/pgs/new?x=1#reviews' }))
       const back = await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)
-      expect(back.headers.location).toBe('/pgs/new?x=1')
+      expect(back.headers.location).toBe('/pgs/new?x=1#reviews')
     }
     const users = await User.find()
     expect(users).toHaveLength(1)

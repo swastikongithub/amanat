@@ -1549,13 +1549,15 @@
     "noStay": "You have not written a review yet. Find the PG that you lived in, and choose “Write a review” on its page.",
     "find": "Find a PG",
     "write": "Review {{name}}",
-    "writeText": "Your saved proof is enough. You can keep the review hidden until you move out.",
     "questions": "Questions you can answer",
     "questionsText": "Someone asked about a PG where your stay is proven.",
     "answer": "Your answer",
     "answerHint": "A checker reads it first. Then everyone can, without your name. Do not name anyone.",
     "post": "Post my answer",
-    "postFailed": "Your answer was not posted. Try again."
+    "postFailed": "Your answer was not posted. Try again.",
+    "enough": "Your saved proof is enough.",
+    "notEnough": "You need a paper with your name, and proof of rent for 2 months.",
+    "hold": "You can keep the review hidden until you move out."
   },
   "review": {
     "title": "Review {{name}}",
