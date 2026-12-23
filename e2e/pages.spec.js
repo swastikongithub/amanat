@@ -95,14 +95,11 @@ test('every link on every public page leads to a page that exists', async ({ pag
   expect([...seen].filter((p) => p.startsWith('/staff'))).toEqual([])
 })
 
-test('the first load needs less than 200 KB of JavaScript', async ({ page }) => {
-  let bytes = 0
-  page.on('response', async (res) => {
-    if (!res.url().endsWith('.js')) return
-    const { gzipSync } = await import('node:zlib')
-    bytes += gzipSync(await res.body()).length
-  })
+test('the first load sends less than 200 KB of JavaScript over the line', async ({ page }) => {
+  const sizes = []
+  page.on('requestfinished', (req) => { if (req.url().endsWith('.js')) sizes.push(req.sizes().then((s) => s.responseBodySize)) })
   await page.goto('/pgs', { waitUntil: 'networkidle' })
+  const bytes = (await Promise.all(sizes)).reduce((a, b) => a + b, 0)
   expect(bytes).toBeGreaterThan(50_000)
   expect(bytes).toBeLessThan(200_000)
 })

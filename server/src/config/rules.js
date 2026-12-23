@@ -47,6 +47,8 @@ export const RULES = Object.freeze({
   casesForStars: 5,
   casesForFullStars: 10,
   trackedDays: 30,
+  // The list of PGs works out review scores at most this often.
+  scoresMs: 30_000,
   // Reviews and costs show a number only from this many students on
   reviewsForScore: 3,
   studentsForCost: 3,

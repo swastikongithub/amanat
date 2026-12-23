@@ -2,13 +2,12 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { AREAS, RULES } from '../config/rules.js'
 import { plain } from '../domain/duplicates.js'
-import { reviewScore } from '../domain/studentReviews.js'
 import { HttpError, notFound } from '../middleware/errors.js'
 import { checkId } from '../middleware/fields.js'
 import { limiter } from '../middleware/security.js'
 import { Building, FACTS } from '../models/Building.js'
 import { hasOwner } from '../services/owners.js'
-import { ownerSays, publicReviews, publishedFor, questionsOfPg, reviewsOfPg } from '../services/publicInfo.js'
+import { allScores, ownerSays, publishedFor, questionsOfPg, reviewsOfPg } from '../services/publicInfo.js'
 
 const query = z.strictObject({
   q: z.string().max(100).default(''),
@@ -40,20 +39,29 @@ const ORDER = {
   reviews: (b) => (b.reviews.score ? -b.reviews.score : undefined),
 }
 
-export function pgRoutes({ env, limits }) {
+export function pgRoutes({ env, limits, now }) {
   const router = Router()
   router.param('id', checkId)
   router.use(limiter(limits.search))
 
+  // Shared by everyone who searches, so that a crowd does not read every review again and again.
+  let scores = { until: 0 }
+  const reviewScores = () => {
+    if (now() >= scores.until) {
+      const all = allScores()
+      scores = { until: now() + RULES.scoresMs, all }
+      all.catch(() => { scores = { until: 0 } })
+    }
+    return scores.all
+  }
+
   // What students reported about these PGs. Nothing of it leaves the server while it is switched off.
   const addPublic = async (list) => {
     if (!env.PUBLIC_RATINGS) return list
-    const ids = list.map((b) => b._id)
-    const [published, reviews] = await Promise.all([publishedFor(ids), publicReviews(ids)])
+    const [published, reviews] = await Promise.all([publishedFor(list.map((b) => b._id), { short: true }), reviewScores()])
     return list.map((b) => {
-      const { record: { lines, ...record }, cost } = published(b._id)
-      const { parts, ...score } = reviewScore(reviews.filter((r) => r.building.equals(b._id)))
-      return { ...b, record, cost: cost && { total: cost.total, students: cost.students }, reviews: score }
+      const { record, cost } = published(b._id)
+      return { ...b, record, cost: cost && { total: cost.total, students: cost.students }, reviews: reviews.get(String(b._id)) ?? { count: 0 } }
     })
   }
 

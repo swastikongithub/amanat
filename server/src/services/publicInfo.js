@@ -9,10 +9,10 @@ import { ReviewVote, StudentReview } from '../models/StudentReview.js'
 
 const NONE = { tier: 'none', disputed: 0 }
 
-// The newest published record of each PG or owner. Between two months nothing changes.
-export async function publishedFor(ids) {
-  const newest = await RatingSnapshot.findOne().sort('-month').lean()
-  const found = newest ? await RatingSnapshot.find({ subject: { $in: ids }, month: newest.month }).lean() : []
+// The newest published record of each PG or owner. Between two months nothing changes. A list does not need the single cases.
+export async function publishedFor(ids, { short } = {}) {
+  const newest = await RatingSnapshot.findOne({}, 'month').sort('-month').lean()
+  const found = newest ? await RatingSnapshot.find({ subject: { $in: ids }, month: newest.month }, short && '-record.lines').lean() : []
   const map = new Map(found.map((s) => [String(s.subject), s]))
   return (id) => { const { record = NONE, cost, better, replies } = map.get(String(id)) ?? {}; return { record, cost, better, replies } }
 }
@@ -25,6 +25,14 @@ export async function publicReviews(buildings) {
   const movedIn = new Map(stays.map((s) => [String(s._id), s.movedIn]))
   const movedOut = new Map(cases.map((c) => [String(c.stay), c.movedOutOn]))
   return reviews.map((r) => ({ ...r, movedIn: movedIn.get(String(r.stay)), movedOutOn: movedOut.get(String(r.stay)) })).filter((r) => showsReview(r, r))
+}
+
+// The review score of every PG. Reads only what a score needs.
+export async function allScores() {
+  const reviews = await StudentReview.find({ status: 'passed', deletedAt: null }, 'building stay scores status when').lean()
+  const left = new Map((await Case.find({ stay: { $in: reviews.filter((r) => r.when === 'after').map((r) => r.stay) }, movedOutOn: { $exists: true } }, 'stay movedOutOn').lean()).map((c) => [String(c.stay), c]))
+  const byPg = Map.groupBy(reviews.filter((r) => showsReview(r, left.get(String(r.stay)) ?? {})), (r) => String(r.building))
+  return new Map([...byPg].map(([id, list]) => { const { count, score } = reviewScore(list); return [id, { count, score }] }))
 }
 
 export async function reviewsOfPg(building, user) {

@@ -143,6 +143,26 @@ describe('what readers can do', () => {
   })
 })
 
+describe('the score in the list', () => {
+  it('needs 3 reviews, leaves out the ones that wait, and follows within half a minute', async () => {
+    const pg = await addPg({ name: 'Test PG Scores' })
+    const inList = async () => (await visitor.get('/api/pgs?q=scores')).body.pgs[0].reviews
+    const later = () => { clock += RULES.scoresMs }
+    for (let i = 0; i < 2; i++) await addRecord({ building: pg._id, review: {} })
+    // Still lives there, so this one is held.
+    await addRecord({ building: pg._id, movedOutOn: null, review: { scores: [1, 1, 1, 1, 1] } })
+    later()
+    expect(await inList()).toEqual({ count: 2 })
+    const { review } = await addRecord({ building: pg._id, review: { scores: [1, 1, 1, 1, 1] } })
+    expect(await inList()).toEqual({ count: 2 })
+    later()
+    expect(await inList()).toEqual({ count: 3, score: 3 })
+    await StudentReview.updateOne({ _id: review._id }, { status: 'removed' })
+    later()
+    expect(await inList()).toEqual({ count: 2 })
+  })
+})
+
 describe('reviews and the deposit rating', () => {
   it('have nothing to do with each other', async () => {
     const pg = await addPg({ name: 'Test PG Apart' })

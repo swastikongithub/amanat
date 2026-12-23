@@ -1,3 +1,4 @@
+import compression from 'compression'
 import express from 'express'
 import { RULES } from './config/rules.js'
 import { loadPeople } from './middleware/access.js'
@@ -27,6 +28,8 @@ export function createApp({
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', env.TRUST_PROXY)
+  // Text travels much smaller this way. Photos and PDF files are small already and are left alone.
+  app.use(compression())
   app.use(headers({ isDev: env.NODE_ENV === 'development' && !!client?.isVite }))
 
   const deps = { env, limits, now, google, files }

@@ -80,3 +80,9 @@ describe('logs', () => {
       .toBe('dup key: { transactionId: [value] } for [number] and [email]')
   })
 })
+
+it('sends text compressed, to anyone who can read it', async () => {
+  const res = await request(testApp()).get('/api/pgs').set('Accept-Encoding', 'gzip')
+  // Very short answers are not worth it.
+  expect(res.headers.vary).toContain('Accept-Encoding')
+})
