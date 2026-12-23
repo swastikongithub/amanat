@@ -1,0 +1,30 @@
+/* Every colour, and the type and spacing scale. Values come from DESIGN_PLAN.md, section 4. */
+@theme {
+  --font-sans: 'Familjen Grotesk Variable', 'Mukta', 'Mukta Mahee', sans-serif;
+  /* mt-1 is 4 px, mt-2 is 8 px. Use 4, 8, 12, 16, 20, 24, 32, 40, 48 and 72 only. */
+  --spacing: 4px;
+  --color-*: initial;
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-blue: var(--blue);
+  --color-paper: var(--paper);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+}
+
+:root {
+  --ink: #10161D; --ink-2: #2B3440; --soft: #4C5672; --hint: #5F6986;
+  --blue: #2746C7; --blue-deep: #1B339B; --blue-pale: #A9BEFA; --blue-wash: #E3F0FF; --mark: #C9D6FF;
+  --rust: #D9481A; --rust-pale: #FFBE94; --rust-wash: #FFE4D4; --rust-ink: #5C3A2B;
+  --paper: #FDFDFF; --mist: #F1F6FC; --fill: #EDF1F7; --fill-2: #E1E8F2;
+  --line: #DDE3F0; --line-2: #C6CEE2; --edge: #7C87A6; --track: #E3E8F3;
+  --error: #B83A10; --error-wash: #FFF3EC;
+  --shade: rgb(16 22 29 / 36%);
+}
+
+/* The moving background: s0 shade, s1 main, s2 edge, s3 glow. Registered, so that one gradient fades into another. */
+@property --s0 { syntax: '<color>'; inherits: true; initial-value: #7DB9FF; }
+@property --s1 { syntax: '<color>'; inherits: true; initial-value: #D3EEFF; }
+@property --s2 { syntax: '<color>'; inherits: true; initial-value: #9CCBFF; }
+@property --s3 { syntax: '<color>'; inherits: true; initial-value: #F4FEFF; }

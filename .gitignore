@@ -34,3 +34,8 @@ Thumbs.db
 # Night run notes, and local stand-ins for the database, files and email
 NIGHT_*.md
 .local/
+
+# Working folders of the design tools
+.hallmark/
+.impeccable/
+.taste-skill/
