@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { Field } from '../components/Field.jsx'
-import { Star } from '../components/Icon.jsx'
 import { OwnerOnly } from '../components/OwnerOnly.jsx'
 import { Page } from '../components/Page.jsx'
 import { hasCounts } from '../components/PgRecord.jsx'
@@ -59,7 +58,7 @@ function Say({ path, label, button, old }) {
   return (
     <form className="mt-4 max-w-146" onSubmit={(e) => { e.preventDefault(); send.mutate({ path, body: { text: text.trim() } }) }}>
       {old?.status === 'refused' && <p className="err mb-4 wrap-anywhere">{t('myPg.wordsRefused')} {t('myReviews.reason', { reason: old.reason })}</p>}
-      <Field label={label} as="textarea" maxLength={600} hint={t('myPg.sayHint')} value={text} onChange={(e) => setText(e.target.value)} />
+      <Field className="low" label={label} as="textarea" maxLength={600} hint={t('myPg.sayHint')} value={text} onChange={(e) => setText(e.target.value)} />
       <button className="btn2 mt-3" disabled={text.trim().length < 10 || !changed || send.isPending}>{button}</button>
       {old && old.status !== 'refused' && !changed && <p className="s mt-3" role="status">{t(`myPg.words.${old.status}`)}</p>}
       {send.isError && <p role="alert" className="bad mt-3">{t('settings.failed')}</p>}
@@ -72,7 +71,7 @@ function ReviewRow({ review: r }) {
   const said = r.reply && r.reply.status !== 'refused'
   return (
     <li className="border-t border-line py-5">
-      <h3 className="flex items-center gap-2"><Star />{t('review.outOf', { n: r.average.toFixed(1) })}</h3>
+      <h3>{t(said ? 'myPg.review' : 'myPg.newReview', { score: r.average.toFixed(1) })}</h3>
       <p className="mt-1 max-w-[40em] whitespace-pre-line wrap-anywhere">{r.text}</p>
       {said ? <div className="msg mt-4 max-w-146"><p className="font-semibold">{t('reviews.reply')}</p><p className="whitespace-pre-line wrap-anywhere">{r.reply.text}</p><p className="s mt-1">{t(`myPg.words.${r.reply.status}`)}</p></div>
         : <Say path={`/reviews/${r.id}/reply`} label={t('myPg.yourReply')} button={t('myPg.post')} old={r.reply} />}

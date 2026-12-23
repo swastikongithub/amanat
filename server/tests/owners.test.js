@@ -272,13 +272,14 @@ describe('answering a case', () => {
     expect(await Case.findById(c.id)).toMatchObject({ state: 'counted', points: 70 })
   })
 
-  it('tells every verified owner by email, once', async () => {
+  it('waits in the account of the owner. Nothing is sent to an owner by itself: that is not in version 1', async () => {
     const pg = await addPg({ name: 'Test PG O16' })
-    await newOwner(pg)
+    const { agent } = await newOwner(pg)
     const c = await newCase(pg, { state: 'submitted' })
     await free(admin, c.id)
     await check(admin, 'post', `cases/${c.id}/notify`, { how: 'phone', reached: true, note: 'Spoke to the owner' })
-    expect(await Job.find({ stay: c.stay }).lean()).toMatchObject([{ type: 'owner_case', status: 'waiting' }])
+    expect((await agent.get('/api/owner')).body.pgs[0].cases).toMatchObject([{ id: c.id, state: 'owner_notified' }])
+    expect(await Job.countDocuments({})).toBe(0)
   })
 })
 

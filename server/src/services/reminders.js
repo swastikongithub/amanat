@@ -38,7 +38,7 @@ function write(job, env) {
     key: job.key,
     to: job.user.email,
     subject: words(`email.${job.type}.subject`, values),
-    text: [words(`email.${job.type}.text`, values), `${env.APP_URL}${job.type === 'owner_case' ? '/owner' : '/me'}`, ...(job.type === 'owner_case' ? [] : [words('email.stop')])].join('\n\n'),
+    text: [words(`email.${job.type}.text`, values), `${env.APP_URL}/me`, words('email.stop')].join('\n\n'),
   }
 }
 

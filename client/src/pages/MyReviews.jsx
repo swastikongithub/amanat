@@ -49,7 +49,7 @@ function Question({ question: q }) {
       {waiting ? <div className="msg mt-4"><p className="whitespace-pre-line wrap-anywhere">{q.mine.text}</p><p className="s mt-1" role="status">{t('myPg.words.waiting')}</p></div> : (
         <form className="mt-4" onSubmit={(e) => { e.preventDefault(); send.mutate({ path: `/questions/${q.id}/answers`, body: { text: text.trim() } }) }}>
           {q.mine && <p className="err mb-4 wrap-anywhere">{t('myPg.wordsRefused')} {t('myReviews.reason', { reason: q.mine.reason })}</p>}
-          <Field label={t('myReviews.answer')} as="textarea" maxLength={600} hint={t('myReviews.answerHint')} value={text} onChange={(e) => setText(e.target.value)} />
+          <Field className="low" label={t('myReviews.answer')} as="textarea" maxLength={600} hint={t('myReviews.answerHint')} value={text} onChange={(e) => setText(e.target.value)} />
           <button className="btn2 mt-3" disabled={text.trim().length < 2 || text.trim() === q.mine?.text || send.isPending}>{t('myReviews.post')}</button>
           {send.isError && <p role="alert" className="bad mt-2">{t('myReviews.postFailed')}</p>}
         </form>

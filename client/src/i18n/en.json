@@ -1060,10 +1060,6 @@
     "limit": {
       "subject": "A date to know about your deposit from {{pg}}",
       "text": "Consumer complaints usually have a limit of two years. Counted from the day your deposit was due, that is {{date}}. Ask a lawyer to confirm the date for your case."
-    },
-    "owner_case": {
-      "subject": "A student shared a deposit case about {{pg}}",
-      "text": "A student shared what happened to their deposit at {{pg}}. You can reply until {{date}}. After that, the case can count without your side."
     }
   },
   "caseFile": {
@@ -1985,7 +1981,9 @@
     "better_one": "{{count}} student got nothing back. If you pay them in full now, your rating goes from {{from}} to {{to}}.",
     "better_other": "{{count}} students got nothing back. If you pay one of them in full now, your rating goes from {{from}} to {{to}}.",
     "payLate": "Paying late still helps. When a student tells us that the money came, their case gets better points.",
-    "earlier": "Earlier"
+    "earlier": "Earlier",
+    "newReview": "New review, {{score}} out of 5",
+    "review": "Review, {{score}} out of 5"
   },
   "ownerCase": {
     "replyBy": "Reply by {{date}}. After that, the case can count without your side.",

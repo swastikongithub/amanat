@@ -1,13 +1,11 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto'
 import { RULES } from '../config/rules.js'
 import { resultOf } from '../domain/caseState.js'
-import { addDays, todayInIndia } from '../domain/dates.js'
 import { HttpError, notFound } from '../middleware/errors.js'
 import { logActivity } from '../models/Activity.js'
 import { Case } from '../models/Case.js'
 import { CaseEvent } from '../models/CaseEvent.js'
 import { Evidence } from '../models/Evidence.js'
-import { Job } from '../models/Job.js'
 import { OwnerClaim } from '../models/OwnerClaim.js'
 import { OwnerFile } from '../models/OwnerFile.js'
 import { Stay } from '../models/Stay.js'
@@ -111,16 +109,6 @@ export async function answerStay({ stay, user, lived, now }) {
     if (lived && stay.verification.status !== 'proven') stay.set('verification', { status: 'proven', route: 'A', askedAt: stay.verification.askedAt, by: user._id, at })
     await stay.save({ session })
   })
-}
-
-// Every verified owner of the PG gets one email. The page behind it shows the case.
-export async function emailOwners(doc, now) {
-  const owners = await OwnerClaim.distinct('user', { building: doc.building._id ?? doc.building, status: 'verified' })
-  const date = addDays(todayInIndia(now()), RULES.ownerDays)
-  for (const user of owners) {
-    const key = `owner:${doc.id}:${user}:${doc.submittedAt?.getTime()}`
-    await Job.updateOne({ key }, { $setOnInsert: { key, type: 'owner_case', stay: doc.stay._id ?? doc.stay, user, date } }, { upsert: true })
-  }
 }
 
 // What waits for this owner in one PG.

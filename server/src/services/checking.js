@@ -14,7 +14,6 @@ import { Evidence } from '../models/Evidence.js'
 import { OwnerClaim } from '../models/OwnerClaim.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
-import { emailOwners } from './owners.js'
 import { together } from './together.js'
 
 // Moves a case one step, along the arrows of the brief only, and writes it down.
@@ -207,7 +206,6 @@ export async function tellOwner({ doc, staff, body, now }) {
     } else await doc.save({ session })
     await logActivity({ staff, at: new Date(now()), session }, { action: body.reached ? 'told_owner' : 'owner_unreached', about: doc.building.name, reason: body.note })
   })
-  if (body.reached) await emailOwners(doc, now)
 }
 
 export async function decideCase({ doc, staff, decision, reason, now }) {

@@ -62,7 +62,7 @@ function ReplyForm({ c }) {
           <Field label={t('refund.date')} type="date" max={today} value={form.on} onChange={(e) => set({ on: e.target.value })} />
         </div>
       )}
-      <Field className="mt-5" label={t(kind === 'kept' ? 'ownerCase.why' : 'ownerCase.more')} as="textarea" maxLength={1000} hint={t('ownerCase.textHint')} value={form.text} onChange={(e) => set({ text: e.target.value })} />
+      <Field className="low mt-5" label={t(kind === 'kept' ? 'ownerCase.why' : 'ownerCase.more')} as="textarea" maxLength={1000} hint={t('ownerCase.textHint')} value={form.text} onChange={(e) => set({ text: e.target.value })} />
       {wantsFile && (
         <div className="file mt-5">
           <div><h3>{t(kind === 'returned' ? 'ownerCase.receipt' : 'ownerCase.bills')}</h3><p className="s">{t(kind === 'returned' ? 'ownerCase.receiptText' : 'ownerCase.billsText')}</p></div>
