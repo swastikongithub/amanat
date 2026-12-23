@@ -52,7 +52,7 @@ export const cookieOf = (agent) =>
 export function useDb() {
   beforeAll(async () => {
     await mongoose.connect(inject('mongoUri'), { dbName: `test-${randomUUID()}` })
-    store = createStore()
+    store = createStore().setMaxListeners(0)
     await Promise.all([store.collectionP, ...Object.values(mongoose.models).map((m) => m.init())])
   })
   // The whole test database is thrown away at the end of the run.

@@ -7,7 +7,9 @@ import { headers, limiter, sameOrigin } from './middleware/security.js'
 import { createStore, sessions } from './middleware/session.js'
 import { authRoutes } from './routes/auth.js'
 import { meRoutes } from './routes/me.js'
+import { pgRoutes } from './routes/pgs.js'
 import { adminRoutes } from './routes/staff.js'
+import { suggestionRoutes } from './routes/suggestions.js'
 import { createGoogle } from './services/google.js'
 
 // Connect to the database first: sessions are kept there.
@@ -24,6 +26,8 @@ export function createApp({ env, logger = createLogger(), limits = RULES.limits,
   api.use(sessions(env, store), loadPeople(deps))
   api.use('/auth', authRoutes(deps))
   api.use('/me', meRoutes(deps))
+  api.use('/pgs', pgRoutes(deps))
+  api.use('/suggestions', suggestionRoutes(deps))
   api.use('/staff', adminRoutes(deps))
   api.use((req, res, next) => next(notFound()))
   api.use(errorHandler)

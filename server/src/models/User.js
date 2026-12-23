@@ -1,8 +1,4 @@
-import mongoose from 'mongoose'
-
-// An unknown field is a mistake or an attack, so refuse it loudly.
-mongoose.set('strict', 'throw')
-mongoose.set('strictQuery', 'throw')
+import mongoose from './mongoose.js'
 
 const schema = new mongoose.Schema({
   googleId: { type: String, required: true, unique: true },
