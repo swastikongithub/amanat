@@ -18,7 +18,8 @@ export default defineConfig({
   webServer: {
     // Set E2E_BUILT to run several halves side by side on one build.
     command: process.env.E2E_BUILT ? 'node e2e/server.js' : 'npm run build && node e2e/server.js',
-    env: { PORT },
+    // Ratings are off here, as on the live site, whatever this window has set for "npm run dev".
+    env: { PORT, PUBLIC_RATINGS: 'false' },
     url: `http://localhost:${PORT}/api/health`,
     timeout: 60_000,
     reuseExistingServer: false,
