@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ApiError, api } from './api.js'
 
 const PART = 256 * 1024
-export const MAX_BYTES = 10 * 1024 * 1024
+const MAX_BYTES = 10 * 1024 * 1024
 
 const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
 const backOnline = () => (navigator.onLine ? pause(1500) : new Promise((resolve) => { window.addEventListener('online', resolve, { once: true }) }))

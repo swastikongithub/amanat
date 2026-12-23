@@ -8,9 +8,11 @@ import { calendarDate, checkId, optionalText } from '../middleware/fields.js'
 import { limiter } from '../middleware/security.js'
 import { Building } from '../models/Building.js'
 import { Evidence } from '../models/Evidence.js'
+import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
 import { Upload } from '../models/Upload.js'
 import { addPart, makeLink } from '../services/files.js'
+import { saveRent } from '../services/rent.js'
 
 const paise = z.number().int().min(100).max(100_000_000)
 const days = z.number().int().min(0).max(365)
@@ -34,13 +36,32 @@ const newUpload = z.strictObject({
   size: z.number().int().positive(),
 }).refine((u) => (u.type === 'room_photo') === !!u.area, { path: ['area'] })
 
+const part = z.number().int().min(0).max(100_000_000).default(0)
+const rentBody = z.strictObject({
+  rent: paise,
+  electricity: part,
+  other: part,
+  method: z.enum(PAID_BY),
+  paidOn: calendarDate.optional(),
+  payee: optionalText(80).transform((v) => v?.toLowerCase()),
+  // Banks and people write these with spaces, dashes and small letters.
+  transactionId: z.string().transform((v) => v.replace(/[\s-]/g, '').toUpperCase()).pipe(z.string().regex(/^[A-Z0-9]{6,40}$/)).optional(),
+  file: z.string().regex(/^[0-9a-f]{24}$/).optional(),
+})
+
+const showPayment = (p) => ({
+  month: p.month, rent: p.rent, electricity: p.electricity, other: p.other, total: p.rent + p.electricity + p.other,
+  method: p.method, paidOn: p.paidOn, payee: p.payee, transactionId: p.transactionId, file: p.evidence,
+})
+
 export const showFile = (f) => ({ id: f._id, type: f.type, area: f.area, kind: f.mime === 'application/pdf' ? 'pdf' : 'image', uploadedAt: f.uploadedAt })
 
-const showStay = ({ _id, student, building, __v, createdAt, updatedAt, ...stay }, files) => ({
+const showStay = ({ _id, student, building, __v, createdAt, updatedAt, ...stay }, files, payments) => ({
   ...stay,
   id: _id,
   pg: building && { id: building._id, name: building.name, area: building.area },
   files: files.map(showFile),
+  payments: payments.map(showPayment),
 })
 
 // Every address here belongs to one signed-in student. Someone else's record looks like it does not exist.
@@ -69,8 +90,12 @@ export function stayRoutes(deps) {
 
   router.get('/', async (req, res) => {
     const stays = await Stay.find({ student: req.user._id }).sort('-startedAt').populate('building', 'name area').lean()
-    const files = await Evidence.find({ student: req.user._id, deletedAt: null }).sort('-uploadedAt').lean()
-    res.json({ stays: stays.map((s) => showStay(s, files.filter((f) => f.stay.equals(s._id)))) })
+    const [files, payments] = await Promise.all([
+      Evidence.find({ student: req.user._id, deletedAt: null }).sort('-uploadedAt').lean(),
+      Payment.find({ student: req.user._id }).sort('-month').lean(),
+    ])
+    const of = (list, stay) => list.filter((x) => x.stay.equals(stay._id))
+    res.json({ stays: stays.map((s) => showStay(s, of(files, s), of(payments, s))) })
   })
 
   router.post('/', async (req, res) => {
@@ -82,8 +107,11 @@ export function stayRoutes(deps) {
 
   router.get('/:stay', async (req, res) => {
     await req.stay.populate('building', 'name area')
-    const files = await Evidence.find({ stay: req.stay._id, deletedAt: null }).sort('-uploadedAt').lean()
-    res.json({ stay: showStay(req.stay.toObject(), files) })
+    const [files, payments] = await Promise.all([
+      Evidence.find({ stay: req.stay._id, deletedAt: null }).sort('-uploadedAt').lean(),
+      Payment.find({ stay: req.stay._id }).sort('-month').lean(),
+    ])
+    res.json({ stay: showStay(req.stay.toObject(), files, payments) })
   })
 
   router.patch('/:stay', async (req, res) => {
@@ -92,6 +120,24 @@ export function stayRoutes(deps) {
     for (const [key, value] of Object.entries(body)) req.stay.set(key, value ?? undefined)
     if (req.stay.finished && !req.stay.deposit) throw new HttpError(400, 'deposit_missing')
     await req.stay.save()
+    res.json({ ok: true })
+  })
+
+  router.param('month', (req, res, next, month) => next(/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? undefined : notFound()))
+
+  router.put('/:stay/rent/:month', async (req, res) => {
+    const body = rentBody.parse(req.body)
+    const { month } = req.params
+    const today = todayInIndia(now())
+    const wrong = month < req.stay.movedIn.slice(0, 7) || month > today.slice(0, 7) ? 'month' : body.paidOn > today ? 'paidOn' : null
+    if (wrong) throw new HttpError(400, 'invalid', { fields: [{ field: wrong, problem: 'range' }] })
+    await saveRent(req.stay, month, body)
+    res.json({ ok: true })
+  })
+
+  router.delete('/:stay/rent/:month', async (req, res) => {
+    const { deletedCount } = await Payment.deleteOne({ stay: req.stay._id, month: req.params.month })
+    if (!deletedCount) throw notFound()
     res.json({ ok: true })
   })
 

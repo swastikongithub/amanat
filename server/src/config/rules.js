@@ -27,6 +27,10 @@ export const RULES = Object.freeze({
   linkMs: 5 * MINUTE,
   // A deleted file can be brought back for this long. After that it is gone for good.
   undoMs: DAY,
+  // Proving a stay
+  monthsNeeded: 2,
+  payeeSeenInStays: 3,
+  loggedLateDays: 30,
   earliestStay: '2015-01-01',
   daysAhead: 180,
   // How many requests one address may send in each window. Keep these high:

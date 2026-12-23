@@ -79,7 +79,7 @@ export function checkLink({ env, now }, file, viewer, { until, sig }) {
   if (given.length !== right.length || !timingSafeEqual(given, right)) throw notFound()
 }
 
-export async function removeFiles(files, list) {
+async function removeFiles(files, list) {
   for (const { _id, key, copyKey } of list) {
     await Promise.all([files.remove(key), copyKey && files.remove(copyKey)])
     await Evidence.deleteOne({ _id })

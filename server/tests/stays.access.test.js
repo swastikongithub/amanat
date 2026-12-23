@@ -22,7 +22,7 @@ beforeAll(async () => {
 // Read from the router itself, so a route that is added later is tested without anyone remembering to.
 const addresses = () => stayRoutes({ limits: { uploads: {} } }).stack.filter((l) => l.route).flatMap(({ route }) =>
   Object.keys(route.methods).map((method) => [method, `/api/stays${route.path}`]))
-const ownIds = () => ({ stay, file, upload })
+const ownIds = () => ({ stay, file, upload, month: '2026-12' })
 const fill = (path, ids) => path.replace(/:(\w+)/g, (_, name) => ids[name] ?? (() => { throw new Error(`no test ID for ${name}`) })())
 const call = (agent, method, path) => agent[method](path).set('Origin', ORIGIN).send(method === 'get' ? undefined : {})
 
@@ -43,7 +43,7 @@ describe("student A's record", () => {
       const res = await call(b, method, fill(path, ownIds()))
       expect([method, path, res.status]).toEqual([method, path, 404])
       // The answer is the same as for an ID that was never used, so B learns nothing by guessing.
-      const guess = await call(b, method, fill(path, { stay: '0123456789abcdef01234567', file: '0123456789abcdef01234567', upload: '0123456789abcdef01234567' }))
+      const guess = await call(b, method, fill(path, { stay: '0123456789abcdef01234567', file: '0123456789abcdef01234567', upload: '0123456789abcdef01234567', month: '2026-12' }))
       expect(res.text).toBe(guess.text)
     }
     expect(JSON.stringify([await Stay.find().lean(), await Evidence.find().lean(), await Upload.find().lean()])).toBe(before)

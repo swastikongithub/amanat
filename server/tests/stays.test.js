@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { User } from '../src/models/User.js'
 import { Evidence } from '../src/models/Evidence.js'
+import { Payment } from '../src/models/Payment.js'
 import { Stay } from '../src/models/Stay.js'
 import { ORIGIN, PNG, addPg, memoryStore, post, signIn, testApp, uploadFile, useDb } from './helpers.js'
 
@@ -68,10 +69,11 @@ describe('settings and personal data', () => {
     const student = await signIn(app, 'student3')
     const { body: { id } } = await post(student, '/api/stays', { building: pg.id, movedIn: '2026-12-01' })
     await uploadFile(student, id, PNG, { type: 'agreement' })
+    expect((await student.put(`/api/stays/${id}/rent/2026-12`).set('Origin', ORIGIN).send({ rent: 700000, method: 'upi' })).status).toBe(200)
     const user = await User.findOne({ email: 'student3@example.test' })
     expect(files.keys().length).toBeGreaterThan(0)
     expect((await student.delete('/api/me').set('Origin', ORIGIN).send({ sure: true })).status).toBe(200)
-    expect(await Promise.all([User.countDocuments({ _id: user._id }), Stay.countDocuments({ student: user._id }), Evidence.countDocuments({ student: user._id })])).toEqual([0, 0, 0])
+    expect(await Promise.all([User.countDocuments({ _id: user._id }), Stay.countDocuments({ student: user._id }), Evidence.countDocuments({ student: user._id }), Payment.countDocuments({ student: user._id })])).toEqual([0, 0, 0, 0])
     expect(files.keys()).toEqual([])
     expect((await student.get('/api/me')).body.user).toBeNull()
   })
