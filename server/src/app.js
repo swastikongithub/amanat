@@ -10,6 +10,7 @@ import { checkRoutes } from './routes/check.js'
 import { fileRoutes } from './routes/files.js'
 import { meRoutes } from './routes/me.js'
 import { operatorRoutes } from './routes/operators.js'
+import { ownerRoutes } from './routes/owner.js'
 import { pgRoutes } from './routes/pgs.js'
 import { reviewRoutes } from './routes/reviews.js'
 import { adminRoutes } from './routes/staff.js'
@@ -39,6 +40,7 @@ export function createApp({
   api.use('/pgs', pgRoutes(deps))
   api.use('/operators', operatorRoutes(deps))
   api.use('/stays', stayRoutes(deps))
+  api.use('/owner', ownerRoutes(deps))
   api.use('/files', fileRoutes(deps))
   api.use('/suggestions', suggestionRoutes(deps))
   api.use('/staff/check', checkRoutes(deps))

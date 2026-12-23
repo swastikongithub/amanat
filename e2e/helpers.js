@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-export const WIDTHS = [360, 390, 820, 1440]
+const WIDTHS = [360, 390, 820, 1440]
 
 // Signs in a test user in this browser, through the developer sign-in.
 export async function signIn(page, user, { staff } = {}) {
@@ -56,13 +56,13 @@ export async function leave(page, stay, days, { cuts = [] } = {}) {
   await request(page, 'PUT', `/stays/${stay}/moved-out`, { on: daysAgo(days), cuts })
 }
 
-export async function noSidewaysScroll(page) {
+async function noSidewaysScroll(page) {
   const { wide, view } = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth, view: window.innerWidth }))
   expect(wide, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(view)
 }
 
 // Text that is cut off, or pushed out of its box, at this width.
-export async function nothingSpills(page) {
+async function nothingSpills(page) {
   const spills = await page.evaluate(() => [...document.querySelectorAll('main *, header *, footer *')].filter((el) => {
     if (!el.childNodes.length || el.closest('.scroll-x, .wide-t, .tabs, .posters, .sky, [hidden], .sr-only')) return false
     const box = el.getBoundingClientRect()
@@ -74,6 +74,7 @@ export async function nothingSpills(page) {
 export async function accessible(page) {
   // Show the whole page at once, so that a bar at the bottom of the screen does not cover anything.
   const { width } = page.viewportSize()
+  await page.waitForLoadState('networkidle')
   await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) })
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])

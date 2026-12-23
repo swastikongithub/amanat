@@ -21,7 +21,7 @@ export function StudentOnly({ title, children }) {
 }
 
 // A record without an amount cannot show anything yet.
-export function Unfinished({ title, stay }) {
+function Unfinished({ title, stay }) {
   const { t } = useTranslation()
   return (
     <Page title={title}>

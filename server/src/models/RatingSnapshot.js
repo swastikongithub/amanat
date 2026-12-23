@@ -7,6 +7,9 @@ const schema = new mongoose.Schema({
   month: { type: String, required: true, index: true },
   record: { type: mongoose.Schema.Types.Mixed, required: true },
   cost: mongoose.Schema.Types.Mixed,
+  // Only for the owner: the rating after paying one more student.
+  better: Number,
+  replies: mongoose.Schema.Types.Mixed,
   rulesVersion: { type: String, required: true },
 }, { timestamps: true })
 schema.index({ subject: 1, month: 1 }, { unique: true })

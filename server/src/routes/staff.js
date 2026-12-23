@@ -10,11 +10,13 @@ import { HttpError, notFound } from '../middleware/errors.js'
 import { calendarDate, checkId, optionalText, text } from '../middleware/fields.js'
 import { Activity, logActivity } from '../models/Activity.js'
 import { Building, FACTS } from '../models/Building.js'
+import { OwnerClaim } from '../models/OwnerClaim.js'
 import { findOrAddOperator } from '../models/Operator.js'
 import { LANGUAGES, MESSAGE_TYPES } from '../models/Case.js'
 import { Suggestion } from '../models/Suggestion.js'
 import { Template } from '../models/Template.js'
 import { importPgs } from '../services/importPgs.js'
+import { closeClaim, recordCall } from '../services/owners.js'
 import { together } from '../services/together.js'
 
 const paise = z.number().int().positive().max(100_000_000).optional()
@@ -46,15 +48,15 @@ const forStaff = ({ _id, matchKey, operator, sources, __v, createdAt, updatedAt,
 })
 
 // Every route on this router is for admins. The guard is on the router, so no route can forget it.
-export function adminRoutes({ now }) {
+export function adminRoutes({ env, now }) {
   const router = Router()
   router.use(requireStaff('admin'))
   router.param('id', checkId)
   const by = (req, session) => ({ staff: req.staff, at: now(), session })
 
   router.get('/pgs', async (req, res) => {
-    const pgs = await Building.find().sort('name').populate('operator', 'name').lean()
-    res.json({ pgs: pgs.map(forStaff) })
+    const [pgs, owners] = await Promise.all([Building.find().sort('name').populate('operator', 'name').lean(), OwnerClaim.find({ status: 'verified' }, 'building name role').lean()])
+    res.json({ pgs: pgs.map((pg) => ({ ...forStaff(pg), owners: owners.filter((o) => o.building.equals(pg._id)).map((o) => ({ id: o._id, name: o.name, role: o.role })) })) })
   })
 
   router.post('/pgs/import', express.text({ type: 'text/csv', limit: RULES.csvLimit }), async (req, res) => {
@@ -168,6 +170,33 @@ export function adminRoutes({ now }) {
     })
     res.json({ ok: true })
   })
+  // Owner claims. The number to call must come from somewhere else than the person who claims the PG.
+  router.param('claim', checkId)
+  const claimOf = async (req) => {
+    const claim = await OwnerClaim.findById(req.params.claim).populate([{ path: 'building', select: 'name area address phone' }, { path: 'user', select: 'email' }])
+    if (!claim) throw notFound()
+    return claim
+  }
+  router.get('/claims/:claim', async (req, res) => {
+    const c = await claimOf(req)
+    const others = await OwnerClaim.find({ building: c.building._id, status: 'verified', _id: { $ne: c._id } }, 'name role').lean()
+    res.json({
+      claim: {
+        id: c._id, pg: c.building.name, area: c.building.area, address: c.building.address, phone: c.building.phone, name: c.name, role: c.role, email: c.user?.email, status: c.status, sentAt: c.sentAt,
+        call: c.call && { at: c.call.at, number: c.call.number, source: c.call.source }, verifiedAt: c.verifiedAt, reason: c.reason, others: others.map(({ name, role }) => ({ name, role })),
+      },
+    })
+  })
+  router.post('/claims/:claim/call', async (req, res) => {
+    const body = z.strictObject({ number: z.string().trim().regex(/^\+?[\d\s-]{8,20}$/), source: text(300) }).parse(req.body)
+    res.json({ code: await recordCall({ env, now, claim: await claimOf(req), staff: req.staff, ...body }) })
+  })
+  router.post('/claims/:claim/close', async (req, res) => {
+    const { reason } = z.strictObject({ reason: z.string().trim().min(10).max(1000) }).parse(req.body)
+    await closeClaim({ now, claim: await claimOf(req), staff: req.staff, reason })
+    res.json({ ok: true })
+  })
+
   // Who did what, newest first. There is no way to change or remove a line.
   router.get('/log', async (req, res) => {
     const { before } = z.strictObject({ before: z.iso.datetime().optional() }).parse(req.query)

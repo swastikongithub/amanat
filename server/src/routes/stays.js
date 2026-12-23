@@ -10,6 +10,7 @@ import { limiter } from '../middleware/security.js'
 import { Building } from '../models/Building.js'
 import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
+import { OwnerClaim } from '../models/OwnerClaim.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
 import { Upload } from '../models/Upload.js'
@@ -62,8 +63,10 @@ const showPayment = (p) => ({
 
 export const showFile = (f) => ({ id: f._id, type: f.type, area: f.area, lastDay: f.lastDay, kind: f.mime === 'application/pdf' ? 'pdf' : 'image', uploadedAt: f.uploadedAt })
 
-const showStay = ({ _id, student, building, __v, createdAt, updatedAt, verification, ...stay }, { files, payments, found, today }) => ({
+const showStay = ({ _id, student, building, __v, createdAt, updatedAt, verification, ownerAsk, ...stay }, { files, payments, found, today, owners }) => ({
   ...stay,
+  // Is there a verified owner who can confirm the stay, and what did they say?
+  owner: { here: owners.some((b) => b.equals(building?._id)), askedAt: ownerAsk?.at, answer: ownerAsk?.answer },
   verification: { status: verification?.status ?? 'none', reason: verification?.reason },
   id: _id,
   pg: building && { id: building._id, name: building.name, area: building.area },
@@ -89,13 +92,17 @@ export function stayRoutes(deps) {
   load('file', (req, id) => Evidence.findOne({ _id: id, stay: req.stay._id }))
   load('upload', (req, id) => Upload.findOne({ _id: id, stay: req.stay._id }))
 
-  const checkHome = async ({ building, movedIn }) => {
+  const checkHome = async ({ building, movedIn }, user) => {
     if (movedIn && (movedIn < RULES.earliestStay || movedIn > addDays(todayInIndia(now()), RULES.daysAhead))) {
       throw new HttpError(400, 'invalid', { fields: [{ field: 'movedIn', problem: 'range' }] })
     }
     if (building && !await Building.exists({ _id: building, status: { $ne: 'hidden' } })) throw new HttpError(404, 'no_such_pg')
+    // Whoever runs a PG cannot also be its tenant here. Otherwise they could fill their own record.
+    if (building && await OwnerClaim.exists({ user, building, status: 'verified' })) throw new HttpError(409, 'you_run_it')
   }
 
+  // Which of these PGs have a verified owner, other than the student?
+  const ownedBy = (stays, student) => OwnerClaim.distinct('building', { building: { $in: stays.map((s) => s.building?._id) }, status: 'verified', user: { $ne: student } })
   const loadStay = async ({ _id }) => {
     const [stay, files, payments, found] = await Promise.all([
       Stay.findById(_id).populate('building', 'name area').lean(),
@@ -103,7 +110,7 @@ export function stayRoutes(deps) {
       Payment.find({ stay: _id }).sort('-month').lean(),
       Case.findOne({ stay: _id }).lean(),
     ])
-    return showStay(stay, { files, payments, found, today: todayInIndia(now()) })
+    return showStay(stay, { files, payments, found, today: todayInIndia(now()), owners: await ownedBy([stay], stay.student) })
   }
 
   router.get('/', async (req, res) => {
@@ -114,13 +121,14 @@ export function stayRoutes(deps) {
       Payment.find(mine).sort('-month').lean(),
       Case.find(mine).lean(),
     ])
+    const owners = await ownedBy(stays, req.user._id)
     const of = (list, stay) => list.filter((x) => x.stay.equals(stay._id))
-    res.json({ stays: stays.map((s) => showStay(s, { files: of(files, s), payments: of(payments, s), found: of(cases, s)[0], today: todayInIndia(now()) })) })
+    res.json({ stays: stays.map((s) => showStay(s, { files: of(files, s), payments: of(payments, s), found: of(cases, s)[0], today: todayInIndia(now()), owners })) })
   })
 
   router.post('/', async (req, res) => {
     const body = create.parse(req.body)
-    await checkHome(body)
+    await checkHome(body, req.user._id)
     const stay = await Stay.create({ ...body, student: req.user._id, startedAt: new Date(now()) })
     res.status(201).json({ id: stay.id })
   })
@@ -131,7 +139,11 @@ export function stayRoutes(deps) {
 
   router.patch('/:stay', async (req, res) => {
     const body = change.parse(req.body)
-    await checkHome(body)
+    // A checker or an owner said yes to this PG and this date. The PG of a review cannot change either.
+    const { status } = req.stay.verification
+    const moves = body.building && !req.stay.building.equals(body.building), dates = body.movedIn && body.movedIn !== req.stay.movedIn
+    if ((moves && status !== 'none') || (dates && ['asked', 'proven'].includes(status)) || ((moves || dates) && req.stay.ownerAsk?.at)) throw new HttpError(409, 'locked')
+    await checkHome(body, req.user._id)
     for (const [key, value] of Object.entries(body)) req.stay.set(key, value ?? undefined)
     if (req.stay.finished && !req.stay.deposit) throw new HttpError(400, 'deposit_missing')
     // The due date and the amount owed may follow from what changed here. A case that was sent is locked.

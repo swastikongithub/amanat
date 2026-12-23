@@ -1052,6 +1052,10 @@
     "limit": {
       "subject": "A date to know about your deposit from {{pg}}",
       "text": "Consumer complaints usually have a limit of two years. Counted from the day your deposit was due, that is {{date}}. Ask a lawyer to confirm the date for your case."
+    },
+    "owner_case": {
+      "subject": "A student shared a deposit case about {{pg}}",
+      "text": "A student shared what happened to their deposit at {{pg}}. You can reply until {{date}}. After that, the case can count without your side."
     }
   },
   "caseFile": {
@@ -1298,8 +1302,7 @@
     "approveText": "Do this only when the lawyer has said yes in writing to exactly these words.",
     "approvedOn": "Approved by {{name}} on {{date}}.",
     "failed": "That was not saved. Try again.",
-    "loadFailed": "The messages did not load",
-    "empty": "Write the message first."
+    "loadFailed": "The messages did not load"
   },
   "record": {
     "bar": "{{onTime}} on time, {{late}} late, {{part}} in part, {{none}} nothing",

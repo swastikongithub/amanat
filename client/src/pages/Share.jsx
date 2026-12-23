@@ -13,7 +13,7 @@ import { useCase } from '../lib/stays.js'
 const short = { month: 'long', year: 'numeric' }
 
 // What the public counts will gain, in one sentence.
-export function resultLine(stay, t) {
+function resultLine(stay, t) {
   const c = stay.case
   if (c.result === 'refunded_full') return c.onTime ? t('share.result.onTime', { name: stay.pg.name }) : t('share.result.late', { name: stay.pg.name, count: daysBetween(c.dueOn, c.fullOn) })
   return t(c.result === 'refunded_part' ? 'share.result.part' : 'share.result.nothing', { name: stay.pg.name })

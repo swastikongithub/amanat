@@ -26,6 +26,8 @@ const schema = new mongoose.Schema({
     askedAt: Date,
     at: Date,
   },
+  // The student asked a verified owner to confirm the stay.
+  ownerAsk: new mongoose.Schema({ at: Date, answer: { type: String, enum: ['yes', 'no'] }, answeredAt: Date, by: { type: mongoose.ObjectId, ref: 'User' } }, { _id: false }),
   // Where "Finish later" opens the record again.
   step: { type: Number, min: 1, max: 5, default: 2 },
   finished: { type: Boolean, default: false },

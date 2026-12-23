@@ -4,16 +4,19 @@ import { resultOf } from '../domain/caseState.js'
 import { DECISIONS } from '../domain/decisions.js'
 import { todayInIndia } from '../domain/dates.js'
 import { requireStaff } from '../middleware/access.js'
-import { notFound } from '../middleware/errors.js'
+import { HttpError, notFound } from '../middleware/errors.js'
 import { checkId, optionalText, text } from '../middleware/fields.js'
 import { logActivity } from '../models/Activity.js'
 import { Declaration } from '../models/Declaration.js'
 import { Evidence } from '../models/Evidence.js'
+import { OwnerFile } from '../models/OwnerFile.js'
+import { OwnerWords } from '../models/OwnerWords.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
 import { StudentReview } from '../models/StudentReview.js'
-import { caseWithStay, decideCase, decideReport, decideReview, decideStay, declare, findings, flagsFor, knownPayees, mustBeFree, tellOwner } from '../services/checking.js'
+import { caseWithStay, decideCase, decideReport, decideReview, decideStay, decideWords, declare, findings, flagsFor, knownPayees, mustBeFree, tellOwner } from '../services/checking.js'
 import { makeLink } from '../services/files.js'
+import { hasOwner, shareable } from '../services/owners.js'
 import { queue } from '../services/queue.js'
 import { showFile } from './stays.js'
 
@@ -81,7 +84,7 @@ export function checkRoutes(deps) {
     res.json({
       pg: stay.building.name, student: stay.student?.name, movedIn: stay.movedIn, deposit: stay.deposit, status: stay.verification.status, files: files.map(showFile),
       payments: payments.map((p) => ({ month: p.month, total: p.rent + p.electricity + p.other, method: p.method, paidOn: p.paidOn, payee: p.payee, transactionId: p.transactionId, file: p.evidence })),
-      payees: names.map((name) => ({ name, knownBy: known.get(name) })), flags: await flagsFor(stay, null, today()),
+      payees: names.map((name) => ({ name, knownBy: known.get(name) })), flags: await flagsFor(stay, null, today()), ownerSaid: stay.ownerAsk?.answer,
     })
   })
   router.put('/stays/:stay', async (req, res) => {
@@ -128,6 +131,8 @@ export function checkRoutes(deps) {
       pg: doc.building.name, phone: req.staff.role === 'admin' ? doc.building.phone : undefined, state: doc.state, stay: stay._id, proven: stay.verification.status === 'proven',
       movedIn: stay.movedIn, movedOutOn: doc.movedOutOn, dueOn: doc.dueOn, refundDays: stay.refundDays, deposit: stay.deposit, owed: result.owed, returned: result.returned, onTime: result.onTime, result: result.state,
       cuts: doc.cuts, checks: doc.checks, refunds: doc.refunds.map(({ amount, on }) => ({ amount, on })), sent: doc.sent,
+      replies: doc.replies.map(({ kind, amount, on, text: words, file, at, appeal }) => ({ kind, amount, on, text: words, file, at, appeal })), appealing: !!doc.appealAt,
+      shared: doc.shared.map(({ file, agreed }) => ({ file, agreed })), ownerSaid: stay.ownerAsk?.answer, claimed: await hasOwner(doc.building._id),
       notices: doc.notices.map(({ how, reached, note, on }) => ({ how, reached, note, on })), replyBy: doc.replyBy, ownerUnreached: doc.ownerUnreached,
       myVote: doc.votes.find((v) => v.reviewer.equals(req.staff.user._id))?.decision, files: files.map(showFile), findings: await findings(doc, today()),
     })
@@ -135,10 +140,52 @@ export function checkRoutes(deps) {
   router.get('/cases/:case/files/:file/link', async (req, res) => { const doc = await openCase(req); return link(req, res, Object.assign(doc.stay, { building: doc.building }), 'case') })
 
   router.post('/cases/:case/notify', requireStaff('admin'), async (req, res) => {
-    const body = z.strictObject({ how: z.enum(['phone', 'account', 'other']), reached: z.boolean(), note: text(500) }).parse(req.body)
+    const body = z.strictObject({ how: z.enum(['phone', 'other']), reached: z.boolean(), note: text(500) }).parse(req.body)
     await tellOwner({ doc: await openCase(req), staff: req.staff, body, now })
     res.json({ ok: true })
   })
+  // Which files should the owner see? The student decides that, file by file.
+  router.post('/cases/:case/share', async (req, res) => {
+    const doc = await openCase(req)
+    const { files } = z.strictObject({ files: z.array(id).max(10) }).parse(req.body)
+    const list = (await shareable(doc.stay._id)).filter((f) => files.includes(String(f._id)) && !doc.shared.some((s) => s.file.equals(f._id)))
+    if (!list.length) throw new HttpError(400, 'invalid')
+    doc.shared.push(...list.map((f) => ({ file: f._id, type: f.type })))
+    await doc.save()
+    await logActivity({ staff: req.staff, at: now() }, { action: 'asked_to_share', about: doc.building.name, detail: String(list.length) })
+    res.json({ ok: true })
+  })
+  router.get('/cases/:case/owner-files/:file/link', async (req, res) => {
+    const doc = await openCase(req)
+    const file = await OwnerFile.findOne({ _id: req.params.file, case: doc._id })
+    if (!file) throw notFound()
+    res.json({ url: makeLink(deps, file.id, `staff:${req.staff.user.id}`) })
+  })
+
+  // Words of an owner that everyone will read. They may say anything about the PG, but may not name a student.
+  router.param('words', checkId)
+  const wordsOf = async (req) => {
+    const words = await OwnerWords.findById(req.params.words).populate([{ path: 'building', select: 'name' }, { path: 'review', select: 'text' }])
+    if (!words) throw notFound()
+    return words
+  }
+  const openWords = async (req) => {
+    const words = await wordsOf(req)
+    await mustBeFree({ staff: req.staff, building: words.building })
+    return words
+  }
+  router.post('/words/:words/declare', say(wordsOf))
+  router.get('/words/:words', async (req, res) => {
+    const w = await openWords(req)
+    res.json({ pg: w.building.name, text: w.text, review: w.review?.text, status: w.status })
+  })
+  router.post('/words/:words/decide', async (req, res) => {
+    const words = await openWords(req)
+    const body = z.strictObject({ decision: z.enum(['passed', 'refused']), reason }).parse(req.body)
+    await decideWords({ words, staff: req.staff, ...body, now })
+    res.json({ ok: true })
+  })
+
   router.post('/cases/:case/decide', async (req, res) => {
     const doc = await openCase(req)
     const body = z.strictObject({ decision: z.enum(DECISIONS), reason }).parse(req.body)

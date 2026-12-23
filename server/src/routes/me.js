@@ -8,13 +8,16 @@ import { Activity } from '../models/Activity.js'
 import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
 import { Job } from '../models/Job.js'
+import { OwnerClaim } from '../models/OwnerClaim.js'
+import { OwnerFile } from '../models/OwnerFile.js'
+import { OwnerWords } from '../models/OwnerWords.js'
 import { Payment } from '../models/Payment.js'
 import { Answer, Question } from '../models/Question.js'
 import { Stay } from '../models/Stay.js'
 import { ReviewVote, StudentReview } from '../models/StudentReview.js'
 import { Suggestion } from '../models/Suggestion.js'
 import { showCase } from '../services/cases.js'
-import { removeEverything } from '../services/files.js'
+import { removeEverything, removeFiles } from '../services/files.js'
 import { forgetCases } from '../services/publish.js'
 import { showFile } from './stays.js'
 
@@ -29,11 +32,12 @@ const showUser = (user) => ({ name: user.name, email: user.email, language: user
 
 export function meRoutes({ env, files, now }) {
   const router = Router()
-  router.get('/', ({ user, staff }, res) => res.json({
+  router.get('/', async ({ user, staff }, res) => res.json({
     user: user?.consentAt ? showUser(user) : null,
     staff: staff && { name: staff.user.name, role: staff.role },
     devSignIn: env.ALLOW_DEV_SIGNIN,
     ratings: env.PUBLIC_RATINGS,
+    owner: !!user?.consentAt && !!await OwnerClaim.exists({ user: user._id, status: 'verified' }),
   }))
   router.use(requireUser)
 
@@ -44,7 +48,7 @@ export function meRoutes({ env, files, now }) {
 
   // Everything we have about this person, in one file.
   router.get('/data', async (req, res) => {
-    const [stays, proof, payments, cases, reviews, questions, answers, suggestions] = await Promise.all([
+    const [stays, proof, payments, cases, reviews, questions, answers, claims, suggestions] = await Promise.all([
       Stay.find({ student: req.user._id }).populate('building', 'name area').lean(),
       Evidence.find({ student: req.user._id }).lean(),
       Payment.find({ student: req.user._id }, '-student -evidence -checked -__v -_id').lean(),
@@ -52,6 +56,7 @@ export function meRoutes({ env, files, now }) {
       StudentReview.find({ student: req.user._id }, 'scores text when status createdAt -_id').lean(),
       Question.find({ user: req.user._id }, 'text createdAt -_id').lean(),
       Answer.find({ stay: { $in: await Stay.distinct('_id', { student: req.user._id }) } }, 'text createdAt -_id').lean(),
+      OwnerClaim.find({ user: req.user._id }, 'name role status sentAt verifiedAt -_id').lean(),
       Suggestion.find({ user: req.user._id }, 'name area type landmark howKnown status createdAt -_id').lean(),
     ])
     const { googleId, __v, _id, ...account } = req.user.toObject()
@@ -65,6 +70,7 @@ export function meRoutes({ env, files, now }) {
       reviews,
       questions,
       answers,
+      claims,
       suggestions,
     })
   })
@@ -80,8 +86,13 @@ export function meRoutes({ env, files, now }) {
     const mine = { student: req.user._id }
     // Files go first. If that fails half-way, the account is still there and the student can try again.
     await removeEverything(files, await Stay.distinct('_id', mine))
-    await forgetCases(req.user._id, todayInIndia(now()))
+    await forgetCases({ files }, req.user._id, todayInIndia(now()))
     await Job.deleteMany({ user: req.user._id })
+    // As the owner of a PG: the replies stay with the cases, the claim and the receipts go.
+    await removeFiles(files, await OwnerFile.find({ owner: req.user._id }))
+    await OwnerClaim.deleteMany({ user: req.user._id })
+    await Case.updateMany({ 'replies.by': req.user._id }, { $unset: { 'replies.$[mine].by': 1, 'replies.$[mine].file': 1 } }, { arrayFilters: [{ 'mine.by': req.user._id }] })
+    await OwnerWords.updateMany({ by: req.user._id }, { $unset: { by: 1 } })
     // The log keeps what staff did, but no longer whose file it was.
     await Activity.updateMany({ student: req.user._id }, { $unset: { student: 1 } })
     const stays = await Stay.distinct('_id', mine)

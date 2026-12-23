@@ -269,3 +269,16 @@ describe('the student and what the checkers wrote', () => {
     expect(await state(c.id)).toBe('submitted')
   })
 })
+
+describe('a stay that was checked', () => {
+  it('cannot be moved to another PG or to other dates, so the proof stays true', async () => {
+    const c = await newCase({ send: false })
+    await Stay.updateOne({ _id: c.stay }, { verification: { status: 'proven', route: 'B' } })
+    const other = await addPg({ name: 'Test PG Elsewhere' })
+    expect((await c.call('patch', '', { building: other.id })).body.error.code).toBe('locked')
+    expect((await c.call('patch', '', { movedIn: '2026-06-01' })).body.error.code).toBe('locked')
+    // Everything else, and the same values again, still save.
+    expect((await c.call('patch', '', { building: c.pg.id, movedIn: '2026-08-04', noticeDays: 15 })).status).toBe(200)
+    expect(await Stay.findById(c.stay)).toMatchObject({ building: c.pg._id, movedIn: '2026-08-04', noticeDays: 15 })
+  })
+})

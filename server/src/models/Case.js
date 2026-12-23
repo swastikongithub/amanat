@@ -29,10 +29,17 @@ const schema = new mongoose.Schema({
   submittedAt: Date,
   // The stay was logged within 30 days of moving in, so the case was not chosen afterwards.
   tracked: Boolean,
-  notices: [part({ how: { type: String, enum: ['phone', 'account', 'other'], required: true }, reached: { type: Boolean, required: true }, note: String, on: String, by: { type: mongoose.ObjectId, ref: 'User' } })],
+  notices: [part({ how: { type: String, enum: ['phone', 'other'], required: true }, reached: { type: Boolean, required: true }, note: String, on: String, by: { type: mongoose.ObjectId, ref: 'User' } })],
   notifiedOn: String,
   replyBy: String,
   ownerUnreached: Boolean,
+  // Files that a checker would like the owner to see. Nothing is shown before the student agrees.
+  shared: [part({ file: { type: mongoose.ObjectId, ref: 'Evidence', required: true }, type: { type: String, required: true }, agreed: Boolean })],
+  replies: [part({
+    kind: { type: String, enum: ['returned', 'kept', 'will_pay', 'not_here'], required: true }, amount: Number, on: String, text: String,
+    file: { type: mongoose.ObjectId, ref: 'OwnerFile' }, by: { type: mongoose.ObjectId, ref: 'User' }, at: Date, appeal: Boolean,
+  })],
+  appealAt: Date,
   votes: [part({ reviewer: { type: mongoose.ObjectId, ref: 'User', required: true }, decision: { type: String, required: true }, reason: String, at: Date })],
   decision: part({ reason: String }),
   points: Number,

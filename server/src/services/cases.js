@@ -33,7 +33,7 @@ export function changeCase({ stay, who, action, now, reason }, change) {
     if (isSent(from)) {
       // More money came back. The case goes to the checkers again by itself, so that the PG gets the better result.
       await CaseEvent.create([{ ...line, action: 'sent_again', from: doc.state, to: 'submitted' }], { session })
-      await doc.set({ state: 'submitted', submittedAt: new Date(now()), points: undefined, countedAt: undefined, votes: [], notices: [], notifiedOn: undefined, replyBy: undefined, ownerUnreached: undefined }).save({ session })
+      await doc.set({ state: 'submitted', submittedAt: new Date(now()), points: undefined, countedAt: undefined, votes: [], notices: [], notifiedOn: undefined, replyBy: undefined, ownerUnreached: undefined, replies: [], shared: [], appealAt: undefined }).save({ session })
     }
     return doc
   })
@@ -54,7 +54,7 @@ export async function syncCases({ now }) {
 
 // What the student sees. The state is worked out for today, so it is right even before the hourly round.
 export function showCase(doc, stay, today) {
-  if (!doc) return { state: 'active', cuts: [], checks: [], refunds: [], sent: [] }
+  if (!doc) return { state: 'active', cuts: [], checks: [], refunds: [], sent: [], replies: [], shared: [] }
   const { leaveOn, noticeOn, movedOutOn, dueOn, submittedAt, replyBy } = doc
   const money = movedOutOn ? result(doc, stay, today) : {}
   return {
@@ -65,6 +65,9 @@ export function showCase(doc, stay, today) {
     // The reason only: who decided stays between staff.
     reason: ['counted', 'disputed', 'excluded'].includes(doc.state) ? doc.decision?.reason : undefined,
     cuts: doc.cuts, checks: doc.checks, sent: doc.sent,
+    // What the owner answered, and the files that a checker would like the owner to see.
+    replies: doc.replies?.map(({ kind, amount, on, text, file, at, appeal }) => ({ kind, amount, on, text, file: !!file, at, appeal })) ?? [],
+    shared: doc.shared?.map(({ file, type, agreed }) => ({ file, type, agreed })) ?? [],
     refunds: doc.refunds.map(({ _id, amount, on }) => ({ id: _id, amount, on })),
   }
 }

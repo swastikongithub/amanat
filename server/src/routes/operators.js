@@ -19,7 +19,7 @@ export function operatorRoutes({ env }) {
     const published = await publishedFor([operator._id, ...pgs.map((p) => p._id)])
     res.json({
       operator: {
-        id: operator._id, name: operator.name, earlierNames: operator.earlierNames, record: published(operator._id).record,
+        id: operator._id, name: operator.name, earlierNames: operator.earlierNames, record: published(operator._id).record, replies: published(operator._id).replies,
         pgs: pgs.map((p) => ({ id: p._id, name: p.name, earlierNames: p.earlierNames, type: p.type, area: p.area, record: { ...published(p._id).record, lines: undefined } })),
       },
     })

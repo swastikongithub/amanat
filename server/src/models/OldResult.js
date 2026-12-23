@@ -6,6 +6,8 @@ const schema = new mongoose.Schema({
   state: { type: String, enum: ['counted', 'disputed'], required: true },
   points: Number,
   tracked: Boolean,
+  told: Boolean,
+  replied: Boolean,
   movedOutOn: { type: String, required: true },
   deposit: Number,
   returned: Number,

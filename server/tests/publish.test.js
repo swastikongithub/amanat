@@ -70,6 +70,14 @@ describe('publishing', () => {
     expect((await pgOf(pg)).record).toMatchObject({ cases: 5, rating: 5, disputed: 1 })
   })
 
+  it('keeps the tip for the owner out of every public answer', async () => {
+    const pg = await addPg()
+    for (let i = 0; i < 5; i++) await addRecord({ building: pg._id, points: i ? 100 : 0 })
+    await publish('2027-07-01')
+    expect((await RatingSnapshot.findOne({ subject: pg._id })).better).toBe(4.7)
+    for (const path of [`/api/pgs/${pg.id}`, '/api/pgs']) expect((await visitor.get(path)).text).not.toContain('better')
+  })
+
   it('never shows who a case is about', async () => {
     const pg = await addPg()
     for (let i = 0; i < 6; i++) await addRecord({ building: pg._id, months: [{}], review: {} })

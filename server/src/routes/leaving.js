@@ -10,6 +10,7 @@ import { Evidence } from '../models/Evidence.js'
 import { caseFile } from '../services/caseFile.js'
 import { changeCase, showCase } from '../services/cases.js'
 import { sendCase, takeBackCase } from '../services/checking.js'
+import { askOwner } from '../services/owners.js'
 import { messageFor } from '../services/messages.js'
 
 const paise = z.number().int().min(100).max(100_000_000)
@@ -109,6 +110,19 @@ export function leavingRoutes(router, deps, loadStay) {
   router.post('/:stay/ask-again', async (req, res) => {
     if (req.stay.verification.status !== 'refused') throw new HttpError(409, 'wrong_state')
     await req.stay.set('verification', { status: 'asked', askedAt: new Date(now()) }).save()
+    ok(res)
+  })
+
+  // A verified owner can confirm the stay. The student asks first, and knows what the owner will see.
+  router.post('/:stay/ask-owner', async (req, res) => {
+    await askOwner({ stay: req.stay, now })
+    ok(res)
+  })
+  // The student says yes or no to each file that a checker would like the owner to see.
+  router.put('/:stay/shared/:file', async (req, res) => {
+    const { agreed } = z.strictObject({ agreed: z.boolean() }).parse(req.body)
+    const done = await Case.updateOne({ stay: req.stay._id, 'shared.file': req.file._id }, { $set: { 'shared.$.agreed': agreed } })
+    if (!done.matchedCount) throw notFound()
     ok(res)
   })
 

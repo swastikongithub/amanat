@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pointsFor, ratingOf, recordOf, tierOf } from '../src/domain/scoring.js'
+import { betterRating, ownerView, pointsFor, ratingOf, recordOf, tierOf } from '../src/domain/scoring.js'
 
 const rupees = (n) => n * 100
 const points = (deposit, accepted, returned, when) => pointsFor({ owed: rupees(deposit - accepted), returned: rupees(returned), onTime: when === 'on time', overdue: when === '30 days overdue' })
@@ -92,5 +92,19 @@ describe('the public record', () => {
     // A year, amounts and a number of days. No date, no name, no room.
     expect(lines.at(-1)).toEqual({ year: '2026', paid: 1400000, back: 0 })
     expect(lines[0]).toEqual({ year: '2026', paid: 1400000, back: 1400000, days: 20 })
+  })
+})
+
+describe('what an owner can gain', () => {
+  const twelve = [...Array(7).fill(100), 70, 70, 35, 0, 0]
+  it('is the second worked example of the brief: 3.6 becomes 3.9 after one refuser is paid', () => {
+    expect([ratingOf(twelve), betterRating(twelve)]).toEqual([3.6, 3.9])
+    expect(betterRating([100, 100, 100, 100, 100])).toBeNull()
+    expect(betterRating([0, 0, 100])).toBeNull()
+  })
+
+  it('counts how often the owner answered, only where we told them', () => {
+    const c = { state: 'counted', points: 100, movedOutOn: '2027-05-31' }
+    expect(ownerView([{ ...c, told: true, replied: true }, { ...c, told: true, replied: false }, c], '2027-08-01')).toEqual({ replies: { told: 2, replied: 1 } })
   })
 })

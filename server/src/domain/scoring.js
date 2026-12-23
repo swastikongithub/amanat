@@ -26,12 +26,19 @@ function median(list) {
   return Math.round(sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2)
 }
 
+// The rating if one student who got nothing back is paid in full now. Null when there is no rating, or nobody to pay.
+export function betterRating(points) {
+  if (ratingOf(points) === null || !points.includes(0)) return null
+  return ratingOf(points.with(points.indexOf(0), RULES.points.late))
+}
+
 const days = (c) => (c.fullOn ? daysBetween(c.movedOutOn, c.fullOn) : undefined)
+
+const recentOnly = (cases, today) => cases.filter((c) => c.movedOutOn >= addMonths(today, -RULES.ratingMonths))
 
 // What the public may see about one PG, or about one owner with all their PGs.
 export function recordOf(cases, today) {
-  const since = addMonths(today, -RULES.ratingMonths)
-  const recent = cases.filter((c) => c.movedOutOn >= since)
+  const recent = recentOnly(cases, today)
   const counted = recent.filter((c) => c.state === 'counted' && c.points != null).sort((a, b) => b.points - a.points)
   const disputed = recent.filter((c) => c.state === 'disputed').length
   const tier = tierOf(counted.length)
@@ -52,4 +59,12 @@ export function recordOf(cases, today) {
     // Single cases only from 5 on, best first, so that the order does not show who came when.
     ...(tier !== 'counts' && { lines: counted.map((c) => ({ year: c.movedOutOn.slice(0, 4), paid: c.deposit, back: c.returned, ...(c.fullOn && { days: days(c) }) })) }),
   }
+}
+
+// What only the owner sees next to it, and how often they answered.
+export function ownerView(cases, today) {
+  const recent = recentOnly(cases, today)
+  const better = betterRating(recent.filter((c) => c.state === 'counted' && c.points != null).map((c) => c.points))
+  const told = recent.filter((c) => c.told)
+  return { ...(better !== null && { better }), replies: { told: told.length, replied: told.filter((c) => c.replied).length } }
 }

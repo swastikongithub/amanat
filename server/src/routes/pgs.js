@@ -7,7 +7,8 @@ import { HttpError, notFound } from '../middleware/errors.js'
 import { checkId } from '../middleware/fields.js'
 import { limiter } from '../middleware/security.js'
 import { Building, FACTS } from '../models/Building.js'
-import { publicReviews, publishedFor, questionsOfPg, reviewsOfPg } from '../services/publicInfo.js'
+import { hasOwner } from '../services/owners.js'
+import { ownerSays, publicReviews, publishedFor, questionsOfPg, reviewsOfPg } from '../services/publicInfo.js'
 
 const query = z.strictObject({
   q: z.string().max(100).default(''),
@@ -77,11 +78,12 @@ export function pgRoutes({ env, limits }) {
     const found = await Building.findOne({ _id: req.params.id, status: { $ne: 'hidden' } }).populate('operator', 'name').lean()
     if (!found) throw notFound()
     if (!env.PUBLIC_RATINGS) return res.json({ pg: onPage(found) })
-    const [published, reviews, questions] = await Promise.all([publishedFor([found._id, found.operator?._id]), reviewsOfPg(found._id, req.user), questionsOfPg(found._id)])
+    const [published, reviews, questions, says, claimed] = await Promise.all([publishedFor([found._id, found.operator?._id]), reviewsOfPg(found._id, req.user), questionsOfPg(found._id), ownerSays(found._id), hasOwner(found._id)])
     const page = onPage(found)
+    const { record, cost } = published(found._id)
     // An owner's record covers all their PGs, and shows on each of them.
     const { lines, ...together } = found.operator ? published(found.operator._id).record : {}
-    res.json({ pg: { ...page, operator: page.operator && { ...page.operator, record: together }, ...published(found._id), reviews, questions } })
+    res.json({ pg: { ...page, operator: page.operator && { ...page.operator, record: together }, record, cost, reviews, questions, says, claimed } })
   })
   return router
 }

@@ -1,6 +1,7 @@
 import { daysBetween } from '../domain/dates.js'
 import { averageOf, reviewScore, showsReview } from '../domain/studentReviews.js'
 import { Case } from '../models/Case.js'
+import { OwnerWords } from '../models/OwnerWords.js'
 import { Answer, Question } from '../models/Question.js'
 import { RatingSnapshot } from '../models/RatingSnapshot.js'
 import { Stay } from '../models/Stay.js'
@@ -13,7 +14,7 @@ export async function publishedFor(ids) {
   const newest = await RatingSnapshot.findOne().sort('-month').lean()
   const found = newest ? await RatingSnapshot.find({ subject: { $in: ids }, month: newest.month }).lean() : []
   const map = new Map(found.map((s) => [String(s.subject), s]))
-  return (id) => ({ record: map.get(String(id))?.record ?? NONE, cost: map.get(String(id))?.cost })
+  return (id) => { const { record = NONE, cost, better, replies } = map.get(String(id)) ?? {}; return { record, cost, better, replies } }
 }
 
 // Reviews that everyone may read, with the dates they need for "Stayed 10 months, left in 2027".
@@ -28,17 +29,21 @@ export async function publicReviews(buildings) {
 
 export async function reviewsOfPg(building, user) {
   const reviews = await publicReviews([building])
-  const votes = await ReviewVote.find({ review: { $in: reviews.map((r) => r._id) } }).lean()
+  const ids = reviews.map((r) => r._id)
+  const [votes, replies] = await Promise.all([ReviewVote.find({ review: { $in: ids } }).lean(), OwnerWords.find({ review: { $in: ids }, status: 'passed' }).lean()])
   const { parts, ...score } = reviewScore(reviews)
   return {
     ...score, parts,
     list: reviews.map((r) => {
       const mine = votes.filter((v) => v.review.equals(r._id))
       const left = r.movedOutOn && { months: Math.max(1, Math.round(daysBetween(r.movedIn, r.movedOutOn) / 30.4)), left: r.movedOutOn.slice(0, 4) }
-      return { id: r._id, average: averageOf(r.scores), text: r.text, ...left, proof: r.proof, helpful: mine.length, voted: !!user && mine.some((v) => v.user.equals(user._id)) }
+      return { id: r._id, average: averageOf(r.scores), text: r.text, reply: replies.find((w) => w.review.equals(r._id))?.text, ...left, proof: r.proof, helpful: mine.length, voted: !!user && mine.some((v) => v.user.equals(user._id)) }
     }),
   }
 }
+
+// What the owner says beside the deposit record, once a checker has read it.
+export const ownerSays = async (building) => (await OwnerWords.findOne({ building, review: null, status: 'passed' }).lean())?.text
 
 // Only questions that someone answered. The names of both stay with us.
 export async function questionsOfPg(building) {

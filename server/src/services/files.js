@@ -2,7 +2,9 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto
 import sharp from 'sharp'
 import { RULES } from '../config/rules.js'
 import { HttpError } from '../middleware/errors.js'
+import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
+import { OwnerFile } from '../models/OwnerFile.js'
 import { StudentReview } from '../models/StudentReview.js'
 import { Upload } from '../models/Upload.js'
 
@@ -28,22 +30,24 @@ const throwAway = async (files, upload) => {
   await upload.deleteOne()
 }
 
-async function finish({ files, now }, upload, student) {
-  const body = Buffer.concat(await Promise.all(upload.parts.map((key) => files.get(key))))
+// Checks what the file really is, keeps it, and makes the copy that people see.
+export async function saveFile({ files, now }, body, folder, { onlyPhotos } = {}) {
+  const mime = realType(body)
+  if (!mime || (onlyPhotos && mime === 'application/pdf')) throw wrongType()
+  const copy = mime === 'application/pdf' ? null : await safeCopy(body)
+  const key = `${folder}/${randomUUID()}`
+  await files.put(key, body)
+  if (copy) await files.put(`${key}.copy`, copy)
+  return { mime, size: body.length, sha256: createHash('sha256').update(body).digest('hex'), key, copyKey: copy ? `${key}.copy` : undefined, uploadedAt: new Date(now()) }
+}
+
+async function finish(deps, upload, student) {
+  const body = Buffer.concat(await Promise.all(upload.parts.map((key) => deps.files.get(key))))
   try {
-    const mime = realType(body)
-    if (!mime || (upload.type === 'room_photo' && mime === 'application/pdf')) throw wrongType()
-    const copy = mime === 'application/pdf' ? null : await safeCopy(body)
-    const name = `proof/${upload.stay}/${randomUUID()}`
-    await files.put(name, body)
-    if (copy) await files.put(`${name}.copy`, copy)
-    return await Evidence.create({
-      stay: upload.stay, student, type: upload.type, area: upload.area, lastDay: upload.lastDay, mime, size: body.length,
-      sha256: createHash('sha256').update(body).digest('hex'),
-      key: name, copyKey: copy ? `${name}.copy` : undefined, uploadedAt: new Date(now()),
-    })
+    const saved = await saveFile(deps, body, `proof/${upload.stay}`, { onlyPhotos: upload.type === 'room_photo' })
+    return await Evidence.create({ ...saved, stay: upload.stay, student, type: upload.type, area: upload.area, lastDay: upload.lastDay })
   } finally {
-    await throwAway(files, upload)
+    await throwAway(deps.files, upload)
   }
 }
 
@@ -80,10 +84,10 @@ export function checkLink({ env, now }, file, viewer, { until, sig }) {
   return given.length === right.length && timingSafeEqual(given, right)
 }
 
-async function removeFiles(files, list) {
-  for (const { _id, key, copyKey } of list) {
-    await Promise.all([files.remove(key), copyKey && files.remove(copyKey)])
-    await Evidence.deleteOne({ _id })
+export async function removeFiles(files, list) {
+  for (const file of list) {
+    await Promise.all([files.remove(file.key), file.copyKey && files.remove(file.copyKey)])
+    await file.deleteOne()
   }
 }
 
@@ -93,6 +97,8 @@ export async function purge({ files, now }) {
   await removeFiles(files, await Evidence.find({ deletedAt: { $lt: before } }))
   for (const upload of await Upload.find({ startedAt: { $lt: before } })) await throwAway(files, upload)
   await StudentReview.deleteMany({ deletedAt: { $lt: before } })
+  // Receipts of an owner that no reply uses: never sent, or the case started again.
+  await removeFiles(files, await OwnerFile.find({ uploadedAt: { $lt: before }, _id: { $nin: await Case.distinct('replies.file') } }))
 }
 
 // Everything of these stays, at once: for deleting an account.

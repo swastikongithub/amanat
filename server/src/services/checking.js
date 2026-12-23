@@ -11,12 +11,14 @@ import { Case } from '../models/Case.js'
 import { CaseEvent } from '../models/CaseEvent.js'
 import { Declaration } from '../models/Declaration.js'
 import { Evidence } from '../models/Evidence.js'
+import { OwnerClaim } from '../models/OwnerClaim.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
+import { emailOwners } from './owners.js'
 import { together } from './together.js'
 
 // Moves a case one step, along the arrows of the brief only, and writes it down.
-async function move(doc, to, { who, now, action, reason, session }) {
+export async function move(doc, to, { who, now, action, reason, session }) {
   if (!canMove(doc.state, to)) throw new HttpError(409, 'wrong_state')
   const from = doc.state
   doc.state = to
@@ -27,7 +29,7 @@ async function move(doc, to, { who, now, action, reason, session }) {
 const resultToday = (doc, stay, today) => resultOf({ deposit: stay.deposit, cuts: doc.cuts, refunds: doc.refunds, dueOn: doc.dueOn, today })
 const pointsToday = (doc, stay, today) => pointsFor({ ...resultToday(doc, stay, today), overdue: today >= addDays(doc.dueOn, RULES.notRefundedAfterDays) })
 
-const forget = (doc) => doc.set({ votes: [], notices: [], notifiedOn: undefined, replyBy: undefined, ownerUnreached: undefined, points: undefined, countedAt: undefined })
+const forget = (doc) => doc.set({ votes: [], notices: [], notifiedOn: undefined, replyBy: undefined, ownerUnreached: undefined, points: undefined, countedAt: undefined, replies: [], shared: [], appealAt: undefined })
 
 // ---- The student sends a case, or takes it back ----
 
@@ -58,13 +60,12 @@ export async function takeBackCase({ stay, now }) {
 
 // ---- Nobody checks a PG that they have a link to ----
 
-export async function hasStayAt(user, building) {
-  return !!await Stay.exists({ student: user, building })
-}
+// Living there or running it: both are a link.
+const isLinked = async (user, building) => !!await Stay.exists({ student: user, building }) || !!await OwnerClaim.exists({ user, building })
 
 export async function declare({ staff, building, free, now }) {
   const who = { reviewer: staff.user._id, building }
-  const linked = await hasStayAt(staff.user._id, building)
+  const linked = await isLinked(staff.user._id, building)
   const old = await Declaration.findOne(who)
   if (old && !old.free && free) throw new HttpError(403, 'conflict')
   await Declaration.updateOne(who, { free: free && !linked, at: new Date(now()) }, { upsert: true })
@@ -75,7 +76,7 @@ export async function declare({ staff, building, free, now }) {
 export async function mustBeFree({ staff, building }) {
   const said = await Declaration.findOne({ reviewer: staff.user._id, building: building._id }).lean()
   if (!said) throw new HttpError(403, 'declare_first', { pg: building.name })
-  if (!said.free || await hasStayAt(staff.user._id, building._id)) throw new HttpError(403, 'conflict', { pg: building.name })
+  if (!said.free || await isLinked(staff.user._id, building._id)) throw new HttpError(403, 'conflict', { pg: building.name })
 }
 
 // ---- Proof of a stay ----
@@ -159,6 +160,15 @@ export async function decideReport({ review, staff, decision, reason, now }) {
   })
 }
 
+// What an owner wants to say in public.
+export async function decideWords({ words, staff, decision, reason, now }) {
+  if (words.status === decision) throw new HttpError(409, 'wrong_state')
+  await together(async (session) => {
+    await words.set({ status: decision, reason: decision === 'refused' ? reason : undefined }).save({ session })
+    await logActivity({ staff, at: new Date(now()), session }, { action: `words_${decision}`, about: words.building.name, reason })
+  })
+}
+
 // ---- A case ----
 
 export const caseWithStay = async (id) => {
@@ -189,11 +199,13 @@ export async function tellOwner({ doc, staff, body, now }) {
     } else await doc.save({ session })
     await logActivity({ staff, at: new Date(now()), session }, { action: body.reached ? 'told_owner' : 'owner_unreached', about: doc.building.name, reason: body.note })
   })
+  if (body.reached) await emailOwners(doc, now)
 }
 
 export async function decideCase({ doc, staff, decision, reason, now }) {
   mustBeProven(doc.stay)
-  if (doc.state !== 'in_review') throw new HttpError(409, doc.state === 'owner_notified' ? 'too_early' : 'wrong_state')
+  const appeal = doc.state === 'counted' && doc.appealAt
+  if (doc.state !== 'in_review' && !appeal) throw new HttpError(409, doc.state === 'owner_notified' ? 'too_early' : 'wrong_state')
   const today = todayInIndia(now())
   const points = pointsToday(doc, doc.stay, today)
   let outcome
@@ -201,14 +213,19 @@ export async function decideCase({ doc, staff, decision, reason, now }) {
     doc.votes = [...doc.votes.filter((v) => !v.reviewer.equals(staff.user._id)), { reviewer: staff.user._id, decision, reason, at: new Date(now()) }]
     outcome = outcomeOf(doc.votes, needed(doc, today))
     if (outcome) {
-      doc.set({ points: points ?? undefined, rulesVersion: RULES.rulesVersion, countedAt: new Date(now()), decision: { reason } })
-      await move(doc, outcome, { who: staff.user._id, now, action: 'decided', reason, session })
+      doc.set({ points: points ?? undefined, rulesVersion: RULES.rulesVersion, decision: { reason }, appealAt: undefined })
+      const step = { who: staff.user._id, now, reason, session }
+      // An appeal that changes nothing leaves the case, and the day it began to count, as they were.
+      if (appeal && outcome === 'counted') {
+        await doc.save({ session })
+        await CaseEvent.create([{ case: doc._id, action: 'appeal_refused', from: 'counted', to: 'counted', who: staff.user._id, at: new Date(now()), reason }], { session })
+      } else await move(doc.set({ countedAt: new Date(now()) }), outcome, { ...step, action: 'decided' })
     } else await doc.save({ session })
     await logActivity({ staff, at: new Date(now()), session }, { action: `case_${decision}`, about: doc.building.name, reason })
   })
   if (outcome) return { state: outcome }
   const same = Math.max(...['counted', 'disputed', 'excluded'].map((d) => doc.votes.filter((v) => v.decision === d).length))
-  return { state: 'in_review', waitingFor: needed(doc, today) - same }
+  return { state: doc.state, waitingFor: needed(doc, today) - same }
 }
 
 // The owner's seven days are over, or they answered. Runs every hour.

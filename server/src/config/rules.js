@@ -50,6 +50,9 @@ export const RULES = Object.freeze({
   studentsForCost: 3,
   // Checking a case
   ownerDays: 7,
+  // The code from our call: how long it works, and how many wrong tries.
+  ownerCodeMs: 24 * HOUR,
+  ownerCodeTries: 5,
   peopleForHardCases: 2,
   logLines: 100,
   // Emails
@@ -70,6 +73,7 @@ export const RULES = Object.freeze({
     uploads: { windowMs: HOUR, limit: 120 },
     pdfs: { windowMs: HOUR, limit: 20 },
     questions: { windowMs: HOUR, limit: 20 },
+    claims: { windowMs: 24 * HOUR, limit: 10 },
     reports: { windowMs: HOUR, limit: 60 },
   }),
 })

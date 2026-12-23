@@ -15,6 +15,8 @@ const NEXT = {
   submitted: ['owner_notified', ...RESULTS],
   owner_notified: ['in_review', ...RESULTS],
   in_review: ['counted', 'disputed', 'excluded', ...RESULTS],
+  // After an appeal with new proof.
+  counted: ['disputed', 'excluded'],
 }
 
 export function canMove(from, to) {
