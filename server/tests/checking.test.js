@@ -284,6 +284,20 @@ describe('a stay that was checked', () => {
 })
 
 describe('after the case is sent', () => {
+  it('a case that was left out can be taken back, improved and sent again', async () => {
+    const c = await newCase({ papers: false })
+    await Case.updateOne({ _id: c.id }, { state: 'excluded', countedAt: new Date(clock), decision: { reason: 'The agreement names another PG.' } })
+    expect((await uploadFile(c.student, c.stay, PNG, { type: 'agreement' })).status).toBe(200)
+    expect((await c.call('delete', '/case')).status).toBe(200)
+    expect(await Case.findById(c.id)).toMatchObject({ state: 'not_refunded', votes: [], countedAt: undefined })
+    expect((await c.call('post', '/case', { true: true })).status).toBe(200)
+    // What counts, or is disputed, stays.
+    for (const state of ['counted', 'disputed']) {
+      await Case.updateOne({ _id: c.id }, { state })
+      expect([state, (await c.call('delete', '/case')).status]).toEqual([state, 409])
+    }
+  })
+
   it('the student can still mark a message as sent, and the check goes on', async () => {
     const c = await newCase()
     await Case.updateOne({ _id: c.id }, { state: 'owner_notified', replyBy: '2027-09-01' })

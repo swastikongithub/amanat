@@ -82,7 +82,7 @@ function Sent({ stay }) {
       {!me?.ratings && <p className="s mt-4">{t('share.notPublic')}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <Link className="btn2" to="/me">{t('share.toDeposit')}</Link>
-        {!decided && <button className="btn2" disabled={back.isPending} onClick={() => back.mutate({ method: 'DELETE', path: 'case' })}>{t('share.takeBack')}</button>}
+        {(!decided || c.state === 'excluded') && <button className="btn2" disabled={back.isPending} onClick={() => back.mutate({ method: 'DELETE', path: 'case' })}>{t(decided ? 'share.again' : 'share.takeBack')}</button>}
       </div>
       {back.isError && <p role="alert" className="bad mt-3">{t('share.takeBackFailed')}</p>}
     </div>

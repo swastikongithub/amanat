@@ -58,6 +58,8 @@ describe('moving from state to state', () => {
     ['submitted', 'owner_notified'], ['owner_notified', 'in_review'], ['in_review', 'counted'], ['in_review', 'disputed'], ['in_review', 'excluded'],
     // A later refund always reopens the result.
     ['not_refunded', 'refunded_part'], ['refunded_part', 'refunded_full'], ['counted', 'refunded_full'], ['submitted', 'refunded_part'], ['disputed', 'refunded_full'],
+    // Left out: the student may send it again with better proof.
+    ['excluded', 'not_refunded'], ['excluded', 'refunded_part'],
   ])('%s can become %s', (from, to) => expect(canMove(from, to)).toBe(true))
 
   it.each([

@@ -51,7 +51,7 @@ export async function sendCase({ stay, now }) {
 export async function takeBackCase({ stay, now }) {
   await together(async (session) => {
     const doc = await Case.findOne({ stay: stay._id }, null, { session })
-    if (!doc || !['submitted', 'owner_notified', 'in_review'].includes(doc.state)) throw new HttpError(409, 'locked')
+    if (!doc || !['submitted', 'owner_notified', 'in_review', 'excluded'].includes(doc.state)) throw new HttpError(409, 'locked')
     forget(doc).set('submittedAt', undefined)
     await move(doc, resultToday(doc, stay, todayInIndia(now())).state, { who: stay.student, now, action: 'taken_back', session })
   })

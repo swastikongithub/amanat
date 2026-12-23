@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { newStudent, provable, sendCase, signIn } from './helpers.js'
+import { newStudent, provable, request, sendCase, signIn } from './helpers.js'
 
 const staffPage = async (browser, user) => {
   const page = await (await browser.newContext()).newPage()
@@ -106,4 +106,32 @@ test('a student can take a case back, and change things again', async ({ page })
   await expect(page.getByRole('heading', { level: 1, name: 'Add your case to the record' })).toBeVisible()
   await page.goto('/me/last-day')
   await expect(page.getByText('You sent your case')).toHaveCount(0)
+})
+
+test('a case that was left out says why, and can be sent again', async ({ page, browser }) => {
+  await newStudent(page)
+  await provable(page, { pg: 'Test PG 1' })
+  await request(page, 'POST', `/stays/${(await request(page, 'GET', '/stays')).stays[0].id}/case`, { true: true })
+  const admin = await staffPage(browser, 'admin')
+  const stay = (await request(page, 'GET', '/stays')).stays[0]
+  // Everything a checker does before the decision, through the API.
+  const { items } = await request(admin, 'GET', '/staff/check')
+  let id
+  for (const i of items.filter((x) => x.kind === 'case' && x.pg === 'Test PG 1')) {
+    await request(admin, 'POST', `/staff/check/cases/${i.id}/declare`, { free: true })
+    if ((await request(admin, 'GET', `/staff/check/cases/${i.id}`)).stay === stay.id) id = i.id
+  }
+  await request(admin, 'PUT', `/staff/check/stays/${stay.id}`, { decision: 'proven', papers: [stay.files.find((f) => f.type === 'agreement').id], months: stay.payments.map((p) => p.month), receipts: [], payees: [{ name: stay.payments[0].payee, onDocument: true }], reason: '' })
+  for (const note of ['first try', 'second try']) await request(admin, 'POST', `/staff/check/cases/${id}/notify`, { how: 'phone', reached: false, note })
+  for (const user of ['admin', 'reviewer2']) {
+    const checker = await staffPage(browser, user)
+    await request(checker, 'POST', `/staff/check/cases/${id}/declare`, { free: true })
+    await request(checker, 'POST', `/staff/check/cases/${id}/decide`, { decision: 'excluded', reason: 'Test: the agreement names another PG.' })
+    await checker.context().close()
+  }
+  await page.goto('/me/share')
+  await expect(page.getByText('Test: the agreement names another PG.')).toBeVisible()
+  await page.getByRole('button', { name: 'Add better proof, then send it again' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Add your case to the record' })).toBeVisible()
+  await admin.context().close()
 })

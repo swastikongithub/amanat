@@ -1485,7 +1485,7 @@
     "decided": {
       "counted": "Your case counts. It joins the record on the 1st of the next month.",
       "disputed": "Both sides have proof that does not match, so your case is marked as disputed. It does not change the rating.",
-      "excluded": "Your case was left out of the record."
+      "excluded": "Your case was left out of the record. You can add better proof and send it again."
     },
     "reason": "The checker’s reason",
     "notPublic": "Records are not public yet. Your case will be ready when they open.",
@@ -1496,7 +1496,8 @@
     "wait": "There is no result yet. You can add your case as soon as money comes back, or 30 days after the due date, {{date}}.",
     "nothingOwed": "You accepted cuts for the whole deposit, so there is nothing to count.",
     "notLeft": "You can add your case after you move out and know what came back.",
-    "toRefund": "Go to Refund"
+    "toRefund": "Go to Refund",
+    "again": "Add better proof, then send it again"
   },
   "proofState": {
     "asked": "A checker will look at your proof. You do not need to do anything.",
