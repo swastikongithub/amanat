@@ -1,0 +1,160 @@
+import request from 'supertest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { Building } from '../src/models/Building.js'
+import { Case } from '../src/models/Case.js'
+import { OldResult } from '../src/models/OldResult.js'
+import { Operator } from '../src/models/Operator.js'
+import { RatingSnapshot } from '../src/models/RatingSnapshot.js'
+import { User } from '../src/models/User.js'
+import { publishMonth } from '../src/services/publish.js'
+import { ORIGIN, addPg, signIn, testApp, useDb } from './helpers.js'
+import { addRecord } from './records.js'
+
+useDb()
+
+const on = { env: { PUBLIC_RATINGS: 'true' } }
+let visitor, off
+beforeAll(() => { visitor = request(testApp(on)); off = request(testApp()) })
+beforeEach(() => Promise.all([Building, Case, OldResult, Operator, RatingSnapshot].map((m) => m.deleteMany({}))))
+
+const publish = (date) => publishMonth({ now: () => Date.parse(`${date}T06:00:00+05:30`) })
+const pgOf = async (pg) => (await visitor.get(`/api/pgs/${pg.id}`)).body.pg
+
+describe('publishing', () => {
+  it('happens once a month, with what was counted before the 1st', async () => {
+    const pg = await addPg()
+    for (let i = 0; i < 5; i++) await addRecord({ building: pg._id, countedAt: '2027-06-30' })
+    expect((await pgOf(pg)).record).toEqual({ tier: 'none', disputed: 0 })
+    await publish('2027-07-01')
+    expect((await pgOf(pg)).record).toMatchObject({ tier: 'early', rating: 5, cases: 5, month: '2027-07' })
+    // Counted on 2 July: it stays invisible until 1 August, so that nobody can guess who reported.
+    await addRecord({ building: pg._id, points: 0, countedAt: '2027-07-02' })
+    await publish('2027-07-03')
+    expect((await pgOf(pg)).record).toMatchObject({ cases: 5, none: 0 })
+    await publish('2027-08-01')
+    expect((await pgOf(pg)).record).toMatchObject({ cases: 6, none: 1, rating: 4.2, month: '2027-08' })
+  })
+
+  it('catches up when the server was away on the 1st, without showing anything newer', async () => {
+    const pg = await addPg()
+    for (let i = 0; i < 4; i++) await addRecord({ building: pg._id })
+    await addRecord({ building: pg._id, countedAt: '2027-07-04' })
+    await publish('2027-07-09')
+    const { record } = await pgOf(pg)
+    expect(record).toMatchObject({ tier: 'counts', cases: 4 })
+    expect(record.rating).toBeUndefined()
+    expect(record.lines).toBeUndefined()
+  })
+
+  it('can run twice, or on two servers at once, and publishes once', async () => {
+    const pg = await addPg()
+    await addRecord({ building: pg._id })
+    await Promise.all([publish('2027-07-01'), publish('2027-07-01')]); await publish('2027-07-01')
+    expect(await RatingSnapshot.countDocuments({ subject: pg._id })).toBe(1)
+  })
+
+  it('shows 4 cases without stars and 5 with, and only says "not enough" for 1 or 2', async () => {
+    const [two, four, five] = await Promise.all([2, 4, 5].map((n) => addPg({ name: `Test PG ${n}` })))
+    for (const [pg, times] of [[two, 2], [four, 4], [five, 5]]) for (let i = 0; i < times; i++) await addRecord({ building: pg._id })
+    await publish('2027-07-01')
+    expect((await pgOf(two)).record).toEqual({ tier: 'few', disputed: 0, month: '2027-07' })
+    expect((await pgOf(four)).record.rating).toBeUndefined()
+    expect((await pgOf(five)).record.rating).toBe(5)
+  })
+
+  it('never counts a disputed case, and says how many there are', async () => {
+    const pg = await addPg()
+    for (let i = 0; i < 5; i++) await addRecord({ building: pg._id })
+    await addRecord({ building: pg._id, state: 'disputed', points: 0 })
+    await publish('2027-07-01')
+    expect((await pgOf(pg)).record).toMatchObject({ cases: 5, rating: 5, disputed: 1 })
+  })
+
+  it('never shows who a case is about', async () => {
+    const pg = await addPg()
+    for (let i = 0; i < 6; i++) await addRecord({ building: pg._id, months: [{}], review: {} })
+    await publish('2027-07-01')
+    const ids = (await Case.find()).flatMap((c) => [c.id, String(c.stay), String(c.student)])
+    for (const path of [`/api/pgs/${pg.id}`, '/api/pgs']) {
+      const { text } = await visitor.get(path)
+      expect(text).not.toMatch(/Test Hidden|hidden\d+@|"R\d+"|2027-05-31|2027-06-20|countedAt/)
+      for (const id of ids) expect(text).not.toContain(id)
+    }
+  })
+})
+
+describe('a student who deletes their account', () => {
+  it('leaves the result of a counted case behind, with nothing that points to them', async () => {
+    const pg = await addPg()
+    for (let i = 0; i < 4; i++) await addRecord({ building: pg._id })
+    const agent = await signIn(testApp(on), 'student77')
+    const me = await User.findOne({ email: 'student77@example.test' })
+    const { stay } = await addRecord({ building: pg._id, points: 0, student: me })
+    await publish('2027-07-01')
+    const before = (await pgOf(pg)).record
+    expect((await agent.delete('/api/me').set('Origin', ORIGIN).send({ sure: true })).status).toBe(200)
+    expect(await Case.countDocuments({ student: me._id })).toBe(0)
+    const [kept] = await OldResult.find().lean()
+    expect(kept).toMatchObject({ points: 0, deposit: 1400000, returned: 0 })
+    for (const id of [me.id, stay.id]) expect(JSON.stringify(kept)).not.toContain(id)
+    await publish('2027-08-01')
+    expect((await pgOf(pg)).record).toEqual({ ...before, month: '2027-08' })
+  })
+})
+
+describe('one owner with several PGs', () => {
+  it('has one record across all of them, and each PG shows the owner', async () => {
+    const operator = await Operator.create({ name: 'Test Homes', earlierNames: ['Old Test Homes'] })
+    const [a, b, hidden] = await Promise.all([addPg({ name: 'Test A', operator }), addPg({ name: 'Test B', operator, earlierNames: ['Test Before'] }), addPg({ name: 'Test Hidden Place', operator, status: 'hidden' })])
+    for (let i = 0; i < 3; i++) await addRecord({ building: a._id })
+    for (let i = 0; i < 2; i++) await addRecord({ building: b._id, points: 0 })
+    await addRecord({ building: hidden._id, points: 0 })
+    await publish('2027-07-01')
+    const { body } = await visitor.get(`/api/operators/${operator.id}`)
+    expect(body.operator).toMatchObject({ name: 'Test Homes', earlierNames: ['Old Test Homes'], record: { cases: 6, full: 3, none: 3, tier: 'early' } })
+    expect(body.operator.pgs.map((p) => p.name)).toEqual(['Test A', 'Test B'])
+    expect((await pgOf(a)).operator).toEqual({ id: operator.id, name: 'Test Homes' })
+    expect((await visitor.get('/api/operators/0123456789abcdef01234567')).status).toBe(404)
+  })
+})
+
+describe('the real monthly cost', () => {
+  it('uses only payments that a checker saw, in proven stays, and says how many students it comes from', async () => {
+    const pg = await addPg({ rent: 700000 })
+    const seen = [{ electricity: 60000, other: 20000 }, { electricity: 80000, other: 20000 }]
+    await addRecord({ building: pg._id, months: seen })
+    await addRecord({ building: pg._id, months: seen })
+    await addRecord({ building: pg._id, months: [...seen, { electricity: 900000, checked: false }] })
+    await addRecord({ building: pg._id, months: [{ electricity: 900000 }], proven: false })
+    await publish('2027-07-01')
+    expect((await pgOf(pg)).cost).toEqual({ students: 3, total: 790000, parts: { rent: 700000, electricity: 70000, other: 20000 } })
+    expect((await visitor.get('/api/pgs?max=7500')).body.pgs).toEqual([])
+    expect((await visitor.get('/api/pgs?max=8000')).body.pgs).toHaveLength(1)
+  })
+})
+
+describe('sorting', () => {
+  it('puts the best deposit rating first, then PGs with counts, then unknown ones', async () => {
+    const pgs = await Promise.all(['Test None', 'Test Low', 'Test High', 'Test Counts'].map((name) => addPg({ name })))
+    for (let i = 0; i < 5; i++) { await addRecord({ building: pgs[1]._id, points: 0 }); await addRecord({ building: pgs[2]._id }) }
+    for (let i = 0; i < 3; i++) await addRecord({ building: pgs[3]._id })
+    await publish('2027-07-01')
+    expect((await visitor.get('/api/pgs?sort=deposit')).body.pgs.map((p) => p.name)).toEqual(['Test High', 'Test Low', 'Test Counts', 'Test None'])
+  })
+})
+
+describe('switched off, as it is by default', () => {
+  it('no public address says a word about ratings, reviews, questions or real costs', async () => {
+    const operator = await Operator.create({ name: 'Test Homes' })
+    const pg = await addPg({ operator, rent: 700000 })
+    for (let i = 0; i < 5; i++) await addRecord({ building: pg._id, months: [{ electricity: 50000 }], review: {} })
+    await publish('2027-07-01')
+    const { body } = await off.get(`/api/pgs/${pg.id}`)
+    for (const key of ['record', 'reviews', 'cost', 'questions']) expect(body.pg[key]).toBeUndefined()
+    expect(JSON.stringify((await off.get('/api/pgs')).body)).not.toMatch(/record|review|cost|rating/)
+    expect((await off.get(`/api/operators/${operator.id}`)).status).toBe(404)
+    expect((await off.get('/api/pgs?sort=deposit')).status).toBe(400)
+    expect((await off.get('/api/me')).body.ratings).toBe(false)
+    expect((await visitor.get('/api/me')).body.ratings).toBe(true)
+  })
+})

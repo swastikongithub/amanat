@@ -1,6 +1,7 @@
 import express, { Router } from 'express'
 import { z } from 'zod'
 import { PAID_BY, PROMISES, PROOF_TYPES, ROOM_AREAS, RULES } from '../config/rules.js'
+import { isSent } from '../domain/caseState.js'
 import { addDays, todayInIndia } from '../domain/dates.js'
 import { requireUser } from '../middleware/access.js'
 import { HttpError, notFound } from '../middleware/errors.js'
@@ -16,6 +17,7 @@ import { changeCase, showCase } from '../services/cases.js'
 import { addPart, makeLink } from '../services/files.js'
 import { saveRent } from '../services/rent.js'
 import { leavingRoutes } from './leaving.js'
+import { ownReviewRoutes } from './reviews.js'
 
 const paise = z.number().int().min(100).max(100_000_000)
 const days = z.number().int().min(0).max(365)
@@ -60,8 +62,9 @@ const showPayment = (p) => ({
 
 export const showFile = (f) => ({ id: f._id, type: f.type, area: f.area, lastDay: f.lastDay, kind: f.mime === 'application/pdf' ? 'pdf' : 'image', uploadedAt: f.uploadedAt })
 
-const showStay = ({ _id, student, building, __v, createdAt, updatedAt, ...stay }, { files, payments, found, today }) => ({
+const showStay = ({ _id, student, building, __v, createdAt, updatedAt, verification, ...stay }, { files, payments, found, today }) => ({
   ...stay,
+  verification: { status: verification?.status ?? 'none', reason: verification?.reason },
   id: _id,
   pg: building && { id: building._id, name: building.name, area: building.area },
   files: files.map(showFile),
@@ -145,11 +148,13 @@ export function stayRoutes(deps) {
     const today = todayInIndia(now())
     const wrong = month < req.stay.movedIn.slice(0, 7) || month > today.slice(0, 7) ? 'month' : body.paidOn > today ? 'paidOn' : null
     if (wrong) throw new HttpError(400, 'invalid', { fields: [{ field: wrong, problem: 'range' }] })
+    if (req.stay.verification.status === 'proven') await mustBeOpen(req)
     await saveRent(req.stay, month, body)
     res.json({ ok: true })
   })
 
   router.delete('/:stay/rent/:month', async (req, res) => {
+    await mustBeOpen(req)
     const { deletedCount } = await Payment.deleteOne({ stay: req.stay._id, month: req.params.month })
     if (!deletedCount) throw notFound()
     res.json({ ok: true })
@@ -175,7 +180,11 @@ export function stayRoutes(deps) {
     res.json({ url: makeLink(deps, req.file.id, req.user.id) })
   })
 
+  // A checker may be reading these right now.
+  const mustBeOpen = async (req) => { if (isSent((await Case.findOne({ stay: req.stay._id }, 'state').lean())?.state)) throw new HttpError(409, 'locked') }
+
   router.delete('/:stay/files/:file', async (req, res) => {
+    await mustBeOpen(req)
     await req.file.set('deletedAt', req.file.deletedAt ?? new Date(now())).save()
     res.json({ ok: true })
   })
@@ -185,5 +194,6 @@ export function stayRoutes(deps) {
     res.json({ ok: true })
   })
   leavingRoutes(router, deps, loadStay)
+  ownReviewRoutes(router, deps)
   return router
 }

@@ -6,9 +6,12 @@ import { createLogger, requestLog } from './middleware/logger.js'
 import { headers, limiter, sameOrigin } from './middleware/security.js'
 import { createStore, sessions } from './middleware/session.js'
 import { authRoutes } from './routes/auth.js'
+import { checkRoutes } from './routes/check.js'
 import { fileRoutes } from './routes/files.js'
 import { meRoutes } from './routes/me.js'
+import { operatorRoutes } from './routes/operators.js'
 import { pgRoutes } from './routes/pgs.js'
+import { reviewRoutes } from './routes/reviews.js'
 import { adminRoutes } from './routes/staff.js'
 import { stayRoutes } from './routes/stays.js'
 import { suggestionRoutes } from './routes/suggestions.js'
@@ -31,11 +34,14 @@ export function createApp({
   api.get('/health', (req, res) => res.json({ ok: true }))
   api.use(sessions(env, store), loadPeople(deps))
   api.use('/auth', authRoutes(deps))
+  api.use(reviewRoutes(deps))
   api.use('/me', meRoutes(deps))
   api.use('/pgs', pgRoutes(deps))
+  api.use('/operators', operatorRoutes(deps))
   api.use('/stays', stayRoutes(deps))
   api.use('/files', fileRoutes(deps))
   api.use('/suggestions', suggestionRoutes(deps))
+  api.use('/staff/check', checkRoutes(deps))
   api.use('/staff', adminRoutes(deps))
   api.use((req, res, next) => next(notFound()))
   api.use(errorHandler)

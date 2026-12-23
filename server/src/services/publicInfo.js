@@ -1,0 +1,48 @@
+import { daysBetween } from '../domain/dates.js'
+import { averageOf, reviewScore, showsReview } from '../domain/studentReviews.js'
+import { Case } from '../models/Case.js'
+import { Answer, Question } from '../models/Question.js'
+import { RatingSnapshot } from '../models/RatingSnapshot.js'
+import { Stay } from '../models/Stay.js'
+import { ReviewVote, StudentReview } from '../models/StudentReview.js'
+
+const NONE = { tier: 'none', disputed: 0 }
+
+// The newest published record of each PG or owner. Between two months nothing changes.
+export async function publishedFor(ids) {
+  const newest = await RatingSnapshot.findOne().sort('-month').lean()
+  const found = newest ? await RatingSnapshot.find({ subject: { $in: ids }, month: newest.month }).lean() : []
+  const map = new Map(found.map((s) => [String(s.subject), s]))
+  return (id) => ({ record: map.get(String(id))?.record ?? NONE, cost: map.get(String(id))?.cost })
+}
+
+// Reviews that everyone may read, with the dates they need for "Stayed 10 months, left in 2027".
+export async function publicReviews(buildings) {
+  const reviews = await StudentReview.find({ building: { $in: buildings }, status: 'passed', deletedAt: null }).sort('-sentAt').lean()
+  const ids = reviews.map((r) => r.stay)
+  const [stays, cases] = await Promise.all([Stay.find({ _id: { $in: ids } }, 'movedIn').lean(), Case.find({ stay: { $in: ids } }, 'stay movedOutOn').lean()])
+  const movedIn = new Map(stays.map((s) => [String(s._id), s.movedIn]))
+  const movedOut = new Map(cases.map((c) => [String(c.stay), c.movedOutOn]))
+  return reviews.map((r) => ({ ...r, movedIn: movedIn.get(String(r.stay)), movedOutOn: movedOut.get(String(r.stay)) })).filter((r) => showsReview(r, r))
+}
+
+export async function reviewsOfPg(building, user) {
+  const reviews = await publicReviews([building])
+  const votes = await ReviewVote.find({ review: { $in: reviews.map((r) => r._id) } }).lean()
+  const { parts, ...score } = reviewScore(reviews)
+  return {
+    ...score, parts,
+    list: reviews.map((r) => {
+      const mine = votes.filter((v) => v.review.equals(r._id))
+      const left = r.movedOutOn && { months: Math.max(1, Math.round(daysBetween(r.movedIn, r.movedOutOn) / 30.4)), left: r.movedOutOn.slice(0, 4) }
+      return { id: r._id, average: averageOf(r.scores), text: r.text, ...left, proof: r.proof, helpful: mine.length, voted: !!user && mine.some((v) => v.user.equals(user._id)) }
+    }),
+  }
+}
+
+// Only questions that someone answered. The names of both stay with us.
+export async function questionsOfPg(building) {
+  const questions = await Question.find({ building }).sort('-createdAt').limit(100).lean()
+  const answers = await Answer.find({ question: { $in: questions.map((q) => q._id) } }).sort('createdAt').lean()
+  return questions.map((q) => ({ id: q._id, text: q.text, answers: answers.filter((a) => a.question.equals(q._id)).map((a) => a.text) })).filter((q) => q.answers.length)
+}

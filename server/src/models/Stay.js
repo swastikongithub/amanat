@@ -17,6 +17,15 @@ const schema = new mongoose.Schema({
   noticeDays: Number,
   promised: { type: [{ type: String, enum: PROMISES }], default: [] },
   noAgreement: { type: Boolean, default: false },
+  // Did the student live there? Set by a checker or a verified owner, never by the student.
+  verification: {
+    status: { type: String, enum: ['none', 'asked', 'proven', 'refused'], default: 'none', index: true },
+    route: { type: String, enum: ['A', 'B', 'C'] },
+    reason: String,
+    by: { type: mongoose.ObjectId, ref: 'User' },
+    askedAt: Date,
+    at: Date,
+  },
   // Where "Finish later" opens the record again.
   step: { type: Number, min: 1, max: 5, default: 2 },
   finished: { type: Boolean, default: false },

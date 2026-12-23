@@ -25,7 +25,21 @@ const schema = new mongoose.Schema({
   refunds: [new mongoose.Schema({ amount: paise, on: { type: String, required: true } })],
   // What the student sent to the PG. `own` means in their own words, which we do not keep.
   sent: [part({ type: { type: String, enum: MESSAGE_TYPES, required: true }, language: { type: String, enum: LANGUAGES }, on: { type: String, required: true }, own: Boolean, version: Number, text: String })],
-}, { timestamps: true })
+  // From here on: after the student sent it.
+  submittedAt: Date,
+  // The stay was logged within 30 days of moving in, so the case was not chosen afterwards.
+  tracked: Boolean,
+  notices: [part({ how: { type: String, enum: ['phone', 'account', 'other'], required: true }, reached: { type: Boolean, required: true }, note: String, on: String, by: { type: mongoose.ObjectId, ref: 'User' } })],
+  notifiedOn: String,
+  replyBy: String,
+  ownerUnreached: Boolean,
+  votes: [part({ reviewer: { type: mongoose.ObjectId, ref: 'User', required: true }, decision: { type: String, required: true }, reason: String, at: Date })],
+  decision: part({ reason: String }),
+  points: Number,
+  rulesVersion: String,
+  countedAt: Date,
+  // Two people who change a case at the same moment: the second one is told to look again.
+}, { timestamps: true, optimisticConcurrency: true })
 
 schema.index({ building: 1, state: 1 })
 schema.index({ state: 1 })

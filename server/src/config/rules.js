@@ -37,6 +37,21 @@ export const RULES = Object.freeze({
   notRefundedAfterDays: 30,
   replyDays: 7,
   complaintYears: 2,
+  // The deposit rating. Change `rulesVersion` with any of these.
+  rulesVersion: '1',
+  points: Object.freeze({ full: 100, late: 70 }),
+  ratingMonths: 24,
+  casesForCounts: 3,
+  casesForStars: 5,
+  casesForFullStars: 10,
+  trackedDays: 30,
+  // Reviews and costs show a number only from this many students on
+  reviewsForScore: 3,
+  studentsForCost: 3,
+  // Checking a case
+  ownerDays: 7,
+  peopleForHardCases: 2,
+  logLines: 100,
   // Emails
   remindDaysBefore: 7,
   rentReminderDay: '05',
@@ -54,5 +69,7 @@ export const RULES = Object.freeze({
     suggestions: { windowMs: HOUR, limit: 10 },
     uploads: { windowMs: HOUR, limit: 120 },
     pdfs: { windowMs: HOUR, limit: 20 },
+    questions: { windowMs: HOUR, limit: 20 },
+    reports: { windowMs: HOUR, limit: 60 },
   }),
 })

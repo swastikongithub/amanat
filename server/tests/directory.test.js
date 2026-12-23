@@ -117,7 +117,7 @@ describe('searching without an account', () => {
       expect(res.status).toBe(status === 'hidden' ? 404 : 200)
       texts.push(res.text)
     }
-    for (const text of texts) expect(text).not.toMatch(/9000000001|ChIJ|pg\.example|Secret|matchKey/)
+    for (const text of texts) expect(text).not.toMatch(/9000000001|ChIJ|pg\.example|Secret|matchKey|payees/)
   })
 
   it('answers calmly to an address that leads nowhere', async () => {

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import mongoose from 'mongoose'
 import { pino } from 'pino'
 import request from 'supertest'
@@ -49,13 +48,16 @@ export async function signIn(app, user, { staff } = {}) {
 export const cookieOf = (agent) =>
   agent.jar.getCookies({ domain: '127.0.0.1', path: '/api', secure: false, script: false }).toValueString()
 
-// Each test file gets a database of its own, so files can run side by side.
+// Each test worker has a database of its own, so files can run side by side. Every file starts with it empty.
 export function useDb() {
   beforeAll(async () => {
-    await mongoose.connect(inject('mongoUri'), { dbName: `test-${randomUUID()}` })
+    // One server that nobody needs after the run: no write has to wait for the disk.
+    await mongoose.connect(inject('mongoUri'), { dbName: `test-${process.env.VITEST_POOL_ID}`, writeConcern: { w: 1, j: false } })
+    const old = await mongoose.connection.db.listCollections({}, { nameOnly: true }).toArray()
+    await Promise.all(old.map(({ name }) => mongoose.connection.db.collection(name).deleteMany({})))
     store = createStore().setMaxListeners(0)
     await Promise.all([store.collectionP, ...Object.values(mongoose.models).map((m) => m.init())])
-  })
+  }, 30_000)
   // The whole test database is thrown away at the end of the run.
   afterAll(() => mongoose.disconnect())
 }

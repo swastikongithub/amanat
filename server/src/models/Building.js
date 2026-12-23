@@ -22,6 +22,8 @@ const schema = new mongoose.Schema({
   status: { type: String, enum: PG_STATUSES, required: true },
   // Where each detail came from, and when it was checked: { rent: { from, checkedOn } }
   sources: { type: Map, of: new mongoose.Schema({ from: String, checkedOn: String }, { _id: false }), default: {} },
+  // Accounts that we know belong to this PG, and why.
+  payees: [new mongoose.Schema({ name: { type: String, required: true }, by: { type: String, enum: ['document', 'owner', 'reviewer'], required: true }, reason: String, at: Date }, { _id: false })],
   matchKey: String,
 }, { timestamps: true })
 

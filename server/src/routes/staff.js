@@ -8,7 +8,7 @@ import { source } from '../domain/pgCsv.js'
 import { requireStaff } from '../middleware/access.js'
 import { HttpError, notFound } from '../middleware/errors.js'
 import { calendarDate, checkId, optionalText, text } from '../middleware/fields.js'
-import { logActivity } from '../models/Activity.js'
+import { Activity, logActivity } from '../models/Activity.js'
 import { Building, FACTS } from '../models/Building.js'
 import { findOrAddOperator } from '../models/Operator.js'
 import { LANGUAGES, MESSAGE_TYPES } from '../models/Case.js'
@@ -167,6 +167,12 @@ export function adminRoutes({ now }) {
       await logActivity(by(req, session), { action: 'approved_message', about: type, detail: language, reason: body.approvedBy })
     })
     res.json({ ok: true })
+  })
+  // Who did what, newest first. There is no way to change or remove a line.
+  router.get('/log', async (req, res) => {
+    const { before } = z.strictObject({ before: z.iso.datetime().optional() }).parse(req.query)
+    const lines = await Activity.find(before ? { at: { $lt: new Date(before) } } : {}).sort('-at').limit(RULES.logLines).populate('who', 'name').lean()
+    res.json({ lines: lines.map((l) => ({ id: l._id, at: l.at, who: l.who?.name, role: l.role, action: l.action, about: l.about, detail: l.detail, reason: l.reason })), more: lines.length === RULES.logLines })
   })
   return router
 }

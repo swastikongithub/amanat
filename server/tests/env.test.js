@@ -45,6 +45,11 @@ describe('settings', () => {
     }
   })
 
+  it('keeps ratings and reviews off the live site', () => {
+    expect(loadEnv(good).PUBLIC_RATINGS).toBe(false)
+    expect(() => loadEnv({ ...good, PUBLIC_RATINGS: 'true' })).toThrow('PUBLIC_RATINGS')
+  })
+
   it('needs https on the live site', () => {
     expect(() => loadEnv({ ...good, APP_URL: 'http://amanat.example' })).toThrow('APP_URL')
   })

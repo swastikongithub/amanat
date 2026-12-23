@@ -7,6 +7,7 @@ const { MongoMemoryReplSet } = await import('mongodb-memory-server-core')
 
 // A replica set of one, because "import all rows or none" needs transactions, as on MongoDB Atlas.
 export const startLocalDb = (keepIn) => MongoMemoryReplSet.create({
-  replSet: { count: 1, name: 'amanat', storageEngine: 'wiredTiger' },
+  // Tests start empty databases all the time. Writing the journal every millisecond halves that wait, and loses nothing.
+  replSet: { count: 1, name: 'amanat', storageEngine: 'wiredTiger', args: keepIn ? [] : ['--journalCommitInterval', '1'] },
   instanceOpts: keepIn ? [{ port: 27117, dbPath: local(keepIn) }] : [],
 })

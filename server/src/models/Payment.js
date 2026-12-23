@@ -15,6 +15,8 @@ const schema = new mongoose.Schema({
   paidOn: String,
   payee: String,
   transactionId: String,
+  // A checker saw this payment on its screenshot or receipt. Saving the month again clears it.
+  checked: Boolean,
   evidence: { type: mongoose.ObjectId, ref: 'Evidence' },
 }, { timestamps: true })
 

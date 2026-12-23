@@ -8,6 +8,7 @@ const schema = new mongoose.Schema({
   area: { type: String, enum: ROOM_AREAS },
   // A room photo from the day of moving out, or later.
   lastDay: Boolean,
+  checked: Boolean,
   mime: { type: String, required: true },
   size: { type: Number, required: true },
   sha256: { type: String, required: true, index: true },

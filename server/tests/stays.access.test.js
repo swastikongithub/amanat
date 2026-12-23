@@ -11,7 +11,7 @@ useDb()
 
 let app, a, b, stay, file, upload
 beforeAll(async () => {
-  app = testApp();
+  app = testApp({ env: { PUBLIC_RATINGS: 'true' } });
   [a, b] = await Promise.all([signIn(app, 'student1'), signIn(app, 'student2')])
   const pg = await addPg()
   stay = (await post(a, '/api/stays', { building: pg.id, movedIn: '2026-12-01' })).body.id
@@ -20,7 +20,7 @@ beforeAll(async () => {
 })
 
 // Read from the router itself, so a route that is added later is tested without anyone remembering to.
-const addresses = () => stayRoutes({ limits: { uploads: {}, pdfs: {} } }).stack.filter((l) => l.route).flatMap(({ route }) =>
+const addresses = () => stayRoutes({ env: { PUBLIC_RATINGS: true }, limits: { uploads: {}, pdfs: {} } }).stack.filter((l) => l.route).flatMap(({ route }) =>
   Object.keys(route.methods).map((method) => [method, `/api/stays${route.path}`]))
 const ownIds = () => ({ stay, file, upload, month: '2026-12', area: 'wall', refund: '0123456789abcdef01234567', message: 'notice' })
 const fill = (path, ids) => path.replace(/:(\w+)/g, (_, name) => ids[name] ?? (() => { throw new Error(`no test ID for ${name}`) })())

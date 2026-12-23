@@ -62,7 +62,7 @@ export default function Pg() {
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className="wrap-anywhere">{pg.name}</h1>
-          <p className="mt-2">{about}{pg.operator && `. ${t('pg.runBy', { name: pg.operator })}`}</p>
+          <p className="mt-2">{about}{pg.operator && `. ${t('pg.runBy', { name: pg.operator.name })}`}</p>
           {pg.earlierNames.length > 0 && <p className="s">{t('pg.earlier', { names: pg.earlierNames.join(', ') })}</p>}
         </div>
         <div className="flex gap-3">

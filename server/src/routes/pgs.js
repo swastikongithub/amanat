@@ -2,17 +2,19 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { AREAS, RULES } from '../config/rules.js'
 import { plain } from '../domain/duplicates.js'
-import { notFound } from '../middleware/errors.js'
+import { reviewScore } from '../domain/studentReviews.js'
+import { HttpError, notFound } from '../middleware/errors.js'
 import { checkId } from '../middleware/fields.js'
 import { limiter } from '../middleware/security.js'
 import { Building, FACTS } from '../models/Building.js'
+import { publicReviews, publishedFor, questionsOfPg, reviewsOfPg } from '../services/publicInfo.js'
 
 const query = z.strictObject({
   q: z.string().max(100).default(''),
   area: z.enum(['', ...AREAS]).default(''),
   who: z.enum(['', 'boys', 'girls']).default(''),
   max: z.union([z.literal(''), z.coerce.number().int().positive()]).default(''),
-  sort: z.enum(['cost', 'walk']).default('cost'),
+  sort: z.enum(['cost', 'walk', 'deposit', 'reviews']).default('cost'),
 })
 
 // Only these leave the server. The phone number, place ID and sources are for staff.
@@ -20,39 +22,63 @@ const inList = (b) => ({ id: b._id, name: b.name, area: b.area, type: b.type, st
 const onPage = (b) => ({
   ...inList(b),
   earlierNames: b.earlierNames,
-  operator: b.operator?.name,
+  operator: b.operator && { id: b.operator._id, name: b.operator.name },
   rentDate: b.rentDate,
   deposit: b.deposit,
   facts: Object.fromEntries(FACTS.map((f) => [f, b[f]])),
 })
 
-const lowest = (key) => (a, b) => (a[key] ?? Infinity) - (b[key] ?? Infinity) || a.name.localeCompare(b.name)
+// Lowest first, unknown last, then by name.
+const by = (value) => (a, b) => (value(a) ?? Infinity) - (value(b) ?? Infinity) || a.name.localeCompare(b.name)
+const TIERS = { stars: 0, early: 0, counts: 1, few: 2, none: 3 }
+const ORDER = {
+  cost: (b) => b.cost?.total ?? b.rent,
+  walk: (b) => b.walkMinutes,
+  // Rated PGs by rating, then the ones with counts only, then the rest.
+  deposit: (b) => TIERS[b.record.tier] * 10 - (b.record.rating ?? 0),
+  reviews: (b) => (b.reviews.score ? -b.reviews.score : undefined),
+}
 
-export function pgRoutes({ limits }) {
+export function pgRoutes({ env, limits }) {
   const router = Router()
   router.param('id', checkId)
   router.use(limiter(limits.search))
 
+  // What students reported about these PGs. Nothing of it leaves the server while it is switched off.
+  const addPublic = async (list) => {
+    if (!env.PUBLIC_RATINGS) return list
+    const ids = list.map((b) => b._id)
+    const [published, reviews] = await Promise.all([publishedFor(ids), publicReviews(ids)])
+    return list.map((b) => {
+      const { record: { lines, ...record }, cost } = published(b._id)
+      const { parts, ...score } = reviewScore(reviews.filter((r) => r.building.equals(b._id)))
+      return { ...b, record, cost: cost && { total: cost.total, students: cost.students }, reviews: score }
+    })
+  }
+
   router.get('/', async (req, res) => {
     const { q, area, who, max, sort } = query.parse(req.query)
+    if (!env.PUBLIC_RATINGS && ['deposit', 'reviews'].includes(sort)) throw new HttpError(400, 'invalid')
     const found = await Building.find({
       status: { $ne: 'hidden' },
       ...(area && { area }),
       ...(who && { type: { $in: [who, 'co-living'] } }),
-      ...(max && { rent: { $lte: max * 100 } }),
     }, 'name earlierNames area type status walkMinutes rent').lean()
     const words = plain(q).split(' ')
-    const matches = found
-      .filter((b) => { const names = plain([b.name, ...b.earlierNames, b.area].join(' ')); return words.every((w) => names.includes(w)) })
-      .sort(lowest(sort === 'walk' ? 'walkMinutes' : 'rent'))
+    const named = found.filter((b) => { const names = plain([b.name, ...b.earlierNames, b.area].join(' ')); return words.every((w) => names.includes(w)) })
+    const matches = (await addPublic(named))
+      .filter((b) => !max || (b.cost?.total ?? b.rent ?? Infinity) <= max * 100)
+      .sort(by(ORDER[sort]))
     // shortcut: reads every PG and sends at most 300, add pages when the list grows past that.
-    res.json({ total: matches.length, pgs: matches.slice(0, RULES.searchResults).map(inList) })
+    res.json({ total: matches.length, pgs: matches.slice(0, RULES.searchResults).map((b) => ({ ...inList(b), record: b.record, cost: b.cost, reviews: b.reviews })) })
   })
 
   router.get('/:id', async (req, res) => {
     const found = await Building.findOne({ _id: req.params.id, status: { $ne: 'hidden' } }).populate('operator', 'name').lean()
     if (!found) throw notFound()
-    res.json({ pg: onPage(found) })
+    if (!env.PUBLIC_RATINGS) return res.json({ pg: onPage(found) })
+    const [published, reviews, questions] = await Promise.all([publishedFor([found._id]), reviewsOfPg(found._id, req.user), questionsOfPg(found._id)])
+    res.json({ pg: { ...onPage(found), ...published(found._id), reviews, questions } })
   })
   return router
 }

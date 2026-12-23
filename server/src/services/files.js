@@ -1,8 +1,9 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import sharp from 'sharp'
 import { RULES } from '../config/rules.js'
-import { HttpError, notFound } from '../middleware/errors.js'
+import { HttpError } from '../middleware/errors.js'
 import { Evidence } from '../models/Evidence.js'
+import { StudentReview } from '../models/StudentReview.js'
 import { Upload } from '../models/Upload.js'
 
 const starts = (body, bytes, at = 0) => body.subarray(at, at + bytes.length).equals(Buffer.from(bytes))
@@ -74,9 +75,9 @@ export function makeLink({ env, now }, file, viewer) {
 }
 
 export function checkLink({ env, now }, file, viewer, { until, sig }) {
-  if (!viewer || typeof sig !== 'string' || !/^\d+$/.test(until) || Number(until) < now()) throw notFound()
+  if (typeof sig !== 'string' || !/^\d+$/.test(until) || Number(until) < now()) return false
   const [given, right] = [Buffer.from(sig), Buffer.from(sign(env, file, viewer, until))]
-  if (given.length !== right.length || !timingSafeEqual(given, right)) throw notFound()
+  return given.length === right.length && timingSafeEqual(given, right)
 }
 
 async function removeFiles(files, list) {
@@ -91,6 +92,7 @@ export async function purge({ files, now }) {
   const before = new Date(now() - RULES.undoMs)
   await removeFiles(files, await Evidence.find({ deletedAt: { $lt: before } }))
   for (const upload of await Upload.find({ startedAt: { $lt: before } })) await throwAway(files, upload)
+  await StudentReview.deleteMany({ deletedAt: { $lt: before } })
 }
 
 // Everything of these stays, at once: for deleting an account.

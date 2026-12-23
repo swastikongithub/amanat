@@ -9,6 +9,8 @@ const schema = new mongoose.Schema({
   about: String,
   detail: String,
   reason: String,
+  // Whose file was opened, so that they can see it.
+  student: { type: mongoose.ObjectId, ref: 'User', index: true },
 })
 
 export const Activity = mongoose.model('Activity', schema)

@@ -9,6 +9,7 @@ import { Case, LANGUAGES, MESSAGE_TYPES } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
 import { caseFile } from '../services/caseFile.js'
 import { changeCase, showCase } from '../services/cases.js'
+import { sendCase, takeBackCase } from '../services/checking.js'
 import { messageFor } from '../services/messages.js'
 
 const paise = z.number().int().min(100).max(100_000_000)
@@ -91,6 +92,23 @@ export function leavingRoutes(router, deps, loadStay) {
       if (!found) throw notFound()
       found.deleteOne()
     })
+    ok(res)
+  })
+
+  // The student sends the case for the record, or takes it back until it counts.
+  router.post('/:stay/case', async (req, res) => {
+    z.strictObject({ true: z.literal(true) }).parse(req.body)
+    await sendCase({ stay: req.stay, now })
+    ok(res)
+  })
+  router.delete('/:stay/case', async (req, res) => {
+    await takeBackCase({ stay: req.stay, now })
+    ok(res)
+  })
+  // After a checker said that the proof was not enough, and the student added more.
+  router.post('/:stay/ask-again', async (req, res) => {
+    if (req.stay.verification.status !== 'refused') throw new HttpError(409, 'wrong_state')
+    await req.stay.set('verification', { status: 'asked', askedAt: new Date(now()) }).save()
     ok(res)
   })
 

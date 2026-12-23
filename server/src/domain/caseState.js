@@ -11,9 +11,10 @@ const NEXT = {
   notice_given: ['moved_out', 'active'],
   moved_out: ['refund_due', 'refunded_full', 'refunded_part', 'active', 'notice_given'],
   refund_due: [...RESULTS, 'moved_out', 'active', 'notice_given'],
-  submitted: ['owner_notified'],
-  owner_notified: ['in_review'],
-  in_review: ['counted', 'disputed', 'excluded'],
+  // A student may take a case back until it is decided.
+  submitted: ['owner_notified', ...RESULTS],
+  owner_notified: ['in_review', ...RESULTS],
+  in_review: ['counted', 'disputed', 'excluded', ...RESULTS],
 }
 
 export function canMove(from, to) {
