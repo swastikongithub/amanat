@@ -9,7 +9,7 @@ import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { api } from '../lib/api.js'
-import { showDay } from '../lib/format.js'
+import { showDay, showMonth } from '../lib/format.js'
 import { useUpload } from '../lib/upload.js'
 
 const TYPES = ['agreement', 'deposit_receipt', 'rent_payment', 'police_form', 'owner_chat']
@@ -61,7 +61,8 @@ function Files({ stay }) {
           {files.length ? (
             <ul className="mt-8 border-b border-line">
               {files.map((file) => {
-                const name = t(`proof.types.${file.type}`)
+                const month = stay.payments.find((p) => p.file === file.id)?.month
+                const name = month ? t('proof.rentOf', { month: showMonth(month) }) : t(`proof.types.${file.type}`)
                 return (
                   <li key={file.id} className="file">
                     <div><h3>{name}</h3><p className="s">{t('proof.added', { kind: t(`proof.kind.${file.kind}`), date: showDay(file.uploadedAt) })}</p></div>

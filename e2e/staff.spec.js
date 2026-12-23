@@ -44,7 +44,7 @@ test('an admin edits a PG and changes its status', async ({ page }) => {
   await upload(page, [row('Test Import Edit', { address: 'Edit Street' })])
   await page.getByRole('button', { name: 'Test Import Edit' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByLabel('Advertised rent in rupees').fill('abc')
+  await sheet.getByLabel('Advertised rent in rupees').fill('7..5')
   await sheet.getByRole('button', { name: 'Save this PG' }).click()
   await expect(sheet.getByRole('alert')).toContainText('Type the rent as a number, such as 7000.')
   await sheet.getByLabel('Advertised rent in rupees').fill('7250')

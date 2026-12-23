@@ -38,6 +38,10 @@ export async function addFile(page, stay, about, body = PIXEL) {
 
 export const pgNamed = async (page, name) => (await request(page, 'GET', `/pgs?q=${encodeURIComponent(name)}`)).pgs[0].id
 
+export const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+export const monthsAgo = (n) => { const d = new Date(`${daysAgo(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - n); return d.toISOString().slice(0, 7) }
+export const monthLong = (month) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
+
 // A finished record, made through the API.
 export async function addStay(page, { pg = 'Test PG 1', movedIn, photos = false, ...change } = {}) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
@@ -63,6 +67,9 @@ export async function nothingSpills(page) {
 }
 
 export async function accessible(page) {
+  // Show the whole page at once, so that a bar at the bottom of the screen does not cover anything.
+  const { width } = page.viewportSize()
+  await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) })
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }

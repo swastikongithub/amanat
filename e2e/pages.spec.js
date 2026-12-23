@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { WIDTHS, accessible, addFile, addStay, newStudent, noSidewaysScroll, nothingSpills, signIn } from './helpers.js'
+import { WIDTHS, accessible, addFile, addStay, daysAgo, newStudent, noSidewaysScroll, nothingSpills, signIn } from './helpers.js'
 
 const firstPg = async (page) => (await (await page.request.get('/api/pgs?q=Test%20PG%201')).json()).pgs[0].id
 
@@ -17,6 +17,8 @@ const PAGES = {
   'staff PG list': { path: '/staff/pgs', staff: 'admin' },
   'My deposit, just started': { path: '/me', stay: {} },
   'My deposit, no record yet': { path: '/me', student: true },
+  'My deposit, living there': { path: '/me', stay: { photos: true, movedIn: daysAgo(141) } },
+  rent: { path: '/me/rent', stay: { movedIn: daysAgo(70) } },
   'start a record': { path: '/me/start', student: true },
   'saved proof': { path: '/me/proof', stay: {} },
   'room photos': { path: '/me/photos', stay: { photos: true } },

@@ -32,7 +32,7 @@ export async function sendFile(stay, { file, type, area }, onProgress) {
         at = (await api(address)).at
       } catch (again) {
         // The last part had arrived and only its answer was lost: the file is saved.
-        if (again.status === 404 && at + PART >= file.size) return null
+        if (again.status === 404 && at + PART >= file.size) return (await api(`/stays/${stay}`)).stay.files.find((f) => f.type === type && f.area === area)
         if (again.status !== 0) throw again
       }
     }

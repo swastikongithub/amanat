@@ -84,6 +84,7 @@ export const router = createBrowserRouter([{
     { path: '/signin', element: page(() => import('./pages/SignIn.jsx')) },
     { path: '/me', element: page(() => import('./pages/Deposit.jsx')) },
     { path: '/me/start', element: page(() => import('./pages/Start.jsx')) },
+    { path: '/me/rent', element: page(() => import('./pages/Rent.jsx')) },
     { path: '/me/proof', element: page(() => import('./pages/Proof.jsx')) },
     { path: '/me/photos', element: page(() => import('./pages/Photos.jsx')) },
     { path: '/me/settings', element: page(() => import('./pages/Settings.jsx')) },

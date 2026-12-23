@@ -13,6 +13,17 @@ export function useSaveStay() {
   })
 }
 
+export function useSaveRent(stay) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ month, remove, ...body }) => api(`/stays/${stay}/rent/${month}`, remove ? { method: 'DELETE' } : { method: 'PUT', body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['stays'] }),
+  })
+}
+
+export const toPaise = (rupees) => Math.round(Number(rupees) * 100)
+export const isAmount = (text) => /^\d{1,6}(\.\d{1,2})?$/.test(text) && Number(text) > 0
+
 export const hasPaper = (stay) => stay.files.some((f) => f.type === 'agreement' || f.type === 'police_form')
 export const filesDone = (stay) => Number(hasPaper(stay)) + Number(stay.files.some((f) => f.type === 'deposit_receipt'))
 export const photosDone = (stay) => ROOM_AREAS.filter((area) => stay.files.some((f) => f.area === area)).length

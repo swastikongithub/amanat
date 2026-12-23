@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
 import { MovingSky } from '../components/MovingSky.jsx'
 import { Page } from '../components/Page.jsx'
+import { SaveRent } from '../components/SaveRent.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { STUDENT_PAGES } from '../components/StudentTabs.jsx'
 import { todayInIndia } from '../lib/days.js'
@@ -14,6 +15,7 @@ import { BY_DATE, moment, pickSky } from '../lib/sky.js'
 function Overview({ stay, user }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState(null)
+  const [sheet, setSheet] = useState(null)
   const { at: now, list, steps, proof } = moments(stay, todayInIndia(), t)
   const at = picked ?? now
   const here = list[at]
@@ -34,11 +36,14 @@ function Overview({ stay, user }) {
           </div>
           <p className="cash" style={{ '--n': amount.length }}>{amount}</p>
           <div className="now-say" aria-live="polite"><h2>{here.title}</h2><p>{here.text}</p></div>
-          <div className="now-act">{here.button && <Link className="btn" to={here.to}>{here.button}</Link>}</div>
+          <div className="now-act">
+            {here.to && <Link className="btn" to={here.to}>{here.button}</Link>}
+            {here.sheet && <button className="btn" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
+          </div>
           <div className="now-rail">
             <div className="ends">
               <span className="font-semibold">{here.date}</span>
-              {at === now ? <span>{t('deposit.ahead')}</span> : <button className="lnk" onClick={() => setPicked(null)}>{t('deposit.backToday')}</button>}
+              {at === now ? <span><span className="roomy">{t(now === 6 ? 'deposit.behind' : 'deposit.ahead')}</span><span className="tight">{t(now === 6 ? 'deposit.behindShort' : 'deposit.aheadShort')}</span></span> : <button className="lnk" onClick={() => setPicked(null)}>{t('deposit.backToday')}</button>}
             </div>
             <div className="rail-box">
               <i />
@@ -77,6 +82,7 @@ function Overview({ stay, user }) {
           </aside>
         </div>
       </div>
+      {sheet === 'rent' && <SaveRent stay={stay} month={todayInIndia().slice(0, 7)} onClose={() => setSheet(null)} />}
     </Page>
   )
 }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
+import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { RoomPhotoList } from '../components/RoomPhotoList.jsx'
@@ -13,13 +14,13 @@ import { api } from '../lib/api.js'
 import { addDays, todayInIndia } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
 import { DEFAULT_DAYS } from '../lib/moments.js'
-import { ROOM_AREAS, filesDone, hasPaper, photosDone, useSaveStay, useStays } from '../lib/stays.js'
+import { ROOM_AREAS, filesDone, hasPaper, isAmount, photosDone, toPaise, useSaveStay, useStays } from '../lib/stays.js'
 import { useUpload } from '../lib/upload.js'
 
 const WAYS = ['upi', 'bank', 'cash']
 const PROMISES = ['meals', 'wifi', 'laundry', 'power_backup', 'cleaning']
 const rupees = (paise) => (paise ? String(paise / 100) : '')
-const paise = (text) => (/^\d{1,6}$/.test(text) && Number(text) > 0 ? Number(text) * 100 : null)
+const paise = (text) => (isAmount(text) ? toPaise(text) : null)
 const isDays = (text) => text === '' || (/^\d{1,3}$/.test(text) && Number(text) <= 365)
 
 const fromStay = (stay, pg) => ({
@@ -142,8 +143,8 @@ function Steps({ stay, before }) {
           {step === 2 && (
             <div className="mt-6 grid gap-5">
               <div className="g2">
-                {field('deposit', t('start.deposit'), { inputMode: 'numeric', autoComplete: 'off' })}
-                {field('rent', t('start.rent'), { inputMode: 'numeric', autoComplete: 'off' })}
+                {field('deposit', t('start.deposit'), { as: Money })}
+                {field('rent', t('start.rent'), { as: Money })}
               </div>
               {field('depositHow', t('start.how'), { as: 'select', options: WAYS.map((w) => [w, t(`start.ways.${w}`)]) })}
               <p aria-live="polite">{t(`start.tips.${form.depositHow}`)}</p>

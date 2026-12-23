@@ -491,7 +491,8 @@
     "label": "My deposit",
     "overview": "Overview",
     "proof": "Proof",
-    "photos": "Room photos"
+    "photos": "Room photos",
+    "rent": "Rent"
   },
   "proof": {
     "title": "Saved proof",
@@ -527,7 +528,8 @@
     "openPdf": "Open the PDF",
     "openNote": "The link works for 5 minutes, and only for you.",
     "failed": "Your proof did not load",
-    "linkFailed": "The file did not open"
+    "linkFailed": "The file did not open",
+    "rentOf": "Rent payment, {{month}}"
   },
   "upload": {
     "percent": "{{percent}}% uploaded",
@@ -674,7 +676,9 @@
     "title": "My deposit",
     "with": "Deposit with {{name}}",
     "ahead": "Drag to look ahead",
+    "behind": "Drag to look back",
     "aheadShort": "Drag ahead",
+    "behindShort": "Drag back",
     "today": "Today",
     "backToday": "Back to today",
     "move": "Move through your stay",
@@ -755,7 +759,47 @@
       "due": "Deposit due back",
       "dueWhen_one": "{{count}} day after",
       "dueWhen_other": "{{count}} days after",
-      "dueWhy": "Ask in writing the next day if it has not come."
+      "dueWhy": "Ask in writing the next day if it has not come.",
+      "youPaid": "You paid {{amount}}",
+      "savedMonths_one": "{{count}} month of rent saved",
+      "savedMonths_other": "{{count}} months of rent saved",
+      "each": "{{amount}} each month",
+      "inAll": "{{amount}} in all",
+      "range": "{{from}} to {{to}}",
+      "saveMonth": "Save {{month}}’s rent",
+      "monthSaved": "{{month}}’s rent saved",
+      "seeNext": "See what comes next"
+    },
+    "living": {
+      "held_one": "Held for {{count}} day",
+      "held_other": "Held for {{count}} days",
+      "one": "Only {{month}}’s rent is left to save. It proves that you live there.",
+      "many": "{{count}} months of rent are not saved yet. Each one proves that you live there.",
+      "done": "{{month}}’s rent is saved. Nothing else to do this month.",
+      "photos": "Your rent is saved. Your room photos are still missing.",
+      "save": "Save {{month}}’s rent",
+      "see": "See my rent",
+      "todayDate": "Today, {{date}}"
+    },
+    "past": {
+      "paid": [
+        "You paid it",
+        "The day your record begins."
+      ],
+      "lived": [
+        "You lived there"
+      ]
+    },
+    "proofs": {
+      "agreement": "Rent agreement",
+      "receipt": "Deposit receipt",
+      "rent": "Rent payments",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos"
     }
   },
   "settings": {
@@ -794,5 +838,66 @@
     "deleting": "Deleting",
     "keep": "Keep my account",
     "deleteFailed": "Your account was not deleted. Try again."
+  },
+  "rent": {
+    "title": "Rent",
+    "same": "Same as {{month}}? Change anything that is different.",
+    "first": "This is the rent you told us. Change anything that is different.",
+    "change": "Change what is different, then save it again.",
+    "rent": "Rent",
+    "electricity": "Electricity",
+    "other": "Laundry and other",
+    "total": "Total",
+    "addShot": "Add screenshot",
+    "shotAdded": "Screenshot added",
+    "save": "Save {{month}}",
+    "details": "Add the payment details",
+    "detailsText": "They make your proof stronger. A checker compares them with the screenshot.",
+    "paidOn": "Paid on",
+    "method": "How you paid",
+    "payee": "Paid to",
+    "payeeHint": "The UPI ID or the account name",
+    "transaction": "Transaction ID",
+    "transactionHint": "12 digits on a UPI screenshot",
+    "warn": "Add the payment screenshot too. Without it, this month can’t count as proof.",
+    "anyway": "Save without it",
+    "saved": "{{month}} is saved.",
+    "deleted": "{{month}} is deleted.",
+    "months": "Saved months",
+    "month": "Month",
+    "paid": "Paid",
+    "proof": "Proof",
+    "notSaved": "Not saved yet",
+    "add": "Add it",
+    "addLabel": "Add it: {{month}}",
+    "edit": "Change",
+    "editLabel": "Change {{month}}",
+    "delete": "Delete this month",
+    "cancel": "Cancel",
+    "proofs": {
+      "upi": "UPI screenshot",
+      "bank": "Transfer slip",
+      "cash": "Receipt"
+    },
+    "noProof": "No proof yet",
+    "count_one": "{{count}} month saved",
+    "count_other": "{{count}} months saved",
+    "enough": "To prove that you live here, you need two different months with proof, and your agreement or a police form. More months make your case stronger.",
+    "cashTip": "You paid in cash. Ask for a signed receipt with the PG’s name and the date, and add a photo of it.",
+    "problem": "Check these parts",
+    "badRent": "Type the rent as a number, such as 7000.",
+    "badPart": "Type a number, or leave it empty.",
+    "badDate": "Choose the day you paid. It cannot be in the future.",
+    "badTransaction": "Copy the transaction ID from your payment. It has at least 6 letters or numbers.",
+    "used": "This transaction ID is already saved somewhere else. Check the number. Each payment can prove one month of one stay.",
+    "failed": "It was not saved. What you typed is still here.",
+    "sheetSame": "Same as {{month}}?",
+    "sheetFirst": "{{month}}’s rent",
+    "amount": "{{month}} rent in rupees",
+    "sheetText": "Rent, electricity and laundry together. Change the amount if it was different.",
+    "sheetShot": "Add the payment screenshot",
+    "yes": "Yes, save it",
+    "split": "Split the costs instead",
+    "badAmount": "Type the amount as a number, such as 7850."
   }
 }

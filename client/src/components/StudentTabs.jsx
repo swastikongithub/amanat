@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
 
-export const STUDENT_PAGES = [['/me', 'overview'], ['/me/proof', 'proof'], ['/me/photos', 'photos']]
+export const STUDENT_PAGES = [['/me', 'overview'], ['/me/rent', 'rent'], ['/me/proof', 'proof'], ['/me/photos', 'photos']]
 
 // Settings and the five steps belong to the account, not to one stay.
 export const onDeposit = (pathname) => pathname.startsWith('/me') && !['/me/settings', '/me/start'].includes(pathname)

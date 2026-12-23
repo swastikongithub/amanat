@@ -3,8 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
+import { isAmount, toPaise } from '../lib/stays.js'
 import { ErrorSummary, Field } from './Field.jsx'
 import { AREAS } from './Filters.jsx'
+import { Money } from './Money.jsx'
 import { Sheet } from './Sheet.jsx'
 
 const FACTS = ['meals', 'gateCloses', 'rooms', 'wifi', 'powerBackup', 'visitors']
@@ -18,15 +20,13 @@ const fromPg = (pg) => ({
   walkMinutes: pg.walkMinutes ?? '', phone: pg.phone?.slice(3) ?? '', from: '', checkedOn: todayInIndia(),
 })
 
-const isMoney = (v) => /^\d{1,6}(\.\d{1,2})?$/.test(v) && Number(v) > 0
-
 // The server checks all of this again. These words only help the person who types.
 function findErrors(form, t) {
   const wrong = {
     name: !form.name.trim() && 'noName',
-    rent: form.rent && !isMoney(form.rent) ? 'badRent' : !form.rent && form.rentDate && 'rentNeedsDate',
+    rent: form.rent && !isAmount(form.rent) ? 'badRent' : !form.rent && form.rentDate && 'rentNeedsDate',
     rentDate: form.rent && !form.rentDate && 'rentNeedsDate',
-    deposit: form.deposit && !isMoney(form.deposit) && 'badDeposit',
+    deposit: form.deposit && !isAmount(form.deposit) && 'badDeposit',
     walkMinutes: form.walkMinutes !== '' && !/^\d{1,3}$/.test(form.walkMinutes) && 'badWalk',
     phone: form.phone && !/^[1-9]\d{9}$/.test(form.phone) && 'badPhone',
     googlePlaceId: form.googlePlaceId && !/^[\w-]{16,300}$/.test(form.googlePlaceId) && 'badPlace',
@@ -38,11 +38,10 @@ function findErrors(form, t) {
 
 function toDetails(form) {
   const texts = Object.fromEntries(TEXTS.map((k) => [k, form[k].trim()]).filter(([, v]) => v))
-  const paise = (v) => Math.round(Number(v) * 100)
   return {
     ...texts, area: form.area, type: form.type,
-    ...(form.rent && { rent: paise(form.rent) }),
-    ...(form.deposit && { deposit: paise(form.deposit) }),
+    ...(form.rent && { rent: toPaise(form.rent) }),
+    ...(form.deposit && { deposit: toPaise(form.deposit) }),
     ...(form.walkMinutes !== '' && { walkMinutes: Number(form.walkMinutes) }),
     ...(form.phone && { phone: `+91${form.phone}` }),
   }
@@ -80,9 +79,9 @@ export function EditPg({ pg, onClose }) {
         {field('address', t('edit.address'), { maxLength: 300 })}
         {field('operator', t('edit.operator'), { maxLength: 120 })}
         <div className="g2">
-          {field('rent', t('edit.rent'), numbers)}
+          {field('rent', t('edit.rent'), { as: Money })}
           {field('rentDate', t('edit.rentDate'), { type: 'date' })}
-          {field('deposit', t('edit.deposit'), numbers)}
+          {field('deposit', t('edit.deposit'), { as: Money })}
           {field('walkMinutes', t('edit.walk'), numbers)}
           {FACTS.map((k) => <div key={k}>{field(k, t(`facts.${k}`), { maxLength: 120 })}</div>)}
           {field('phone', t('edit.phone'), { type: 'tel', inputMode: 'numeric', maxLength: 10 })}
