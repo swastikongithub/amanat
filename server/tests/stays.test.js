@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { User } from '../src/models/User.js'
+import { Case } from '../src/models/Case.js'
 import { Evidence } from '../src/models/Evidence.js'
 import { Payment } from '../src/models/Payment.js'
 import { Stay } from '../src/models/Stay.js'
@@ -82,5 +83,31 @@ describe('settings and personal data', () => {
     const student = await signIn(app, 'student1')
     expect((await student.delete('/api/me').set('Origin', ORIGIN).send({})).status).toBe(400)
     expect((await student.get('/api/me')).body.user).not.toBeNull()
+  })
+})
+
+describe('deleting one record', () => {
+  it('takes everything of it, and nothing of the other one', async () => {
+    const student = await signIn(app, 'student50')
+    const make = async () => {
+      const { body: { id } } = await post(student, '/api/stays', { building: pg.id, movedIn: '2026-08-04' })
+      await patch(student, id, { deposit: 1400000, rent: 700000, finished: true })
+      const file = (await uploadFile(student, id, PNG, { type: 'rent_payment' })).body.file.id
+      await student.put(`/api/stays/${id}/rent/2026-09`).set('Origin', ORIGIN).send({ rent: 700000, method: 'upi', file })
+      await student.put(`/api/stays/${id}/leave-on`).set('Origin', ORIGIN).send({ on: '2027-05-31' })
+      return { id, key: (await Evidence.findById(file)).key }
+    }
+    const [wrong, right] = [await make(), await make()]
+    const remove = (body) => student.delete(`/api/stays/${wrong.id}`).set('Origin', ORIGIN).send(body)
+    expect((await remove({})).status).toBe(400)
+    await Case.updateOne({ stay: wrong.id }, { state: 'in_review' })
+    expect((await remove({ sure: true })).body.error.code).toBe('locked')
+    await Case.updateOne({ stay: wrong.id }, { state: 'active' })
+    expect((await remove({ sure: true })).status).toBe(200)
+    expect((await student.get('/api/stays')).body.stays.map((s) => s.id)).toEqual([right.id])
+    const left = await Promise.all([Case, Payment, Evidence].map((m) => m.countDocuments({ stay: wrong.id })))
+    expect(left).toEqual([0, 0, 0])
+    expect([files.keys().includes(wrong.key), files.keys().includes(right.key)]).toEqual([false, true])
+    expect(await Case.countDocuments({ stay: right.id })).toBe(1)
   })
 })

@@ -378,6 +378,7 @@
   .roomy{display:none}
   .tight{display:inline}
   .now h1{font-size:18px}
+  .ends{flex-wrap:wrap;gap:0 16px}
   }
 }
 

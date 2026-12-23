@@ -278,6 +278,29 @@ test('a student who moved on still reaches the deposit that is late', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 2' })).toBeVisible()
 })
 
+test('a wrong amount can be corrected, and a record with the wrong PG deleted', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page, { pg: 'Test PG 1', deposit: 140000, movedIn: daysAgo(40) })
+  await page.goto('/me')
+  await expect(page.locator('.cash')).toHaveText('₹1,400')
+  await page.getByRole('link', { name: 'Change my record' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Change your record with Test PG 1' })).toBeVisible()
+  await expect(page.getByText('Step 1 of 3')).toBeVisible()
+  await next(page)
+  await page.getByLabel(/^Deposit/).fill('14000')
+  await next(page)
+  await next(page, 'Save my changes')
+  await expect(page.locator('.cash')).toHaveText('₹14,000')
+
+  await page.getByRole('link', { name: 'Change my record' }).click()
+  await page.getByRole('button', { name: 'Delete this record' }).click()
+  await expect(page.getByRole('alert')).toContainText('Delete your record with Test PG 1?')
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  await page.getByRole('button', { name: 'Delete this record' }).click()
+  await page.getByRole('alert').getByRole('button', { name: 'Delete this record' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'You have no deposit record yet' })).toBeVisible()
+})
+
 test('what is saved without internet waits, says so, and is sent by itself afterwards', async ({ page, context }) => {
   await newStudent(page)
   await addStay(page)

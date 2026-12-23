@@ -16,6 +16,7 @@ import { Stay } from '../models/Stay.js'
 import { Upload } from '../models/Upload.js'
 import { changeCase, showCase } from '../services/cases.js'
 import { addPart, makeLink } from '../services/files.js'
+import { removeStays } from '../services/removeStays.js'
 import { saveRent } from '../services/rent.js'
 import { leavingRoutes } from './leaving.js'
 import { ownReviewRoutes } from './reviews.js'
@@ -149,6 +150,14 @@ export function stayRoutes(deps) {
     // The due date and the amount owed may follow from what changed here. A case that was sent is locked.
     if (await Case.exists({ stay: req.stay._id })) await changeCase({ stay: req.stay, who: req.user._id, action: 'stay_changed', now }, () => {})
     await req.stay.save()
+    res.json({ ok: true })
+  })
+
+  // The whole record, for good: a wrong PG, or a record that is not needed any more.
+  router.delete('/:stay', async (req, res) => {
+    z.strictObject({ sure: z.literal(true) }).parse(req.body)
+    await mustBeOpen(req)
+    await removeStays(deps.files, [req.stay._id])
     res.json({ ok: true })
   })
 

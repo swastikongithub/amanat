@@ -598,7 +598,7 @@
   },
   "start": {
     "title": "Start your deposit record",
-    "where": "Step {{n}} of 5: {{name}}",
+    "where": "Step {{n}} of {{of}}: {{name}}",
     "names": [
       "Your PG",
       "Money",
@@ -676,7 +676,17 @@
     "afterLeaving_other": "{{count}} days after leaving",
     "paid": "Deposit",
     "youRunIt": "This account runs that PG here, so it cannot also be its student.",
-    "locked": "Your stay was already checked, so the PG and the date stay as they are."
+    "locked": "Your stay was already checked, so the PG and the date stay as they are.",
+    "editTitle": "Change your record with {{name}}",
+    "saveLeave": "Save and leave",
+    "saveAll": "Save my changes",
+    "delete": "Delete this record",
+    "deleteSure": "Delete your record with {{name}}?",
+    "deleteText": "Its proof, photos and rent go too. This can’t be undone.",
+    "deleteAll": "Delete this record",
+    "keep": "Keep it",
+    "deleteFailed": "It was not deleted. Try again.",
+    "deleteLocked": "You sent this case. Take it back first."
   },
   "rooms": {
     "room": {
@@ -921,7 +931,8 @@
       "partText": "{{returned}} came back. {{owed}} is still owed."
     },
     "checkers": "Only you and our checkers can see these.",
-    "others": "Your other deposits"
+    "others": "Your other deposits",
+    "change": "Change my record"
   },
   "settings": {
     "title": "Settings",

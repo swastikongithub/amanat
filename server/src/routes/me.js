@@ -7,7 +7,6 @@ import { COOKIE } from '../middleware/session.js'
 import { Activity } from '../models/Activity.js'
 import { Case } from '../models/Case.js'
 import { Evidence } from '../models/Evidence.js'
-import { Job } from '../models/Job.js'
 import { OwnerClaim } from '../models/OwnerClaim.js'
 import { OwnerFile } from '../models/OwnerFile.js'
 import { OwnerWords } from '../models/OwnerWords.js'
@@ -17,9 +16,9 @@ import { Stay } from '../models/Stay.js'
 import { ReviewVote, StudentReview } from '../models/StudentReview.js'
 import { Suggestion } from '../models/Suggestion.js'
 import { showCase } from '../services/cases.js'
-import { removeEverything, removeFiles } from '../services/files.js'
-import { removeReviews } from '../services/publicInfo.js'
+import { removeFiles } from '../services/files.js'
 import { forgetCases } from '../services/publish.js'
+import { removeStays } from '../services/removeStays.js'
 import { showFile } from './stays.js'
 
 const colour = z.string().regex(/^#[0-9a-f]{6}$/i)
@@ -86,10 +85,9 @@ export function meRoutes({ env, files, now }) {
   router.delete('/', async (req, res, next) => {
     z.strictObject({ sure: z.literal(true) }).parse(req.body)
     const mine = { student: req.user._id }
-    // Files go first. If that fails half-way, the account is still there and the student can try again.
-    await removeEverything(files, await Stay.distinct('_id', mine))
+    // A result that already counts for a PG stays, without the student. Everything else of their records goes.
     await forgetCases({ files }, req.user._id, todayInIndia(now()))
-    await Job.deleteMany({ user: req.user._id })
+    await removeStays(files, await Stay.distinct('_id', mine))
     // As the owner of a PG: the replies stay with the cases, the claim and the receipts go.
     await removeFiles(files, await OwnerFile.find({ owner: req.user._id }))
     await OwnerClaim.deleteMany({ user: req.user._id })
@@ -97,13 +95,8 @@ export function meRoutes({ env, files, now }) {
     await OwnerWords.updateMany({ by: req.user._id }, { $unset: { by: 1 } })
     // The log keeps what staff did, but no longer whose file it was.
     await Activity.updateMany({ student: req.user._id }, { $unset: { student: 1 } })
-    const stays = await Stay.distinct('_id', mine)
     await ReviewVote.deleteMany({ user: req.user._id })
-    await removeReviews(mine)
-    await Answer.deleteMany({ stay: { $in: stays } })
     await Question.updateMany({ user: req.user._id }, { $unset: { user: 1 } })
-    await Payment.deleteMany(mine)
-    await Stay.deleteMany(mine)
     await Suggestion.updateMany({ user: req.user._id }, { $unset: { user: 1 } })
     await req.user.deleteOne()
     req.session.destroy((err) => (err ? next(err) : res.clearCookie(COOKIE, { path: '/api' }).json({ ok: true })))

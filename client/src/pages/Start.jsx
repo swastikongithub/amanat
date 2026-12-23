@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
+import { DeleteRecord } from '../components/DeleteRecord.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
@@ -62,7 +63,10 @@ function ProofRow({ stay, type, title, hint, done }) {
   )
 }
 
-function Steps({ stay, before }) {
+// Changing a finished record needs only the first three steps: proof and photos have pages of their own.
+const LAST = { new: 5, edit: 3 }
+
+function Steps({ stay, before, editing }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -72,20 +76,21 @@ function Steps({ stay, before }) {
   const pgs = useQuery({ queryKey: ['pgs', 'sort=cost'], queryFn: () => api('/pgs?sort=cost') })
 
   // The step is in the address, so the Back button of the browser goes one step back.
-  const asked = Number(params.get('step')) || stay?.step || 1
-  const step = stay ? Math.min(Math.max(asked, 1), 5) : 1
-  const names = t('start.names', { returnObjects: true })
+  const last = editing ? LAST.edit : LAST.new
+  const asked = Number(params.get('step')) || (!editing && stay?.step) || 1
+  const step = stay ? Math.min(Math.max(asked, 1), last) : 1
+  const names = t('start.names', { returnObjects: true }).slice(0, last)
   const errors = attempt ? findErrors(step, form, t) : {}
   const set = (part) => setForm((old) => ({ ...old, ...part }))
   const field = (id, label, more) => <Field id={id} label={label} error={errors[id]} value={form[id]} onChange={(e) => set({ [id]: e.target.value })} {...more} />
-  const goTo = (n) => { setAttempt(0); save.reset(); setParams({ step: n }); window.scrollTo(0, 0) }
+  const goTo = (n) => { setAttempt(0); save.reset(); setParams({ ...(editing && { edit: stay.id }), step: n }); window.scrollTo(0, 0) }
 
   const next = (e) => {
     e.preventDefault()
     setAttempt((n) => n + 1)
     if (Object.keys(findErrors(step, form, t)).length) return
-    const finished = step === 5
-    save.mutate({ id: stay?.id, ...toBody(step, form), ...(stay && (finished ? { finished: Boolean(stay.deposit) } : { step: step + 1 })) }, {
+    const finished = step === last
+    save.mutate({ id: stay?.id, ...toBody(step, form), ...(stay && !editing && (finished ? { finished: Boolean(stay.deposit) } : { step: step + 1 })) }, {
       onSuccess: ({ id }) => { if (id) chooseRecord(id); if (finished) navigate('/me'); else goTo(step + 1) },
     })
   }
@@ -93,7 +98,7 @@ function Steps({ stay, before }) {
   const later = () => {
     if (!stay && Object.keys(findErrors(1, form, t)).length) return navigate('/me')
     const good = Object.keys(findErrors(step, form, t)).length ? {} : toBody(step, form)
-    save.mutate({ id: stay?.id, ...good, ...(stay && { step }) }, { onSuccess: ({ id }) => { if (id) chooseRecord(id); navigate('/me') } })
+    save.mutate({ id: stay?.id, ...good, ...(stay && !editing && { step }) }, { onSuccess: ({ id }) => { if (id) chooseRecord(id); navigate('/me') } })
   }
 
   const list = pgs.data?.pgs ?? []
@@ -109,15 +114,16 @@ function Steps({ stay, before }) {
     [t('start.names.4'), t('start.ofFive', { count: stay ? photosDone(stay) : 0 })],
   ]
 
+  const title = editing ? t('start.editTitle', { name: stay.pg.name }) : t('start.title')
   return (
-    <Page title={t('start.title')}>
-      <h1>{t('start.title')}</h1>
+    <Page title={title}>
+      <h1 className="wrap-anywhere">{title}</h1>
       {!stay && before && <p className="note mt-6">{t('start.another', { name: before.pg.name })}</p>}
       <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="font-semibold" role="status">{t('start.where', { n: step, name: names[step - 1] })}</p>
-        <button className="lnk" disabled={save.isPending} onClick={later}>{t('start.later')}</button>
+        <p className="font-semibold" role="status">{t('start.where', { n: step, of: last, name: names[step - 1] })}</p>
+        <button className="lnk" disabled={save.isPending} onClick={later}>{t(editing ? 'start.saveLeave' : 'start.later')}</button>
       </div>
-      <div className="prog" role="progressbar" aria-label={t('start.done')} aria-valuemin={1} aria-valuemax={5} aria-valuenow={step}>
+      <div className="prog" role="progressbar" aria-label={t('start.done')} aria-valuemin={1} aria-valuemax={last} aria-valuenow={step}>
         {names.map((name, i) => <i key={name} className={i < step ? 'on' : undefined} />)}
       </div>
       <div className="two mt-10">
@@ -184,7 +190,7 @@ function Steps({ stay, before }) {
           )}
           {step === 5 && <><p className="mt-3">{t('start.photoText')}</p><RoomPhotoList stay={stay} areas={ROOM_AREAS} /></>}
           <div className="mt-8 flex flex-wrap gap-3">
-            <button className="btn" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : step === 5 ? 'start.finish' : step === 4 && !files ? 'start.proofLater' : 'start.next')}</button>
+            <button className="btn" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : editing && step === last ? 'start.saveAll' : step === 5 ? 'start.finish' : step === 4 && !files ? 'start.proofLater' : 'start.next')}</button>
             {step > 1 && <button type="button" className="btn2 tall" onClick={() => goTo(step - 1)}>{t('start.back')}</button>}
           </div>
         </form>
@@ -192,6 +198,7 @@ function Steps({ stay, before }) {
           <h3>{t('start.soFar')}</h3>
           <dl className="kv mt-3">{soFar.map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd className="wrap-anywhere">{v}</dd></div>)}</dl>
           <p className="s mt-4">{t('start.private')}</p>
+          {stay && <DeleteRecord stay={stay} />}
         </aside>
       </div>
     </Page>
@@ -204,9 +211,10 @@ function Start() {
   const { data, isPending, error, refetch } = useStays()
   if (isPending) return <LoadingPage title={t('start.title')} />
   if (!data) return <Page title={t('start.title')}><h1>{t('start.title')}</h1><Problem title={t('deposit.failed')} error={error} retry={refetch} /></Page>
-  // A half-done record always comes first. Choosing a PG on its page starts with that PG.
-  const open = data.stays.find((s) => !s.finished)
-  return <Steps key={open?.id ?? params.get('pg') ?? 'new'} stay={open} before={data.stays[0]} />
+  // Changing one comes first, then a half-done record. Choosing a PG on its page starts with that PG.
+  const editing = data.stays.find((s) => s.id === params.get('edit'))
+  const open = editing ?? data.stays.find((s) => !s.finished)
+  return <Steps key={open?.id ?? params.get('pg') ?? 'new'} stay={open} before={data.stays[0]} editing={!!editing} />
 }
 
 export default function StartPage() {

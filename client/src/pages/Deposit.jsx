@@ -66,7 +66,7 @@ function Overview({ stay, user }) {
         <OtherRecords stay={stay} />
         <div className="two">
           <section>
-            <div className="flex min-h-12 items-center"><h2>{t('deposit.dates')}</h2></div>
+            <div className="flex min-h-12 items-center justify-between gap-4"><h2>{t('deposit.dates')}</h2><Link className="lnk" to={`/me/start?edit=${stay.id}`}>{t('deposit.change')}</Link></div>
             <ol className="mt-4 border-b border-line">
               {steps.map((s) => (
                 <li key={s.title} className="step">

@@ -28,6 +28,7 @@ const PAGES = {
   refund: { path: '/me/refund', stay: { movedIn: daysAgo(300) }, left: 33 },
   'case file': { path: '/me/case-file', stay: { movedIn: daysAgo(300), photos: true }, left: 33 },
   'staff messages': { path: '/staff/messages', staff: 'admin' },
+  'change a record': async (page) => { await newStudent(page); return `/me/start?edit=${await addStay(page)}&step=2` },
   'start a record': { path: '/me/start', student: true },
   'saved proof': { path: '/me/proof', stay: {} },
   'room photos': { path: '/me/photos', stay: { photos: true } },
