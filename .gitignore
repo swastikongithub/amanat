@@ -1,0 +1,32 @@
+# Packages and builds
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private files from students, and logs
+uploads/
+*.log
+
+# The PG list holds real names and phone numbers
+/data/*.csv
+
+# Names a real PG operator, so it stays on this computer
+RESEARCH.md
+old/
+
+# Personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+.vscode/
+.DS_Store
+Thumbs.db

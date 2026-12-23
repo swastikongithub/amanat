@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amanat website</title>
+<script src="./support.js"></script>
+<script src="./field.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Mukta:wght@400;500&family=Mukta+Mahee:wght@400;500&display=swap">
+<style>
+@property --s0{syntax:'<color>';inherits:true;initial-value:#7DB9FF}
+@property --s1{syntax:'<color>';inherits:true;initial-value:#D3EEFF}
+@property --s2{syntax:'<color>';inherits:true;initial-value:#9CCBFF}
+@property --s3{syntax:'<color>';inherits:true;initial-value:#F4FEFF}
+html,body{overflow-x:clip}
+body{margin:0}
+a{color:var(--ink)}a:hover{color:var(--blue)}
+:root{--ink:#10161D;--soft:#4C5672;--hint:#5F6986;--blue:#2746C7;--blue-deep:#1B339B;--blue-pale:#A9BEFA;--blue-wash:#E3F0FF;--mark:#C9D6FF;--rust:#D9481A;--rust-pale:#FFBE94;--rust-wash:#FFE4D4;--paper:#FDFDFF;--mist:#F1F6FC;--line:#DDE3F0;--line-2:#C6CEE2;--edge:#7C87A6;--track:#E3E8F3;--error:#B83A10;--error-wash:#FFF3EC;--rust-ink:#5C3A2B;--font:'Familjen Grotesk','Mukta','Mukta Mahee',sans-serif}
+.am{container-type:inline-size;position:relative;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:26px;font-variant-numeric:tabular-nums}
+.am *{box-sizing:border-box}
+.am ::selection{background:var(--mark)}
+.am h1,.am h2,.am h3,.am p,.am ul,.am ol,.am dl,.am dd,.am figure{margin:0;padding:0}
+.am ul,.am ol{list-style:none}
+.am h1{font-size:40px;line-height:44px;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+.am h2{font-size:28px;line-height:32px;font-weight:500;letter-spacing:-.012em;text-wrap:balance}
+.am h3{font-size:19px;line-height:26px;font-weight:600}
+.am p,.am li,.am dd{text-wrap:pretty}
+.am button,.am input,.am select,.am textarea{font:inherit;color:inherit;letter-spacing:inherit}
+.am button,.am select,.am summary,.am label{cursor:pointer}
+.am :focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+.am .w{width:100%;max-width:1248px;margin:0 auto;padding:0 24px}
+.am .s{font-size:15px;line-height:22px;color:var(--soft)}
+.am .lead{font-size:21px;line-height:30px;max-width:34em}
+.am .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:600;transition:background .16s,transform .14s}
+.am .btn:hover{background:#2B3440}
+.am .btn:active{transform:scale(.985)}
+.am .btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border:1px solid var(--edge);border-radius:14px;background:var(--paper);font-weight:600;transition:background .16s}
+.am .btn2:hover{background:var(--mist)}
+.am .btn2:active{background:var(--blue-wash)}
+.am .btn2[aria-pressed=true]{background:var(--blue-wash);border-color:var(--blue)}
+.am .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.am .lnk:hover{color:var(--blue)}
+.am .in{display:block;width:100%;height:52px;margin-top:4px;padding:0 16px;border:1px solid var(--edge);border-radius:14px;background:var(--paper)}
+.am .fl .in{font-size:17px;line-height:26px}
+.am textarea.in{height:auto;min-height:136px;padding:12px 16px;line-height:26px;resize:vertical}
+.am .in::placeholder{color:var(--hint);opacity:1}
+.am .fl{display:block;font-size:15px;line-height:22px;font-weight:600}
+.am .ck{width:22px;height:22px;margin:0;flex:none;accent-color:var(--blue)}
+.am .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.am .st{width:18px;height:18px;flex:none;fill:currentColor}
+.am .fig{display:flex;align-items:center;gap:8px;min-height:28px;font-size:21px;line-height:28px;font-weight:600}
+.am .fig.no{font-size:17px;font-weight:400;color:var(--soft)}
+.am .seg{display:flex;gap:2px;height:8px;margin-top:12px}
+.am .seg.big{height:44px;margin-top:0}
+.am .seg i{display:block;flex:1;min-width:0}
+.am .head{border-bottom:1px solid var(--line)}
+.am .bar{display:flex;align-items:center;gap:32px;height:72px}
+.am .logo{height:44px;padding:0;border:0;background:none;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.am .nav{display:flex;gap:32px;margin-right:auto}
+.am .nav button,.am .mine{height:44px;padding:0;border:0;background:none}
+.am .nav button:hover,.am .mine:hover{color:var(--blue)}
+.am [aria-current=page]{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+.am .menu{display:none;position:relative}
+.am .find{display:grid;grid-template-columns:minmax(0,1fr) 192px 192px 192px;gap:16px;padding:20px 24px 24px;border-radius:20px;background:var(--paper);color:var(--ink)}
+.am .cols,.am .row{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(4,minmax(0,1fr)) 104px;column-gap:24px}
+.am .cols{align-items:end;padding:0 0 12px;font-size:15px;line-height:22px;font-weight:600}
+.am .row{position:relative;align-items:start;padding:24px 0;border-top:1px solid var(--line)}
+.am .name{display:block;padding:0;border:0;background:none;text-align:left;font-size:21px;line-height:28px;font-weight:600}
+.am .name::after{content:'';position:absolute;inset:0}
+.am .row:hover .name{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.am .lab{display:none}
+.am .cmp{position:relative;z-index:1;justify-self:end;display:flex;align-items:center;gap:8px;min-height:44px;margin-top:-8px;font-size:15px}
+.am .two{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:72px;align-items:start}
+.am .sec{padding:48px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+.am .sec:first-child{border-top:0;padding-top:0}
+.am .side{position:sticky;top:24px;padding:24px;border:1px solid var(--line-2);border-radius:20px}
+.am .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px}
+.am .kv dd{text-align:right;font-weight:600}
+.am .key{display:flex;flex-wrap:wrap;gap:4px 20px}
+.am .key span{display:flex;align-items:center;gap:8px}
+.am .key i{width:12px;height:12px;border-radius:3px}
+.am .leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin-top:16px}
+.am .leg li{display:flex;gap:8px}
+.am .leg i{width:16px;height:16px;margin-top:4px;border-radius:4px;flex:none}
+.am .t{width:100%;border-collapse:separate;border-spacing:0;text-align:left}
+.am .t th,.am .t td{padding:12px 24px 12px 0;border-top:1px solid var(--line);font-weight:400;vertical-align:top}
+.am .t thead th{border-top:0;font-size:15px;line-height:22px;font-weight:600}
+.am .t tbody th{font-weight:600}
+.am .cat{display:grid;gap:12px;max-width:440px}
+.am .cat li{display:grid;grid-template-columns:minmax(0,1fr) 112px 28px;gap:12px;align-items:center}
+.am .cat b{display:block;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.am .cat b i{display:block;height:100%;background:var(--ink)}
+.am .fact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.am .fact div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.am .fact dt{color:var(--soft)}
+.am .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.am .rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:4px 0}
+.am .rate span+span{display:flex}
+.am .star{width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.am .star svg{width:26px;height:26px;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.am .rate .star:last-child{margin-right:-9px}
+.am .state{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 72px;padding:32px;border-radius:20px}
+.am .step{display:grid;grid-template-columns:152px minmax(0,1fr) auto;column-gap:24px;padding:16px 0;border-top:1px solid var(--line)}
+.am .tray{position:sticky;bottom:0;z-index:3;background:var(--paper);border-top:1px solid var(--line-2)}
+.am .tray>div{display:flex;align-items:center;gap:16px;min-height:76px}
+.am .stick{display:none}
+.am .tabs{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+.am .tabs a{display:flex;align-items:center;min-height:48px;white-space:nowrap;text-decoration:none}
+.am .tabs a:hover{text-decoration:underline;text-underline-offset:8px}
+.am .err{padding:16px 20px;border:1px solid var(--error);border-radius:14px;background:var(--error-wash)}
+.am .huge{font-size:64px;line-height:64px;letter-spacing:-.03em}
+.am .band{padding-top:80px;padding-bottom:80px}
+.am .split{display:grid;grid-template-columns:minmax(0,1fr) 448px;gap:32px 72px;align-items:center}
+.am .split.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.am .box{padding:24px;border:1px solid var(--line-2);border-radius:20px;background:var(--paper);color:var(--ink)}
+.am .find.five{grid-template-columns:minmax(0,1fr) 168px 168px 168px 144px}
+.am .pic{display:block;width:100%;object-fit:cover;border-radius:14px;background:var(--mist)}
+.am .qa{padding:16px 0;border-top:1px solid var(--line)}
+.am .qa dt{font-weight:600}
+.am .when{color:var(--soft)}
+.am .faq{border-top:1px solid var(--line)}
+.am .faq summary{padding:16px 0;font-weight:600}
+.am .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none}
+.am summary::-webkit-details-marker{display:none}
+.am .faq .ic{transition:transform .16s}
+.am .faq[open] .ic{transform:rotate(180deg)}
+.am .faq p{padding:0 0 20px;max-width:40em}
+.am .note{padding:16px 20px;border-radius:14px;background:var(--mist)}
+.am .msg{padding:16px 20px;border-radius:14px;background:var(--mist)}
+.am .bad{color:var(--error);font-weight:600}
+.am .sk{display:block;height:14px;margin:4px 0 12px;border-radius:4px;background:var(--track)}
+.am .panel{padding:32px;border-radius:20px}
+.am .prog{display:flex;gap:4px;height:8px;margin-top:8px}
+.am .prog i{flex:1;border-radius:4px}
+.am .tick{display:flex;gap:12px;padding:8px 0;min-height:44px}
+.am .tick .ck{margin-top:2px}
+.am .ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:4px}
+.am .file{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.am .file>:first-child{flex:1 1 280px;min-width:0}
+.am .meter{height:8px;margin-top:8px;border-radius:4px;background:var(--paper);overflow:hidden}
+.am .meter i{display:block;height:100%;background:var(--blue);transform-origin:0 50%;transition:transform .25s}
+.am .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.am .shots .pic{aspect-ratio:4/3}
+.am .shots p{margin-top:8px}
+.am .shots .wide{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+.am .shots .wide .pic{flex:1;height:0;aspect-ratio:auto}
+.am .t tr>:last-child{padding-right:0}
+.am .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.am .strip .pic{aspect-ratio:4/3}
+.am .tab{min-height:48px;padding:3px 0 0;border:0;border-bottom:3px solid transparent;background:none;white-space:nowrap}
+.am .tab:hover{color:var(--blue)}
+.am .tab[aria-pressed=true]{font-weight:600;border-bottom-color:var(--ink)}
+.am .tabs button[aria-current]{min-height:52px;padding:3px 0 0;border:0;border-bottom:3px solid transparent;background:none;white-space:nowrap}
+.am .tabs button[aria-current=page]{text-decoration:none;border-bottom-color:var(--ink)}
+.am h2.h{font-size:19px;line-height:26px;font-weight:600;letter-spacing:0}
+.am .fold{display:grid;grid-template-columns:152px minmax(0,1fr) auto;column-gap:24px;align-items:baseline;width:100%;padding:20px 0;border:0;background:none;text-align:left}
+.am .fold:hover{color:var(--blue)}
+.am .inner{padding:4px 0 28px 176px}
+.am .li{padding:12px 0;border-top:1px solid var(--line)}
+.am .paper{padding:40px;border:1px solid var(--line-2);background:var(--paper)}
+.am .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.am .danger{background:var(--error)}
+.am .foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.am .foot .lnk{display:flex;min-height:40px;text-decoration:none}
+.am .foot .lnk:hover{text-decoration:underline}
+.am{--bar:72px}
+.sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(172deg,var(--s0),var(--s1) 48%,var(--s2) 86%,var(--s0) 124%);transition:--s0 .7s,--s1 .7s,--s2 .7s,--s3 .7s}
+.sky::before,.sky::after{content:'';position:absolute;inset:-25%;will-change:transform}
+.sky::before{background:radial-gradient(38% 44% at 76% 46%,var(--s3),transparent);animation:sky-a 19s ease-in-out infinite alternate}
+.sky::after{background:radial-gradient(46% 32% at 24% 20%,var(--s0),transparent),radial-gradient(42% 36% at 32% 72%,var(--s1),transparent);animation:sky-b 26s ease-in-out infinite alternate}
+.am.still .sky::before,.am.still .sky::after{animation:none;will-change:auto}
+@keyframes sky-a{from{transform:translate3d(6%,-6%,0)}to{transform:translate3d(-20%,12%,0) scale(1.16)}}
+@keyframes sky-b{from{transform:translate3d(-5%,-4%,0)}to{transform:translate3d(15%,9%,0) scale(1.1)}}
+.am .field{position:absolute;z-index:1;left:-6%;top:-10%;width:11.2%;height:12%;transform:scale(10);transform-origin:0 0;filter:blur(3.5px);pointer-events:none}
+.am.airy .head,.am.airy .stu{position:relative;z-index:3;border-color:transparent!important;color:var(--on)}
+.am.airy .head :focus-visible,.am.airy .stu :focus-visible,.am .on-sky :focus-visible{outline-color:var(--on)}
+.am.airy .head button:hover,.am.airy .stu button:hover{color:var(--on);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+.am.airy .tabs button[aria-current=page]{border-bottom-color:var(--on)}
+.am.airy .menu>div{color:var(--ink)}
+.am .slim{bottom:auto;height:var(--slim)}
+.am .on-sky{position:relative;overflow:hidden;color:var(--on)}
+.am .on-sky .btn{background:var(--on);color:var(--off)}
+.am .on-sky .lnk:hover{color:var(--on);text-decoration-thickness:2px}
+.am .hero{margin-top:calc(var(--bar) * -1);padding-top:var(--bar);background:var(--s2)}
+.am .now{margin-top:calc((var(--bar) + 53px) * -1);background:var(--s2)}
+.am .now-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr auto auto;column-gap:72px;min-height:min(100svh,780px);padding-top:calc(var(--bar) + 53px + 40px);padding-bottom:28px}
+.am .now h1{grid-column:1/-1;font-size:21px;line-height:28px;font-weight:600;letter-spacing:0}
+.am .now-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.am .cash{font-weight:500;line-height:.8;letter-spacing:-.055em;white-space:nowrap}
+.am .now .cash{grid-column:1;grid-row:2/4;align-self:end;margin-left:-.035em;font-size:min(252px,calc((min(1200px,100cqw - 48px) - 432px) / (var(--n) * .455)))}
+.am .now-say{grid-column:2;grid-row:2;align-self:end}
+.am .now-say h2{font-size:40px;line-height:42px;letter-spacing:-.022em}
+.am .now-say p{margin-top:12px;font-size:20px;line-height:28px}
+.am .now-act{grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:24px}
+.am .now-act .btn{width:100%}
+.am .now-rail{grid-column:1/-1;margin-top:44px}
+.am .ends{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.am .ends>*{white-space:nowrap}
+.am .rail-box{position:relative;height:60px}
+.am .rail-box>i{position:absolute;left:0;right:0;top:29px;height:2px;background:var(--on);opacity:.32}
+.am .rail-box>span{position:absolute;width:2px;margin-left:-1px;background:var(--on)}
+.am .rail{-webkit-appearance:none;appearance:none;position:absolute;top:0;left:-22px;width:calc(100% + 44px);height:60px;margin:0;background:transparent;cursor:grab}
+.am .rail::-webkit-slider-runnable-track{height:60px;background:transparent}
+.am .rail::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/8px 52px no-repeat}
+.am .rail::-moz-range-thumb{width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/8px 52px no-repeat}
+.am .only-phone{display:none}
+.am .dock{display:none}
+.am .sheet{width:min(480px,calc(100vw - 32px));max-width:none;max-height:min(92dvh,760px);margin:auto;padding:32px;border:0;border-radius:28px;background:var(--paper);color:var(--ink);overflow:auto;font-variant-numeric:tabular-nums}
+.am .sheet:focus{outline:0}
+.am .sheet::backdrop{background:rgba(16,22,29,.36)}
+.am .sheet h2{font-size:32px;line-height:36px;letter-spacing:-.02em}
+.am .sheet .btn,.am .sheet .btn2.full{width:100%;height:56px;border-radius:16px}
+.am .amount{display:flex;align-items:baseline;margin:20px 0 0 -2px;font-size:72px;line-height:76px;font-weight:500;letter-spacing:-.05em}
+.am .amount input{flex:1;width:100%;min-width:0;padding:0;border:0;background:transparent}
+.am .amount input:focus-visible{outline:0}
+.am .amount:focus-within{box-shadow:inset 0 -3px 0 var(--ink)}
+.am .soft{border-color:transparent;background:#EDF1F7}
+.am .soft:hover{background:#E1E8F2}
+.am .join{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:max(640px,100svh);margin-top:calc(var(--bar) * -1)}
+.am .join-form{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:calc(var(--bar) + 64px) 72px 40px max(24px,calc((100cqw - 1200px) / 2))}
+.am .join-form h1{font-size:48px;line-height:50px;letter-spacing:-.028em}
+.am .posters{position:relative;order:2;display:flex;gap:8px;min-height:640px;overflow:hidden;color:#10161D}
+.am .poster{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;background:none;text-align:left;transition:flex-grow .5s cubic-bezier(.22,1,.36,1)}
+.am .poster:not(:last-of-type)::after{content:'';position:absolute;z-index:2;left:100%;top:0;bottom:0;width:8px;background:var(--paper)}
+.am .poster>span{position:absolute;z-index:2;left:16px;bottom:24px;height:136px;white-space:nowrap}
+.am .poster b{display:block;font-weight:600}
+.am .poster em{display:block;width:232px;margin-top:4px;font-style:normal;white-space:normal;opacity:0;transition:opacity .16s}
+.am .poster[aria-pressed=true] em{opacity:1;transition:opacity .3s .16s}
+.am .poster:focus-visible{outline:0}
+.am .poster:focus-visible b{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.am .posters .over{position:absolute;left:16px;right:16px;bottom:252px;pointer-events:none}
+.am .posters .lead{position:relative;z-index:3}
+.am.join-on .head .mine{display:none}
+.am .posters .cash{position:relative;z-index:1;margin:20px 0 0 -.035em;font-size:min(380px,calc((50cqw - 40px) / 3.28))}
+.am .posters .line{display:none}
+.am .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.am .swatch{padding:0;border:0;background:none;text-align:left}
+.am .swatch>span{position:relative;display:flex;gap:3px;height:88px;border-radius:14px;overflow:hidden}
+.am .swatch>span>i{position:relative;flex:1}
+.am .swatch b{display:block;margin-top:8px;font-weight:400}
+.am .swatch[aria-pressed=true]>span{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
+.am .swatch[aria-pressed=true] b{font-weight:600}
+.am .mix{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.am .mix input{display:block;width:96px;height:52px;margin-top:4px;padding:4px;border:1px solid var(--edge);border-radius:14px;background:var(--paper)}
+.am .sum{font-size:40px;line-height:44px;font-weight:500;letter-spacing:-.02em}
+@container (max-width:1040px){
+.am .now-in{grid-template-columns:minmax(0,1fr);min-height:min(100svh,820px)}
+.am .now .cash{grid-row:auto;margin-top:48px;font-size:min(210px,calc((100cqw - 48px) / (var(--n) * .47)))}
+.am .now-say,.am .now-act{grid-column:1;grid-row:auto;max-width:440px}
+.am .now-say{margin-top:44px}
+.am .now-in{grid-template-rows:none;align-content:start}
+.am .join{display:block;min-height:0}
+.am.join-on .nav{visibility:hidden}
+.am .posters{height:640px;min-height:0}
+.am .posters .cash{font-size:calc((100cqw - 48px) / 3.2)}
+.am .posters .over{bottom:228px;left:24px;right:24px}
+.am .poster:first-of-type>span{left:24px}
+.am .join-form{position:relative;z-index:3;gap:28px;margin-top:-32px;padding:40px 24px 48px;border-radius:28px 28px 0 0;background:var(--paper)}
+.am .swatches{grid-template-columns:repeat(4,minmax(0,1fr))}
+.am .find.five{grid-template-columns:repeat(4,minmax(0,1fr))}
+.am .split{grid-template-columns:minmax(0,1fr) 360px;column-gap:40px}
+.am .cols{display:none}
+.am .row{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}
+.am .row>:first-child{grid-column:1/4;grid-row:1}
+.am .row>.cmp{grid-column:4;grid-row:1}
+.am .lab{display:block;font-size:15px;line-height:22px;color:var(--soft)}
+.am .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
+.am .side{position:static}
+.am .find{grid-template-columns:repeat(3,minmax(0,1fr))}
+.am .find>:first-child{grid-column:1/-1}
+}
+@container (max-width:760px){
+.am .w{padding:0 16px}
+.am h1{font-size:34px;line-height:38px}
+.am h2{font-size:25px;line-height:30px}
+.am .lead{font-size:19px;line-height:28px}
+.am .bar{height:60px;gap:16px}
+.am .nav,.am .wide-only{display:none}
+.am .logo{margin-right:auto}
+.am .menu{display:block}
+.am .find,.am .find.five{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.am .band{padding-top:56px;padding-bottom:56px}
+.am .split,.am .split.even,.am .g3,.am .ticks{grid-template-columns:minmax(0,1fr)}
+.am .shots,.am .strip,.am .foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.am .shots .wide{grid-row:auto}
+.am .shots .wide .pic{flex:none;height:auto;aspect-ratio:4/3}
+.am .panel,.am .paper{padding:20px 16px}
+.am .side .btn.keep{display:inline-flex}
+.am .fold{grid-template-columns:minmax(0,1fr) auto}
+.am .fold .when{grid-column:1/-1;font-size:15px}
+.am .inner{padding-left:0}
+.am .wide-t{overflow-x:auto}
+.am .wide-t .t{min-width:760px}
+.am .find:not(.five)>:last-child,.am .find.five>.btn{grid-column:1/-1}
+.am .find.five>:nth-child(4){grid-column:1/-1}
+.am .row{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.am .row>:first-child{grid-column:1/-1;grid-row:1;padding-right:112px}
+.am .row>.cmp{grid-column:2;grid-row:1}
+.am .state,.am .fact,.am .g2{grid-template-columns:minmax(0,1fr)}
+.am .side{padding:20px 16px}
+.am .side .btn{display:none}
+.am .sec{padding:36px 0}
+.am .leg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.am .state{padding:20px 16px}
+.am .step{grid-template-columns:minmax(0,1fr) auto}
+.am .step>:first-child{grid-column:1/-1}
+.am .rate{grid-template-columns:minmax(0,1fr);gap:0}
+.am .rate .star:first-child{margin-left:-9px}
+.am .stick{display:block;position:sticky;bottom:0;z-index:3;padding:12px 16px;background:var(--paper);border-top:1px solid var(--line-2)}
+.am .t th,.am .t td{padding-right:16px}
+.am .cat li{grid-template-columns:minmax(0,1fr) 96px 28px}
+.am{--bar:60px}
+.am h1{font-size:36px;line-height:38px;letter-spacing:-.024em}
+.am .btn{height:56px;border-radius:16px;font-size:18px}
+.am main .btn,.am main .btn2[style*="height: 52px"]{width:100%;height:56px!important;border-radius:16px}
+.am main .tray .btn{width:auto;height:48px!important}
+.am .only-phone{display:block}
+.am .head .mine{display:none}
+.am .huge{font-size:46px;line-height:46px;letter-spacing:-.03em}
+.am .hero>.w{padding-top:28px!important;padding-bottom:16px!important}
+.am .find.five{padding:16px;border-radius:24px}
+.am.on-page .stu{display:none}
+.am .slim{height:200px}
+.am.slimmed main{position:relative;z-index:2;margin-top:12px;padding-top:28px!important;border-radius:28px 28px 0 0;background:var(--paper)}
+.am .now{margin-top:calc(var(--bar) * -1)}
+.am .now-in{display:flex;flex-direction:column;min-height:min(100svh,844px);padding-top:calc(var(--bar) + 12px);padding-bottom:80px}
+.am .now h1{font-size:20px;line-height:26px}
+.am .now-top{min-height:44px}
+.am .now .cash{align-self:flex-start;margin-top:36px;font-size:min(108px,calc((100cqw - 32px) / (var(--n) * .47)))}
+.am .now-say{align-self:auto;margin-top:36px}
+.am .now-say h2{font-size:36px;line-height:38px}
+.am .now-say p{margin-top:10px;max-width:320px;font-size:19px;line-height:27px}
+.am .now-rail{order:1;margin-top:auto;padding-top:32px}
+.am .now-act{order:2;margin-top:12px;align-items:stretch}
+.am .now-act .lnk{justify-content:center}
+.am .dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;bottom:0;z-index:4;height:64px;background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.am .dock button{padding:0;border:0;background:none}
+.am.docked .tray{bottom:64px}
+.am .sheet{width:100%;max-height:92dvh;margin:auto 0 0;padding:28px 16px 20px;border-radius:28px 28px 0 0}
+.am .posters{height:400px;min-height:0;gap:4px}
+.am .poster:not(:last-of-type)::after{width:4px}
+.am .poster>span{display:none}
+.am .posters .over{left:16px;right:16px;top:calc(var(--bar) + 20px);bottom:auto}
+.am .posters .cash{margin-top:16px;font-size:min(108px,calc((100cqw - 32px) / 3.3))}
+.am.join-on .menu summary{padding:0 14px;border-radius:14px;background:var(--paper)}
+.am .posters .line{position:relative;z-index:3;display:block;min-height:78px;margin-top:28px;max-width:330px;font-size:19px;line-height:26px}
+.am .join-form{margin-top:-40px;padding:28px 16px 28px;border-radius:28px 28px 0 0;background:var(--paper)}
+.am .join-form h1{font-size:32px;line-height:35px}
+.am .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+.am .foot{padding-bottom:0}
+}
+@container (max-width:388px){
+.am .roomy{display:none}
+.am .now h1{font-size:18px}
+}
+@media (prefers-reduced-motion: reduce){.am *,.am *::before,.am *::after{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div ref="{{root}}" class="{{shell.cls}}" style="{{shell.vars}}">
+<sc-if value="{{shell.slim}}" hint-placeholder-val="{{ false }}"><div class="sky slim" aria-hidden="true"></div></sc-if>
+<header class="head"><div class="w bar">
+<button class="logo" onClick="{{goHome}}">Amanat</button>
+<nav aria-label="Main" class="nav"><sc-if value="{{area.site}}" hint-placeholder-val="{{ true }}"><button onClick="{{goFind}}" aria-current="{{cur.find}}">Find a PG</button><button onClick="{{goCompare}}" aria-current="{{cur.compare}}">Compare</button><button onClick="{{goHow}}" aria-current="{{cur.how}}">How it works</button></sc-if><sc-if value="{{area.owner}}" hint-placeholder-val="{{ false }}"><button onClick="{{goOwnerhome}}" aria-current="page">Your PG</button><button onClick="{{L.open}}">What students see</button></sc-if><sc-if value="{{area.staff}}" hint-placeholder-val="{{ false }}"><button onClick="{{goQueue}}" aria-current="{{cur.queue}}">To check</button><button onClick="{{goDirectory}}" aria-current="{{cur.directory}}">PG list</button><button onClick="{{goTemplates}}" aria-current="{{cur.templates}}">Messages</button><button onClick="{{goLog}}" aria-current="{{cur.log}}">Activity log</button></sc-if></nav>
+<sc-if value="{{area.site}}" hint-placeholder-val="{{ true }}"><button class="mine" onClick="{{goDeposit}}" aria-current="{{cur.deposit}}">My deposit</button></sc-if><sc-if value="{{area.in}}" hint-placeholder-val="{{ false }}"><button class="mine wide-only" onClick="{{goSettings}}" aria-current="{{cur.settings}}">Settings</button></sc-if><sc-if value="{{area.out}}" hint-placeholder-val="{{ true }}"><button class="mine wide-only" onClick="{{goSignin}}" aria-current="{{cur.signin}}">Sign in</button></sc-if><sc-if value="{{area.back}}" hint-placeholder-val="{{ false }}"><button class="mine wide-only" onClick="{{goHome}}">Leave</button></sc-if>
+<details class="menu" ref="{{menu}}"><summary style="display: flex; align-items: center; height: 44px; list-style: none">Menu</summary><div style="position: absolute; right: 0; top: 48px; z-index: 5; width: 224px; padding: 8px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--paper); display: flex; flex-direction: column"><sc-if value="{{area.site}}" hint-placeholder-val="{{ true }}"><button class="lnk" onClick="{{goFind}}">Find a PG</button><button class="lnk" onClick="{{goDeposit}}">My deposit</button><button class="lnk" onClick="{{goCompare}}">Compare</button><button class="lnk" onClick="{{goHow}}">How it works</button></sc-if><sc-if value="{{area.in}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{goSettings}}">Settings</button></sc-if><sc-if value="{{area.out}}" hint-placeholder-val="{{ true }}"><button class="lnk" onClick="{{goSignin}}">Sign in</button></sc-if><sc-if value="{{area.owner}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{goOwnerhome}}">Your PG</button><button class="lnk" onClick="{{L.open}}">What students see</button></sc-if><sc-if value="{{area.staff}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{goQueue}}">To check</button><button class="lnk" onClick="{{goDirectory}}">PG list</button><button class="lnk" onClick="{{goTemplates}}">Messages</button><button class="lnk" onClick="{{goLog}}">Activity log</button></sc-if><sc-if value="{{area.back}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{goHome}}">Leave</button></sc-if></div></details>
+</div></header>
+<sc-if value="{{area.student}}" hint-placeholder-val="{{ false }}"><nav aria-label="My deposit" class="stu" style="border-bottom: 1px solid var(--line)"><div class="w tabs" ref="{{stuBar}}"><sc-for list="{{stu}}" as="t" hint-placeholder-count="7"><button aria-current="{{t.cur}}" onClick="{{t.go}}">{{t.t}}</button></sc-for></div></nav></sc-if>
+
+
+<sc-if value="{{on.home}}" hint-placeholder-val="{{ true }}">
+<main>
+<section class="hero on-sky">
+<div class="sky" aria-hidden="true"><div ref="{{host}}" class="field"></div></div>
+<div class="w" style="position: relative; z-index: 2; padding-top: 56px; padding-bottom: 56px">
+<div class="split">
+<div><h1 class="huge">Will this PG give your deposit back?</h1><p class="lead" style="margin-top: 16px">See how PGs near LPU treated past students, before you pay.</p></div>
+<div class="box wide-only" style="border: 0"><h2 class="h">{{L.name}}</h2><p style="margin-top: 4px">{{L.lead}}</p><div class="seg big" style="margin-top: 16px" role="img" aria-label="{{L.barLabel}}"><sc-for list="{{L.segs}}" as="g" hint-placeholder-count="12"><i style="{{g.style}}"></i></sc-for></div><p class="s key" style="margin-top: 12px"><span><i style="background: var(--blue)"></i>On time</span><span><i style="background: var(--blue-pale)"></i>Late</span><span><i style="background: var(--rust-pale)"></i>In part</span><span><i style="background: var(--rust)"></i>Nothing</span></p><button class="lnk" style="margin-top: 4px" onClick="{{L.open}}">See the full record</button></div>
+</div>
+<div class="find five" role="search" style="margin-top: 40px">
+<label class="fl">PG name<input class="in" style="font-weight: 400" value="{{f.q}}" onInput="{{f.setQ}}" placeholder="Any PG"></label>
+<label class="fl">Area<select class="in" style="font-weight: 400" value="{{f.area}}" onChange="{{f.setArea}}"><option value="">Both areas</option><option value="Law Gate">Law Gate</option><option value="Green Valley">Green Valley</option></select></label>
+<label class="fl">PG for<select class="in" style="font-weight: 400" value="{{f.who}}" onChange="{{f.setWho}}"><option value="">Boys or girls</option><option value="Boys">Boys</option><option value="Girls">Girls</option></select></label>
+<label class="fl">Monthly cost<select class="in" style="font-weight: 400" value="{{f.max}}" onChange="{{f.setMax}}"><option value="">Any amount</option><option value="8000">Up to ₹8,000</option><option value="9000">Up to ₹9,000</option></select></label>
+<button class="btn" style="align-self: end" onClick="{{goFind}}">Show PGs</button>
+</div>
+</div>
+</section>
+<section class="w band">
+<div class="split even">
+<figure><img class="pic" style="aspect-ratio: 4 / 3" src="/_blob/aa3873e0523cc37592e2d15e3ed74330" alt="A PG room with a bed, a desk and a barred window"></figure>
+<div><h2>Find out before you hand over the money</h2>
+<dl style="margin-top: 24px">
+<div class="qa"><dt>Do they return deposits?</dt><dd>9 of 12 students got all of it back from Patang House. Two got nothing.</dd></div>
+<div class="qa"><dt>What does it really cost?</dt><dd>₹7,850 a month with electricity and laundry. They advertise ₹7,000.</dd></div>
+<div class="qa"><dt>What is it like to live there?</dt><dd>Clean and close to campus. The food repeats, and the Wi-Fi slows after 10 pm.</dd></div>
+</dl><button class="btn2" style="margin-top: 24px" onClick="{{L.open}}">Open Patang House</button></div>
+</div>
+</section>
+<section style="background: var(--mist)"><div class="w band">
+<div class="two">
+<div><h2>What they advertise, and what students pay</h2>
+<table class="t" style="margin-top: 24px"><thead><tr><th scope="col" style="width: 34%">PG</th><th scope="col" style="width: 22%">Advertised</th><th scope="col" style="width: 22%">Really paid</th><th scope="col" style="width: 22%">Extra</th></tr></thead><tbody><sc-for list="{{L.costs}}" as="c" hint-placeholder-count="4"><tr><th scope="row">{{c.name}}</th><td>{{c.ad}}</td><td>{{c.real}}</td><td>{{c.more}}</td></tr></sc-for></tbody></table></div>
+<div><p class="lead">Electricity, water and laundry often come on top. We average what students in each PG really paid, from their own payment proof.</p><button class="lnk" style="margin-top: 12px" onClick="{{goFind}}">Compare all PGs by real cost</button></div>
+</div></div></section>
+<section class="w band">
+<div class="two">
+<div><h2>Already in a PG? Start your deposit record</h2>
+<ol style="margin-top: 24px; border-bottom: 1px solid var(--line)">
+<li class="step"><span class="when">First day</span><div><p style="font-weight: 600">Save the receipt, the agreement and room photos</p><p class="s">It takes about 5 minutes.</p></div><span></span></li>
+<li class="step"><span class="when">Each month</span><div><p style="font-weight: 600">Save your rent payment</p><p class="s">One screenshot. It proves that you live there.</p></div><span></span></li>
+<li class="step"><span class="when">Before you leave</span><div><p style="font-weight: 600">Give notice on the right date</p><p class="s">We work out the last safe day from your agreement.</p></div><span></span></li>
+<li class="step"><span class="when">If they are late</span><div><p style="font-weight: 600">Send a ready message with your proof</p><p class="s">In English, Hindi or Punjabi.</p></div><span></span></li>
+</ol><button class="btn" style="margin-top: 24px" onClick="{{goSetup}}">Start my record</button></div>
+<div><p class="lead">It is free, and it works even if the owner never joins.</p><p style="margin-top: 16px">Only you can see your record. You choose what to share, and when.</p></div>
+</div>
+</section>
+<section class="w band" style="padding-top: 0">
+<h2>The same wall, first day and last day</h2>
+<p class="lead" style="margin-top: 12px">We show your old photo while you take the new one, so both sides can see what changed.</p>
+<div class="g2" style="margin-top: 24px"><figure><img class="pic" style="aspect-ratio: 4 / 3" src="/_blob/be9065b9c1c203e9bba320e5ff8df417" alt="A clean wall beside a bed"><figcaption class="s" style="margin-top: 8px">4 August 2026</figcaption></figure><figure><img class="pic" style="aspect-ratio: 4 / 3" src="/_blob/d7119b874606001c3e5dcbf952563955" alt="The same wall with a damp mark, a scuff and tape"><figcaption class="s" style="margin-top: 8px">31 May 2027</figcaption></figure></div>
+</section>
+<section style="background: var(--mist)"><div class="w band"><div class="two">
+<div><h2>Reviews only from people who lived there</h2><p style="margin-top: 24px; font-size: 24px; line-height: 34px; max-width: 30em">{{L.review.t}}</p><p class="s" style="margin-top: 16px; display: flex; gap: 8px"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-top: 2px; color: var(--blue)"><path d="M9 1.800l5.800 2.200v4.400c0 3.700-2.500 6.300-5.800 7.800-3.300-1.500-5.800-4.100-5.800-7.800V4z"></path><path d="M6.400 8.900l1.900 1.900 3.400-3.700"></path></svg><span>{{L.review.stay}}. Proof checked: {{L.review.proof}}</span></p></div>
+<div><h3>To write one, a student shows</h3><ul style="margin-top: 8px"><li style="padding: 12px 0; border-top: 1px solid var(--line-2)">A paper with their name and the PG’s name</li><li style="padding: 12px 0; border-top: 1px solid var(--line-2)">Proof of rent for 2 different months</li></ul><button class="btn2" style="margin-top: 12px" onClick="{{goOwnReview}}">Write a review</button></div>
+</div></div></section>
+<section class="w band">
+<div class="two"><div><h2>Common questions</h2>
+<div style="margin-top: 16px; border-bottom: 1px solid var(--line)"><sc-for list="{{faq}}" as="q" hint-placeholder-count="5"><details class="faq"><summary><span>{{q.q}}</span><svg class="ic" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"></path></svg></summary><p>{{q.a}}</p></details></sc-for></div></div>
+<div><div class="box"><h3>Run a PG that pays people back?</h3><p style="margin-top: 8px">Claim it to reply to students and show your refund receipts.</p><button class="btn2" style="margin-top: 16px" onClick="{{goOwner}}">Claim your PG</button></div></div></div>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{on.find}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px">
+<sc-if value="{{net.offline}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-bottom: 24px">You are offline. This is the list we saved on 23 December. New searches will work once you are back online.</p></sc-if>
+<h1>Find a PG</h1>
+<div class="find" role="search" style="margin-top: 24px; border: 1px solid var(--line-2)">
+<label class="fl">PG name<input class="in" style="font-weight: 400" value="{{f.q}}" onInput="{{f.setQ}}" placeholder="Kitab House"></label>
+<label class="fl">Area<select class="in" style="font-weight: 400" value="{{f.area}}" onChange="{{f.setArea}}"><option value="">Both areas</option><option value="Law Gate">Law Gate</option><option value="Green Valley">Green Valley</option></select></label>
+<label class="fl">PG for<select class="in" style="font-weight: 400" value="{{f.who}}" onChange="{{f.setWho}}"><option value="">Boys or girls</option><option value="Boys">Boys</option><option value="Girls">Girls</option></select></label>
+<label class="fl">Monthly cost<select class="in" style="font-weight: 400" value="{{f.max}}" onChange="{{f.setMax}}"><option value="">Any amount</option><option value="8000">Up to ₹8,000</option><option value="9000">Up to ₹9,000</option></select></label>
+</div>
+<sc-if value="{{net.error}}" hint-placeholder-val="{{ false }}"><div style="padding: 48px 0"><h2>The list did not load</h2><p style="margin-top: 12px">The problem is on our side. Your filters are still set.</p><button class="btn" style="margin-top: 20px" onClick="{{net.retry}}">Try again</button></div></sc-if>
+<sc-if value="{{net.loading}}" hint-placeholder-val="{{ false }}"><div role="status" aria-label="Loading PGs" style="margin-top: 40px"><h2>Loading PGs</h2><ul style="margin-top: 24px; border-bottom: 1px solid var(--line)"><sc-for list="{{net.rows}}" as="x" hint-placeholder-count="6"><li class="row"><div><b class="sk" style="width: 150px; height: 20px"></b><b class="sk" style="width: 200px"></b></div><div><b class="sk" style="width: 64px; height: 20px"></b><b class="sk" style="width: 130px"></b></div><div><b class="sk" style="width: 72px; height: 20px"></b></div><div><b class="sk" style="width: 72px; height: 20px"></b><b class="sk" style="width: 110px"></b></div><div><b class="sk" style="width: 56px; height: 20px"></b></div></li></sc-for></ul></div></sc-if>
+<sc-if value="{{net.ready}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin: 40px 0 24px"><h2 aria-live="polite">{{countText}}</h2><label style="display: flex; align-items: center; gap: 12px; font-size: 15px">Sort by<select class="in" style="width: 224px; height: 44px; margin: 0; font-size: 17px" value="{{f.sort}}" onChange="{{f.setSort}}"><option value="dep">Best deposit rating</option><option value="cost">Lowest monthly cost</option><option value="walk">Shortest walk</option><option value="live">Best reviews</option></select></label></div>
+<div class="cols" aria-hidden="true"><span>PG</span><span>Deposit rating</span><span>Typical wait</span><span>Real monthly cost</span><span>Student reviews</span><span></span></div>
+<ul style="border-bottom: 1px solid var(--line)">
+<sc-for list="{{pgs}}" as="p" hint-placeholder-count="6">
+<li class="row">
+<div><button class="name" onClick="{{p.open}}">{{p.name}}</button><p class="s">{{p.sub}}</p></div>
+<div><span class="lab">Deposit rating</span><p class="{{p.depC}}"><sc-if value="{{p.rated}}" hint-placeholder-val="{{ true }}"><svg class="st" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z"></path></svg></sc-if>{{p.dep}}</p><p class="s">{{p.depNote}}</p><sc-if value="{{p.any}}" hint-placeholder-val="{{ true }}"><div class="seg" aria-hidden="true"><sc-for list="{{p.segs}}" as="g" hint-placeholder-count="10"><i style="{{g.style}}"></i></sc-for></div></sc-if></div>
+<div><span class="lab">Typical wait</span><p class="{{p.waitC}}">{{p.wait}}</p><p class="s">{{p.waitNote}}</p></div>
+<div><span class="lab">Real monthly cost</span><p class="fig">{{p.cost}}</p><p class="s">{{p.costNote}}</p></div>
+<div><span class="lab">Student reviews</span><p class="{{p.liveC}}"><sc-if value="{{p.lived}}" hint-placeholder-val="{{ true }}"><svg class="st" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z"></path></svg></sc-if>{{p.live}}</p><p class="s">{{p.liveNote}}</p></div>
+<label class="cmp"><input class="ck" type="checkbox" checked="{{p.picked}}" onChange="{{p.pick}}" aria-label="{{p.cmpLabel}}">Compare</label>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div style="padding: 32px 0"><p class="lead">No PG matches all of that. Try both areas or a higher monthly cost.</p><button class="btn2" style="margin-top: 16px" onClick="{{f.clear}}">Clear the filters</button></div></sc-if>
+<p class="s key" style="margin-top: 16px"><span>Each block is one student</span><span><i style="background: var(--blue)"></i>All back on time</span><span><i style="background: var(--blue-pale)"></i>All back, late</span><span><i style="background: var(--rust-pale)"></i>Part back</span><span><i style="background: var(--rust)"></i>Nothing back</span></p>
+<p style="margin-top: 40px">Can’t find your PG? <button class="lnk" onClick="{{goSuggest}}">Tell us its name</button></p>
+</sc-if>
+</main>
+<sc-if value="{{tray.show}}" hint-placeholder-val="{{ false }}"><div class="tray"><div class="w"><p style="margin-right: auto">{{tray.text}}</p><button class="lnk" onClick="{{tray.clear}}">Clear</button><button class="btn" onClick="{{goCompare}}">Compare</button></div></div></sc-if>
+</sc-if>
+
+<sc-if value="{{on.operator}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px">
+<button class="lnk" onClick="{{goFind}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>All PGs</button>
+<h1 style="margin-top: 8px">Patang Homes</h1><p style="margin-top: 8px">Runs 2 PGs near LPU. We confirmed the owner by phone on 12 November 2026.</p>
+<div class="two" style="margin-top: 40px"><div>
+<section class="sec"><h2>Do they return deposits?</h2><p class="lead" style="margin-top: 12px">{{op.lead}}</p><div class="seg big" style="margin-top: 24px" role="img" aria-label="{{op.barLabel}}"><sc-for list="{{op.segs}}" as="g" hint-placeholder-count="16"><i style="{{g.style}}"></i></sc-for></div><ul class="leg"><sc-for list="{{op.legend}}" as="l" hint-placeholder-count="4"><li><i style="{{l.style}}"></i><div><span style="font-weight: 600">{{l.word}}</span></div></li></sc-for></ul><p style="margin-top: 24px">{{op.rating}}</p></section>
+<section class="sec"><h2>Their PGs</h2><ul style="margin-top: 16px; border-bottom: 1px solid var(--line)"><sc-for list="{{op.pgs}}" as="p" hint-placeholder-count="2"><li style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 20px 0; border-top: 1px solid var(--line)"><div><p style="font-size: 21px; line-height: 28px; font-weight: 600">{{p.name}}</p><p class="s">{{p.sub}}</p></div><div style="display: flex; align-items: center; gap: 24px"><span>{{p.back}}</span><button class="btn2" onClick="{{p.open}}" aria-label="{{p.label}}">Open</button></div></li></sc-for></ul></section>
+</div><aside class="side"><h3>About this owner</h3><dl class="kv" style="margin-top: 12px"><dt>Replies to students</dt><dd>3 of 4</dd><dt>Known since</dt><dd>2022</dd></dl><h3 style="margin-top: 24px">Earlier names</h3><p style="margin-top: 4px">Patang House was called Dori House until 2024. Its old cases still count.</p></aside></div>
+</main>
+</sc-if>
+
+<sc-if value="{{on.suggest}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Add a missing PG</h1>
+<sc-if value="{{su.open}}" hint-placeholder-val="{{ true }}"><p class="lead" style="margin-top: 12px">Tell us what you know. We check it before it goes on the site.</p>
+<div style="max-width: 584px; margin-top: 32px; display: grid; gap: 20px"><label class="fl">PG name<input class="in" style="font-weight: 400" value="{{su.name}}" onInput="{{su.setName}}"></label><sc-if value="{{su.bad}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad">Type the PG’s name so we can look for it.</p></sc-if><div class="g2"><label class="fl">Area<select class="in" style="font-weight: 400"><option>Law Gate</option><option>Green Valley</option><option>Somewhere else near LPU</option></select></label><label class="fl">PG for<select class="in" style="font-weight: 400"><option>Boys</option><option>Girls</option><option>Both</option></select></label></div><label class="fl">Nearest shop or landmark<input class="in" style="font-weight: 400"></label><label class="fl">How do you know it?<select class="in" style="font-weight: 400"><option>I live there</option><option>I used to live there</option><option>I visited it</option><option>I saw an advert</option></select></label><div><button class="btn" onClick="{{su.send}}">Send this PG</button></div></div></sc-if>
+<sc-if value="{{su.done}}" hint-placeholder-val="{{ false }}"><div role="status"><p class="lead" style="margin-top: 16px; max-width: 30em">This is a preview, so nothing was sent. On the live site, we would check {{su.name}} and add it with no rating until students share records.</p><button class="btn2" style="margin-top: 24px" onClick="{{goFind}}">Back to all PGs</button></div></sc-if></main>
+</sc-if>
+
+<sc-if value="{{on.signin}}" hint-placeholder-val="{{ false }}">
+<main class="join">
+<section class="posters" aria-label="What we do at each step">
+<div class="over"><p class="lead">Say you paid</p><p class="cash">₹14,000</p><p class="line" aria-live="polite">{{si.line}}</p></div>
+<sc-for list="{{si.posters}}" as="p" hint-placeholder-count="6"><button class="poster" style="{{p.style}}" aria-pressed="{{p.on}}" aria-label="{{p.say}}" onClick="{{p.pick}}" onMouseEnter="{{p.pick}}" onFocus="{{p.pick}}"><i class="sky"></i><span><b>{{p.t}}</b><em>{{p.p}}</em></span></button></sc-for>
+</section>
+<div class="join-form"><div><h1>Sign up or sign in</h1><p class="lead" style="margin-top: 12px; max-width: 25em">You need an account only to save your own record or write a review. Reading is open to everyone.</p>
+<sc-if value="{{si.adult}}" hint-placeholder-val="{{ true }}"><sc-if value="{{si.bad}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad" style="margin-top: 20px">Tick both boxes to continue.</p></sc-if><div style="margin-top: 20px"><label class="tick"><input class="ck" type="checkbox" checked="{{si.age}}" onChange="{{si.setAge}}"><span>I am 18 or older</span></label><label class="tick"><input class="ck" type="checkbox" checked="{{si.ok}}" onChange="{{si.setOk}}"><span>I agree to the terms and the privacy notice</span></label></div><button class="btn" style="margin-top: 20px" onClick="{{si.go}}">Continue with Google</button><div style="display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px"><button class="lnk" onClick="{{goLegal}}">Read the terms and privacy notice</button><button class="lnk" onClick="{{si.young}}">I am under 18</button></div></sc-if>
+<sc-if value="{{si.under}}" hint-placeholder-val="{{ false }}"><div role="status" class="note" style="margin-top: 24px"><p style="font-weight: 600">You can’t have an account yet</p><p style="margin-top: 4px">You can still read every record and review. A parent or guardian can keep a deposit record for their own payment.</p></div><button class="btn2" style="margin-top: 16px" onClick="{{goFind}}">Find a PG</button></sc-if></div>
+<div><h2 class="h">What we take from Google</h2><p style="margin-top: 4px">Your name and email. Nothing else.</p><h2 class="h" style="margin-top: 16px">What owners see</h2><p style="margin-top: 4px">Never your name or email. If you share proof in a case, we first show you exactly what goes out.</p></div></div>
+</main>
+</sc-if>
+
+<sc-if value="{{on.help}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Help</h1><div class="two" style="margin-top: 32px"><div><section class="sec"><h2>Common questions</h2><div style="margin-top: 16px; border-bottom: 1px solid var(--line)"><sc-for list="{{faqAll}}" as="q" hint-placeholder-count="8"><details class="faq"><summary><span>{{q.q}}</span><svg class="ic" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"></path></svg></summary><p>{{q.a}}</p></details></sc-for></div></section></div>
+<aside class="side"><h3>Something is wrong</h3><p style="margin-top: 4px">Tell us about a wrong record, a fake review or a privacy problem.</p><p style="margin-top: 12px; font-weight: 600">[SUPPORT EMAIL]</p><h3 style="margin-top: 24px">Grievance officer</h3><p style="margin-top: 4px">[NAME AND EMAIL]</p><p class="s" style="margin-top: 4px">Fill these in before launch.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.legal}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Privacy and terms</h1><p class="note" style="margin-top: 24px; max-width: 768px">Draft in plain words. A lawyer must write and approve the final text before launch.</p>
+<div style="max-width: 768px; margin-top: 40px"><section class="sec"><h2>What we keep</h2><table class="t" style="margin-top: 16px"><thead><tr><th scope="col" style="width: 34%">What</th><th scope="col" style="width: 36%">Why</th><th scope="col" style="width: 30%">How long</th></tr></thead><tbody><tr><th scope="row">Name and email</th><td>To sign you in and send reminders</td><td>Until you delete your account</td></tr><tr><th scope="row">Agreement, payments and photos</th><td>To prove your stay and your deposit</td><td>24 months after your case closes</td></tr><tr><th scope="row">Counted result</th><td>To work out the PG’s rating, without your name</td><td>24 months after you moved out</td></tr></tbody></table></section>
+<section class="sec"><h2>What we never do</h2><ul style="margin-top: 12px"><li class="li">Sell your data or show adverts</li><li class="li">Show an owner your name, files or room number without asking you first</li><li class="li">Contact an owner to demand your money</li></ul></section>
+<section class="sec"><h2>The rules</h2><ul style="margin-top: 12px"><li class="li">Share only your own records, and only true ones</li><li class="li">Do not name or threaten a person in a review</li><li class="li">We are not a law firm, and nothing here is legal advice</li></ul></section></div></main>
+</sc-if>
+
+<sc-if value="{{on.missing}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 72px; padding-bottom: 120px"><h1>We can’t find that page</h1><p class="lead" style="margin-top: 12px">The link may be old, or the PG may have a new name.</p><div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px"><button class="btn" onClick="{{goFind}}">Find a PG</button><button class="btn2" style="height: 52px" onClick="{{goHelp}}">Get help</button></div></main>
+</sc-if>
+
+<sc-if value="{{on.pg}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px">
+<button class="lnk" onClick="{{goHome}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>All PGs</button>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-top: 8px"><div><h1>{{pg.name}}</h1><p style="margin-top: 8px">{{pg.sub}}<sc-if value="{{pg.run}}" hint-placeholder-val="{{ true }}">. Run by <button class="lnk" style="min-height: 26px" onClick="{{goOperator}}">Patang Homes</button></sc-if></p></div><div style="display: flex; gap: 12px"><button class="btn2" aria-pressed="{{pg.picked}}" onClick="{{pg.pick}}">{{pg.pickText}}</button><button class="btn2" onClick="{{share.go}}"><span aria-live="polite">{{share.text}}</span></button></div></div>
+<nav aria-label="On this page" class="tabs" style="margin-top: 24px; margin-bottom: 40px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"><a href="#deposit">Deposit</a><a href="#reviews">Reviews</a><a href="#cost">Cost</a><a href="#rules">Rules and facilities</a><a href="#questions">Questions</a></nav>
+<sc-if value="{{pg.shots}}" hint-placeholder-val="{{ true }}"><figure style="margin-bottom: 48px"><div class="strip"><img class="pic" src="/_blob/aa3873e0523cc37592e2d15e3ed74330" alt="The whole room"><img class="pic" src="/_blob/f3c258643b1eb3530ed0453a50959df1" alt="Bed with a checked sheet"><img class="pic" src="/_blob/f5c5b53836cec8bc08c274fcf08a2e43" alt="Desk and red chair"><img class="pic" src="/_blob/969892b773d4531ef515483b8058eeb3" alt="Steel cupboard"></div><figcaption class="s" style="margin-top: 8px">Sample photos, made on a computer. On the live site, these come from students who lived there.</figcaption></figure></sc-if>
+<sc-if value="{{pg.noShots}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin-bottom: 40px">No photos yet. Lived here? <button class="lnk" style="min-height: 26px" onClick="{{goSetup}}">Add yours</button></p></sc-if>
+<div class="two">
+<div>
+<section class="sec" id="deposit">
+<h2>Will I get my deposit back?</h2>
+<p class="lead" style="margin-top: 12px">{{pg.lead}}</p>
+<sc-if value="{{pg.any}}" hint-placeholder-val="{{ true }}">
+<div class="seg big" style="margin-top: 24px" role="img" aria-label="{{pg.barLabel}}"><sc-for list="{{pg.segs}}" as="g" hint-placeholder-count="12"><i style="{{g.style}}"></i></sc-for></div>
+<ul class="leg"><sc-for list="{{pg.legend}}" as="l" hint-placeholder-count="4"><li><i style="{{l.style}}"></i><div><span style="font-weight: 600">{{l.word}}</span><p class="s">{{l.note}}</p></div></li></sc-for></ul>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin-top: 24px"><p>{{pg.ratingText}}</p><button class="lnk" onClick="{{goHow}}">How we work this out</button><sc-if value="{{cases.can}}" hint-placeholder-val="{{ true }}"><button class="lnk" aria-expanded="{{cases.open}}" onClick="{{cases.toggle}}">{{cases.text}}</button></sc-if></div>
+<sc-if value="{{cases.open}}" hint-placeholder-val="{{ false }}"><table class="t" style="margin-top: 16px"><thead><tr><th scope="col" style="width: 20%">Left in</th><th scope="col" style="width: 22%">Paid</th><th scope="col" style="width: 22%">Got back</th><th scope="col" style="width: 36%">When</th></tr></thead><tbody><sc-for list="{{cases.rows}}" as="c" hint-placeholder-count="4"><tr><td>{{c.year}}</td><td>{{c.paid}}</td><td>{{c.back}}</td><td>{{c.when}}</td></tr></sc-for></tbody></table></sc-if>
+</sc-if>
+<sc-if value="{{pg.hasReply}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 24px; padding: 20px 24px; border-radius: 10px; background: var(--mist)"><h3>What the owner says</h3><p style="margin-top: 4px">{{pg.reply}}</p></div></sc-if>
+</section>
+<section class="sec" id="reviews">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px"><h2>What is it like to live there?</h2><button class="btn2" onClick="{{goReview}}">Write a review</button></div>
+<p class="lead" style="margin-top: 12px">{{pg.liveLead}}</p>
+<sc-if value="{{pg.lived}}" hint-placeholder-val="{{ true }}"><ul class="cat" style="margin-top: 24px"><sc-for list="{{pg.cats}}" as="c" hint-placeholder-count="5"><li><span>{{c.name}}</span><b aria-hidden="true"><i style="{{c.style}}"></i></b><span style="font-weight: 600; text-align: right">{{c.v}}</span></li></sc-for></ul></sc-if>
+<ul style="margin-top: 32px"><sc-for list="{{pg.reviews}}" as="r" hint-placeholder-count="3">
+<li style="padding: 24px 0; border-top: 1px solid var(--line)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px"><p class="fig"><svg class="st" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z"></path></svg>{{r.avg}}</p><p class="s">{{r.stay}}</p></div>
+<p style="margin-top: 8px; max-width: 40em">{{r.t}}</p>
+<p class="s" style="margin-top: 12px; display: flex; gap: 8px"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-top: 2px; color: var(--blue)"><path d="M9 1.800l5.800 2.200v4.400c0 3.700-2.500 6.300-5.800 7.800-3.300-1.500-5.800-4.100-5.800-7.800V4z"></path><path d="M6.400 8.900l1.900 1.900 3.400-3.700"></path></svg><span>Proof checked: {{r.proof}}</span></p>
+<sc-if value="{{r.reply}}" hint-placeholder-val="{{ false }}"><p style="margin-top: 16px; padding: 16px 20px; border-radius: 10px; background: var(--mist)"><span style="display: block; font-weight: 600">Owner’s reply</span>{{r.reply}}</p></sc-if>
+<div style="display: flex; gap: 24px; margin-top: 4px"><button class="lnk s" aria-pressed="{{r.voted}}" onClick="{{r.vote}}">{{r.voteText}}</button><button class="lnk s" onClick="{{r.flag}}">{{r.flagText}}</button></div>
+</li></sc-for></ul>
+</section>
+<section class="sec" id="cost">
+<h2>What will I really pay each month?</h2>
+<p class="lead" style="margin-top: 12px">{{pg.costLead}}</p>
+<sc-if value="{{pg.costed}}" hint-placeholder-val="{{ true }}"><dl class="kv" style="margin-top: 24px; max-width: 440px"><sc-for list="{{pg.costs}}" as="c" hint-placeholder-count="3"><dt>{{c.k}}</dt><dd style="font-weight: 400">{{c.v}}</dd></sc-for><dt style="padding-top: 8px; border-top: 1px solid var(--line); margin-right: -24px; font-weight: 600">Total</dt><dd style="padding-top: 8px; border-top: 1px solid var(--line)">{{pg.cost}}</dd></dl></sc-if>
+</section>
+<section class="sec" id="rules">
+<h2>Rules and facilities</h2>
+<dl class="fact" style="margin-top: 20px"><sc-for list="{{pg.facts}}" as="x" hint-placeholder-count="6"><div><dt>{{x.k}}</dt><dd>{{x.v}}</dd></div></sc-for></dl>
+</section>
+<section class="sec" id="questions" style="padding-bottom: 0">
+<h2>Ask someone who lived there</h2>
+<p style="margin-top: 12px">Only students with a proven stay can answer.</p>
+<dl><sc-for list="{{pg.qa}}" as="x" hint-placeholder-count="2"><div style="margin-top: 24px"><dt style="font-weight: 600">{{x.q}}</dt><dd style="margin-top: 4px; max-width: 40em">{{x.a}}</dd></div></sc-for></dl>
+<sc-if value="{{ask.open}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 24px"><label class="fl" style="flex: 1 1 320px">Your question<input class="in" style="font-weight: 400" value="{{ask.v}}" onInput="{{ask.set}}" placeholder="Is there a study room?"></label><button class="btn2" style="height: 52px" onClick="{{ask.send}}">Ask</button></div></sc-if>
+<sc-if value="{{ask.done}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin-top: 24px">This is a preview, so nothing was sent. On the live site, students who lived here would get your question.</p></sc-if>
+</section>
+</div>
+<aside class="side" aria-label="Before you move in">
+<h3>If you move in here</h3>
+<dl class="kv" style="margin-top: 12px"><dt>Each month</dt><dd>{{pg.cost}}</dd><dt>Deposit, once</dt><dd>{{pg.deposit}}</dd><dt>Refund due</dt><dd>30 days after leaving</dd></dl>
+<button class="btn" style="width: 100%; margin-top: 20px" onClick="{{goStart}}">I’m moving in here</button>
+<p class="s" style="margin-top: 12px">Free. We help you save proof and get your deposit back.</p>
+<h3 style="margin-top: 28px">Before you pay</h3>
+<ul style="margin-top: 4px"><sc-for list="{{checks}}" as="c" hint-placeholder-count="4"><li><label style="display: flex; gap: 12px; padding: 10px 0"><input class="ck" type="checkbox" style="margin-top: 2px" checked="{{c.on}}" onChange="{{c.flip}}"><span>{{c.t}}</span></label></li></sc-for></ul>
+</aside>
+</div>
+<div class="stick" style="margin-left: -16px; margin-right: -16px"><button class="btn" style="width: 100%" onClick="{{goStart}}">I’m moving in here</button></div>
+</main>
+</sc-if>
+
+<sc-if value="{{on.review}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px">
+<button class="lnk" onClick="{{backPg}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>{{pg.name}}</button>
+<h1 style="margin-top: 8px">Review {{pg.name}}</h1>
+<sc-if value="{{rev.open}}" hint-placeholder-val="{{ true }}">
+<p class="lead" style="margin-top: 12px">Takes about 3 minutes. We never show your name, but the owner may still guess who wrote it.</p>
+<div class="two" style="margin-top: 40px">
+<div>
+<sc-if value="{{rev.bad}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert" ref="{{errBox}}" tabindex="-1" style="margin-bottom: 32px"><h3>Still needed</h3><ul style="margin-top: 4px"><sc-for list="{{rev.missing}}" as="m" hint-placeholder-count="2"><li><a href="{{m.to}}">{{m.t}}</a></li></sc-for></ul></div></sc-if>
+<section class="sec" id="stay"><h2>1. Your stay</h2>
+<div class="g2" style="margin-top: 20px"><label class="fl">Moved in<select class="in" style="font-weight: 400" value="{{rev.from}}" onChange="{{rev.setFrom}}"><option>August 2026</option><option>January 2026</option><option>August 2025</option><option>January 2025</option></select></label><label class="fl">Moved out<select class="in" style="font-weight: 400" value="{{rev.to}}" onChange="{{rev.setTo}}"><option>I still live here</option><option>December 2026</option><option>May 2026</option><option>December 2025</option></select></label></div></section>
+<section class="sec" id="proof"><h2>2. Proof that you stayed</h2>
+<p style="margin-top: 12px">Only our checker sees these files. Cover your Aadhaar, PAN and bank account numbers first.</p>
+<sc-if value="{{rev.canUse}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 20px; padding: 16px 20px; border-radius: 10px; background: var(--blue-wash)"><p>You already saved this proof in My deposit.</p><button class="btn2" onClick="{{rev.useSaved}}">Use my saved proof</button></div></sc-if>
+<ul style="margin-top: 20px"><sc-for list="{{rev.files}}" as="x" hint-placeholder-count="2"><li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 0; border-top: 1px solid var(--line)"><div style="flex: 1 1 300px; min-width: 0"><h3>{{x.h}}</h3><p class="s">{{x.p}}</p></div><button class="btn2" aria-pressed="{{x.on}}" onClick="{{x.add}}">{{x.b}}</button></li></sc-for></ul></section>
+<section class="sec" id="words"><h2>3. Your review</h2>
+<div style="margin-top: 12px"><sc-for list="{{rev.rows}}" as="q" hint-placeholder-count="5"><div class="rate" role="group" aria-label="{{q.name}}"><span>{{q.name}}</span><span><sc-for list="{{q.stars}}" as="z" hint-placeholder-count="5"><button class="star" aria-label="{{z.label}}" aria-pressed="{{z.on}}" onClick="{{z.pick}}"><svg viewBox="0 0 18 18" aria-hidden="true" fill="{{z.fill}}"><path d="M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z"></path></svg></button></sc-for></span></div></sc-for></div>
+<label class="fl" style="margin-top: 20px">What should the next student know?<textarea class="in" style="font-weight: 400" maxlength="600" value="{{rev.t}}" onInput="{{rev.setT}}" placeholder="Food, noise, repairs, how the owner treated you"></textarea></label>
+<p class="s" style="margin-top: 8px">Say what happened to you. Leave out names and phone numbers.</p></section>
+<section class="sec"><h2>4. When should it go live?</h2>
+<div style="margin-top: 12px"><label style="display: flex; gap: 12px; padding: 10px 0"><input class="ck" type="radio" name="when" style="margin-top: 2px" checked="{{rev.hold}}" onChange="{{rev.setHold}}"><span>After I move out<span class="s" style="display: block">Safer if you still live there.</span></span></label><label style="display: flex; gap: 12px; padding: 10px 0"><input class="ck" type="radio" name="when" style="margin-top: 2px" checked="{{rev.now}}" onChange="{{rev.setNow}}"><span>As soon as my proof is checked</span></label></div>
+<button class="btn" style="margin-top: 20px" onClick="{{rev.send}}">Send for checking</button></section>
+</div>
+<aside class="side"><h3>What people will see</h3>
+<p class="{{rev.avgC}}" style="margin-top: 12px"><sc-if value="{{rev.scored}}" hint-placeholder-val="{{ false }}"><svg class="st" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z"></path></svg></sc-if>{{rev.avg}}</p>
+<p class="s">{{rev.stay}}</p>
+<p style="margin-top: 12px; overflow-wrap: anywhere">{{rev.shown}}</p>
+<p class="s" style="margin-top: 12px">{{rev.proofLine}}</p></aside>
+</div>
+</sc-if>
+<sc-if value="{{rev.done}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top: 24px; max-width: 720px"><p class="lead">This is a preview, so nothing was sent. On the live site, your review would now wait for a proof check.</p><h2 style="margin-top: 40px">What happens next</h2><ol style="margin-top: 12px"><li style="padding: 12px 0; border-top: 1px solid var(--line)">1. Someone who has no link to this PG checks your proof.</li><li style="padding: 12px 0; border-top: 1px solid var(--line)">2. {{rev.doneWhen}}</li><li style="padding: 12px 0; border-top: 1px solid var(--line)">3. The owner can reply. They cannot remove it or see who wrote it.</li></ol><button class="btn2" style="margin-top: 24px" onClick="{{backPg}}">Back to {{pg.name}}</button></div></sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{on.compare}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px">
+<h1>Compare PGs</h1>
+<div style="margin-top: 32px; overflow-x: auto"><table class="t" style="min-width: 720px; table-layout: fixed"><thead><tr><th scope="col" style="width: 22%"><br></th><th scope="col" style="width: 26%"><sc-if value="{{cmp.a.on}}" hint-placeholder-val="{{ true }}"><button class="lnk" style="font-size: 21px; font-weight: 600" onClick="{{cmp.a.open}}">{{cmp.a.name}}</button><span class="s" style="display: block; font-weight: 400">{{cmp.a.sub}}</span><button class="lnk s" style="font-weight: 400" onClick="{{cmp.a.drop}}" aria-label="{{cmp.a.dropLabel}}">Remove</button></sc-if><sc-if value="{{cmp.a.off}}" hint-placeholder-val="{{ false }}"><label class="fl">Add a PG<select class="in" style="font-weight: 400" value="" onChange="{{cmp.add}}"><option value="">Choose one</option><option value="0">Kitab House</option><option value="1">Surahi House</option><option value="2">Patang House</option><option value="3">Chhatri House</option><option value="4">Titli House</option><option value="5">Diya House</option></select></label></sc-if></th><th scope="col" style="width: 26%"><sc-if value="{{cmp.b.on}}" hint-placeholder-val="{{ true }}"><button class="lnk" style="font-size: 21px; font-weight: 600" onClick="{{cmp.b.open}}">{{cmp.b.name}}</button><span class="s" style="display: block; font-weight: 400">{{cmp.b.sub}}</span><button class="lnk s" style="font-weight: 400" onClick="{{cmp.b.drop}}" aria-label="{{cmp.b.dropLabel}}">Remove</button></sc-if><sc-if value="{{cmp.b.off}}" hint-placeholder-val="{{ false }}"><label class="fl">Add a PG<select class="in" style="font-weight: 400" value="" onChange="{{cmp.add}}"><option value="">Choose one</option><option value="0">Kitab House</option><option value="1">Surahi House</option><option value="2">Patang House</option><option value="3">Chhatri House</option><option value="4">Titli House</option><option value="5">Diya House</option></select></label></sc-if></th><th scope="col" style="width: 26%"><sc-if value="{{cmp.c.on}}" hint-placeholder-val="{{ true }}"><button class="lnk" style="font-size: 21px; font-weight: 600" onClick="{{cmp.c.open}}">{{cmp.c.name}}</button><span class="s" style="display: block; font-weight: 400">{{cmp.c.sub}}</span><button class="lnk s" style="font-weight: 400" onClick="{{cmp.c.drop}}" aria-label="{{cmp.c.dropLabel}}">Remove</button></sc-if><sc-if value="{{cmp.c.off}}" hint-placeholder-val="{{ false }}"><label class="fl">Add a PG<select class="in" style="font-weight: 400" value="" onChange="{{cmp.add}}"><option value="">Choose one</option><option value="0">Kitab House</option><option value="1">Surahi House</option><option value="2">Patang House</option><option value="3">Chhatri House</option><option value="4">Titli House</option><option value="5">Diya House</option></select></label></sc-if></th></tr></thead>
+<tbody><sc-for list="{{cmp.rows}}" as="r" hint-placeholder-count="13"><tr><th scope="row">{{r.k}}</th><td><span style="{{r.a.style}}">{{r.a.t}}</span><span class="s" style="display: block; color: var(--blue)">{{r.a.best}}</span></td><td><span style="{{r.b.style}}">{{r.b.t}}</span><span class="s" style="display: block; color: var(--blue)">{{r.b.best}}</span></td><td><span style="{{r.c.style}}">{{r.c.t}}</span><span class="s" style="display: block; color: var(--blue)">{{r.c.best}}</span></td></tr></sc-for></tbody></table></div>
+</main>
+</sc-if>
+
+
+<sc-if value="{{on.deposit}}" hint-placeholder-val="{{ false }}">
+<main>
+<section class="now on-sky">
+<div class="sky" aria-hidden="true"><div ref="{{host}}" class="field"></div></div>
+<div class="w now-in">
+<div class="now-top"><h1>Deposit with {{dep.pg}}</h1><button class="lnk only-phone" onClick="{{goProof}}">Saved proof</button></div>
+<p class="cash" style="{{dep.n}}">{{dep.amt}}</p>
+<div class="now-say" aria-live="polite"><h2>{{dep.h}}</h2><p>{{dep.p}}</p></div>
+<div class="now-act"><button class="btn" onClick="{{dep.act}}">{{dep.a}}</button><sc-if value="{{dep.hasSub}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{dep.sub}}">{{dep.subText}}</button></sc-if></div>
+<div class="now-rail"><div class="ends"><span style="font-weight: 600">{{dep.date}}</span><sc-if value="{{dep.away}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{dep.today}}">Back to today</button></sc-if><sc-if value="{{dep.here}}" hint-placeholder-val="{{ true }}"><span>Drag <span class="roomy">to look </span>{{dep.way}}</span></sc-if></div>
+<div class="rail-box"><i></i><sc-for list="{{dep.ticks}}" as="t" hint-placeholder-count="7"><span style="{{t.style}}"></span></sc-for><input class="rail" type="range" min="0" max="6" step="1" value="{{dep.at}}" onInput="{{dep.scrub}}" aria-label="Move through your stay" aria-valuetext="{{dep.say}}"></div></div>
+</div>
+</section>
+<div class="w" style="padding-top: 56px; padding-bottom: 72px">
+<div class="two">
+<section><div style="display: flex; align-items: center; min-height: 48px"><h2>Your dates</h2></div><ol style="margin-top: 16px; border-bottom: 1px solid var(--line)"><sc-for list="{{dep.steps}}" as="x" hint-placeholder-count="6"><li class="step"><span style="{{x.dStyle}}">{{x.d}}</span><div><p style="font-weight: 600">{{x.h}}</p><p class="s">{{x.p}}</p></div><span class="s" style="{{x.sStyle}}">{{x.s}}</span></li></sc-for></ol></section>
+<aside><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px"><h2>Saved proof</h2><button class="btn2" onClick="{{goProof}}">Add proof</button></div><ul style="margin-top: 16px"><sc-for list="{{dep.proof}}" as="x" hint-placeholder-count="4"><li style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line)"><span>{{x.k}}</span><span class="s" style="line-height: 26px">{{x.v}}</span></li></sc-for></ul><p class="s" style="margin-top: 8px">Only you can see these.</p>
+<nav class="only-phone" aria-label="Your record" style="margin-top: 32px"><h2>Open a page</h2><ul style="margin-top: 16px; border-bottom: 1px solid var(--line)"><sc-for list="{{dep.pages}}" as="x" hint-placeholder-count="5"><li style="border-top: 1px solid var(--line)"><button style="display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; text-align: left" onClick="{{x.go}}"><span style="font-weight: 600">{{x.t}}</span><svg class="ic" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3.500l5.500 5.500L7 14.500"></path></svg></button></li></sc-for></ul></nav>
+<sc-if value="{{dep.canReview}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 32px"><h3>Review {{dep.pg}}</h3><p style="margin-top: 4px">Your saved proof is enough. You can keep the review hidden until you move out.</p><button class="btn2" style="margin-top: 12px" onClick="{{goOwnReview}}">Write a review</button></div></sc-if></aside>
+</div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{on.how}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px">
+<h1>How it works</h1>
+<div style="max-width: 768px; margin-top: 40px">
+<section class="sec"><h2>Deposit rating</h2><p style="margin-top: 12px">It comes only from what happened to students' deposits. Nobody can type it in, and no PG can pay to change it.</p>
+<table class="t" style="margin-top: 20px"><thead><tr><th scope="col" style="width: 70%">What the student got back</th><th scope="col" style="width: 30%">Points</th></tr></thead><tbody><tr><td>All of it, on time</td><td>100</td></tr><tr><td>All of it, but late</td><td>70</td></tr><tr><td>Part of it</td><td>A share of 70</td></tr><tr><td>Nothing, 30 days after it was due</td><td>0</td></tr></tbody></table>
+<p style="margin-top: 20px">We take the average and turn it into a score out of 5. Patang House has 12 cases that average 73 points, so it gets 3.6.</p>
+<p style="margin-top: 12px">A PG with 3 or 4 cases shows its counts but no score. With 1 or 2 cases, we wait for more.</p></section>
+<section class="sec"><h2>Student reviews</h2><ul style="margin-top: 12px"><li style="padding: 12px 0; border-top: 1px solid var(--line)">You need two things: a paper with your name and the PG’s name, and proof of rent for 2 different months.</li><li style="padding: 12px 0; border-top: 1px solid var(--line)">One review for each stay. You can edit it or take it down.</li><li style="padding: 12px 0; border-top: 1px solid var(--line)">Bad reviews stay up. We remove one only if its proof fails or it names or threatens a person.</li><li style="padding: 12px 0; border-top: 1px solid var(--line)">Reviews never change the deposit rating. A review score appears from 3 reviews.</li></ul></section>
+<section class="sec"><h2>If you run a PG</h2><p style="margin-top: 12px">Claim your PG to reply to reviews and show refund receipts. If you pay a student late, your record still improves. You cannot hide a case or a review.</p></section>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{on.setup}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px">
+<h1>Start your deposit record</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 24px"><p style="font-weight: 600">{{se.where}}</p><button class="lnk" onClick="{{se.later}}">Finish later</button></div>
+<div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{se.n}}" aria-label="Steps done"><sc-for list="{{se.bars}}" as="b" hint-placeholder-count="5"><i style="{{b.style}}"></i></sc-for></div>
+<div class="two" style="margin-top: 40px"><div>
+<sc-if value="{{se.s1}}" hint-placeholder-val="{{ true }}"><h2>Where do you live, and since when?</h2><div style="display: grid; gap: 20px; margin-top: 24px"><label class="fl">PG<select class="in" style="font-weight: 400" value="{{se.pg}}" onChange="{{se.setPg}}"><option value="0">Kitab House, Green Valley</option><option value="1">Surahi House, Green Valley</option><option value="2">Patang House, Law Gate</option><option value="3">Chhatri House, Law Gate</option><option value="4">Titli House, Law Gate</option><option value="5">Diya House, Green Valley</option></select></label><div class="g2"><label class="fl">Moved in<input class="in" style="font-weight: 400" type="date" value="{{se.in}}" onInput="{{se.setIn}}"></label><label class="fl">Room number, if you like<input class="in" style="font-weight: 400" value="{{se.room}}" onInput="{{se.setRoom}}"></label></div></div></sc-if>
+<sc-if value="{{se.s2}}" hint-placeholder-val="{{ false }}"><h2>What did you pay?</h2><div style="display: grid; gap: 20px; margin-top: 24px"><div class="g2"><label class="fl">Deposit<input class="in" style="font-weight: 400" inputmode="numeric" value="{{se.amt}}" onInput="{{se.setAmt}}"></label><label class="fl">Rent each month<input class="in" style="font-weight: 400" inputmode="numeric" value="{{se.rent}}" onInput="{{se.setRent}}"></label></div><label class="fl">How you paid the deposit<select class="in" style="font-weight: 400" value="{{se.how}}" onChange="{{se.setHow}}"><option>UPI</option><option>Bank transfer</option><option>Cash</option></select></label><p aria-live="polite">{{se.tip}}</p></div></sc-if>
+<sc-if value="{{se.s3}}" hint-placeholder-val="{{ false }}"><h2>What did they promise?</h2><p style="margin-top: 12px">Look at your agreement. If you have none, use what they told you and tick the last box.</p><div class="g2" style="margin-top: 24px"><label class="fl">Days to return the deposit<input class="in" style="font-weight: 400" inputmode="numeric" value="{{se.days}}" onInput="{{se.setDays}}"></label><label class="fl">Days of notice before leaving<input class="in" style="font-weight: 400" inputmode="numeric" value="{{se.notice}}" onInput="{{se.setNotice}}"></label></div><fieldset style="margin: 24px 0 0; padding: 0; border: 0"><legend class="fl" style="padding: 0">Included in the rent</legend><div class="ticks"><sc-for list="{{se.promised}}" as="c" hint-placeholder-count="5"><label class="tick"><input class="ck" type="checkbox" checked="{{c.on}}" onChange="{{c.flip}}"><span>{{c.t}}</span></label></sc-for></div></fieldset></sc-if>
+<sc-if value="{{se.s4}}" hint-placeholder-val="{{ false }}"><h2>Add your proof</h2><p style="margin-top: 12px">Photos or PDFs, up to 10 MB each. Cover your Aadhaar, PAN and bank account numbers first.</p><ul style="margin-top: 20px"><sc-for list="{{se.files}}" as="x" hint-placeholder-count="2"><li class="file"><div><h3>{{x.h}}</h3><p class="s">{{x.p}}</p></div><button class="btn2" aria-pressed="{{x.on}}" onClick="{{x.add}}">{{x.b}}</button></li></sc-for></ul></sc-if>
+<sc-if value="{{se.s5}}" hint-placeholder-val="{{ false }}"><h2>Take photos of your room</h2><p style="margin-top: 12px">Do it before you unpack. Include every mark, crack and broken thing.</p><ul style="margin-top: 20px"><sc-for list="{{se.areas}}" as="x" hint-placeholder-count="5"><li class="file"><div style="display: flex; gap: 16px; align-items: center"><sc-if value="{{x.on}}" hint-placeholder-val="{{ false }}"><img class="pic" style="width: 88px; height: 66px" src="{{x.src}}" alt=""></sc-if><div><h3>{{x.h}}</h3><p class="s">{{x.p}}</p></div></div><button class="btn2" aria-pressed="{{x.on}}" onClick="{{x.add}}">{{x.b}}</button></li></sc-for></ul></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px"><button class="btn" onClick="{{se.next}}">{{se.nextText}}</button><sc-if value="{{se.canBack}}" hint-placeholder-val="{{ false }}"><button class="btn2" style="height: 52px" onClick="{{se.back}}">Back</button></sc-if></div>
+</div><aside class="side"><h3>Your record so far</h3><dl class="kv" style="margin-top: 12px"><sc-for list="{{se.sum}}" as="x" hint-placeholder-count="5"><dt>{{x.k}}</dt><dd>{{x.v}}</dd></sc-for></dl><p class="s" style="margin-top: 16px">Saved as you go. Only you can see it.</p></aside></div>
+</main>
+</sc-if>
+
+<sc-if value="{{on.rent}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Rent</h1>
+<div class="two" style="margin-top: 32px"><div>
+<sc-if value="{{rl.due}}" hint-placeholder-val="{{ true }}"><section class="panel" style="background: var(--blue-wash)"><h2>December 2026</h2><p style="margin-top: 8px">Same as November? Change anything that is different.</p><div class="g3" style="margin-top: 20px"><label class="fl">Rent<input class="in" style="font-weight: 400" inputmode="numeric" value="{{rl.rent}}" onInput="{{rl.setRent}}"></label><label class="fl">Electricity<input class="in" style="font-weight: 400" inputmode="numeric" value="{{rl.elec}}" onInput="{{rl.setElec}}"></label><label class="fl">Laundry and other<input class="in" style="font-weight: 400" inputmode="numeric" value="{{rl.other}}" onInput="{{rl.setOther}}"></label></div><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 20px"><p><span class="s" style="display: block">Total</span><span class="sum">{{rl.total}}</span></p><div style="display: flex; flex-wrap: wrap; gap: 12px"><button class="btn2" style="height: 52px" aria-pressed="{{rl.shot}}" onClick="{{rl.addShot}}">{{rl.shotText}}</button><button class="btn" onClick="{{rl.save}}">Save December</button></div></div><sc-if value="{{rl.warn}}" hint-placeholder-val="{{ false }}"><p class="bad" role="alert" style="margin-top: 16px">Add the payment screenshot too. Without it, this month can’t count as proof. <button class="lnk" onClick="{{rl.anyway}}">Save without it</button></p></sc-if></section></sc-if>
+<sc-if value="{{rl.saved}}" hint-placeholder-val="{{ false }}"><p class="note" role="status">December is saved. We will remind you on 5 January.</p></sc-if>
+<section style="margin-top: 40px"><h2>Saved months</h2><table class="t" style="margin-top: 16px"><thead><tr><th scope="col" style="width: 34%">Month</th><th scope="col" style="width: 22%">Paid</th><th scope="col" style="width: 44%">Proof</th></tr></thead><tbody><sc-for list="{{rl.rows}}" as="m" hint-placeholder-count="4"><tr><th scope="row">{{m.m}}</th><td>{{m.a}}</td><td>{{m.p}}</td></tr></sc-for></tbody></table></section>
+</div><aside class="side"><h3>{{rl.count}}</h3><p style="margin-top: 4px">Two months are enough to prove that you live here. More months make your case stronger.</p><h3 style="margin-top: 24px">How this helps others</h3><p style="margin-top: 4px">Your costs go into the PG’s average. Your name never does.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.proof}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Saved proof</h1>
+<div class="two" style="margin-top: 32px"><div>
+<section class="panel" style="background: var(--mist)"><h2>Add proof</h2><div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 16px"><label class="fl" style="flex: 1 1 260px">What is it?<select class="in" style="font-weight: 400" value="{{pr.kind}}" onChange="{{pr.setKind}}"><option>Rent agreement</option><option>Deposit receipt</option><option>Rent payment</option><option>Police form</option><option>Message from the owner</option></select></label><button class="btn" onClick="{{pr.add}}">Choose a file</button></div><p class="s" style="margin-top: 12px">JPG, PNG or PDF, up to 10 MB. Cover your Aadhaar, PAN and bank account numbers first.</p>
+<sc-if value="{{pr.up}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top: 20px"><div style="display: flex; justify-content: space-between; gap: 16px"><span>{{pr.upName}}</span><span>{{pr.upText}}</span></div><div class="meter"><i style="{{pr.upBar}}"></i></div><p class="s" style="margin-top: 8px">If your internet drops, this carries on when you are back.</p></div></sc-if>
+<sc-if value="{{pr.fail}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert" style="margin-top: 16px"><p style="font-weight: 600">Agreement-scan.pdf is too big</p><p>It is 14 MB and the limit is 10 MB. Take a photo of each page instead.</p></div></sc-if></section>
+<ul style="margin-top: 32px; border-bottom: 1px solid var(--line)"><sc-for list="{{pr.files}}" as="x" hint-placeholder-count="6"><li class="file"><div><h3>{{x.h}}</h3><p class="s">{{x.p}}</p></div><div style="display: flex; gap: 20px"><button class="lnk" onClick="{{x.view}}" aria-label="{{x.viewLabel}}">{{x.viewText}}</button><button class="lnk" onClick="{{x.drop}}" aria-label="{{x.dropLabel}}">Delete</button></div></li></sc-for></ul>
+<sc-if value="{{pr.undo}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-top: 16px">Deleted. <button class="lnk" onClick="{{pr.putBack}}">Undo</button></p></sc-if>
+</div><aside class="side"><h3>Who can see this?</h3><p style="margin-top: 4px">Only you. A checker sees a file only when you send a case or a review.</p><h3 style="margin-top: 24px">Who has looked</h3><p style="margin-top: 4px">Nobody so far.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.photos}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px"><h1>Room photos</h1><button class="btn" onClick="{{ph.add}}">Add photos</button></div><p style="margin-top: 12px" aria-live="polite">{{ph.text}}</p>
+<ul class="shots" style="margin-top: 32px"><li class="wide"><img class="pic" src="/_blob/aa3873e0523cc37592e2d15e3ed74330" alt="The whole room"><p>Whole room</p></li><li><img class="pic" src="/_blob/be9065b9c1c203e9bba320e5ff8df417" alt="Wall beside the bed"><p>Wall by the bed</p></li><li><img class="pic" src="/_blob/f3c258643b1eb3530ed0453a50959df1" alt="Bed with a checked sheet"><p>Bed</p></li><li><img class="pic" src="/_blob/f5c5b53836cec8bc08c274fcf08a2e43" alt="Desk and red chair"><p>Desk and chair</p></li><li><img class="pic" src="/_blob/969892b773d4531ef515483b8058eeb3" alt="Steel cupboard"><p>Cupboard</p></li></ul>
+<div class="note" style="margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px"><p>On your last day, we open these photos one by one so you can take the same shots again.</p><button class="btn2" onClick="{{goNotice}}">Plan my leaving date</button></div></main>
+</sc-if>
+
+<sc-if value="{{on.notice}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Leaving the PG</h1>
+<div class="two" style="margin-top: 32px"><div><section class="sec"><h2>1. Pick your last day</h2><label class="fl" style="margin-top: 20px; max-width: 320px">I want to leave on<select class="in" style="font-weight: 400" value="{{no.day}}" onChange="{{no.setDay}}"><option value="0">30 April 2027</option><option value="1">31 May 2027</option><option value="2">30 June 2027</option></select></label><p class="lead" style="margin-top: 20px" aria-live="polite">Tell them by <span style="font-weight: 600">{{no.by}}</span>. Your agreement asks for 30 days of notice.</p></section>
+<section class="sec"><h2>2. Tell them in writing</h2><div role="group" aria-label="Language" style="display: flex; gap: 8px; margin-top: 16px"><sc-for list="{{no.langs}}" as="l" hint-placeholder-count="3"><button class="btn2" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button></sc-for></div><p lang="{{no.lang}}" class="msg" style="margin-top: 16px">{{no.msg}}</p><div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px"><button class="btn" onClick="{{no.copy}}"><span aria-live="polite">{{no.copyText}}</span></button><button class="btn2" style="height: 52px" aria-pressed="{{no.sent}}" onClick="{{no.mark}}">{{no.sentText}}</button></div><p class="s" style="margin-top: 12px">Sample wording until a lawyer and native speakers check it.</p></section>
+<section class="sec" style="padding-bottom: 0"><h2>3. On your last day</h2><p style="margin-top: 12px">Take the same photos again and write down anything they want to cut.</p><button class="btn2" style="margin-top: 16px" onClick="{{goMoveout}}">Open the last-day page</button></section></div>
+<aside class="side"><h3>Your dates</h3><dl class="kv" style="margin-top: 12px"><dt>Give notice by</dt><dd>{{no.by}}</dd><dt>Last day</dt><dd>{{no.last}}</dd><dt>Refund due</dt><dd>{{no.due}}</dd></dl><p class="s" style="margin-top: 16px">We will remind you 7 days before each one.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.moveout}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Your last day</h1>
+<section style="margin-top: 32px"><h2>Compare each photo</h2><div class="tabs" role="group" aria-label="Photo" style="margin-top: 12px; border-bottom: 1px solid var(--line)"><sc-for list="{{mo.areas}}" as="a" hint-placeholder-count="4"><button class="tab" aria-pressed="{{a.on}}" onClick="{{a.pick}}">{{a.t}}</button></sc-for></div>
+<div class="g2" style="margin-top: 24px"><figure><img class="pic" style="aspect-ratio: 4 / 3" src="{{mo.before}}" alt="{{mo.altA}}"><figcaption style="margin-top: 8px"><span style="font-weight: 600">First day</span>, 4 August 2026</figcaption></figure><figure><img class="pic" style="aspect-ratio: 4 / 3" src="{{mo.after}}" alt="{{mo.altB}}"><figcaption style="margin-top: 8px"><span style="font-weight: 600">Last day</span>, 31 May 2027</figcaption></figure></div>
+<div role="group" aria-label="Did it change?" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px"><button class="btn2" aria-pressed="{{mo.same}}" onClick="{{mo.setSame}}">Looks the same</button><button class="btn2" aria-pressed="{{mo.diff}}" onClick="{{mo.setDiff}}">Something changed</button></div>
+<sc-if value="{{mo.diff}}" hint-placeholder-val="{{ true }}"><label class="fl" style="margin-top: 20px; max-width: 584px">What changed, and why?<input class="in" style="font-weight: 400" value="{{mo.note}}" onInput="{{mo.setNote}}"></label></sc-if></section>
+<div class="two" style="margin-top: 56px"><section><h2>What do they want to cut?</h2><p style="margin-top: 12px">Accept only what you think is fair. You can change your mind until you send your case.</p><ul style="margin-top: 20px; border-bottom: 1px solid var(--line)"><sc-for list="{{mo.cuts}}" as="c" hint-placeholder-count="2"><li class="file"><div><h3>{{c.h}}</h3><p class="s">{{c.p}}</p></div><div role="group" aria-label="{{c.h}}" style="display: flex; gap: 8px"><button class="btn2" aria-pressed="{{c.yes}}" onClick="{{c.accept}}">Fair</button><button class="btn2" aria-pressed="{{c.no}}" onClick="{{c.refuse}}">Not fair</button></div></li></sc-for></ul>
+<sc-if value="{{mo.adding}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 20px"><label class="fl" style="flex: 2 1 220px">What for?<input class="in" style="font-weight: 400" value="{{mo.newH}}" onInput="{{mo.setNewH}}"></label><label class="fl" style="flex: 1 1 120px">Amount<input class="in" style="font-weight: 400" inputmode="numeric" value="{{mo.newA}}" onInput="{{mo.setNewA}}"></label><button class="btn2" style="height: 52px" onClick="{{mo.addCut}}">Add it</button></div></sc-if><sc-if value="{{mo.notAdding}}" hint-placeholder-val="{{ true }}"><button class="lnk" style="margin-top: 8px" onClick="{{mo.startAdd}}">Add another cut</button></sc-if></section>
+<aside class="side"><h3>They owe you</h3><p style="margin-top: 8px; font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -.02em" aria-live="polite">{{mo.owed}}</p><dl class="kv" style="margin-top: 16px"><dt>Deposit</dt><dd>₹14,000</dd><dt>Cuts you accept</dt><dd>{{mo.cut}}</dd><dt>Due by</dt><dd>30 June 2027</dd></dl><button class="btn keep" style="width: 100%; margin-top: 20px" onClick="{{mo.done}}">Save and start the 30 days</button></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.refund}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Getting your money back</h1><p class="lead" style="margin-top: 12px">₹14,000 was due on 30 June 2027. It is 3 days late.</p>
+<div class="two" style="margin-top: 40px"><div><ol style="border-bottom: 1px solid var(--line)"><sc-for list="{{rf.steps}}" as="x" hint-placeholder-count="4"><li style="border-top: 1px solid var(--line)"><button class="fold" aria-expanded="{{x.open}}" onClick="{{x.flip}}"><span class="when">{{x.when}}</span><span style="font-size: 19px; font-weight: 600">{{x.h}}</span><span class="s">{{x.s}}</span></button>
+<sc-if value="{{x.o1}}" hint-placeholder-val="{{ false }}"><div class="inner"><p>You asked for it on 31 May, the day you left. The message is in your saved proof.</p></div></sc-if>
+<sc-if value="{{x.o2}}" hint-placeholder-val="{{ true }}"><div class="inner"><div role="group" aria-label="Language" style="display: flex; gap: 8px"><sc-for list="{{dep.langs}}" as="l" hint-placeholder-count="3"><button class="btn2" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button></sc-for></div><p lang="{{dep.lang}}" class="msg" style="margin-top: 16px">{{dep.msg}}</p><div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px"><button class="btn" onClick="{{dep.copy}}"><span aria-live="polite">{{dep.copyText}}</span></button><button class="btn2" style="height: 52px" aria-pressed="{{rf.sent}}" onClick="{{rf.mark}}">{{rf.sentText}}</button></div><p class="s" style="margin-top: 12px">You send it yourself. Sample wording until a lawyer and native speakers check it.</p></div></sc-if>
+<sc-if value="{{x.o3}}" hint-placeholder-val="{{ false }}"><div class="inner"><p>A formal letter with a last date, as a PDF. It lists what you paid, when you left and what is still owed.</p><p class="note" style="margin-top: 16px">This letter opens on 11 July if they have not paid. A lawyer must approve its wording before launch.</p></div></sc-if>
+<sc-if value="{{x.o4}}" hint-placeholder-val="{{ false }}"><div class="inner"><ul><li class="li"><span style="font-weight: 600">National Consumer Helpline, 1915.</span> A free call to ask about your options.</li><li class="li"><span style="font-weight: 600">Consumer commission.</span> You can file a complaint, usually within 2 years. It can take many months, and a case only about a deposit may not be accepted.</li><li class="li"><span style="font-weight: 600">Free legal aid.</span> Some people qualify. Ask at your district court.</li></ul><p class="s" style="margin-top: 12px">This is general information, not legal advice.</p></div></sc-if></li></sc-for></ol>
+<section style="margin-top: 48px"><h2>Did any of it come back?</h2><sc-if value="{{rf.ask}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 16px"><label class="fl" style="flex: 1 1 160px">Amount<input class="in" style="font-weight: 400" inputmode="numeric" value="{{rf.got}}" onInput="{{rf.setGot}}"></label><label class="fl" style="flex: 1 1 160px">Date<input class="in" style="font-weight: 400" type="date" value="2027-07-05"></label><button class="btn2" style="height: 52px" onClick="{{rf.save}}">Save</button></div></sc-if><sc-if value="{{rf.told}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-top: 16px">{{rf.result}}</p><button class="btn" style="margin-top: 16px" onClick="{{rf.next}}">{{rf.nextText}}</button></sc-if></section></div>
+<aside class="side"><h3>Your case file</h3><p style="margin-top: 4px">Your dates, payments, photos and messages in one PDF. Useful for a helpline, a complaint or a lawyer.</p><button class="btn2" style="margin-top: 16px" onClick="{{goCasefile}}">Open the case file</button><h3 style="margin-top: 28px">Tell the next student</h3><p style="margin-top: 4px">If nothing has come back by 30 July, you can add this case to Patang House’s record.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.share}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px"><button class="lnk" onClick="{{goDeposit}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>My deposit</button><h1 style="margin-top: 8px">Add your case to the record</h1>
+<sc-if value="{{sh.open}}" hint-placeholder-val="{{ true }}"><div class="two" style="margin-top: 32px"><div><section class="sec"><h2>What everyone will see</h2><p class="lead" style="margin-top: 12px">One more student got all of it back from Patang House, 5 days late.</p></section>
+<section class="sec"><h2>What the owner will see</h2><dl class="kv" style="margin-top: 16px; max-width: 440px"><dt>Stay</dt><dd>Aug 2026 to May 2027</dd><dt>Deposit</dt><dd>₹14,000</dd><dt>Came back</dt><dd>5 July 2027</dd></dl><p style="margin-top: 16px">They will probably know it is you from the dates.</p></section>
+<section class="sec" style="padding-bottom: 0"><label class="tick"><input class="ck" type="checkbox" checked="{{sh.ok}}" onChange="{{sh.setOk}}"><span>This is true, and these are my own records</span></label><sc-if value="{{sh.bad}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad" style="margin-top: 8px">Tick the box to send your case.</p></sc-if><button class="btn" style="margin-top: 16px" onClick="{{sh.send}}">Send my case</button></section></div>
+<aside class="side"><h3>Never shared</h3><ul style="margin-top: 8px"><li class="li">Your name and email</li><li class="li">Your room number</li><li class="li">Your files, unless you agree first</li></ul><p class="s" style="margin-top: 12px">You can take your case back until it counts.</p></aside></div></sc-if>
+<sc-if value="{{sh.done}}" hint-placeholder-val="{{ false }}"><div role="status" style="max-width: 768px; margin-top: 24px"><p class="lead">This is a preview, so nothing was sent. On the live site, this is what happens next.</p><ol style="margin-top: 32px; border-bottom: 1px solid var(--line)"><li class="step"><span class="when">First</span><div><p style="font-weight: 600">A checker reads your proof</p><p class="s">Someone with no link to this PG.</p></div><span></span></li><li class="step"><span class="when">Then</span><div><p style="font-weight: 600">The owner has 7 days to reply</p><p class="s">We tell you what they say.</p></div><span></span></li><li class="step"><span class="when">On the 1st</span><div><p style="font-weight: 600">Your case counts</p><p class="s">Records change once a month, so the date does not point to you.</p></div><span></span></li></ol><button class="btn2" style="margin-top: 24px" onClick="{{goDeposit}}">Back to My deposit</button></div></sc-if></main>
+</sc-if>
+
+<sc-if value="{{on.casefile}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px"><button class="lnk" onClick="{{goRefund}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>Refund</button><h1 style="margin-top: 8px">Your case file</h1>
+<div class="two" style="margin-top: 32px"><div class="paper"><h2>Deposit not returned</h2><p style="margin-top: 8px">Patang House, Law Gate. Prepared on 3 July 2027.</p><dl class="kv" style="margin-top: 24px"><dt>Deposit paid, 4 August 2026</dt><dd>₹14,000</dd><dt>Cuts accepted</dt><dd>₹0</dd><dt>Returned so far</dt><dd>₹0</dd><dt>Still owed</dt><dd>₹14,000</dd></dl><sc-if value="{{cf.time}}" hint-placeholder-val="{{ true }}"><h3 style="margin-top: 32px">What happened</h3><table class="t" style="margin-top: 8px"><tbody><tr><td style="width: 34%">4 August 2026</td><td style="width: 66%">Moved in and paid the deposit by UPI</td></tr><tr><td>28 April 2027</td><td>Gave notice in writing</td></tr><tr><td>31 May 2027</td><td>Moved out and asked for the deposit</td></tr><tr><td>30 June 2027</td><td>Deposit was due</td></tr><tr><td>3 July 2027</td><td>Asked again in writing</td></tr></tbody></table></sc-if><sc-if value="{{cf.pay}}" hint-placeholder-val="{{ true }}"><h3 style="margin-top: 32px">Rent paid</h3><p style="margin-top: 4px">10 months, August 2026 to May 2027, ₹78,500 in total. Proof for each month is attached.</p></sc-if><sc-if value="{{cf.pics}}" hint-placeholder-val="{{ true }}"><h3 style="margin-top: 32px">Room photos</h3><div class="g2" style="margin-top: 12px"><figure><img class="pic" style="aspect-ratio: 4 / 3" src="/_blob/be9065b9c1c203e9bba320e5ff8df417" alt="Wall on the first day"><figcaption class="s">First day</figcaption></figure><figure><img class="pic" style="aspect-ratio: 4 / 3" src="/_blob/d7119b874606001c3e5dcbf952563955" alt="Wall on the last day"><figcaption class="s">Last day</figcaption></figure></div></sc-if></div>
+<aside class="side"><h3>What to include</h3><ul style="margin-top: 4px"><sc-for list="{{cf.parts}}" as="c" hint-placeholder-count="3"><li><label class="tick"><input class="ck" type="checkbox" checked="{{c.on}}" onChange="{{c.flip}}"><span>{{c.t}}</span></label></li></sc-for></ul><label class="fl" style="margin-top: 12px">Language<select class="in" style="font-weight: 400"><option>English</option><option>Hindi</option><option>Punjabi</option></select></label><button class="btn keep" style="width: 100%; margin-top: 20px" onClick="{{cf.get}}"><span aria-live="polite">{{cf.getText}}</span></button><p class="s" style="margin-top: 12px">Check it before you share it. It has your name and payments.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.reviews}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>My reviews</h1>
+<div style="max-width: 768px"><section style="margin-top: 32px"><sc-if value="{{mr.has}}" hint-placeholder-val="{{ true }}"><div class="box"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px"><h2>Patang House</h2><p style="font-weight: 600" aria-live="polite">{{mr.status}}</p></div><p class="fig" style="margin-top: 12px"><svg class="st" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z"></path></svg>4.0</p><p style="margin-top: 4px">Rooms are decent and the walk to campus is short. Dinner repeats every three days.</p><p class="s" style="margin-top: 8px">{{mr.note}}</p><div style="display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px"><button class="lnk" onClick="{{mr.edit}}">Edit</button><button class="lnk" onClick="{{mr.flip}}">{{mr.flipText}}</button><button class="lnk" onClick="{{mr.drop}}">Delete</button></div></div></sc-if><sc-if value="{{mr.gone}}" hint-placeholder-val="{{ false }}"><p class="note" role="status">Review deleted. <button class="lnk" onClick="{{mr.undo}}">Undo</button></p></sc-if></section>
+<section style="margin-top: 48px"><h2>Questions you can answer</h2><p style="margin-top: 12px">Someone asked about a PG where your stay is proven.</p><div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line)"><h3>Is there a study room?</h3><p class="s">Patang House, asked 2 days ago</p><sc-if value="{{mr.open}}" hint-placeholder-val="{{ true }}"><label class="fl" style="margin-top: 16px">Your answer<textarea class="in" style="font-weight: 400; min-height: 96px" value="{{mr.ans}}" onInput="{{mr.setAns}}"></textarea></label><button class="btn2" style="margin-top: 12px" onClick="{{mr.send}}">Post my answer</button></sc-if><sc-if value="{{mr.sent}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-top: 16px">This is a preview, so nothing was posted.</p></sc-if></div></section></div></main>
+</sc-if>
+
+<sc-if value="{{on.settings}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Settings</h1><div style="max-width: 768px; margin-top: 32px">
+<section class="sec"><h2>Language</h2><div role="group" aria-label="Language" style="display: flex; gap: 8px; margin-top: 16px"><sc-for list="{{st.langs}}" as="l" hint-placeholder-count="3"><button class="btn2" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button></sc-for></div></section>
+<section class="sec"><h2>Background</h2><p style="margin-top: 12px">By date, it changes as your stay moves on. Late is always orange.</p><div class="swatches" role="group" aria-label="Background"><sc-for list="{{bg.list}}" as="b" hint-placeholder-count="8"><button class="swatch" aria-pressed="{{b.on}}" onClick="{{b.pick}}"><span><sc-for list="{{b.parts}}" as="q" hint-placeholder-count="1"><i style="{{q.style}}"><i class="sky"></i></i></sc-for></span><b>{{b.t}}</b></button></sc-for></div>
+<sc-if value="{{bg.mixing}}" hint-placeholder-val="{{ false }}"><div class="mix"><sc-for list="{{bg.mix}}" as="m" hint-placeholder-count="3"><label class="fl">{{m.t}}<input type="color" value="{{m.v}}" onInput="{{m.set}}"></label></sc-for></div><p class="s" style="margin-top: 12px" role="status">{{bg.note}}</p></sc-if></section>
+<section class="sec"><h2>Email reminders</h2><div style="margin-top: 8px"><sc-for list="{{st.mails}}" as="c" hint-placeholder-count="3"><label class="tick"><input class="ck" type="checkbox" checked="{{c.on}}" onChange="{{c.flip}}"><span>{{c.t}}</span></label></sc-for></div></section>
+<section class="sec"><h2>Who opened your proof</h2><p style="margin-top: 12px">Nobody has opened your files. We list every person here, with the date and the reason.</p></section>
+<section class="sec"><h2>Your data</h2><p style="margin-top: 12px">Download everything we have about you, or delete your account.</p><div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px"><button class="btn2" onClick="{{st.get}}"><span aria-live="polite">{{st.getText}}</span></button><button class="btn2" onClick="{{st.ask}}">Delete my account</button></div><sc-if value="{{st.sure}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert" style="margin-top: 20px"><p style="font-weight: 600">Delete your account and all your proof?</p><p>This can’t be undone. A case that already counts stays in the PG’s record, without your name or files.</p><div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px"><button class="btn danger" onClick="{{st.kill}}">{{st.killText}}</button><button class="btn2" style="height: 52px" onClick="{{st.no}}">Keep my account</button></div></div></sc-if></section>
+<section class="sec"><button class="btn2" onClick="{{st.out}}">Sign out</button></section></div></main>
+</sc-if>
+
+<sc-if value="{{on.owner}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Run a PG near LPU?</h1><p class="lead" style="margin-top: 12px">Claim it to answer students and show the deposits you returned. It is free.</p>
+<div class="two" style="margin-top: 40px"><div>
+<sc-if value="{{ow.form}}" hint-placeholder-val="{{ true }}"><section class="sec"><h2>Claim your PG</h2><div style="display: grid; gap: 20px; margin-top: 20px; max-width: 584px"><label class="fl">PG<select class="in" style="font-weight: 400"><option>Patang House, Law Gate</option><option>Kitab House, Green Valley</option><option>Surahi House, Green Valley</option><option>Chhatri House, Law Gate</option><option>Titli House, Law Gate</option><option>Diya House, Green Valley</option></select></label><div class="g2"><label class="fl">Your name<input class="in" style="font-weight: 400" value="{{ow.name}}" onInput="{{ow.setName}}"></label><label class="fl">You are the<select class="in" style="font-weight: 400"><option>Owner</option><option>Manager</option><option>Caretaker</option></select></label></div><sc-if value="{{ow.bad}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad">Type your name so we know who to ask for.</p></sc-if><div><button class="btn" onClick="{{ow.claim}}">Send my claim</button></div></div></section></sc-if>
+<sc-if value="{{ow.code}}" hint-placeholder-val="{{ false }}"><section class="sec" role="status"><h2>We will call the PG</h2><p style="margin-top: 12px; max-width: 40em">We call the public number that we found ourselves and give you a code. This stops someone else from claiming your PG.</p><div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 20px"><label class="fl" style="flex: 0 1 220px">Code from the call<input class="in" style="font-weight: 400" inputmode="numeric" maxlength="6" value="{{ow.c}}" onInput="{{ow.setC}}"></label><button class="btn" onClick="{{ow.enter}}">Confirm</button></div><sc-if value="{{ow.badC}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad" style="margin-top: 12px">The code has 6 digits. In this preview, any 6 digits work.</p></sc-if></section></sc-if>
+</div><aside><h2>What you can do</h2><ul style="margin-top: 16px"><li class="li">Reply to deposit cases and reviews</li><li class="li">Add receipts for money you returned</li><li class="li">Confirm that a student lived with you</li></ul><h2 style="margin-top: 32px">What you can’t do</h2><ul style="margin-top: 16px"><li class="li">Hide or remove a true case or review</li><li class="li">See who wrote a review</li><li class="li">Pay for a better rating</li></ul></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.ownerhome}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Patang House</h1><p style="margin-top: 8px" aria-live="polite">{{oh.count}}</p>
+<section style="margin-top: 32px"><h2>Waiting for you</h2><ul style="margin-top: 16px; border-bottom: 1px solid var(--line)">
+<li class="file"><div><h3>A student says ₹14,000 was not returned</h3><p class="s">{{oh.caseNote}}</p></div><button class="btn2" onClick="{{goOwnercase}}">{{oh.caseText}}</button></li>
+<li class="file"><div><h3>Did a student live here from 4 August 2026?</h3><p class="s">{{oh.stayNote}}</p></div><sc-if value="{{oh.stayOpen}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px"><button class="btn2" onClick="{{oh.yes}}">Yes</button><button class="btn2" onClick="{{oh.no}}">No</button></div></sc-if></li>
+<li style="padding: 20px 0; border-top: 1px solid var(--line)"><h3>New review, 3.8 out of 5</h3><p style="margin-top: 4px; max-width: 40em">Good value if you can share with two others. My deposit came back after 42 days, and I had to ask twice.</p><sc-if value="{{oh.replyOpen}}" hint-placeholder-val="{{ true }}"><label class="fl" style="margin-top: 16px; max-width: 584px">Your reply, shown under the review<textarea class="in" style="font-weight: 400; min-height: 96px" value="{{oh.r}}" onInput="{{oh.setR}}"></textarea></label><p class="s" style="margin-top: 8px">You get one reply. Do not name the student.</p><button class="btn2" style="margin-top: 12px" onClick="{{oh.send}}">Post reply</button></sc-if><sc-if value="{{oh.replied}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-top: 16px">This is a preview, so nothing was posted.</p></sc-if></li></ul></section>
+<div class="two" style="margin-top: 56px"><section><h2>What students see</h2><p class="lead" style="margin-top: 12px">9 of 12 students got all of it back.</p><div class="seg big" style="margin-top: 20px" aria-hidden="true"><sc-for list="{{L.segs}}" as="g" hint-placeholder-count="12"><i style="{{g.style}}"></i></sc-for></div><ul class="leg"><sc-for list="{{oh.legend}}" as="l" hint-placeholder-count="4"><li><i style="{{l.style}}"></i><span style="font-weight: 600">{{l.word}}</span></li></sc-for></ul></section>
+<aside class="side"><h3>Raise your rating</h3><p style="margin-top: 4px">Two students got nothing back. If you pay one of them in full now, your rating goes from 3.6 to {{oh.better}}.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.ownercase}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px"><button class="lnk" onClick="{{goOwnerhome}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>Patang House</button><h1 style="margin-top: 8px">₹14,000 not returned</h1><p class="lead" style="margin-top: 12px">Reply by 30 December. After that, the case can count without your side.</p>
+<div class="two" style="margin-top: 40px"><div><section class="sec"><h2>What happened, in your words</h2>
+<sc-if value="{{oc.open}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 12px"><sc-for list="{{oc.kinds}}" as="k" hint-placeholder-count="4"><label class="tick"><input class="ck" type="radio" name="oc" checked="{{k.on}}" onChange="{{k.pick}}"><span>{{k.t}}</span></label></sc-for></div>
+<sc-if value="{{oc.paid}}" hint-placeholder-val="{{ true }}"><div class="g2" style="margin-top: 20px"><label class="fl">Amount returned<input class="in" style="font-weight: 400" inputmode="numeric" value="{{oc.amt}}" onInput="{{oc.setAmt}}"></label><label class="fl">Date<input class="in" style="font-weight: 400" type="date" value="2026-12-24"></label></div></sc-if>
+<sc-if value="{{oc.kept}}" hint-placeholder-val="{{ false }}"><label class="fl" style="margin-top: 20px">Why, and how much for each thing?<textarea class="in" style="font-weight: 400; min-height: 96px" value="{{oc.why}}" onInput="{{oc.setWhy}}"></textarea></label></sc-if>
+<sc-if value="{{oc.needs}}" hint-placeholder-val="{{ true }}"><div class="file" style="margin-top: 20px"><div><h3>{{oc.fileH}}</h3><p class="s">{{oc.fileP}}</p></div><button class="btn2" aria-pressed="{{oc.file}}" onClick="{{oc.addFile}}">{{oc.fileText}}</button></div></sc-if>
+<sc-if value="{{oc.bad}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad" style="margin-top: 16px">{{oc.badText}}</p></sc-if><button class="btn" style="margin-top: 24px" onClick="{{oc.send}}">Send my reply</button></sc-if>
+<sc-if value="{{oc.done}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-top: 16px">This is a preview, so nothing was sent. On the live site, a checker with no link to you or the student would read both sides.</p></sc-if></section></div>
+<aside class="side"><h3>What the student showed</h3><dl class="kv" style="margin-top: 12px"><dt>Stay</dt><dd>Aug 2025 to Oct 2026</dd><dt>Deposit</dt><dd>₹14,000 by UPI</dd><dt>Was due</dt><dd>23 November 2026</dd></dl><p class="s" style="margin-top: 16px">A checker chose what you see here. The student approved it.</p></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.queue}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>To check</h1><div class="tabs" role="group" aria-label="Type" style="margin-top: 16px; border-bottom: 1px solid var(--line)"><sc-for list="{{qu.tabs}}" as="a" hint-placeholder-count="6"><button class="tab" aria-pressed="{{a.on}}" onClick="{{a.pick}}">{{a.t}}</button></sc-for></div>
+<div class="wide-t"><table class="t" style="margin-top: 8px"><thead><tr><th scope="col" style="width: 34%">What</th><th scope="col" style="width: 17%">PG</th><th scope="col" style="width: 13%">Waiting</th><th scope="col" style="width: 24%">Look at first</th><th scope="col" style="width: 12%; text-align: right"><br></th></tr></thead><tbody><sc-for list="{{qu.rows}}" as="q" hint-placeholder-count="8"><tr><th scope="row">{{q.what}}</th><td>{{q.pg}}</td><td>{{q.days}}</td><td>{{q.flag}}</td><td style="text-align: right"><button class="lnk" style="min-height: 26px" onClick="{{q.open}}" aria-label="{{q.label}}">Check</button></td></tr></sc-for></tbody></table></div></main>
+</sc-if>
+
+<sc-if value="{{on.check}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 16px; padding-bottom: 72px"><button class="lnk" onClick="{{goQueue}}"><svg class="ic" viewBox="0 0 18 18" aria-hidden="true" style="margin-right: 6px"><path d="M11 4L6 9l5 5"></path></svg>To check</button><h1 style="margin-top: 8px">Deposit case, Patang House</h1><p style="margin-top: 8px">The student says nothing was returned. The owner has not replied yet.</p>
+<div class="two" style="margin-top: 32px"><div><div class="tabs" role="group" aria-label="Files" style="border-bottom: 1px solid var(--line)"><sc-for list="{{ck.files}}" as="a" hint-placeholder-count="4"><button class="tab" aria-pressed="{{a.on}}" onClick="{{a.pick}}">{{a.t}}</button></sc-for></div>
+<div class="paper" style="margin-top: 24px"><p class="s">Sample file. Private numbers are covered.</p><h2 style="margin-top: 8px">{{ck.h}}</h2><dl class="kv" style="margin-top: 20px"><sc-for list="{{ck.lines}}" as="x" hint-placeholder-count="5"><dt>{{x.k}}</dt><dd><span style="{{x.style}}">{{x.v}}</span></dd></sc-for></dl></div>
+<section style="margin-top: 40px"><h2>What the rules found</h2><table class="t" style="margin-top: 16px"><tbody><sc-for list="{{ck.rules}}" as="x" hint-placeholder-count="5"><tr><td style="width: 62%">{{x.k}}</td><td style="width: 38%; font-weight: 600">{{x.v}}</td></tr></sc-for></tbody></table></section></div>
+<aside class="side"><h3>Your decision</h3><label class="tick" style="margin-top: 4px"><input class="ck" type="checkbox" checked="{{ck.free}}" onChange="{{ck.setFree}}"><span>I never lived in, worked for or argued with this PG</span></label>
+<div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line)"><sc-for list="{{ck.kinds}}" as="k" hint-placeholder-count="3"><label class="tick"><input class="ck" type="radio" name="ck" checked="{{k.on}}" onChange="{{k.pick}}"><span>{{k.t}}</span></label></sc-for></div><label class="fl" style="margin-top: 12px">Reason<textarea class="in" style="font-weight: 400; min-height: 96px" value="{{ck.why}}" onInput="{{ck.setWhy}}"></textarea></label><sc-if value="{{ck.bad}}" hint-placeholder-val="{{ false }}"><p role="alert" class="bad" style="margin-top: 12px">{{ck.badText}}</p></sc-if><button class="btn keep" style="width: 100%; margin-top: 16px" onClick="{{ck.save}}">Save decision</button><sc-if value="{{ck.done}}" hint-placeholder-val="{{ false }}"><p class="note" role="status" style="margin-top: 16px">{{ck.doneText}}</p></sc-if></aside></div></main>
+</sc-if>
+
+<sc-if value="{{on.directory}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px"><h1>PG list</h1><button class="btn" onClick="{{di.load}}">Import a CSV file</button></div>
+<sc-if value="{{di.bad}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert" style="margin-top: 24px"><p style="font-weight: 600">Nothing was imported. Fix 2 rows in pgs.csv and try again.</p><ul style="margin-top: 4px"><li>Row 4: the area is missing</li><li>Row 9: the rent is “seven thousand”, not a number</li></ul></div></sc-if>
+<div class="wide-t"><table class="t" style="margin-top: 32px"><thead><tr><th scope="col" style="width: 24%">PG</th><th scope="col" style="width: 20%">Area</th><th scope="col" style="width: 14%">Rent</th><th scope="col" style="width: 21%">Last checked</th><th scope="col" style="width: 21%">Status</th></tr></thead><tbody><sc-for list="{{di.rows}}" as="p" hint-placeholder-count="6"><tr><th scope="row">{{p.name}}</th><td>{{p.area}}</td><td>{{p.rent}}</td><td>{{p.when}}</td><td><select class="in" style="height: 44px; margin: -8px 0; font-size: 17px" aria-label="{{p.label}}" value="{{p.status}}" onChange="{{p.set}}"><option>Confirmed</option><option>Needs checking</option><option>May be closed</option><option>Hidden</option></select></td></tr></sc-for></tbody></table></div></main>
+</sc-if>
+
+<sc-if value="{{on.templates}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Messages</h1><p class="lead" style="margin-top: 12px">Students can use a message only after a lawyer has approved it.</p>
+<div class="wide-t"><table class="t" style="margin-top: 32px"><thead><tr><th scope="col" style="width: 34%">Message</th><th scope="col" style="width: 22%">English</th><th scope="col" style="width: 22%">Hindi</th><th scope="col" style="width: 22%">Punjabi</th></tr></thead><tbody><tr><th scope="row">Notice to leave</th><td>With the lawyer</td><td>Needs a native speaker</td><td>Needs a native speaker</td></tr><tr><th scope="row">First request</th><td>With the lawyer</td><td>Needs a native speaker</td><td>Needs a native speaker</td></tr><tr><th scope="row">Late, ask in writing</th><td>With the lawyer</td><td>Needs a native speaker</td><td>Needs a native speaker</td></tr><tr><th scope="row">Final letter</th><td>Not written</td><td>Not written</td><td>Not written</td></tr></tbody></table></div></main>
+</sc-if>
+
+<sc-if value="{{on.log}}" hint-placeholder-val="{{ false }}">
+<main class="w" style="padding-top: 40px; padding-bottom: 72px"><h1>Activity log</h1><p class="lead" style="margin-top: 12px">Every time staff open a file or change a record. Nobody can edit this list.</p>
+<div class="wide-t"><table class="t" style="margin-top: 32px"><thead><tr><th scope="col" style="width: 22%">When</th><th scope="col" style="width: 18%">Who</th><th scope="col" style="width: 60%">What</th></tr></thead><tbody><tr><td>23 December, 6:40 pm</td><td>Checker 2</td><td>Opened the rent agreement in case 118. Reason: first check</td></tr><tr><td>23 December, 5:12 pm</td><td>Checker 1</td><td>Marked a review for Titli House as proven</td></tr><tr><td>23 December, 11:05 am</td><td>Admin</td><td>Changed Diya House to Needs checking</td></tr><tr><td>22 December, 4:30 pm</td><td>Admin</td><td>Confirmed the owner of Patang House by phone</td></tr><tr><td>22 December, 10:18 am</td><td>Checker 2</td><td>Left out case 111. Reason: the agreement names a different PG</td></tr></tbody></table></div></main>
+</sc-if>
+
+<sc-if value="{{shell.foot}}" hint-placeholder-val="{{ true }}"><footer style="border-top: 1px solid var(--line)"><div class="w" style="padding-top: 40px; padding-bottom: 32px"><div class="foot"><div><h2 class="h">Find a PG</h2><button class="lnk" onClick="{{goFind}}">All PGs</button><button class="lnk" onClick="{{goCompare}}">Compare</button><button class="lnk" onClick="{{goSuggest}}">Add a missing PG</button></div><div><h2 class="h">Your deposit</h2><button class="lnk" onClick="{{goSetup}}">Start a record</button><button class="lnk" onClick="{{goDeposit}}">My deposit</button><button class="lnk" onClick="{{goOwnReview}}">Write a review</button></div><div><h2 class="h">PG owners</h2><button class="lnk" onClick="{{goOwner}}">Claim your PG</button><button class="lnk" onClick="{{goHow}}">How ratings work</button></div><div><h2 class="h">Amanat</h2><button class="lnk" onClick="{{goHelp}}">Help</button><button class="lnk" onClick="{{goLegal}}">Privacy and terms</button><button class="lnk" onClick="{{goQueue}}">Staff</button></div></div><p class="s" style="margin-top: 32px">Design preview. Every PG, person, review, photo and number here is made up.</p></div></footer></sc-if>
+<sc-if value="{{shell.dock}}" hint-placeholder-val="{{ true }}"><nav aria-label="Quick links" class="dock"><button onClick="{{goFind}}" aria-current="{{cur.find}}">Find a PG</button><button onClick="{{goDeposit}}" aria-current="{{cur.deposit}}">My deposit</button></nav></sc-if>
+<sc-if value="{{sheet.on}}" hint-placeholder-val="{{ false }}">
+<dialog class="sheet" tabindex="-1" ref="{{sheetRef}}" aria-label="{{sheet.name}}" onCancel="{{sheet.esc}}" onClick="{{sheet.out}}">
+<sc-if value="{{sheet.rent}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><h2>Same as November?</h2><button class="lnk" style="margin-top: -4px" onClick="{{sheet.close}}">Close</button></div>
+<label class="amount"><span aria-hidden="true">₹</span><input aria-label="December rent in rupees" inputmode="numeric" value="{{sheet.amt}}" onInput="{{sheet.setAmt}}"></label>
+<p style="margin-top: 12px">Rent, electricity and laundry together, paid on 2 December by UPI. Change the amount if it was different.</p>
+<button class="btn2 full soft" style="margin-top: 24px" aria-pressed="{{sheet.shot}}" onClick="{{sheet.flipShot}}">{{sheet.shotText}}</button>
+<button class="btn" style="margin-top: 10px" onClick="{{sheet.save}}">Yes, save it</button>
+<button class="lnk" style="margin-top: 4px" onClick="{{goRent}}">Split the costs instead</button></sc-if>
+<sc-if value="{{sheet.ask}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><h2>Ask for it in writing</h2><button class="lnk" style="margin-top: -4px" onClick="{{sheet.close}}">Close</button></div>
+<div role="group" aria-label="Language" style="display: flex; gap: 24px; margin-top: 12px"><sc-for list="{{sheet.langs}}" as="l" hint-placeholder-count="3"><button class="tab" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button></sc-for></div>
+<p lang="{{sheet.lang}}" style="margin-top: 16px; min-height: 160px; font-size: 19px; line-height: 30px">{{sheet.msg}}</p>
+<p class="s" style="margin-top: 12px">You send it yourself. Sample wording until a lawyer and native speakers check it.</p>
+<button class="btn" style="margin-top: 20px" onClick="{{sheet.copy}}"><span aria-live="polite">{{sheet.copyText}}</span></button>
+<button class="lnk" style="margin-top: 4px" onClick="{{goRefund}}">See every step</button></sc-if>
+</dialog>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","options":["home","find","pg","operator","compare","review","how","suggest","signin","help","legal","missing","setup","deposit","rent","proof","photos","notice","moveout","refund","casefile","share","reviews","settings","owner","ownerhome","ownercase","queue","check","directory","templates","log"],"default":"home"},"pg":{"editor":"int","default":2,"min":0,"max":5},"stage":{"editor":"enum","options":["living","wait","late","back","fresh"],"default":"living"},"filled":{"editor":"boolean","default":false},"live":{"editor":"boolean","default":true},"step":{"editor":"int","default":1,"min":1,"max":5},"net":{"editor":"enum","options":["ok","loading","offline","error"],"default":"ok"},"sky":{"editor":"enum","options":["By date","First light","Sky","Lilac","Deep sky","Dusk","Night","My colours"],"default":"By date","section":"Background"},"c1":{"editor":"color","default":"#D3EEFF","section":"Background"},"c2":{"editor":"color","default":"#9CCBFF","section":"Background"},"c3":{"editor":"color","default":"#F4FEFF","section":"Background"},"sheet":{"editor":"enum","options":["","rent","ask"],"default":""},"at":{"editor":null},"demo":{"editor":"enum","options":["","upload","import"],"default":""},"$preview":{"width":1440,"height":4083}}'>
+const ON = 'var(--blue)', LATE = 'var(--blue-pale)', PART = 'var(--rust-pale)', NONE = 'var(--rust)';
+const CATS = ['Food', 'Cleanliness', 'Wi-Fi and power', 'Owner and staff', 'Safety'];
+// d: days until all of it came back. half: only half came back, on that day. none: nothing came back.
+const PGS = [
+{ name: 'Kitab House', who: 'Girls', area: 'Green Valley', walk: 12, rent: 8500, extra: [['Electricity', 480]], paid: 10, deposit: 8500, d: [5, 7, 8, 9, 11, 12, 14, 18, 22, 35],
+facts: ['Breakfast and dinner', '9:30 pm', '2 sharing', 'Included, slow at night', 'Inverter', 'Parents only, daytime'],
+r: [{ s: [4, 5, 4, 5, 5], t: 'They returned my deposit in nine days without me asking. Food is simple but clean, and there is curd every day.', stay: 'Stayed 11 months, left in 2026', proof: 'rent agreement and rent payments', help: 8 }, { s: [3, 5, 3, 5, 5], t: 'Very strict about the gate time, so think about that if you have evening labs. Rooms are clean and the warden listens.', stay: 'Stayed 10 months, left in 2026', proof: 'rent agreement and rent payments', help: 5 }, { s: [4, 4, 4, 4, 5], t: 'It is a longer walk than the others. I still chose it for the quiet and the study table in each room.', stay: 'Stayed 6 months, left in 2025', proof: 'rent receipts', help: 2 }],
+qa: [['Can I leave before the year ends?', 'Yes. I gave one month of notice in writing and lost nothing.']] },
+{ name: 'Surahi House', who: 'Boys', area: 'Green Valley', walk: 10, rent: 8000, extra: [['Electricity', 520], ['Laundry', 200]], paid: 6, deposit: 16000, d: [10, 19, 25, 29, 47, { half: 33 }],
+facts: ['Breakfast and dinner', '10:30 pm', '2 or 3 sharing', 'Included', 'Generator', 'Allowed until 8 pm'],
+r: [{ s: [4, 4, 4, 4, 4], t: 'Good food by PG standards. The deposit is two months of rent, so keep every receipt.', stay: 'Stayed 10 months, left in 2026', proof: 'rent agreement and rent payments', help: 6 }, { s: [4, 3, 4, 3, 4], t: 'They cut half my deposit for a broken cupboard that was already broken. I had no photo to prove it.', stay: 'Stayed 9 months, left in 2026', proof: 'rent agreement and rent payments', help: 11 }, { s: [5, 4, 4, 4, 4], t: 'Dinner is on time and there is always enough. Bathrooms get crowded before 9 am.', stay: 'Lives there now', proof: 'rent agreement and rent payments', help: 3 }],
+qa: [] },
+{ name: 'Patang House', who: 'Boys', area: 'Law Gate', walk: 7, rent: 7000, extra: [['Electricity', 620], ['Laundry', 230]], paid: 9, deposit: 14000, d: [9, 12, 16, 21, 24, 28, 30, 42, 56, { half: 38 }, { none: 1 }, { none: 1 }],
+reply: 'Both rooms needed repainting, and one tenant left without notice. We now take photos with each student on the first day.',
+facts: ['Breakfast and dinner', '10 pm', '2 or 3 sharing', 'Included, slow after 10 pm', 'Inverter', 'Not allowed in rooms'],
+r: [{ s: [2, 4, 3, 2, 4], t: 'They kept half my deposit for repainting. Nobody told me about that charge when I moved in. Take photos of the walls on your first day.', stay: 'Stayed 11 months, left in 2026', proof: 'rent agreement and rent payments', help: 14, reply: 'The room had marks on two walls and needed repainting. We now take photos with each student on the first day.' }, { s: [3, 4, 4, 4, 5], t: 'Rooms are decent and the walk to campus is short. Dinner repeats every three days, so I ate outside on weekends.', stay: 'Stayed 10 months, left in 2026', proof: 'rent agreement and rent payments', help: 9 }, { s: [4, 5, 4, 5, 5], t: 'The caretaker fixes things the same day. The inverter covers power cuts, but the Wi-Fi is slow after 10 pm.', stay: 'Lives there now', proof: 'rent agreement and rent payments', help: 4 }, { s: [3, 4, 3, 4, 5], t: 'Good value if you can share with two others. My deposit came back after 42 days, and I had to ask twice.', stay: 'Stayed 9 months, left in 2025', proof: 'rent receipts', help: 7 }],
+qa: [['Is hot water there in winter?', 'Yes, from 6 to 9 in the morning. There is one geyser for each floor.'], ['Is the electricity bill split by room?', 'Yes, by room and not by person. It was between ₹500 and ₹700 for me.']] },
+{ name: 'Chhatri House', who: 'Boys', area: 'Law Gate', walk: 5, rent: 9500, extra: [], paid: 0, deposit: 9500, d: [14, 27, 44, { none: 1 }],
+facts: ['Dinner only', '11 pm', 'Single or 2 sharing', 'Included', 'Inverter', 'Allowed until 9 pm'],
+r: [{ s: [3, 4, 5, 3, 4], t: 'Closest one to campus that I found. You pay for it, and only dinner is included.', stay: 'Lives there now', proof: 'rent agreement and rent payments', help: 1 }], qa: [] },
+{ name: 'Titli House', who: 'Girls', area: 'Law Gate', walk: 6, rent: 6500, extra: [['Electricity', 900], ['Water', 300], ['Laundry', 250]], paid: 7, deposit: 13000, d: [21, 44, 52, 75, { half: 61 }, { none: 1 }, { none: 1 }],
+facts: ['Breakfast and dinner', '9 pm', '3 sharing', 'Extra ₹200', 'None', 'Not allowed'],
+r: [{ s: [3, 3, 2, 2, 4], t: 'The advertised rent looks cheap, then water and electricity come on top. Ask for the full monthly amount in writing.', stay: 'Stayed 10 months, left in 2026', proof: 'rent agreement and rent payments', help: 12 }, { s: [3, 2, 2, 2, 4], t: 'I am still waiting for my deposit. They say it is coming every time I call.', stay: 'Stayed 8 months, left in 2026', proof: 'rent agreement and rent payments', help: 15 }, { s: [4, 3, 2, 3, 4], t: 'Food is better than people say. There is no power backup, which hurts in May.', stay: 'Stayed 10 months, left in 2025', proof: 'rent receipts', help: 5 }],
+qa: [['Do they give a rent agreement?', 'Only if you ask. Do not pay before you have it.']] },
+{ name: 'Diya House', who: 'Girls', area: 'Green Valley', walk: 14, rent: 7500, extra: [], paid: 0, deposit: 15000, d: [], facts: ['Breakfast and dinner', '9:30 pm', '2 sharing', 'Included', 'Not known yet', 'Not known yet'], r: [], qa: [] }];
+const FACTS = ['Meals', 'Gate closes', 'Rooms', 'Wi-Fi', 'Power backup', 'Visitors'];
+const CHECKS = ['Get the refund date in writing', 'Pay by UPI or bank transfer, not cash', "Get a receipt with the PG’s name", 'Take photos of the room on day one'];
+const SAY = {
+en: 'Hello, I moved out of Patang House on 31 May 2027. My deposit of ₹14,000 was due back by 30 June. Please return it by 10 July, and message me once it is sent. Thank you.',
+hi: 'नमस्ते, मैंने 31 मई 2027 को पतंग हाउस छोड़ दिया था। मेरे ₹14,000 के डिपॉज़िट की वापसी की तारीख 30 जून थी। कृपया इसे 10 जुलाई तक लौटा दें और भेजने के बाद मुझे बता दें। धन्यवाद।',
+pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ 31 ਮਈ 2027 ਨੂੰ ਪਤੰਗ ਹਾਊਸ ਛੱਡ ਦਿੱਤਾ ਸੀ। ਮੇਰੇ ₹14,000 ਦੇ ਡਿਪਾਜ਼ਿਟ ਦੀ ਵਾਪਸੀ ਦੀ ਤਾਰੀਖ਼ 30 ਜੂਨ ਸੀ। ਕਿਰਪਾ ਕਰਕੇ ਇਸਨੂੰ 10 ਜੁਲਾਈ ਤੱਕ ਵਾਪਸ ਕਰ ਦਿਓ ਅਤੇ ਮੈਨੂੰ ਦੱਸ ਦਿਓ। ਧੰਨਵਾਦ।' };
+const DEMO = { s: [3, 4, 4, 4, 5], t: 'Rooms are decent and the walk to campus is short. Dinner repeats every three days.' };
+// Backgrounds. Each one is three colours: main, edge, glow. Add a line here to add a gradient to the whole site.
+const SKIES = { 'First light': ['#F0FBFF', '#C7E0FF', '#FFFFFF'], Sky: ['#D3EEFF', '#9CCBFF', '#F4FEFF'], Lilac: ['#DCE8FF', '#B4D0FF', '#FCEAF3'], 'Deep sky': ['#C4E1FF', '#84B8FF', '#EAF6FF'], Dusk: ['#FFDCC8', '#C9D6FF', '#FFF3EA'], Ember: ['#FFC4A6', '#FF8C63', '#FFDCCB'], Night: ['#3353D2', '#2746C7', '#3E5FDC'], Clear: ['#F4F8FF', '#E2ECFF', '#FFFFFF'] };
+const BY_DATE = ['First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Ember', 'Clear'];
+const INK = '#10161D', PAPER = '#FDFDFF';
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), hex = (a) => '#' + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const blend = (a, b, t) => hex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t)), beyond = (t, k) => blend(t[1], t[2], -k);
+const light = (h) => { const [r, g, b] = rgb(h).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// Picks dark or light text for any three colours, and softens the colours if neither can be read.
+function readable(t) {
+const worst = (c, ink) => Math.min(...[...c, beyond(c, 0.3), beyond(c, 0.6), beyond(c, 0.9), blend(c[0], c[1], 0.5), blend(c[0], c[2], 0.5), blend(c[1], c[2], 0.5)].map((x) => contrast(x, ink)));
+const on = worst(t, INK) >= worst(t, PAPER) ? INK : PAPER, off = on === INK ? PAPER : INK;
+for (let k = 0; k <= 1; k += 0.05) { const c = t.map((x) => blend(x, off, k)); if (worst(c, on) >= 4.5) return { c, on, off, changed: k > 0 }; }
+return { c: t, on, off, changed: false };
+}
+const skyVars = (t) => { const r = readable(t); return `--s0:${beyond(r.c, 0.3)};--s1:${r.c[0]};--s2:${r.c[1]};--s3:${r.c[2]};--on:${r.on};--off:${r.off}`; };
+const STEPS6 = [['Pay', 'Save the receipt and photos of your room.', 0], ['Live', 'Save each rent payment. It proves you live there.', 1], ['Notice', 'We work out the last day to give notice, and write it for you.', 2], ['Leave', 'Take the same photos again on your last day.', 3], ['Due', 'We remind you on the day your money is due.', 4], ['Late', 'Send a message in English, Hindi or Punjabi, with your proof.', 5]];
+const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const one = (n) => (Math.floor(n * 10 + 0.5) / 10).toFixed(1);
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const digits = (e) => e.target.value.replace(/\D/g, '').slice(0, 6);
+
+// The deposit rule from PROJECT_BRIEF.md, section 10
+function record(d) {
+const all = d.filter((x) => typeof x === 'number').sort((a, b) => a - b), n = d.length;
+const onTime = all.filter((x) => x <= 30).length, late = all.length - onTime, half = d.filter((x) => x.half).length, none = n - all.length - half;
+const m = all.length >> 1;
+return { n, full: all.length, onTime, late, half, none, score: n >= 5 ? (onTime * 100 + late * 70 + half * 35) / n / 20 : null, wait: all.length ? Math.round(all.length % 2 ? all[m] : (all[m - 1] + all[m]) / 2) : null };
+}
+const segs = (r) => [[r.onTime, ON], [r.late, LATE], [r.half, PART], [r.none, NONE]].flatMap(([n, c]) => Array.from({ length: n }, () => ({ style: `background: ${c}` })));
+const FULL = PGS.map((p) => {
+const rec = record(p.d), cats = p.r.length >= 3 ? CATS.map((_, i) => mean(p.r.map((r) => r.s[i]))) : null;
+return { ...p, rec, cats, live: cats ? mean(cats) : null, total: p.paid ? p.rent + p.extra.reduce((a, [, v]) => a + v, 0) : null };
+});
+
+const FAQ = [["Is it free?", "Yes. Searching, saving your record and writing reviews are free. PGs cannot pay to change anything."], ["Will the owner see my name?", "We never show your name. The owner may still guess who you are, because they know when each student left. You can hide a review until you move out."], ["I paid my deposit in cash. Can I still use this?", "Yes. Ask for a signed receipt with the PG’s name and the date. Cash receipts for 2 different months can also prove that you lived there."], ["I have no rent agreement. What can I do?", "Save what you have, such as a police form, receipts and messages. You can use every private tool. Your case counts in the rating only once your stay is proven."], ["Will you get my money back for me?", "No. We keep your dates and proof ready and give you messages to send. You decide what to do."], ["Is this legal advice?", "No. We share general information. For advice about your own case, talk to a lawyer or a free legal aid office."], ["The owner says a record is wrong. What happens?", "They can reply with proof. If both sides have proof that conflicts, we mark the case as disputed and it does not change the rating."], ["How do I delete my data?", "Go to Settings and choose Delete my account. Your files are removed. A case that already counts stays, without your name."]];
+const STUDENT = ['deposit', 'rent', 'proof', 'photos', 'notice', 'moveout', 'refund', 'casefile', 'share', 'reviews'];
+const PAGES = ['home', 'find', 'pg', 'operator', 'compare', 'review', 'how', 'suggest', 'signin', 'help', 'legal', 'missing', 'setup', ...STUDENT, 'settings', 'owner', 'ownerhome', 'ownercase', 'queue', 'check', 'directory', 'templates', 'log'];
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const f = props.filled;
+this.state = { x: {}, at: props.at ?? null, sheet: props.sheet || '', net: props.net || 'ok', user: STUDENT.includes(props.page) || ['review', 'settings', 'setup'].includes(props.page), page: props.page || 'home', pg: props.pg ?? 2, stage: props.stage || 'living', q: '', area: '', who: '', max: '', sort: 'dep', picks: props.page === 'compare' ? [0, 1, 2] : [], cases: false, votes: {}, flags: {}, checks: {}, shared: false, ask: '', asked: false,
+rs: f ? DEMO.s : [0, 0, 0, 0, 0], rt: f ? DEMO.t : '', ra: !!f, rb: !!f, from: f ? 'August 2025' : 'August 2026', to: f ? 'May 2026' : 'I still live here', hold: !f, bad: false, sent: false,
+rent: '7850', rentDone: false, lang: 'en', copied: false, given: false, stay: { pg: 2, amt: 14000 } };
+this.el = {}; this.menu = (e) => { this.el.menu = e; }; this.stuBar = (e) => { this.el.stu = e; };
+this.root = (e) => { this.el.root = e; }; this.host = (e) => { this.el.host = e; }; this.sheetRef = (e) => { this.el.sheet = e; }; this.errBox = (e) => { this.el.err = e; };
+}
+componentDidMount() { this.water(); this.tabs(); this.dialog(); document.fonts?.ready.then(() => this.tabs()); }
+dialog() { const d = this.el.sheet; if (this.state.sheet && d && !d.open) { d.showModal?.(); d.focus(); if (this.sheetWas !== this.state.sheet && !this.calm()) d.animate?.([{ transform: 'translateY(48px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); } this.sheetWas = this.state.sheet; }
+calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+tabs() { const b = this.el.stu, c = b?.querySelector('[aria-current=page]'); if (c) b.scrollLeft = c.offsetLeft - b.offsetLeft - 16; }
+componentDidUpdate() {
+this.water(); this.tabs(); this.dialog();
+if (this.focusErr && this.el.err) { this.focusErr = false; this.el.err.focus(); }
+}
+componentWillUnmount() { this.dry(); clearTimeout(this.t1); }
+dry() { cancelAnimationFrame(this.raf); this.seen?.disconnect(); this.field?.stop(); this.field = null; }
+// The moving gradient. Phones and slow computers keep the lighter CSS version underneath.
+paint() { this.field?.set({ c: this.tint, b: 1.25, dist: 2.6, strength: 2.6, grain: 'off', speed: 0.14, t: 22, still: !!this.still }); }
+water() {
+const page = this.state.page, wet = page === 'home' || page === 'deposit';
+if (this.field && this.fieldOn !== page) this.dry();
+if (this.field) {
+const to = this.sky; if (to.join() === this.goal) return;
+this.goal = to.join(); const from = this.tint, t0 = performance.now(); cancelAnimationFrame(this.raf);
+const step = (now) => { const t = Math.min((now - t0) / 700, 1), e = 1 - (1 - t) ** 3; this.tint = from.map((c, i) => blend(c, to[i], e)); this.paint(); if (t < 1) this.raf = requestAnimationFrame(step); };
+this.raf = requestAnimationFrame(step); return;
+}
+const host = this.el.host;
+if (!wet || this.props.live === false || !host || !window.AmanatField || this.el.root.clientWidth < 760 || this.calm()) return;
+try {
+const gl = document.createElement('canvas').getContext('webgl2');
+if (!gl) return;
+gl.getExtension('WEBGL_lose_context')?.loseContext();
+this.fieldOn = page; this.tint = this.sky; this.goal = this.sky.join();
+host.style.opacity = 0;
+this.field = window.AmanatField.mount(host, { c: this.tint, b: 1.25, dist: 2.6, strength: 2.6, grain: 'off', speed: 0.14, t: 22, still: false });
+host.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 2600, fill: 'forwards' });
+this.seen = new IntersectionObserver(([e]) => { this.still = !e.isIntersecting; this.paint(); }); this.seen.observe(host.parentNode);
+} catch (e) { this.field = null; }
+}
+go(page, more) { this.setState({ page, at: null, sheet: '', ...more }); this.el.menu?.removeAttribute('open'); if (this.el.root) this.el.root.scrollIntoView({ block: 'start' }); }
+renderVals() {
+const s = this.state, set = (o) => this.setState(o), go = (p, m) => () => this.go(p, m), pick = (i) => set({ picks: s.picks.includes(i) ? s.picks.filter((x) => x !== i) : [...s.picks, i].slice(-3) });
+const on = {}, cur = {};
+PAGES.forEach((k) => { on[k] = s.page === k; cur[k] = s.page === k ? 'page' : 'false'; });
+if (['pg', 'operator', 'suggest', 'review'].includes(s.page)) cur.find = 'page';
+if (s.page === 'check') cur.queue = 'page';
+const dep = (p) => p.rec.score != null ? { dep: one(p.rec.score), rated: true, depC: 'fig' } : { dep: p.rec.n ? 'Too few to rate' : 'No records yet', rated: false, depC: 'fig no' };
+const back = (r) => `${r.full} of ${r.n} got it all back`;
+
+// Home
+const q = s.q.trim().toLowerCase(), order = { dep: (p) => -(p.rec.score ?? p.rec.n / 100 - 1), cost: (p) => p.total ?? p.rent, walk: (p) => p.walk, live: (p) => -(p.live ?? 0) }[s.sort];
+const found = FULL.map((p, i) => ({ p, i })).filter(({ p }) => (!q || `${p.name} ${p.area}`.toLowerCase().includes(q)) && (!s.area || p.area === s.area) && (!s.who || p.who === s.who) && (!s.max || (p.total ?? p.rent) <= +s.max)).sort((a, b) => order(a.p) - order(b.p));
+const pgs = found.map(({ p, i }) => ({ name: p.name, sub: `${p.who}, ${p.area}, ${p.walk} min walk`, ...dep(p), any: p.rec.n > 0, segs: segs(p.rec), depNote: p.rec.n ? back(p.rec) : 'Be the first to add one',
+wait: p.rec.wait ? `${p.rec.wait} days` : 'Not known', waitC: p.rec.wait ? 'fig' : 'fig no', waitNote: !p.rec.wait ? '' : p.rec.wait <= 30 ? 'Inside the 30 days' : `${p.rec.wait - 30} days late`, cost: inr(p.total ?? p.rent), costNote: p.total ? `Advertised ${inr(p.rent)}` : 'Advertised only',
+live: p.live ? one(p.live) : p.r.length ? 'No score yet' : 'No reviews yet', lived: !!p.live, liveC: p.live ? 'fig' : 'fig no', liveNote: p.r.length ? `${p.r.length} review${p.r.length > 1 ? 's' : ''}` : '',
+open: go('pg', { pg: i, cases: false, shared: false, ask: '', asked: false }), picked: s.picks.includes(i), pick: () => pick(i), cmpLabel: `Compare ${p.name}` }));
+
+// One PG
+const P = FULL[s.pg], r = P.rec, late = (d) => (d > 30 ? `, ${d - 30} days late` : '');
+const legend = [[r.onTime, ON, 'on time', 'All of it, within 30 days'], [r.late, LATE, 'late', 'All of it, after 30 days'], [r.half, PART, 'in part', 'Half of it'], [r.none, NONE, 'nothing', 'Not returned']].map(([n, c, word, note]) => ({ word: `${n} ${word}`, note, style: `background: ${c}` }));
+const pg = { name: P.name, sub: `${P.who} PG in ${P.area}, ${P.walk} minutes’ walk from LPU`, any: r.n > 0, segs: segs(r), legend, picked: s.picks.includes(s.pg), pick: () => pick(s.pg), pickText: s.picks.includes(s.pg) ? 'Added to compare' : 'Compare',
+lead: r.n ? `${r.full} of ${r.n} students got all of it back. ${r.wait ? `The typical wait was ${r.wait} days.` : ''}` : 'We do not know yet. Nobody has shared a deposit record for this PG.',
+barLabel: `${r.onTime} on time, ${r.late} late, ${r.half} in part, ${r.none} nothing`,
+ratingText: r.score != null ? `Deposit rating ${one(r.score)} out of 5${r.n < 10 ? ' (early)' : ''}` : 'No rating yet. It needs 5 cases.',
+run: s.pg === 2 || s.pg === 3, shots: s.pg === 2, noShots: s.pg !== 2, hasReply: !!P.reply, reply: P.reply || '',
+lived: !!P.live, liveLead: P.live ? `${one(P.live)} out of 5, from ${P.r.length} students who proved their stay.` : P.r.length ? 'One student has reviewed it so far. A score appears after 3 reviews.' : 'No reviews yet. If you lived here, yours would help the next student.',
+cats: (P.cats || []).map((v, i) => ({ name: CATS[i], v: one(v), style: `width: ${v * 20}%` })),
+reviews: P.r.map((x, i) => { const k = s.pg + '-' + i, v = !!s.votes[k]; return { ...x, reply: x.reply || '', avg: one(mean(x.s)), voted: v, vote: () => set({ votes: { ...s.votes, [k]: !v } }), voteText: `Helpful (${x.help + (v ? 1 : 0)})`, flag: () => set({ flags: { ...s.flags, [k]: true } }), flagText: s.flags[k] ? 'Preview: not sent' : 'Report' }; }),
+costed: !!P.total, cost: inr(P.total ?? P.rent), costLead: P.total ? `${inr(P.total)}, not the ${inr(P.rent)} they advertise. This is the average from ${P.paid} students’ payments.` : `They advertise ${inr(P.rent)}. No student has shared payments yet, so ask what else is charged.`,
+costs: [['Rent', P.rent], ...P.extra].map(([k, v]) => ({ k, v: inr(v) })), facts: P.facts.map((v, i) => ({ k: FACTS[i], v })), qa: P.qa.map(([a, b]) => ({ q: a, a: b })), deposit: inr(P.deposit) };
+const rows = P.d.map((d, i) => { const day = d.half || d; return { year: i % 3 === 2 ? '2025' : '2026', paid: inr(P.deposit), back: d.none ? inr(0) : inr(d.half ? P.deposit / 2 : P.deposit), when: d.none ? 'Not returned' : `After ${day} days${late(day)}` }; });
+
+// Write a review
+const own = s.pg === s.stay.pg && !this.props.filled, scored = s.rs.every(Boolean), living = s.to === 'I still live here';
+const missing = [!s.ra && { t: "A paper with your name and the PG’s name", to: '#proof' }, !s.rb && { t: 'Proof of rent for 2 different months', to: '#proof' }, !scored && { t: 'Ratings for ' + CATS.filter((_, i) => !s.rs[i]).join(', '), to: '#words' }, s.rt.trim().length < 20 && { t: 'At least one full sentence about your stay', to: '#words' }].filter(Boolean);
+const stayText = living ? 'Lives there now' : `Stayed until ${s.to.split(' ')[1]}`;
+const file = (k, h, p) => ({ h, p, on: s[k], b: s[k] ? 'Added, remove' : 'Add a file', add: () => set({ [k]: !s[k] }) });
+const rev = { open: !s.sent, done: s.sent, bad: s.bad && missing.length > 0, missing, from: s.from, to: s.to, setFrom: (e) => set({ from: e.target.value }), setTo: (e) => set({ to: e.target.value, hold: e.target.value === 'I still live here' }),
+canUse: own && !(s.ra && s.rb), useSaved: () => set({ ra: true, rb: true }),
+files: [file('ra', "A paper with your name and the PG’s name", 'Rent agreement, police form or a receipt'), file('rb', 'Proof of rent for 2 different months', 'UPI screenshots, bank statement lines or receipts')],
+rows: CATS.map((name, i) => ({ name, stars: [1, 2, 3, 4, 5].map((n) => ({ label: `${n} out of 5`, on: s.rs[i] === n, fill: s.rs[i] >= n ? 'var(--ink)' : 'none', pick: () => set({ rs: s.rs.map((x, j) => (j === i ? n : x)) }) })) })),
+t: s.rt, setT: (e) => set({ rt: e.target.value }), hold: s.hold, now: !s.hold, setHold: () => set({ hold: true }), setNow: () => set({ hold: false }),
+send: () => { if (missing.length) { this.focusErr = true; set({ bad: true }); } else this.go('review', { sent: true }); },
+scored, avg: scored ? one(mean(s.rs)) : 'Your score', avgC: scored ? 'fig' : 'fig no', stay: stayText, shown: s.rt || 'Your words will appear here.', proofLine: s.ra && s.rb ? 'Proof checked: papers and rent payments' : 'Your files are never shown, only that we checked them.',
+doneWhen: s.hold ? 'We hold it until you tell us that you have moved out.' : 'It goes live as soon as the proof passes.' };
+
+// Compare
+const picked = s.picks.map((i) => ({ p: FULL[i], i })), best = (vals, low) => { const known = vals.filter((v) => v != null); if (known.length < 2) return -1; const b = low ? Math.min(...known) : Math.max(...known); return vals.filter((v) => v === b).length === 1 ? vals.indexOf(b) : -1; };
+const line = (k, show, num, low, word) => { const b = num ? best(picked.map(({ p }) => num(p)), low) : -1, c = (j) => (picked[j] ? { t: show(picked[j].p), best: j === b ? word : '', style: j === b ? 'font-weight: 600' : '' } : { t: '', best: '', style: '' }); return { k, a: c(0), b: c(1), c: c(2) }; };
+const head = (j) => { const x = picked[j]; return x ? { on: true, off: false, name: x.p.name, sub: `${x.p.who}, ${x.p.area}`, open: go('pg', { pg: x.i }), drop: () => pick(x.i), dropLabel: `Remove ${x.p.name}` } : { on: false, off: true }; };
+const cmp = { a: head(0), b: head(1), c: head(2), add: (e) => { const i = e.target.value; if (i !== '' && !s.picks.includes(+i)) pick(+i); },
+rows: [line('Deposit rating', (p) => dep(p).dep, (p) => p.rec.score, false, 'Best'), line('Got it all back', (p) => (p.rec.n ? `${p.rec.full} of ${p.rec.n}` : 'Not known')), line('Typical wait', (p) => (p.rec.wait ? `${p.rec.wait} days` : 'Not known'), (p) => p.rec.wait, true, 'Fastest'), line('Real monthly cost', (p) => inr(p.total ?? p.rent) + (p.total ? '' : ' advertised'), (p) => p.total, true, 'Lowest'), line('Deposit to pay', (p) => inr(p.deposit), (p) => p.deposit, true, 'Lowest'), line('Student reviews', (p) => (p.live ? `${one(p.live)} (${p.r.length} reviews)` : 'No score yet'), (p) => p.live && +one(p.live), false, 'Best'), line('Walk from LPU', (p) => `${p.walk} min`, (p) => p.walk, true, 'Shortest'), ...FACTS.map((k, i) => line(k, (p) => p.facts[i]))] };
+
+// My deposit
+const st = s.stage, D = FULL[s.stay.pg], amt = inr(s.stay.amt), done = (d, h, p) => ({ d, h, p, s: 'Done' }), next = (d, h, p, now) => ({ d, h, p, s: now || '', now });
+const depo = (() => {
+const own = st === 'fresh', n0 = { fresh: 0, living: 1, wait: 3, late: 5, back: 6 }[st], at = s.at ?? n0, when = at === n0 ? 'now' : at < n0 ? 'past' : 'next', shots = (s.stay.pics ?? 0) >= 5;
+const sheet = (k) => () => set({ sheet: k }), to = (p, m) => () => this.go(p, m);
+const DATE = own ? ['Today', 'Each month', '30 days before you leave', 'Your last day', '30 days after that', 'If it is late', 'When it comes back'] : [ '4 August 2026', '23 December 2026', st === 'living' ? '1 May 2027' : '28 April 2027', '31 May 2027', '30 June 2027', st === 'late' || st === 'back' ? '3 July 2027' : 'From 1 July 2027', st === 'back' ? '5 July 2027' : 'When it comes back'];
+const NOW = {
+fresh: shots ? ['Your record is complete', 'We will remind you to save your first rent payment.', 'See my proof', to('proof')] : ['You paid it today', 'Next, take photos of your room before you unpack. Include every mark.', 'Add room photos', to('setup', { x: { ...s.x, step: 5 } })],
+living: s.rentDone ? ['Held for 141 days', 'December’s rent is saved. Next date to watch: 1 May 2027.', 'Plan my leaving date', to('notice')] : ['Held for 141 days', 'Only December’s rent is left to save. It proves that you live there.', 'Save December’s rent', sheet('rent')],
+wait: ['You moved out', 'They have until 30 June 2027 to return it. We will remind you that day.', 'It came back', to('refund', { x: { ...s.x, told: false } })],
+late: ['3 days late', 'Ask in writing now. Your proof is ready to go with it.', 'Open the message', sheet('ask'), 'See every step', to('refund')],
+back: ['It came back', `${D.name} returned all of it, 5 days late.`, 'Add my result', to('share'), 'Write a review', to('review', { pg: s.stay.pg, sent: false, bad: false })] }[st];
+const PAST = [['You paid it', 'By UPI. The receipt and agreement are saved.', 'See saved proof', to('proof')], ['You lived there', '10 months of rent are saved.', 'See my rent', to('rent')], ['You gave notice', 'In writing, 33 days before you left.', 'See my notice', to('notice')], ['You moved out', '5 new room photos are saved.', 'See the photos', to('photos')], ['It was due back', 'That was 30 days after you moved out.', 'See every step', to('refund')], ['It was 3 days late', 'You asked in writing, with your proof.', 'See the message', sheet('ask')]];
+const NEXT = [null, ['Save your rent', 'Save each payment. It proves that you live there.', 'See the rent page', to('rent')], [own ? 'Give notice' : 'Last day to give notice', own ? 'Tell them in writing. Check the notice period in your agreement.' : 'To leave on 31 May, tell them by this date, in writing.', 'Prepare my notice', to('notice')], ['You move out', 'Take the same room photos again. The 30 days start now.', 'See the last-day page', to('moveout')], ['Due back', 'If it has not come by that night, ask in writing the next day.', 'Read the message first', sheet('ask')], ['If it is late', 'You send a message in English, Hindi or Punjabi. Your proof goes with it.', 'Read the message first', sheet('ask')], ['It comes back', 'Tell us, and your result can help the next student.', 'See what gets shared', to('share')]];
+const v = when === 'now' ? NOW : when === 'past' ? PAST[at] : NEXT[at], date = (when === 'now' && (st === 'living' || st === 'late') ? 'Today, ' : '') + DATE[at];
+return { pg: D.name, amt, n: `--n:${amt.length}`, h: v[0], p: v[1], a: v[2], act: v[3], hasSub: !!NOW[4], subText: NOW[4] || '', sub: NOW[5], at, sky: BY_DATE[at], date, say: `${date}, ${v[0]}`, away: when !== 'now', here: when === 'now', today: () => set({ at: null }), way: n0 === 6 ? 'back' : 'ahead', scrub: (e) => set({ at: +e.target.value }),
+ticks: DATE.map((_, i) => ({ style: `left: ${(i / 6) * 100}%; top: ${i === 4 ? 10 : 22}px; height: ${i === 4 ? 40 : 16}px` })), canReview: st !== 'back' && st !== 'fresh',
+pages: [['Rent', 'rent'], ['Room photos', 'photos'], ['Leaving the PG', 'notice'], ['Refund steps', 'refund'], ['My reviews', 'reviews']].map(([t, p]) => ({ t, go: to(p) })),
+steps: (st === 'fresh' ? [done('Today', `Deposit saved, ${amt}`, 'Paid by ' + (s.stay.how || 'UPI')), (s.stay.pics ?? 0) < 5 ? next('Today', 'Take photos of your room', 'They prove what was already damaged.', 'Now') : done('Today', 'Room photos saved', '5 photos'), next('Each month', 'Save your rent payment', 'It proves that you live there.'), next('Before you leave', 'Give notice in writing', 'Check the notice period in your agreement.'), next('30 days after', 'Deposit due back', 'If it is late, we give you a message to send.')]
+: [done('4 August 2026', `You paid ${amt}`, 'By UPI. Receipt and agreement saved.'), done('August to November', '4 months of rent saved', '₹7,850 each month'),
+st === 'living' && !s.rentDone ? next('December 2026', "Save December’s rent", 'It proves that you live there.', 'Now') : done('December 2026', "December’s rent saved", inr(s.rent)),
+...(st === 'living' ? [next('1 May 2027', 'Last day to give notice', 'If you want to leave on 31 May, tell them in writing.'), next('31 May 2027', 'Move out', 'Take the same room photos again.'), next('30 June 2027', 'Deposit due back', 'If it is late, we give you a message to send.')]
+: [done('28 April 2027', 'You gave notice', 'Your message is saved.'), done('31 May 2027', 'You moved out', '5 new room photos saved.'), st === 'wait' ? next('30 June 2027', 'Deposit due back', 'If it is late, we give you a message to send.', 'Next') : st === 'late' ? next('30 June 2027', 'Deposit was due back', 'Not received', 'Late') : done('5 July 2027', 'Deposit came back', 'All of it, 5 days late')])]).map((x) => ({ ...x, dStyle: 'color: var(--soft)', sStyle: x.now ? 'color: var(--ink); font-weight: 600' : '' })),
+proof: st === 'fresh' ? [{ k: 'Deposit record', v: amt }, { k: 'Files', v: `${s.stay.files ?? 0} of 2` }, { k: 'Room photos', v: `${s.stay.pics ?? 0} of 5` }] : [{ k: 'Rent agreement', v: '1 file' }, { k: 'Deposit receipt', v: '1 file' }, { k: 'Rent payments', v: (st === 'living' ? (s.rentDone ? 5 : 4) : 10) + ' months' }, { k: 'Room photos', v: (st === 'living' ? 5 : 10) + ' photos' }] };
+})();
+const shot = !!s.x.rShot, sheet = { on: !!s.sheet, rent: s.sheet === 'rent', ask: s.sheet === 'ask', name: s.sheet === 'rent' ? 'Save December’s rent' : 'Ask for it in writing', close: () => set({ sheet: '' }), esc: (e) => { e.preventDefault(); set({ sheet: '' }); }, out: (e) => e.target === e.currentTarget && set({ sheet: '' }),
+amt: inr(s.rent).slice(1), setAmt: (e) => set({ rent: digits(e) }), shot, flipShot: () => set({ x: { ...s.x, rShot: !shot } }), shotText: shot ? 'Screenshot added' : 'Add the payment screenshot', save: () => set({ rentDone: true, sheet: '', x: { ...s.x, rShotUsed: shot } }),
+lang: s.lang, msg: SAY[s.lang], langs: [['en', 'English'], ['hi', 'हिन्दी'], ['pa', 'ਪੰਜਾਬੀ']].map(([k, label]) => ({ label, on: s.lang === k, pick: () => set({ lang: k, copied: false }) })), copy: () => { navigator.clipboard?.writeText(SAY[s.lang]).catch(() => {}); set({ copied: true }); }, copyText: s.copied ? 'Copied' : 'Copy the message' };
+Object.assign(depo, { lang: sheet.lang, msg: sheet.msg, langs: sheet.langs, copy: sheet.copy, copyText: sheet.copyText });
+
+// ---- Pages added in version 4. s.x holds their small answers. ----
+const x = s.x, val = (k, d) => (k in x ? x[k] : d), put = (o) => set({ x: { ...s.x, ...o } }), typed = (k) => (e) => put({ [k]: e.target.value }), money = (k) => (e) => put({ [k]: digits(e) }), flip = (k, d) => () => put({ [k]: !val(k, d) });
+const need = (p, more) => () => (s.user ? this.go(p, more) : this.go('signin', { x: { ...s.x, after: p } }));
+const cma = (n) => inr(n).slice(1), LANGS = [['en', 'English'], ['hi', 'हिन्दी'], ['pa', 'ਪੰਜਾਬੀ']];
+const pics = { room: '/_blob/aa3873e0523cc37592e2d15e3ed74330', wall: '/_blob/be9065b9c1c203e9bba320e5ff8df417', wall2: '/_blob/d7119b874606001c3e5dcbf952563955', bed: '/_blob/f3c258643b1eb3530ed0453a50959df1', desk: '/_blob/f5c5b53836cec8bc08c274fcf08a2e43', cupboard: '/_blob/969892b773d4531ef515483b8058eeb3' };
+
+const PT = FULL[2], L = { name: 'Patang House, Law Gate', lead: `${back(PT.rec)}. The typical wait was ${PT.rec.wait} days.`, segs: segs(PT.rec), barLabel: '7 on time, 2 late, 1 in part, 2 nothing', open: go('pg', { pg: 2, cases: false, shared: false }), review: PT.r[1],
+costs: FULL.filter((p) => p.total).sort((a, b) => b.total - b.rent - (a.total - a.rent)).map((p) => ({ name: p.name, ad: inr(p.rent), real: inr(p.total), more: inr(p.total - p.rent) })) };
+const legendOf = (r) => [[r.onTime, ON, 'on time'], [r.late, LATE, 'late'], [r.half, PART, 'in part'], [r.none, NONE, 'nothing']].map(([n, c, w]) => ({ word: `${n} ${w}`, style: `background: ${c}` }));
+const both = record([...PT.d, ...FULL[3].d]);
+const op = { lead: `${back(both)}, across both PGs.`, segs: segs(both), legend: legendOf(both), barLabel: legendOf(both).map((l) => l.word).join(', '), rating: `Together they rate ${one(both.score)} out of 5.`, pgs: [2, 3].map((i) => ({ name: FULL[i].name, sub: `${FULL[i].who}, ${FULL[i].area}`, back: back(FULL[i].rec), label: `Open ${FULL[i].name}`, open: go('pg', { pg: i, cases: false, shared: false }) })) };
+const nets = s.net, net = { loading: nets === 'loading', offline: nets === 'offline', error: nets === 'error', ready: nets === 'ok' || nets === 'offline', rows: [1, 2, 3, 4, 5, 6], retry: () => set({ net: 'ok' }) };
+const su = { name: val('suName', ''), setName: typed('suName'), bad: val('suBad', false) && !val('suName', '').trim(), open: !val('suDone', false), done: val('suDone', false), send: () => put(val('suName', '').trim() ? { suDone: true } : { suBad: true }) };
+const pi = val('poster', 0), posters = STEPS6.map(([t, p, k], i) => ({ t, p, say: `${t}. ${p}`, on: i === pi, style: `${skyVars(SKIES[BY_DATE[k]])};flex-grow:${i === pi ? 3.4 : 1}`, pick: () => i !== pi && put({ poster: i }) }));
+const si = { posters, line: posters[pi].say, age: val('age', false), ok: val('ok', false), setAge: flip('age', false), setOk: flip('ok', false), bad: val('siBad', false) && !(val('age', false) && val('ok', false)), adult: !val('young', false), under: val('young', false), young: () => put({ young: true }), go: () => (val('age', false) && val('ok', false) ? this.go(val('after', 'deposit'), { user: true }) : put({ siBad: true })) };
+
+// Start a record
+const n5 = val('step', this.props.step || 1), seAmt = val('seAmt', P.deposit), seRent = val('seRent', P.rent), seDays = val('seDays', '30'), files = [['agr', 'Rent agreement', 'All pages, or a police form that names the PG'], ['rec', 'Proof of the deposit', 'UPI screenshot, transfer slip or signed receipt']];
+const areas = [['room', 'Whole room', 'Stand in the doorway'], ['wall', 'Wall by the bed', 'Marks, holes and damp'], ['bed', 'Bed', 'Frame and mattress'], ['desk', 'Desk and chair', 'Drawer and legs too'], ['cupboard', 'Cupboard', 'Doors, lock and shelves']];
+const nFiles = files.filter(([k]) => val('f_' + k, false)).length, nPics = areas.filter(([k]) => val('p_' + k, false)).length, moved = val('seIn', '2026-12-23'), day = (d) => { const t = new Date(d + 'T00:00:00'); return Number.isNaN(+t) ? 'Not set' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const keepRecord = (step) => this.go('deposit', { stage: 'fresh', stay: { pg: s.pg, amt: +seAmt, how: val('seHow', 'UPI'), files: nFiles, pics: nPics }, x: { ...s.x, step } });
+const se = { n: n5, where: `Step ${n5} of 5: ${['Your PG', 'Money', 'What they promised', 'Proof', 'Room photos'][n5 - 1]}`, bars: [1, 2, 3, 4, 5].map((i) => ({ style: `background: ${i <= n5 ? 'var(--blue)' : 'var(--track)'}` })), s1: n5 === 1, s2: n5 === 2, s3: n5 === 3, s4: n5 === 4, s5: n5 === 5,
+pg: String(s.pg), setPg: (e) => { const i = +e.target.value; set({ pg: i, x: { ...s.x, seAmt: FULL[i].deposit, seRent: FULL[i].rent } }); }, in: moved, setIn: typed('seIn'), room: val('seRoom', ''), setRoom: typed('seRoom'), amt: cma(seAmt), setAmt: money('seAmt'), rent: cma(seRent), setRent: money('seRent'), how: val('seHow', 'UPI'), setHow: typed('seHow'),
+tip: { UPI: 'Good. Keep the UPI screenshot that shows the transaction ID.', 'Bank transfer': 'Good. Keep the transfer receipt from your bank app.', Cash: 'Cash is hard to prove later. Ask for a signed receipt with the PG’s name today.' }[val('seHow', 'UPI')], days: seDays, setDays: money('seDays'), notice: val('seNotice', '30'), setNotice: money('seNotice'),
+promised: ['Meals', 'Wi-Fi', 'Laundry', 'Power backup', 'Room cleaning', 'I have no written agreement'].map((t, i) => ({ t, on: val('pm' + i, i < 2), flip: flip('pm' + i, i < 2) })),
+files: files.map(([k, h, p]) => ({ h, p, on: val('f_' + k, false), b: val('f_' + k, false) ? 'Added, remove' : 'Add a file', add: flip('f_' + k, false) })), areas: areas.map(([k, h, p]) => ({ h, p, src: pics[k], on: val('p_' + k, false), b: val('p_' + k, false) ? 'Take again' : 'Add photo', add: () => put({ ['p_' + k]: true }) })),
+sum: [['PG', P.name], ['Moved in', day(moved)], ['Deposit', inr(seAmt)], ['Refund due', `${seDays || 0} days after leaving`], ['Proof', `${nFiles} of 2`], ['Room photos', `${nPics} of 5`]].map(([k, v]) => ({ k, v })),
+canBack: n5 > 1, back: () => put({ step: n5 - 1 }), nextText: n5 === 5 ? 'Finish' : n5 === 4 && !nFiles ? 'Add proof later' : 'Save and continue', next: () => { if (n5 < 5) { this.go('setup', { x: { ...s.x, step: n5 + 1 } }); } else keepRecord(1); }, later: () => keepRecord(n5) };
+
+// Living there
+const rRent = val('rRent', '7000'), rElec = val('rElec', '620'), rOther = val('rOther', '230'), rTotal = +rRent + +rElec + +rOther, rows4 = ['November 2026', 'October 2026', 'September 2026', 'August 2026'].map((m) => ({ m, a: inr(7850), p: 'UPI screenshot' }));
+const saveRent = (more) => set({ rentDone: true, rent: String(rTotal), x: { ...s.x, rShotUsed: val('rShot', false), ...more } });
+const rl = { due: !s.rentDone, saved: s.rentDone, rent: cma(rRent), elec: cma(rElec), other: cma(rOther), setRent: money('rRent'), setElec: money('rElec'), setOther: money('rOther'), total: inr(rTotal), shot: val('rShot', false), addShot: flip('rShot', false), shotText: val('rShot', false) ? 'Screenshot added' : 'Add screenshot', warn: val('rWarn', false) && !val('rShot', false), save: () => (val('rShot', false) ? saveRent() : put({ rWarn: true })), anyway: () => saveRent(),
+rows: [...(s.rentDone ? [{ m: 'December 2026', a: inr(s.rent), p: val('rShotUsed', true) ? 'UPI screenshot' : 'No proof yet' }] : []), ...rows4], count: `${s.rentDone ? 5 : 4} months saved` };
+const FILES = [['Rent agreement', '3 pages, added 4 August 2026'], ['Deposit receipt', 'UPI screenshot, added 4 August 2026'], ['Rent payment, November 2026', 'UPI screenshot, added 3 November 2026'], ['Rent payment, October 2026', 'UPI screenshot, added 2 October 2026'], ['Rent payment, September 2026', 'UPI screenshot, added 4 September 2026'], ['Rent payment, August 2026', 'UPI screenshot, added 5 August 2026']], gone = val('gone', null), up = val('up', this.props.demo === 'upload' ? 64 : 0), kind = val('kind', 'Rent agreement');
+const pr = { kind, setKind: typed('kind'), up: up > 0, upName: kind, upText: up >= 100 ? 'Saved' : `${up}% uploaded`, upBar: `transform: scaleX(${up / 100})`, fail: this.props.demo === 'upload', undo: gone != null, putBack: () => put({ gone: null }),
+add: () => { put({ up: 40 }); clearTimeout(this.t1); this.t1 = setTimeout(() => this.setState({ x: { ...this.state.x, up: 100 } }), 1200); }, files: FILES.map(([h, p], i) => ({ h, p, i })).filter(({ i }) => i !== gone).map(({ h, p, i }) => ({ h, p, view: () => put({ seen: i }), viewText: val('seen', null) === i ? 'No file in this preview' : 'View', viewLabel: `View ${h}`, drop: () => put({ gone: i }), dropLabel: `Delete ${h}` })) };
+const ph = { add: () => put({ cam: true }), text: val('cam', false) ? 'On the live site, your camera opens here.' : '5 photos from your first day, 4 August 2026. The date is saved with each one.' };
+
+// Leaving
+const DAYS = [['31 March 2027', '30 April 2027', '30 May 2027', '30 अप्रैल 2027', '30 मई', '30 ਅਪ੍ਰੈਲ 2027', '30 ਮਈ'], ['1 May 2027', '31 May 2027', '30 June 2027', '31 मई 2027', '30 जून', '31 ਮਈ 2027', '30 ਜੂਨ'], ['31 May 2027', '30 June 2027', '30 July 2027', '30 जून 2027', '30 जुलाई', '30 ਜੂਨ 2027', '30 ਜੁਲਾਈ']], nd = DAYS[+val('nDay', '1')], nl = val('nLang', 'en');
+const NOTE = { en: `Hello, this is my 30 days’ notice. My last day at Patang House will be ${nd[1]}. Please return my deposit of ₹14,000 by ${nd[2]}. Thank you.`, hi: `नमस्ते, यह मेरा 30 दिन का नोटिस है। पतंग हाउस में मेरा आखिरी दिन ${nd[3]} होगा। कृपया मेरा ₹14,000 का डिपॉज़िट ${nd[4]} तक लौटा दें। धन्यवाद।`, pa: `ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਇਹ ਮੇਰਾ 30 ਦਿਨਾਂ ਦਾ ਨੋਟਿਸ ਹੈ। ਪਤੰਗ ਹਾਊਸ ਵਿੱਚ ਮੇਰਾ ਆਖ਼ਰੀ ਦਿਨ ${nd[5]} ਹੋਵੇਗਾ। ਕਿਰਪਾ ਕਰਕੇ ਮੇਰਾ ₹14,000 ਦਾ ਡਿਪਾਜ਼ਿਟ ${nd[6]} ਤੱਕ ਵਾਪਸ ਕਰ ਦਿਓ। ਧੰਨਵਾਦ।` };
+const no = { day: val('nDay', '1'), setDay: typed('nDay'), by: nd[0], last: nd[1], due: nd[2], lang: nl, msg: NOTE[nl], langs: LANGS.map(([k, label]) => ({ label, on: nl === k, pick: () => put({ nLang: k, nCopied: false }) })), copy: () => { navigator.clipboard?.writeText(NOTE[nl]).catch(() => {}); put({ nCopied: true }); }, copyText: val('nCopied', false) ? 'Copied' : 'Copy the message', sent: val('nSent', false), mark: flip('nSent', false), sentText: val('nSent', false) ? 'Marked as sent' : 'I sent it' };
+const SHOT = [['wall', 'Wall by the bed'], ['bed', 'Bed'], ['desk', 'Desk and chair'], ['cupboard', 'Cupboard']], mi = val('mArea', 0), md = val('md' + mi, mi === 0), cuts = val('cuts', [['Repainting the room', 3000, 'They have shown no bill'], ['Cleaning', 500, 'Said on the phone, nothing in writing']]), cut = cuts.reduce((a, c, i) => a + (val('cut' + i, null) === 'yes' ? c[1] : 0), 0);
+const mo = { areas: SHOT.map(([, t], i) => ({ t, on: i === mi, pick: () => put({ mArea: i }) })), before: pics[SHOT[mi][0]], after: pics[mi === 0 ? 'wall2' : SHOT[mi][0]], altA: `${SHOT[mi][1]} on the first day`, altB: `${SHOT[mi][1]} on the last day`, diff: md, same: !md, setDiff: () => put({ ['md' + mi]: true }), setSame: () => put({ ['md' + mi]: false }), note: val('mn' + mi, mi === 0 ? 'Damp from outside. I told the caretaker in January.' : ''), setNote: typed('mn' + mi),
+cuts: cuts.map(([h, a, p], i) => ({ h, p: `${inr(a)}. ${p}`, yes: val('cut' + i, null) === 'yes', no: val('cut' + i, null) === 'no', accept: () => put({ ['cut' + i]: 'yes' }), refuse: () => put({ ['cut' + i]: 'no' }) })), cut: inr(cut), owed: inr(Math.max(0, 14000 - cut)), adding: val('adding', false), notAdding: !val('adding', false), startAdd: () => put({ adding: true }), newH: val('newH', ''), setNewH: typed('newH'), newA: val('newA', '') === '' ? '' : cma(val('newA', '0')), setNewA: money('newA'),
+addCut: () => val('newH', '').trim() && +val('newA', 0) > 0 && put({ cuts: [...cuts, [val('newH', '').trim(), +val('newA', 0), 'You added this']], newH: '', newA: '', adding: false }), done: go('deposit', { stage: 'wait' }) };
+const ro = val('rOpen', 1), got = +val('got', '14000');
+const rf = { steps: [['31 May', 'First request', 'Sent'], ['Today', 'Ask in writing', val('rSent', false) ? 'Sent' : 'Do this now'], ['From 11 July', 'Final letter', 'Not yet'], ['After that', 'Help from outside', '']].map(([when, h, st2], i) => ({ when, h, s: st2, open: ro === i, flip: () => put({ rOpen: ro === i ? -1 : i }), o1: ro === i && i === 0, o2: ro === i && i === 1, o3: ro === i && i === 2, o4: ro === i && i === 3 })), sent: val('rSent', false), mark: flip('rSent', false), sentText: val('rSent', false) ? 'Marked as sent' : 'I sent it', got: cma(val('got', '14000')), setGot: money('got'), ask: !val('told', false), told: val('told', false), save: () => put({ told: true }), result: got >= 14000 ? 'All of it came back, 5 days late.' : `${inr(got)} came back. ${inr(14000 - got)} is still owed.`, nextText: got >= 14000 ? 'Finish my record' : 'Keep asking for the rest', next: () => (got >= 14000 ? this.go('deposit', { stage: 'back' }) : put({ told: false, rOpen: 1 })) };
+const sh = { open: !val('shDone', false), done: val('shDone', false), ok: val('shOk', false), setOk: flip('shOk', false), bad: val('shBad', false) && !val('shOk', false), send: () => (val('shOk', false) ? this.go('share', { x: { ...s.x, shDone: true } }) : put({ shBad: true })) };
+const part = (k) => val('cf_' + k, true), cf = { time: part('time'), pay: part('pay'), pics: part('pics'), parts: [['time', 'What happened, by date'], ['pay', 'Rent payments'], ['pics', 'Room photos']].map(([k, t]) => ({ t, on: part(k), flip: flip('cf_' + k, true) })), get: () => put({ cfGot: true }), getText: val('cfGot', false) ? 'Preview: no file made' : 'Download PDF' };
+const mr = { has: !val('mrGone', false), gone: val('mrGone', false), drop: () => put({ mrGone: true }), undo: () => put({ mrGone: false }), status: val('mrLive', false) ? 'Live' : 'Hidden until you move out', note: val('mrLive', false) ? 'Your proof passed. Everyone can read it.' : 'Your proof passed. Only you can read it for now.', flipText: val('mrLive', false) ? 'Hide it again' : 'Publish it now', flip: flip('mrLive', false), edit: go('review', { pg: 2, sent: false, bad: false }), ans: val('mrAns', ''), setAns: typed('mrAns'), open: !val('mrSent', false), sent: val('mrSent', false), send: () => val('mrAns', '').trim() && put({ mrSent: true }) };
+const st4 = { langs: LANGS.map(([k, label]) => ({ label, on: val('uLang', 'en') === k, pick: () => put({ uLang: k }) })), mails: ['Save this month’s rent, on the 5th', 'Last day to give notice', 'Deposit is due, and when it is late'].map((t, i) => ({ t, on: val('ml' + i, true), flip: flip('ml' + i, true) })), get: () => put({ dl: true }), getText: val('dl', false) ? 'Preview: no file made' : 'Download my data', sure: val('sure', false), ask: () => put({ sure: true }), no: () => put({ sure: false, killed: false }), kill: () => put({ killed: true }), killText: val('killed', false) ? 'Preview: nothing deleted' : 'Delete everything', out: go('home', { user: false }) };
+
+// PG owners
+const ow = { form: !val('owCode', false), code: val('owCode', false), name: val('owName', ''), setName: typed('owName'), bad: val('owBad', false) && !val('owName', '').trim(), claim: () => put(val('owName', '').trim() ? { owCode: true } : { owBad: true }), c: val('owC', ''), setC: money('owC'), badC: val('owBadC', false) && val('owC', '').length < 6, enter: () => (val('owC', '').length === 6 ? this.go('ownerhome') : put({ owBadC: true })) };
+const stayA = val('ohStay', ''), oWait = 1 * !val('ocDone', false) + 1 * !stayA + 1 * !val('ohSent', false);
+const oh = { count: oWait ? `${oWait} thing${oWait > 1 ? 's' : ''} to answer` : 'Nothing to answer right now', caseNote: val('ocDone', false) ? 'You replied. A checker will read both sides.' : 'Reply by 30 December. 7 days left.', caseText: val('ocDone', false) ? 'See your reply' : 'Reply', stayOpen: !stayA, stayNote: stayA ? `You said ${stayA}. Preview: nothing was sent.` : 'Room 12. The student asked you to confirm it.', yes: () => put({ ohStay: 'yes' }), no: () => put({ ohStay: 'no' }), r: val('ohR', ''), setR: typed('ohR'), replyOpen: !val('ohSent', false), replied: val('ohSent', false), send: () => val('ohR', '').trim() && put({ ohSent: true }), legend: legendOf(PT.rec), better: one((7 * 100 + 3 * 70 + 35) / 12 / 20) };
+const ok4 = val('ocKind', 0), oFile = val('ocFile', false), oBad = ok4 === 0 && !oFile ? 'Add the refund receipt so we can check it.' : ok4 === 1 && val('ocWhy', '').trim().length < 10 ? 'Say what you kept money for, and how much.' : '';
+const oc = { open: !val('ocDone', false), done: val('ocDone', false), kinds: ['I returned it', 'I kept some or all of it', 'I will return it now', 'This student did not live here'].map((t, i) => ({ t, on: ok4 === i, pick: () => put({ ocKind: i, ocFile: false, ocBad: false }) })), paid: ok4 === 0, kept: ok4 === 1, needs: ok4 < 2, amt: cma(val('ocAmt', '14000')), setAmt: money('ocAmt'), why: val('ocWhy', ''), setWhy: typed('ocWhy'), file: oFile, addFile: flip('ocFile', false), fileH: ok4 === 0 ? 'Refund receipt' : 'Bills or photos, if you have them', fileP: ok4 === 0 ? 'UPI or bank screenshot that shows the date and amount' : 'They help the checker decide what is fair', fileText: oFile ? 'Added, remove' : 'Add a file', bad: val('ocBad', false) && !!oBad, badText: oBad, send: () => put(oBad ? { ocBad: true } : { ocDone: true }) };
+
+// Checkers and admin
+const Q = [['case', 'Deposit case, nothing returned', 'Patang House', '2 days', 'Needs two checkers', 1], ['case', 'Deposit case, all returned late', 'Titli House', '1 day', ''], ['stay', 'Proof of a stay', 'Kitab House', '1 day', ''], ['stay', 'Proof of a stay', 'Titli House', '3 days', 'New payment account'], ['stay', 'Proof of a stay, cash receipts', 'Surahi House', '4 hours', 'Receipt has no date'], ['review', 'Review, 2.8 out of 5', 'Titli House', '1 day', ''], ['review', 'Review, 4.4 out of 5', 'Kitab House', '5 hours', 'Same file as another account'], ['report', 'Reported review', 'Patang House', '2 days', 'Says it names a person'], ['claim', 'Owner claim', 'Surahi House', '1 day', 'Call the public number'], ['pg', 'New PG to add', 'Law Gate', '6 hours', 'May already be listed']];
+const TYPES = [['', 'All'], ['case', 'Deposits'], ['stay', 'Stays'], ['review', 'Reviews'], ['report', 'Reports'], ['claim', 'Owners'], ['pg', 'New PGs']], qt = val('qt', '');
+const qu = { tabs: TYPES.map(([k, t]) => ({ t: `${t} (${Q.filter((q) => !k || q[0] === k).length})`, on: qt === k, pick: () => put({ qt: k }) })), rows: Q.map((q, i) => ({ q, i })).filter(({ q }) => !qt || q[0] === qt).map(({ q, i }) => ({ what: q[1], pg: q[2], days: q[3], flag: val('qx', -1) === i ? 'The Patang House case is the worked example' : q[4] || 'Nothing flagged', label: `Check: ${q[1]}, ${q[2]}`, open: q[5] ? go('check') : () => put({ qx: i }) })) };
+const HID = 'padding: 0 6px; border-radius: 3px; background: var(--ink); color: var(--ink)', DOC = [['Rent agreement', [['PG', 'Patang House, Law Gate'], ['Student', 'Name covered', 1], ['From', '4 August 2025'], ['Deposit', '₹14,000'], ['Return within', '30 days of leaving']]], ['Deposit receipt', [['Paid by', 'UPI'], ['Amount', '₹14,000'], ['Date', '4 August 2025'], ['Paid to', 'Patang Homes'], ['Payment ID', 'Number covered', 1]]], ['Rent payments', [['Months', '14, August 2025 to October 2026'], ['Usual amount', '₹7,850'], ['Paid to', 'Patang Homes'], ['Missing', 'June 2026']]], ['Owner’s reply', [['Asked on', '23 December 2026'], ['Reply by', '30 December 2026'], ['Reply', 'Nothing yet']]]], cd = val('ckDoc', 0);
+const cBad = !val('ckFree', false) ? 'Tick the first box, or pass this case to someone else.' : val('ckKind', -1) < 0 ? 'Choose a decision.' : val('ckWhy', '').trim().length < 10 ? 'Write a reason. The student and the owner can ask to see it.' : '';
+const ck = { files: DOC.map(([t], i) => ({ t, on: i === cd, pick: () => put({ ckDoc: i }) })), h: DOC[cd][0], lines: DOC[cd][1].map(([k, v, hide]) => ({ k, v, style: hide ? HID : '' })), rules: [['The agreement names this PG', 'Yes'], ['Rent for 2 different months', 'Yes, 14 months'], ['Money went to a known account of this PG', 'Yes, seen in 3 proven stays'], ['Payment ID used in another stay', 'No'], ['Days since the refund was due', '30'], ['Points if it counts', '0, so two checkers must agree']].map(([k, v]) => ({ k, v })), free: val('ckFree', false), setFree: flip('ckFree', false), kinds: ['Count it', 'Mark it as disputed', 'Leave it out'].map((t, i) => ({ t, on: val('ckKind', -1) === i, pick: () => put({ ckKind: i, ckDone: false }) })), why: val('ckWhy', ''), setWhy: typed('ckWhy'), bad: val('ckBad', false) && !!cBad, badText: cBad, save: () => put(cBad ? { ckBad: true, ckDone: false } : { ckBad: false, ckDone: true }), done: val('ckDone', false), doneText: ['Preview: not saved. On the live site, a second checker would now look at it, because nothing was returned.', 'Preview: not saved. A disputed case is shown as a number and never changes the rating.', 'Preview: not saved. The student would see your reason and could send better proof.'][Math.max(0, val('ckKind', 0))] };
+const di = { load: () => put({ diBad: true }), bad: val('diBad', this.props.demo === 'import'), rows: FULL.map((p, i) => ({ name: p.name, area: p.area, rent: inr(p.rent), when: ['20 December 2026', '20 December 2026', '22 December 2026', '18 December 2026', '19 December 2026', '2 October 2026'][i], label: `Status of ${p.name}`, status: val('di' + i, i === 5 ? 'Needs checking' : 'Confirmed'), set: typed('di' + i) })) };
+
+const isIn = (list) => list.includes(s.page), student = isIn(STUDENT), owner = isIn(['ownerhome', 'ownercase']), staff = isIn(['queue', 'check', 'directory', 'templates', 'log']);
+const area = { site: !owner && !staff, owner, staff, student: student && s.user, in: s.user && !owner && !staff, out: !s.user && !owner && !staff, back: owner || staff };
+if (student) cur.deposit = 'page';
+const tabOf = { deposit: 0, rent: 1, proof: 2, photos: 3, notice: 4, moveout: 4, refund: 5, casefile: 5, share: 5, reviews: 6 }[s.page], stu = [['Overview', 'deposit'], ['Rent', 'rent'], ['Proof', 'proof'], ['Room photos', 'photos'], ['Leaving', 'notice'], ['Refund', 'refund'], ['My reviews', 'reviews']].map(([t, p], i) => ({ t, cur: i === tabOf ? 'page' : 'false', go: go(p) }));
+const mixed = ['D3EEFF', '9CCBFF', 'F4FEFF'].map((d, i) => val('mix' + i, this.props['c' + (i + 1)] || '#' + d)), bgName = val('bg', this.props.sky || 'By date'), look = (name) => (name === 'My colours' ? mixed : SKIES[name] || SKIES.Sky);
+const byDate = s.page === 'deposit' ? depo.sky : { late: 'Ember', back: 'Clear', wait: 'Deep sky', fresh: 'First light' }[student ? st : ''] || 'Sky', skyNow = byDate === 'Ember' ? SKIES.Ember : bgName === 'By date' ? SKIES[byDate] : look(bgName);
+this.sky = readable(skyNow).c;
+const bg = { list: ['By date', 'First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Night', 'My colours'].map((t) => ({ t, on: bgName === t, pick: () => put({ bg: t }), parts: (t === 'By date' ? BY_DATE.slice(0, 6) : [t]).map((n) => ({ style: skyVars(look(n)) })) })), mixing: bgName === 'My colours', mix: ['Main', 'Edges', 'Glow'].map((t, i) => ({ t, v: mixed[i], set: typed('mix' + i) })), note: readable(mixed).changed ? 'We softened these colours a little so the text stays easy to read.' : 'Text turns dark or light by itself, so it stays easy to read.' };
+const airy = s.page === 'home' || s.page === 'deposit' || s.page === 'signin' || s.page === 'settings' || s.page === 'setup' || student, slim = airy && !['home', 'deposit', 'signin'].includes(s.page), dock = !owner && !staff && !['pg', 'signin', 'setup'].includes(s.page);
+const shell = { cls: ['am', airy && 'airy', slim && 'slimmed', s.page === 'deposit' && 'on-page', dock && 'docked', s.page === 'signin' && 'join-on', this.props.live === false && 'still'].filter(Boolean).join(' '), vars: skyVars(skyNow) + `;--slim:${student ? 125 : 72}px`, slim, dock };
+shell.foot = s.page !== 'signin';
+const extra = { shell, bg, sheet, sheetRef: this.sheetRef, L, op, net, su, si, se, rl, pr, ph, no, mo, rf, cf, sh, mr, st: st4, ow, oh, oc, qu, ck, di, area, stu, faq: FAQ.slice(0, 5).map(([q2, a]) => ({ q: q2, a })), faqAll: FAQ.map(([q2, a]) => ({ q: q2, a })), menu: this.menu, stuBar: this.stuBar,
+goFind: go('find'), goSuggest: go('suggest'), goHelp: go('help'), goLegal: go('legal'), goSignin: go('signin'), goSettings: go('settings'), goSetup: need('setup'), goOperator: go('operator'), goOwner: go('owner'), goOwnerhome: go('ownerhome'), goOwnercase: go('ownercase'), goQueue: go('queue'), goDirectory: go('directory'), goTemplates: go('templates'), goLog: go('log'), goRent: go('rent'), goProof: go('proof'), goPhotos: go('photos'), goNotice: go('notice'), goMoveout: go('moveout'), goRefund: go('refund'), goCasefile: go('casefile'), goReviews: go('reviews') };
+
+return { root: this.root, host: this.host, errBox: this.errBox, on, cur,
+...extra, goHome: go('home'), goCompare: go('compare'), goHow: go('how'), goDeposit: need('deposit'), goStart: need('setup', { x: { ...s.x, step: 1 } }), goReview: need('review', { sent: false, bad: false }), goOwnReview: need('review', { pg: s.stay.pg, sent: false, bad: false }), backPg: go('pg'),
+f: { q: s.q, area: s.area, who: s.who, max: s.max, sort: s.sort, setQ: (e) => set({ q: e.target.value }), setArea: (e) => set({ area: e.target.value }), setWho: (e) => set({ who: e.target.value }), setMax: (e) => set({ max: e.target.value }), setSort: (e) => set({ sort: e.target.value }), clear: () => set({ q: '', area: '', who: '', max: '' }) },
+countText: `${pgs.length} PG${pgs.length === 1 ? '' : 's'} near LPU`, pgs, none: !pgs.length,
+tray: { show: s.picks.length > 0, text: s.picks.length === 1 ? `${FULL[s.picks[0]].name} picked. Choose one or two more.` : s.picks.map((i) => FULL[i].name).join(', '), clear: () => set({ picks: [] }) },
+pg, cases: { can: r.n >= 5, open: s.cases && r.n >= 5, rows, toggle: () => set({ cases: !s.cases }), text: s.cases ? 'Hide the cases' : `See all ${r.n} cases` },
+share: { text: s.shared ? 'Copied, paste it anywhere' : 'Share', go: () => { navigator.clipboard?.writeText(`${P.name}: ${pg.lead}`).catch(() => {}); set({ shared: true }); } },
+ask: { v: s.ask, open: !s.asked, done: s.asked, set: (e) => set({ ask: e.target.value }), send: () => s.ask.trim() && set({ asked: true }) },
+checks: CHECKS.map((t, i) => ({ t, on: !!s.checks[i], flip: () => set({ checks: { ...s.checks, [i]: !s.checks[i] } }) })),
+rev, cmp, dep: depo };
+}
+}
+</script>
+</body>
+</html>
