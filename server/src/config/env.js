@@ -15,13 +15,20 @@ const schema = z.object({
   ADMIN_EMAILS: emails,
   REVIEWER_EMAILS: emails,
   ALLOW_DEV_SIGNIN: flag,
+  S3_BUCKET: z.string().optional(),
+  S3_ENDPOINT: z.url().optional(),
+  S3_REGION: z.string().default('auto'),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 }).superRefine((env, ctx) => {
   const problem = (key, message) => ctx.addIssue({ code: 'custom', path: [key], message })
   if (env.ALLOW_DEV_SIGNIN && env.NODE_ENV !== 'development') problem('ALLOW_DEV_SIGNIN', 'works only with NODE_ENV=development')
   if (env.NODE_ENV !== 'production') return
-  if (!env.GOOGLE_CLIENT_ID) problem('GOOGLE_CLIENT_ID', 'is missing')
-  if (!env.GOOGLE_CLIENT_SECRET) problem('GOOGLE_CLIENT_SECRET', 'is missing')
+  // The live site may not keep private files on its own disk: most hosts wipe it.
+  for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'S3_BUCKET', 'S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) {
+    if (!env[key]) problem(key, 'is missing')
+  }
   if (!env.APP_URL.startsWith('https://')) problem('APP_URL', 'must start with https:// on the live site')
 })
 

@@ -4,7 +4,8 @@ import { AREAS, PG_TYPES } from '../config/rules.js'
 export const HOW_KNOWN = ['lives_there', 'lived_there', 'visited', 'advert']
 
 const schema = new mongoose.Schema({
-  user: { type: mongoose.ObjectId, ref: 'User', required: true },
+  // Empty once that person has deleted their account.
+  user: { type: mongoose.ObjectId, ref: 'User' },
   name: { type: String, required: true },
   area: { type: String, enum: [...AREAS, 'other'], required: true },
   type: { type: String, enum: PG_TYPES, required: true },

@@ -9,12 +9,17 @@
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource/mukta": "^5.3.1",
     "@fontsource/mukta-mahee": "^5.3.1",
+    "@react-three/fiber": "^9.8.2",
+    "@shadergradient/react": "^2.4.20",
     "@tanstack/react-query": "^5.108.9",
+    "camera-controls": "^3.1.2",
     "i18next": "^27.2.16",
     "react": "19.3",
     "react-dom": "19.3",
     "react-i18next": "^18.0.4",
-    "react-router": "^8.5.5"
+    "react-router": "^8.5.5",
+    "three": "^0.188.0",
+    "three-stdlib": "^2.36.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

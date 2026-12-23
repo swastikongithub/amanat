@@ -1,4 +1,5 @@
 // The built site with an empty database of its own, for the browser tests. Playwright starts and stops it.
+import { fileURLToPath } from 'node:url'
 import mongoose from 'mongoose'
 import { startLocalDb } from '../server/scripts/localDb.js'
 import { seedPgs } from '../server/scripts/seed.js'
@@ -6,6 +7,7 @@ import { createApp } from '../server/src/app.js'
 import { builtClient } from '../server/src/client.js'
 import { loadEnv } from '../server/src/config/env.js'
 import { RULES } from '../server/src/config/rules.js'
+import { localStore } from '../server/src/services/store.js'
 
 const db = await startLocalDb()
 const env = loadEnv({
@@ -22,4 +24,4 @@ await mongoose.connect(env.MONGODB_URI)
 await seedPgs(env.MONGODB_URI)
 // Every test comes from one address, so the limits are higher here.
 const limits = Object.fromEntries(Object.entries(RULES.limits).map(([name, rule]) => [name, { ...rule, limit: 100_000 }]))
-createApp({ env, limits, client: builtClient() }).listen(env.PORT)
+createApp({ env, limits, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }).listen(env.PORT)

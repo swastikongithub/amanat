@@ -5,5 +5,8 @@ const text = (ms) => new Date(ms).toISOString().slice(0, 10)
 
 export const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(utc(value)) && text(utc(value)) === value
 
+export const addDays = (date, days) => text(utc(date) + days * DAY)
+export const daysBetween = (from, to) => Math.round((utc(to) - utc(from)) / DAY)
+
 // Today in India, whatever clock the server uses.
 export const todayInIndia = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })

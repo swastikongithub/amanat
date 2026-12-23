@@ -6,20 +6,26 @@ import { createLogger, requestLog } from './middleware/logger.js'
 import { headers, limiter, sameOrigin } from './middleware/security.js'
 import { createStore, sessions } from './middleware/session.js'
 import { authRoutes } from './routes/auth.js'
+import { fileRoutes } from './routes/files.js'
 import { meRoutes } from './routes/me.js'
 import { pgRoutes } from './routes/pgs.js'
 import { adminRoutes } from './routes/staff.js'
+import { stayRoutes } from './routes/stays.js'
 import { suggestionRoutes } from './routes/suggestions.js'
 import { createGoogle } from './services/google.js'
+import { createFiles } from './services/store.js'
 
 // Connect to the database first: sessions are kept there.
-export function createApp({ env, logger = createLogger(), limits = RULES.limits, now = Date.now, google = createGoogle(env), store = createStore(), client }) {
+export function createApp({
+  env, logger = createLogger(), limits = RULES.limits, now = Date.now,
+  google = createGoogle(env), store = createStore(), files = createFiles(env), client,
+}) {
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', env.TRUST_PROXY)
   app.use(headers({ isDev: env.NODE_ENV === 'development' && !!client?.isVite }))
 
-  const deps = { env, limits, now, google }
+  const deps = { env, limits, now, google, files }
   const api = express.Router()
   api.use(requestLog(logger), limiter(limits.all), sameOrigin(env.APP_URL), express.json({ limit: RULES.jsonLimit }))
   api.get('/health', (req, res) => res.json({ ok: true }))
@@ -27,6 +33,8 @@ export function createApp({ env, logger = createLogger(), limits = RULES.limits,
   api.use('/auth', authRoutes(deps))
   api.use('/me', meRoutes(deps))
   api.use('/pgs', pgRoutes(deps))
+  api.use('/stays', stayRoutes(deps))
+  api.use('/files', fileRoutes(deps))
   api.use('/suggestions', suggestionRoutes(deps))
   api.use('/staff', adminRoutes(deps))
   api.use((req, res, next) => next(notFound()))

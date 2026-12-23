@@ -3,6 +3,8 @@ import { createApp } from './app.js'
 import { builtClient } from './client.js'
 import { loadEnv } from './config/env.js'
 import { createLogger } from './middleware/logger.js'
+import { startChores } from './services/chores.js'
+import { createFiles } from './services/store.js'
 
 let env
 try {
@@ -14,7 +16,9 @@ try {
 
 const logger = createLogger()
 await mongoose.connect(env.MONGODB_URI)
-const server = createApp({ env, logger, client: builtClient() }).listen(env.PORT, () => logger.info(`Amanat is running at ${env.APP_URL}`))
+const files = createFiles(env)
+startChores({ files, logger, now: Date.now })
+const server = createApp({ env, logger, files, client: builtClient() }).listen(env.PORT, () => logger.info(`Amanat is running at ${env.APP_URL}`))
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => server.close(() => mongoose.disconnect()))

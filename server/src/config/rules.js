@@ -2,10 +2,17 @@
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
+const MB = 1024 * 1024
 
 export const AREAS = ['Law Gate', 'Green Valley']
 export const PG_TYPES = ['boys', 'girls', 'co-living']
 export const PG_STATUSES = ['confirmed', 'needs_checking', 'possibly_closed', 'hidden']
+
+export const BACKGROUNDS = ['By date', 'First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Night', 'My colours']
+export const PROOF_TYPES = ['agreement', 'deposit_receipt', 'rent_payment', 'police_form', 'owner_chat', 'room_photo']
+export const ROOM_AREAS = ['room', 'wall', 'bed', 'desk', 'cupboard', 'other']
+export const PAID_BY = ['upi', 'bank', 'cash']
+export const PROMISES = ['meals', 'wifi', 'laundry', 'power_backup', 'cleaning']
 
 export const RULES = Object.freeze({
   sessionMs: 30 * DAY,
@@ -14,6 +21,14 @@ export const RULES = Object.freeze({
   jsonLimit: '100kb',
   csvLimit: '1mb',
   searchResults: 300,
+  fileBytes: 10 * MB,
+  // Files arrive in parts this big at most, so that a dropped connection loses little.
+  partBytes: 1 * MB,
+  linkMs: 5 * MINUTE,
+  // A deleted file can be brought back for this long. After that it is gone for good.
+  undoMs: DAY,
+  earliestStay: '2015-01-01',
+  daysAhead: 180,
   // How many requests one address may send in each window. Keep these high:
   // everyone on the campus Wi-Fi can share one address. Suggestions count per person.
   limits: Object.freeze({
@@ -21,5 +36,6 @@ export const RULES = Object.freeze({
     signin: { windowMs: 15 * MINUTE, limit: 300 },
     search: { windowMs: MINUTE, limit: 1200 },
     suggestions: { windowMs: HOUR, limit: 10 },
+    uploads: { windowMs: HOUR, limit: 120 },
   }),
 })

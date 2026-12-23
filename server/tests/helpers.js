@@ -6,6 +6,7 @@ import { afterAll, beforeAll, expect, inject } from 'vitest'
 import { createApp } from '../src/app.js'
 import { loadEnv } from '../src/config/env.js'
 import { createStore } from '../src/middleware/session.js'
+import { Building } from '../src/models/Building.js'
 
 export const ORIGIN = 'http://localhost:5173'
 
@@ -34,7 +35,7 @@ export function fakeGoogle(change) {
 
 let store
 export const testApp = ({ env, ...options } = {}) =>
-  createApp({ env: testEnv(env), logger: pino({ level: 'silent' }), google: fakeGoogle(), store, ...options })
+  createApp({ env: testEnv(env), logger: pino({ level: 'silent' }), google: fakeGoogle(), store, files: memoryStore(), ...options })
 
 export const post = (agent, path, body = {}) => agent.post(path).set('Origin', ORIGIN).send(body)
 
@@ -57,4 +58,26 @@ export function useDb() {
   })
   // The whole test database is thrown away at the end of the run.
   afterAll(() => mongoose.disconnect())
+}
+
+export const addPg = ({ name = 'Test PG 1', ...change } = {}) =>
+  Building.create({ name, area: 'Law Gate', type: 'boys', status: 'confirmed', ...change })
+
+// A 1 by 1 pixel picture.
+export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+
+export function memoryStore() {
+  const kept = new Map()
+  return {
+    put: async (key, body) => { kept.set(key, Buffer.from(body)) },
+    get: async (key) => kept.get(key) ?? Promise.reject(new Error('no such file')),
+    remove: async (key) => { kept.delete(key) },
+    keys: () => [...kept.keys()],
+  }
+}
+
+export async function uploadFile(agent, stay, body, about) {
+  const start = await post(agent, `/api/stays/${stay}/uploads`, { size: body.length, ...about })
+  if (start.status !== 201) return start
+  return agent.put(`/api/stays/${stay}/uploads/${start.body.id}?at=0`).set('Origin', ORIGIN).type('application/octet-stream').send(body)
 }

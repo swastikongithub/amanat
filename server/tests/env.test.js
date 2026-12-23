@@ -7,11 +7,19 @@ const good = {
   SESSION_SECRET: 'x'.repeat(32),
   GOOGLE_CLIENT_ID: 'id',
   GOOGLE_CLIENT_SECRET: 'secret',
+  S3_BUCKET: 'bucket',
+  S3_ENDPOINT: 'https://files.example.test',
+  S3_ACCESS_KEY_ID: 'id',
+  S3_SECRET_ACCESS_KEY: 'secret',
 }
 
 describe('settings', () => {
   it('treats a missing NODE_ENV as the live site', () => {
     expect(loadEnv(good).NODE_ENV).toBe('production')
+  })
+
+  it('needs private file storage on the live site', () => {
+    expect(() => loadEnv({ ...good, S3_BUCKET: '' })).toThrow('S3_BUCKET: is missing')
   })
 
   it('names every missing setting at once', () => {

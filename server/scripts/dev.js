@@ -8,6 +8,9 @@ import { startLocalDb } from './localDb.js'
 import { seedPgs } from './seed.js'
 import { createApp } from '../src/app.js'
 import { loadEnv } from '../src/config/env.js'
+import { createLogger } from '../src/middleware/logger.js'
+import { startChores } from '../src/services/chores.js'
+import { createFiles } from '../src/services/store.js'
 
 const root = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 if (existsSync(root('.env'))) process.loadEnvFile(root('.env'))
@@ -33,7 +36,10 @@ await seedPgs(env.MONGODB_URI)
 
 const vite = await createServer({ root: root('client'), configFile: root('client/vite.config.js'), server: { middlewareMode: true }, appType: 'spa' })
 const client = Object.assign((req, res, next) => vite.middlewares(req, res, next), { isVite: true })
-const server = createApp({ env, client }).listen(env.PORT, () => console.log(`\n  Amanat is open at ${env.APP_URL}\n  Staff pages: ${env.APP_URL}/staff/signin\n  Press Ctrl+C to stop.\n`))
+const logger = createLogger()
+const files = createFiles(env)
+startChores({ files, logger, now: Date.now })
+const server = createApp({ env, client, logger, files }).listen(env.PORT, () => console.log(`\n  Amanat is open at ${env.APP_URL}\n  Staff pages: ${env.APP_URL}/staff/signin\n  Press Ctrl+C to stop.\n`))
 
 const stop = async () => {
   server.close()

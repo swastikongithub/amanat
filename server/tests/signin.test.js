@@ -99,7 +99,7 @@ describe('the developer sign-in', () => {
   })
 
   it.each([
-    ['on the live site', { NODE_ENV: 'production', APP_URL: 'https://amanat.example', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', ALLOW_DEV_SIGNIN: 'false' }],
+    ['on the live site', { NODE_ENV: 'production', APP_URL: 'https://amanat.example', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', ALLOW_DEV_SIGNIN: 'false' }],
     ['in development when it is off', { NODE_ENV: 'development', ALLOW_DEV_SIGNIN: 'false' }],
   ])('does not exist %s', async (_, env) => {
     const app = testApp({ env })

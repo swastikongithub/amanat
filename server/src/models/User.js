@@ -1,3 +1,4 @@
+import { BACKGROUNDS } from '../config/rules.js'
 import mongoose from './mongoose.js'
 
 const schema = new mongoose.Schema({
@@ -10,6 +11,7 @@ const schema = new mongoose.Schema({
   adultConfirmedAt: Date,
   consentVersion: String,
   consentAt: Date,
+  background: { name: { type: String, enum: BACKGROUNDS, default: 'By date' }, colours: { type: [String], default: undefined } },
   status: { type: String, enum: ['active', 'blocked'], default: 'active' },
 }, { timestamps: true })
 

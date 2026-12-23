@@ -1,0 +1,100 @@
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
+import sharp from 'sharp'
+import { RULES } from '../config/rules.js'
+import { HttpError, notFound } from '../middleware/errors.js'
+import { Evidence } from '../models/Evidence.js'
+import { Upload } from '../models/Upload.js'
+
+const starts = (body, bytes, at = 0) => body.subarray(at, at + bytes.length).equals(Buffer.from(bytes))
+
+// The first bytes say what a file really is. Its name says nothing.
+function realType(body) {
+  if (starts(body, [0xff, 0xd8, 0xff])) return 'image/jpeg'
+  if (starts(body, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png'
+  if (starts(body, 'RIFF') && starts(body, 'WEBP', 8)) return 'image/webp'
+  if (starts(body, '%PDF-')) return 'application/pdf'
+  return null
+}
+
+const wrongType = () => new HttpError(415, 'wrong_type')
+
+// Drawing the picture again leaves out location data, and fails if it was never a picture.
+const safeCopy = (body) => sharp(body).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+  .catch(() => { throw wrongType() })
+
+const throwAway = async (files, upload) => {
+  await Promise.all(upload.parts.map((key) => files.remove(key)))
+  await upload.deleteOne()
+}
+
+async function finish({ files, now }, upload, student) {
+  const body = Buffer.concat(await Promise.all(upload.parts.map((key) => files.get(key))))
+  try {
+    const mime = realType(body)
+    if (!mime || (upload.type === 'room_photo' && mime === 'application/pdf')) throw wrongType()
+    const copy = mime === 'application/pdf' ? null : await safeCopy(body)
+    const name = `proof/${upload.stay}/${randomUUID()}`
+    await files.put(name, body)
+    if (copy) await files.put(`${name}.copy`, copy)
+    return await Evidence.create({
+      stay: upload.stay, student, type: upload.type, area: upload.area, mime, size: body.length,
+      sha256: createHash('sha256').update(body).digest('hex'),
+      key: name, copyKey: copy ? `${name}.copy` : undefined, uploadedAt: new Date(now()),
+    })
+  } finally {
+    await throwAway(files, upload)
+  }
+}
+
+// Adds one part. When the last one is in, the file is checked and saved.
+export async function addPart(deps, upload, at, part, student) {
+  if (at !== upload.received) throw new HttpError(409, 'wrong_place', { at: upload.received })
+  if (at + part.length > upload.size) throw new HttpError(413, 'too_large')
+  if (part.length) {
+    const key = `parts/${upload.id}/${randomUUID()}`
+    await deps.files.put(key, part)
+    // Only one of two equal parts can win, even if they arrive at the same moment.
+    const next = await Upload.findOneAndUpdate({ _id: upload._id, received: at }, { $inc: { received: part.length }, $push: { parts: key } }, { returnDocument: 'after' })
+    if (!next) {
+      await deps.files.remove(key)
+      throw new HttpError(409, 'wrong_place')
+    }
+    upload = next
+  }
+  return upload.received < upload.size ? { at: upload.received } : { evidence: await finish(deps, upload, student) }
+}
+
+const linkKey = (env) => createHmac('sha256', env.SESSION_SECRET).update('private file links').digest()
+const sign = (env, file, viewer, until) => createHmac('sha256', linkKey(env)).update(`${file}.${viewer}.${until}`).digest('base64url')
+
+// A link opens one file, for one person, for five minutes.
+export function makeLink({ env, now }, file, viewer) {
+  const until = now() + RULES.linkMs
+  return `/api/files/${file}?${new URLSearchParams({ until, sig: sign(env, file, viewer, until) })}`
+}
+
+export function checkLink({ env, now }, file, viewer, { until, sig }) {
+  if (!viewer || typeof sig !== 'string' || !/^\d+$/.test(until) || Number(until) < now()) throw notFound()
+  const [given, right] = [Buffer.from(sig), Buffer.from(sign(env, file, viewer, until))]
+  if (given.length !== right.length || !timingSafeEqual(given, right)) throw notFound()
+}
+
+export async function removeFiles(files, list) {
+  for (const { _id, key, copyKey } of list) {
+    await Promise.all([files.remove(key), copyKey && files.remove(copyKey)])
+    await Evidence.deleteOne({ _id })
+  }
+}
+
+// Removes for good what was deleted, or never finished, more than a day ago.
+export async function purge({ files, now }) {
+  const before = new Date(now() - RULES.undoMs)
+  await removeFiles(files, await Evidence.find({ deletedAt: { $lt: before } }))
+  for (const upload of await Upload.find({ startedAt: { $lt: before } })) await throwAway(files, upload)
+}
+
+// Everything of these stays, at once: for deleting an account.
+export async function removeEverything(files, stays) {
+  await removeFiles(files, await Evidence.find({ stay: { $in: stays } }))
+  for (const upload of await Upload.find({ stay: { $in: stays } })) await throwAway(files, upload)
+}
