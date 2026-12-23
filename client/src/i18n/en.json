@@ -531,7 +531,8 @@
     "rent": "Rent",
     "leaving": "Leaving",
     "refund": "Refund",
-    "reviews": "My reviews"
+    "reviews": "My reviews",
+    "which": "Which PG"
   },
   "proof": {
     "title": "Saved proof",
@@ -673,7 +674,9 @@
     "ofFive": "{{count}} of 5",
     "afterLeaving_one": "{{count}} day after leaving",
     "afterLeaving_other": "{{count}} days after leaving",
-    "paid": "Deposit"
+    "paid": "Deposit",
+    "youRunIt": "This account runs that PG here, so it cannot also be its student.",
+    "locked": "Your stay was already checked, so the PG and the date stay as they are."
   },
   "rooms": {
     "room": {
@@ -917,7 +920,8 @@
       "noneText": "You accepted cuts for the whole deposit.",
       "partText": "{{returned}} came back. {{owed}} is still owed."
     },
-    "checkers": "Only you and our checkers can see these."
+    "checkers": "Only you and our checkers can see these.",
+    "others": "Your other deposits"
   },
   "settings": {
     "title": "Settings",

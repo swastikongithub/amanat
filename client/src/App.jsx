@@ -1,7 +1,7 @@
 import { useMutationState } from '@tanstack/react-query'
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router'
+import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation, useNavigate } from 'react-router'
 import { Footer } from './components/Footer.jsx'
 import { Header } from './components/Header.jsx'
 import { LoadingDeposit } from './components/Loading.jsx'
@@ -11,6 +11,7 @@ import { Sky } from './components/Sky.jsx'
 import { StudentTabs } from './components/StudentTabs.jsx'
 import { todayInIndia } from './lib/days.js'
 import { placeOf } from './lib/place.js'
+import { chooseRecord, useRecord } from './lib/record.js'
 import { useMe } from './lib/session.js'
 import { SKIES, skyVars } from './lib/skies.js'
 import { BY_DATE, looking, pickSky } from './lib/sky.js'
@@ -42,13 +43,17 @@ function Loading() {
 
 function Frame({ children }) {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { data: me } = useMe()
   // Asked for together with the account, not after it. That saves a slow phone one round trip.
   const { data: stays, isError } = useStays({ enabled: pathname.startsWith('/me') && (!me || !!me.user) })
   const { signin, staff, student, owner, tabs, dock } = frame(pathname, me)
   // My deposit fills the first screen with its own sky. Other student pages have a strip behind the header.
-  const stay = stays?.stays[0]
+  const stay = useRecord(stays?.stays)
+  // An email leads to one record. Keep it open on the next pages, and let the student choose another one.
+  const navigate = useNavigate()
+  const asked = student && stays && new URLSearchParams(search).get('stay')
+  useEffect(() => { if (asked) { chooseRecord(asked); navigate(pathname, { replace: true, preventScrollReset: true }) } }, [asked])
   const big = student && pathname === '/me' && (stays ? !!stay?.deposit : !isError)
   const strip = student && !big
   const looked = looking.use()

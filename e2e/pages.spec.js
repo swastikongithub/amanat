@@ -21,6 +21,8 @@ const PAGES = {
   rent: { path: '/me/rent', stay: { movedIn: daysAgo(70) } },
   'My deposit, moved out': { path: '/me', stay: { movedIn: daysAgo(300) }, left: 10 },
   'My deposit, late': { path: '/me', stay: { movedIn: daysAgo(300) }, left: 33 },
+  'two records': async (page) => { await newStudent(page); await leave(page, await addStay(page, { movedIn: daysAgo(300) }), 33); await addStay(page, { pg: 'Test PG 2', movedIn: daysAgo(30) }); return '/me' },
+  'two records, on another page': async (page) => { await newStudent(page); await leave(page, await addStay(page, { movedIn: daysAgo(300) }), 33); await addStay(page, { pg: 'Test PG 2', movedIn: daysAgo(30) }); return '/me/refund' },
   leaving: { path: '/me/leaving', stay: { movedIn: daysAgo(70) }, leaveOn: daysAgo(-60) },
   'last day': { path: '/me/last-day', stay: { movedIn: daysAgo(70), photos: true } },
   refund: { path: '/me/refund', stay: { movedIn: daysAgo(300) }, left: 33 },

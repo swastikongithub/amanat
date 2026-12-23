@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { chooseRecord, useRecord } from '../lib/record.js'
 import { useMe } from '../lib/session.js'
+import { useStays } from '../lib/stays.js'
 
 const PAGES = [['/me', 'overview'], ['/me/rent', 'rent'], ['/me/proof', 'proof'], ['/me/photos', 'photos'], ['/me/leaving', 'leaving'], ['/me/refund', 'refund']]
 export function useStudentPages() {
@@ -20,15 +22,25 @@ export function StudentTabs() {
   const { pathname } = useLocation()
   const bar = useRef(null)
   const pages = useStudentPages()
+  const { data: me } = useMe()
+  const stays = useStays({ enabled: !!me?.user }).data?.stays
+  const stay = useRecord(stays)
   // On a phone the row scrolls sideways: bring the open page into view.
   useEffect(() => {
     const here = bar.current.querySelector('[aria-current=page]')
     if (here) bar.current.scrollLeft = here.offsetLeft - bar.current.offsetLeft - 16
-  }, [pathname])
+  }, [pathname, stays?.length])
   return (
     <nav aria-label={t('tabs.label')} className="stu border-b border-line">
-      <div ref={bar} className="w tabs">
-        {pages.map(([to, key]) => <Link key={to} to={to} aria-current={(PARENT[pathname] ?? pathname) === to ? 'page' : undefined}>{t(`tabs.${key}`)}</Link>)}
+      <div className="w flex items-center gap-4">
+        <div ref={bar} className="tabs min-w-0 flex-1">
+          {pages.map(([to, key]) => <Link key={to} to={to} aria-current={(PARENT[pathname] ?? pathname) === to ? 'page' : undefined}>{t(`tabs.${key}`)}</Link>)}
+        </div>
+        {stays?.length > 1 && (
+          <select className="in short w-36 shrink-0 text-ink" aria-label={t('tabs.which')} value={stay.id} onChange={(e) => chooseRecord(e.target.value)}>
+            {stays.map((s) => <option key={s.id} value={s.id}>{s.pg.name}</option>)}
+          </select>
+        )}
       </div>
     </nav>
   )

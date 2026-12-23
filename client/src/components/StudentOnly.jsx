@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useMe } from '../lib/session.js'
+import { useRecord } from '../lib/record.js'
 import { useStays } from '../lib/stays.js'
 import { LoadingPage } from './Loading.jsx'
+import { OtherRecords } from './OtherRecords.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
 
@@ -24,17 +26,18 @@ function Unfinished({ title, stay }) {
       <h1>{t('deposit.unfinished')}</h1>
       <p className="lead mt-3">{t('deposit.unfinishedText', { n: stay.step })}</p>
       <Link className="btn mt-6" to="/me/start">{t('deposit.carryOn')}</Link>
+      <div className="mt-14"><OtherRecords stay={stay} /></div>
     </Page>
   )
 }
 
-// A page about the newest stay.
+// A page about one stay.
 export function StayPage({ title, failed, needsDeposit, loading = <LoadingPage title={title} />, children }) {
   const { t } = useTranslation()
   const { data, isPending, error, refetch } = useStays()
+  const stay = useRecord(data?.stays)
   if (isPending) return loading
   if (!data) return <Page title={title}><h1>{title}</h1><Problem title={failed} error={error} retry={refetch} /></Page>
-  const [stay] = data.stays
   if (stay && !(needsDeposit && !stay.deposit)) return children(stay)
   if (stay) return <Unfinished title={title} stay={stay} />
   return (

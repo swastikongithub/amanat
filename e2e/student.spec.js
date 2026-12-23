@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, newStudent, pgNamed, request, signIn } from './helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, leave, newStudent, pgNamed, request, signIn } from './helpers.js'
 
 const picture = (name = 'photo.png') => ({ name, mimeType: 'image/png', buffer: PIXEL })
 const next = (page, name = 'Save and continue') => page.getByRole('button', { name, exact: true }).click()
@@ -253,6 +253,29 @@ test.describe('the moving background', () => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, addEventListener() {} } }))
     expect((await loads(page))()).toBe(false)
   })
+})
+
+test('a student who moved on still reaches the deposit that is late', async ({ page }) => {
+  await newStudent(page)
+  const old = await addStay(page, { pg: 'Test PG 1', movedIn: daysAgo(300) })
+  await leave(page, old, 33)
+  await addStay(page, { pg: 'Test PG 2', movedIn: daysAgo(30) })
+  await page.goto('/me')
+  await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 2' })).toBeVisible()
+  const other = page.getByRole('listitem').filter({ hasText: 'Test PG 1' })
+  await expect(other).toContainText('₹14,000. 3 days late')
+  await other.getByRole('button', { name: 'Open Test PG 1' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 1' })).toBeVisible()
+  // The choice stays on every page, until they choose again.
+  await page.getByRole('navigation', { name: 'My deposit' }).getByRole('link', { name: 'Refund' }).click()
+  await expect(page.getByText('It is 3 days late.')).toBeVisible()
+  await page.getByLabel('Which PG').selectOption('Test PG 2')
+  await expect(page.getByText('This page helps once you have moved out.')).toBeVisible()
+  // The link in an email opens the record that the email is about.
+  await page.goto(`/me?stay=${old}`)
+  await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 1' })).toBeVisible()
+  await page.getByLabel('Which PG').selectOption('Test PG 2')
+  await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 2' })).toBeVisible()
 })
 
 test('what is saved without internet waits, says so, and is sent by itself afterwards', async ({ page, context }) => {

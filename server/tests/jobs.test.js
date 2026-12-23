@@ -35,7 +35,8 @@ describe('reminder emails', () => {
     await run()
     const mail = sent.find((m) => m.key.includes('refund_late'))
     expect(mail).toMatchObject({ to: 'student1@example.test', subject: expect.stringContaining('Test PG Mail') })
-    expect(mail.text).toContain(`${env.APP_URL}/me`)
+    // Straight to the record it is about: a student can have more than one.
+    expect(mail.text).toContain(`${env.APP_URL}/me?stay=${stay}\n`)
     expect(mail.text).toContain('Settings')
     expect(mail.text).not.toMatch(/14,000|\{\{/)
   })

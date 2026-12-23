@@ -16,6 +16,7 @@ import { UploadStatus } from '../components/UploadStatus.jsx'
 import { api } from '../lib/api.js'
 import { monthsBetween, todayInIndia } from '../lib/days.js'
 import { showDate, showMonth } from '../lib/format.js'
+import { chooseRecord } from '../lib/record.js'
 import { averageOf, useChangeReview, useMyReviews } from '../lib/reviews.js'
 import { useMe } from '../lib/session.js'
 import { MONTHS_NEEDED, hasPaper, isAmount, toPaise, useStays, withProof } from '../lib/stays.js'
@@ -150,7 +151,7 @@ function Form({ pg, stay, old, onSent }) {
         <section className="sec">
           <h2>{t('review.stay')}</h2>
           <dl className="kv mt-4 max-w-110"><dt>{t('review.from')}</dt><dd>{showDate(stay.movedIn)}</dd><dt>{t('review.to')}</dt><dd>{left ? showDate(left) : t('review.still')}</dd></dl>
-          {!left && <Link className="lnk mt-2" to="/me/last-day">{t('review.movedOut')}</Link>}
+          {!left && <Link className="lnk mt-2" to="/me/last-day" onClick={() => chooseRecord(stay.id)}>{t('review.movedOut')}</Link>}
         </section>
         <section className="sec"><h2>{t('review.proof')}</h2><Proof stay={stay} /></section>
         <section className="sec">

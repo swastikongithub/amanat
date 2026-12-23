@@ -12,6 +12,7 @@ import { LoadingPage } from '../components/Loading.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { api } from '../lib/api.js'
+import { chooseRecord } from '../lib/record.js'
 import { addDays, todayInIndia } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
 import { DEFAULT_DAYS } from '../lib/moments.js'
@@ -85,14 +86,14 @@ function Steps({ stay, before }) {
     if (Object.keys(findErrors(step, form, t)).length) return
     const finished = step === 5
     save.mutate({ id: stay?.id, ...toBody(step, form), ...(stay && (finished ? { finished: Boolean(stay.deposit) } : { step: step + 1 })) }, {
-      onSuccess: () => (finished ? navigate('/me') : goTo(step + 1)),
+      onSuccess: ({ id }) => { if (id) chooseRecord(id); if (finished) navigate('/me'); else goTo(step + 1) },
     })
   }
   // Saves what can be saved, and leaves.
   const later = () => {
     if (!stay && Object.keys(findErrors(1, form, t)).length) return navigate('/me')
     const good = Object.keys(findErrors(step, form, t)).length ? {} : toBody(step, form)
-    save.mutate({ id: stay?.id, ...good, ...(stay && { step }) }, { onSuccess: () => navigate('/me') })
+    save.mutate({ id: stay?.id, ...good, ...(stay && { step }) }, { onSuccess: ({ id }) => { if (id) chooseRecord(id); navigate('/me') } })
   }
 
   const list = pgs.data?.pgs ?? []
@@ -125,7 +126,7 @@ function Steps({ stay, before }) {
           {(attempt > 0 || save.isError) && (
             <div className="mt-5 grid gap-3">
               <ErrorSummary title={t('start.problem')} errors={errors} attempt={attempt} />
-              {save.isError && <p role="alert" className="err">{t('start.failed')} {save.error.status === 0 && t('common.offlineText')}</p>}
+              {save.isError && <p role="alert" className="err">{t(save.error.code === 'you_run_it' ? 'start.youRunIt' : save.error.code === 'locked' ? 'start.locked' : 'start.failed')} {save.error.status === 0 && t('common.offlineText')}</p>}
             </div>
           )}
           {step === 1 && (

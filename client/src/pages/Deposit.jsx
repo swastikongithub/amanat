@@ -6,6 +6,7 @@ import { LoadingDeposit } from '../components/Loading.jsx'
 import { MovingSky } from '../components/MovingSky.jsx'
 import { Page } from '../components/Page.jsx'
 import { Message } from '../components/Message.jsx'
+import { OtherRecords } from '../components/OtherRecords.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
@@ -62,6 +63,7 @@ function Overview({ stay, user }) {
         </div>
       </section>
       <div className="w pt-14 pb-18">
+        <OtherRecords stay={stay} />
         <div className="two">
           <section>
             <div className="flex min-h-12 items-center"><h2>{t('deposit.dates')}</h2></div>
