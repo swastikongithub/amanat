@@ -133,8 +133,8 @@ function RefundView({ stay }) {
       <p className="lead mt-3">{done ? t(c.owed ? 'refund.allBack' : 'refund.nothingOwed') : late > 0 ? t('refund.late', values) : late === 0 ? t('refund.today', values) : t('refund.waiting', values)}</p>
       <div className="two mt-10">
         <div>
-          {!done && <Steps key={c.sent.length} stay={stay} today={today} />}
-          {c.owed > 0 && <CameBack key={c.returned} stay={stay} today={today} />}
+          {!done && <Steps key={`sent ${c.sent.length}`} stay={stay} today={today} />}
+          {c.owed > 0 && <CameBack key={`back ${c.returned}`} stay={stay} today={today} />}
         </div>
         <aside className="side">
           <h3>{t('refund.file')}</h3>

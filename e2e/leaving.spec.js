@@ -135,6 +135,8 @@ test('a message can be used only after the staff page says that a lawyer approve
   await expect(page.getByText(`TEST ONLY: ₹14,000 by ${long(daysAgo(-29))}.`)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=TEST%20ONLY/)
   await page.getByRole('button', { name: 'I sent it', exact: true }).click()
+  // Exactly one list of steps, also after it changed.
+  await expect(page.getByRole('button', { name: /First request/ })).toHaveCount(1)
   await page.getByRole('button', { name: /First request/ }).click()
   await expect(page.getByText('TEST ONLY: ₹14,000')).toBeVisible()
   await staff.context().close()
