@@ -36,7 +36,7 @@ export function ownerRoutes(deps) {
 
   router.get('/claims', async (req, res) => {
     const claims = await OwnerClaim.find({ user: req.user._id }).sort('-sentAt').populate('building', 'name').lean()
-    res.json({ claims: claims.map((c) => ({ id: c._id, pg: { id: c.building._id, name: c.building.name }, status: c.status, reason: c.reason, codeUntil: c.code?.until })) })
+    res.json({ claims: claims.map((c) => ({ id: c._id, pg: { id: c.building._id, name: c.building.name }, status: c.status, reason: c.reason })) })
   })
   router.post('/claims', limiter({ ...limits.claims, keyGenerator: (req) => req.user.id }), async (req, res) => {
     const body = z.strictObject({ building: id, name: text(80), role: z.enum(['owner', 'manager', 'caretaker']) }).parse(req.body)

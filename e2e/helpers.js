@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const WIDTHS = [360, 390, 820, 1440]
+// 320 is what a computer shows at 400% zoom.
+const WIDTHS = [320, 360, 390, 820, 1440]
 
 // Signs in a test user in this browser, through the developer sign-in.
 export async function signIn(page, user, { staff } = {}) {
