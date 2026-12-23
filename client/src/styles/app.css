@@ -87,7 +87,7 @@
   .sec{padding:48px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
   .sec:first-child{border-top:0;padding-top:0}
   .side{position:sticky;top:24px;padding:24px;border:1px solid var(--line-2);border-radius:20px}
-  .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px}
+  .kv{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content);gap:8px 24px}
   .kv dd{text-align:right;font-weight:600}
   .key{display:flex;flex-wrap:wrap;gap:4px 20px}
   .key span{display:flex;align-items:center;gap:8px}

@@ -8,8 +8,8 @@ import { Problem } from '../components/Problem.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
 import { api } from '../lib/api.js'
 
-const KINDS = ['case', 'stay', 'review', 'report', 'pg']
-const PLACE = { case: '/staff/cases/', stay: '/staff/stays/', review: '/staff/reviews/', report: '/staff/reviews/' }
+const KINDS = ['case', 'stay', 'review', 'report', 'words', 'claim', 'pg']
+const PLACE = { case: '/staff/cases/', stay: '/staff/stays/', review: '/staff/reviews/', report: '/staff/reviews/', words: '/staff/words/', claim: '/staff/claims/' }
 
 function Queue() {
   const { t } = useTranslation()

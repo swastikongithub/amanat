@@ -6,7 +6,7 @@ import { useMe } from '../lib/session.js'
 const GROUPS = [
   ['nav.find', [['/pgs', 'foot.all'], ['/compare', 'nav.compare'], ['/pgs/new', 'foot.add']]],
   ['foot.yours', [['/me/start', 'foot.start'], ['/me', 'nav.deposit'], ['/me/reviews', 'reviews.write', true]]],
-  ['foot.owners', [['/how', 'foot.ratings']]],
+  ['foot.owners', [['/owners', 'foot.claim'], ['/how', 'foot.ratings']]],
   ['foot.site', [['/help', 'foot.help'], ['/privacy', 'foot.legal']]],
 ]
 

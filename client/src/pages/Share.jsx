@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
-import { ProofState } from '../components/ProofState.jsx'
+import { AskOwner, ProofState } from '../components/ProofState.jsx'
+import { Replies } from '../components/Replies.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { daysBetween } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
@@ -19,6 +20,34 @@ function resultLine(stay, t) {
   return t(c.result === 'refunded_part' ? 'share.result.part' : 'share.result.nothing', { name: stay.pg.name })
 }
 
+// A checker would like the owner to see some files. Nothing is shown before the student says yes to each of them.
+function SharedFiles({ stay }) {
+  const { t } = useTranslation()
+  const say = useCase(stay.id)
+  const { shared } = stay.case
+  if (!shared.length) return null
+  return (
+    <section className="mt-8">
+      <h2>{t('shared.title')}</h2>
+      <p className="mt-3">{t('shared.text')}</p>
+      <ul className="mt-4 border-b border-line">
+        {shared.map(({ file, type, agreed }) => {
+          const name = t(`proof.types.${type}`)
+          return (
+            <li key={file} className="file">
+              <div><h3>{name}</h3><p className="s" role="status">{t(agreed === undefined ? 'shared.open' : agreed ? 'shared.yes' : 'shared.no')}</p></div>
+              <div className="flex gap-2" role="group" aria-label={name}>
+                {[true, false].map((yes) => <button key={String(yes)} className="btn2" aria-pressed={agreed === yes} disabled={say.isPending} onClick={() => say.mutate({ method: 'PUT', path: `shared/${file}`, body: { agreed: yes } })}>{t(yes ? 'shared.show' : 'shared.hide')}</button>)}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {say.isError && <p role="alert" className="bad mt-3">{t('settings.failed')}</p>}
+    </section>
+  )
+}
+
 function Sent({ stay }) {
   const { t } = useTranslation()
   const { data: me } = useMe()
@@ -32,6 +61,15 @@ function Sent({ stay }) {
       <p className="lead" role="status">{decided ? t(`share.decided.${c.state}`) : t('share.sentOn', { name: stay.pg.name })}</p>
       {decided && c.reason && <p className="note mt-4 wrap-anywhere"><span className="block font-semibold">{t('share.reason')}</span>{c.reason}</p>}
       {!decided && <ProofState stay={stay} />}
+      {!decided && stay.verification.status !== 'proven' && <AskOwner stay={stay} />}
+      <SharedFiles stay={stay} />
+      {c.replies.length > 0 && (
+        <section className="mt-8">
+          <h2>{t('replies.title')}</h2>
+          <div className="mt-4"><Replies replies={c.replies} /></div>
+          {c.replies.some((r) => r.kind === 'returned' || r.kind === 'will_pay') && <p className="mt-4">{t('replies.didIt')} <Link className="lnk min-h-6.5" to="/me/refund#came">{t('replies.saveIt')}</Link></p>}
+        </section>
+      )}
       <ol className="mt-8 border-b border-line">
         {steps.map((key, i) => (
           <li key={key} className="step" aria-current={i === at ? 'step' : undefined}>

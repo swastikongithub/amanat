@@ -55,6 +55,7 @@ export default function Owner() {
           </section>
         </div>
         <aside className="side">
+          {o.replies?.told > 0 && <dl className="kv mb-6"><dt>{t('owner.replies')}</dt><dd>{t('compare.of', { full: o.replies.replied, count: o.replies.told })}</dd></dl>}
           <h2 className="h">{t('owner.earlier')}</h2>
           {o.earlierNames.length > 0 && <p className="mt-1">{t('owner.wasCalled', { name: o.name, names: o.earlierNames.join(', ') })}</p>}
           {renamed.map((p) => <p key={p.id} className="mt-1">{t('owner.wasCalled', { name: p.name, names: p.earlierNames.join(', ') })}</p>)}

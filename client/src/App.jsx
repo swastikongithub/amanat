@@ -19,13 +19,14 @@ import FindPg from './pages/FindPg.jsx'
 function frame(pathname, user) {
   const signin = pathname === '/signin'
   const staff = pathname.startsWith('/staff')
+  const owner = /^\/owner(\/|$)/.test(pathname)
   const student = !!user && pathname.startsWith('/me')
   const start = pathname === '/me/start'
   const onePg = /^\/pgs\/(?!new$)[^/]+$/.test(pathname)
   return {
-    signin, staff, student,
+    signin, staff, student, owner,
     tabs: student && !start && pathname !== '/me/settings',
-    dock: !staff && !signin && !onePg && !start,
+    dock: !staff && !owner && !signin && !onePg && !start,
   }
 }
 
@@ -39,7 +40,7 @@ function Frame({ children }) {
   const { pathname } = useLocation()
   const { data: me } = useMe()
   const { data: stays } = useStays({ enabled: !!me?.user && pathname.startsWith('/me') })
-  const { signin, staff, student, tabs, dock } = frame(pathname, me?.user)
+  const { signin, staff, student, owner, tabs, dock } = frame(pathname, me?.user)
   // My deposit fills the first screen with its own sky. Other student pages have a strip behind the header.
   const stay = stays?.stays[0]
   const big = student && pathname === '/me' && !!stay?.deposit
@@ -52,7 +53,7 @@ function Frame({ children }) {
     <div className={look} style={vars}>
       {strip && <Sky slim />}
       <a className="btn skip" href="#main">{t('nav.skip')}</a>
-      <Header staff={staff} />
+      <Header staff={staff} owner={owner} />
       {tabs && <StudentTabs />}
       <Suspense fallback={<Loading />}>{children}</Suspense>
       {!signin && !staff && <Footer />}
@@ -86,6 +87,9 @@ export const router = createBrowserRouter([{
     { path: '/pgs/:id', element: page(() => import('./pages/Pg.jsx')) },
     { path: '/pgs/:id/review', element: page(() => import('./pages/WriteReview.jsx')) },
     { path: '/owners/:id', element: page(() => import('./pages/Owner.jsx')) },
+    { path: '/owners', element: page(() => import('./pages/Claim.jsx')) },
+    { path: '/owner', element: page(() => import('./pages/MyPg.jsx')) },
+    { path: '/owner/cases/:id', element: page(() => import('./pages/OwnerCase.jsx')) },
     { path: '/compare', element: page(() => import('./pages/Compare.jsx')) },
     { path: '/signin', element: page(() => import('./pages/SignIn.jsx')) },
     { path: '/me', element: page(() => import('./pages/Deposit.jsx')) },
@@ -107,6 +111,8 @@ export const router = createBrowserRouter([{
     { path: '/staff/cases/:id', element: page(() => import('./pages/StaffCase.jsx')) },
     { path: '/staff/stays/:id', element: page(() => import('./pages/StaffStay.jsx')) },
     { path: '/staff/reviews/:id', element: page(() => import('./pages/StaffReview.jsx')) },
+    { path: '/staff/claims/:id', element: page(() => import('./pages/StaffClaim.jsx')) },
+    { path: '/staff/words/:id', element: page(() => import('./pages/StaffWords.jsx')) },
     { path: '/staff/log', element: page(() => import('./pages/StaffLog.jsx')) },
     { path: '/staff/signin', element: page(() => import('./pages/StaffSignIn.jsx')) },
     { path: '/staff/pgs', element: page(() => import('./pages/StaffPgs.jsx')) },

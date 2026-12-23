@@ -81,7 +81,7 @@ export default function Pg() {
         <div>
           <section className="sec" id="deposit">
             <h2>{t('pg.deposit')}</h2>
-            {pg.record ? <PgRecord record={pg.record} operator={pg.operator} /> : <><p className="lead mt-3">{t('pg.noRecord')}</p><Link className="lnk mt-3" to="/how">{t('pg.method')}</Link></>}
+            {pg.record ? <><PgRecord record={pg.record} operator={pg.operator} />{pg.says && <div className="msg mt-6"><h3>{t('pg.ownerSays')}</h3><p className="mt-1 whitespace-pre-line wrap-anywhere">{pg.says}</p></div>}</> : <><p className="lead mt-3">{t('pg.noRecord')}</p><Link className="lnk mt-3" to="/how">{t('pg.method')}</Link></>}
           </section>
           {pg.reviews ? <PgReviews pg={pg} /> : (
             <section className="sec" id="reviews">

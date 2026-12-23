@@ -13,10 +13,44 @@ export async function signIn(page, user, { staff } = {}) {
 }
 
 // A student of their own for each test, so that tests can run side by side.
+const own = () => [...test.info().testId].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 89_999, 7) + 10_000
 export async function newStudent(page) {
-  const number = [...test.info().testId].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 89_999, 7) + 10_000
-  await signIn(page, `student${number}`)
-  return `student${number}`
+  await signIn(page, `student${own()}`)
+  return `student${own()}`
+}
+
+// An owner of their own for each test, already verified by a call from an admin.
+export async function newOwner(page, pg = 'Test PG 2') {
+  await signIn(page, `owner${own()}`)
+  const { id } = await request(page, 'POST', '/owner/claims', { building: await pgNamed(page, pg), name: 'Test Owner', role: 'owner' })
+  const admin = await page.context().browser().newContext()
+  await signIn(admin, 'admin', { staff: true })
+  const { code } = await request(admin, 'POST', `/staff/claims/${id}/call`, { number: '+91 90000 00001', source: 'Test board at the gate' })
+  await admin.close()
+  await request(page, 'POST', `/owner/claims/${id}/code`, { code })
+  return id
+}
+
+// The student behind toldCase, to sign in again.
+export const otherStudent = () => `student${own() - 9_000}`
+
+// A case of another student that this owner was told about.
+export async function toldCase(page, pg = 'Test PG 2') {
+  const other = await page.context().browser().newContext()
+  await signIn(other, otherStudent())
+  const stay = await sendCase(other, { pg })
+  await signIn(other, 'admin', { staff: true })
+  const { items } = await request(other, 'GET', '/staff/check')
+  for (const { id } of items.filter((i) => i.kind === 'case' && i.pg === pg)) {
+    await request(other, 'POST', `/staff/check/cases/${id}/declare`, { free: true })
+    const c = await request(other, 'GET', `/staff/check/cases/${id}`)
+    if (c.stay !== stay) continue
+    const { files, payments } = await request(other, 'GET', `/staff/check/stays/${stay}`)
+    await request(other, 'PUT', `/staff/check/stays/${stay}`, { decision: 'proven', papers: [files.find((f) => f.type === 'agreement').id], months: payments.map((p) => p.month), receipts: [], payees: [{ name: payments[0].payee, onDocument: true }], reason: '' })
+    await request(other, 'POST', `/staff/check/cases/${id}/notify`, { how: 'phone', reached: true, note: 'Test call' })
+    await other.close()
+    return id
+  }
 }
 
 const send = (page, method, path, data) => page.request.fetch(`/api${path}`, {
@@ -121,7 +155,7 @@ export async function openCheck(page, kind, { pg = 'Test PG 1', declare = true }
   await signIn(page, declare ? 'admin' : 'reviewer2', { staff: true })
   const { items } = await request(page, 'GET', '/staff/check')
   const { id } = items.find((i) => i.kind === kind && i.pg === pg)
-  const path = `/${{ case: 'cases', stay: 'stays', review: 'reviews' }[kind]}/${id}`
+  const path = `/${{ case: 'cases', stay: 'stays', review: 'reviews', words: 'words' }[kind]}/${id}`
   if (declare) await request(page, 'POST', `/staff/check${path}/declare`, { free: true })
   return `/staff${path}`
 }

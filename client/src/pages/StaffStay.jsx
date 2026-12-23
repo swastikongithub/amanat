@@ -39,6 +39,7 @@ function StayView({ base, data: s }) {
     <>
       <p className="mt-2">{t('check.stayLine', { name: s.student, date: showDate(s.movedIn) })}</p>
       {s.flags.length > 0 && <p className="note mt-4">{flagWords(s.flags.map((f) => f.kind), t)}. {t('check.flagNote')}</p>}
+      {s.ownerSaid === 'no' && <p className="note mt-4">{t('check.ownerNo')}</p>}
       <div className="two mt-8">
         <div>
           <Files base={base} files={s.files.map((f) => ({ ...f, about: aboutFile(f) }))} />

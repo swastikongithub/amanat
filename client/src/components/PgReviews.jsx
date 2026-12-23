@@ -42,6 +42,7 @@ function Review({ review: r, pg }) {
       </div>
       <p className="mt-2 max-w-[40em] whitespace-pre-line wrap-anywhere">{r.text}</p>
       <p className="s mt-3 flex gap-2"><Icon name="shield" className="mt-0.5 text-blue" /><span>{t('reviews.proofChecked', { proof: r.proof.map((p) => t(`reviews.proof.${p}`)).join(t('reviews.and')) })}</span></p>
+      {r.reply && <div className="msg mt-4"><p className="font-semibold">{t('reviews.reply')}</p><p className="whitespace-pre-line wrap-anywhere">{r.reply}</p></div>}
       <div className="mt-1 flex gap-6">
         <button className="lnk s" aria-pressed={r.voted} disabled={vote.isPending} onClick={() => (me?.user ? vote.mutate() : navigate(signInFor(pg, 'reviews')))}>{t('reviews.helpful', { count: r.helpful })}</button>
         <button className="lnk s" onClick={() => setReporting(true)}>{t('reviews.reportShort')}</button>

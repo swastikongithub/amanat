@@ -1,0 +1,104 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ErrorSummary, Field } from '../components/Field.jsx'
+import { Page } from '../components/Page.jsx'
+import { api } from '../lib/api.js'
+import { useClaims, useOwnerSend } from '../lib/owner.js'
+import { useMe } from '../lib/session.js'
+import { stored } from '../lib/stored.js'
+
+const ROLES = ['owner', 'manager', 'caretaker']
+// Kept in this tab, so that signing in does not lose what they typed.
+const draft = stored('amanat.claim', { building: '', name: '', role: 'owner' }, 'sessionStorage')
+
+function EnterCode({ claim }) {
+  const { t } = useTranslation()
+  const [code, setCode] = useState('')
+  const [asked, setAsked] = useState(false)
+  const send = useOwnerSend()
+  const short = !/^\d{6}$/.test(code)
+  const problem = asked && short ? t('claim.sixDigits') : send.isError ? t(`claim.codes.${['wrong_code', 'code_over', 'wrong_state'].includes(send.error.code) ? send.error.code : 'failed'}`, { count: send.error.details?.left }) : null
+  const submit = (e) => { e.preventDefault(); setAsked(true); if (!short) send.mutate({ path: `/claims/${claim.id}/code`, body: { code } }) }
+  return (
+    <section className="sec">
+      <h2 className="wrap-anywhere">{t('claim.willCall', { name: claim.pg.name })}</h2>
+      <p className="mt-3 max-w-[40em]">{t('claim.callText')}</p>
+      <form noValidate className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submit}>
+        <Field className="flex-[0_1_220px]" label={t('claim.code')} inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setAsked(false) }} />
+        <button className="btn" disabled={send.isPending}>{t('claim.confirm')}</button>
+      </form>
+      {problem && <p role="alert" className="bad mt-3">{problem}</p>}
+    </section>
+  )
+}
+
+function ClaimForm({ me, taken }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const saved = draft.use()
+  const form = { ...saved, building: saved.building || (params.get('pg') ?? '') }
+  const [attempt, setAttempt] = useState(0)
+  const send = useOwnerSend()
+  const list = useQuery({ queryKey: ['pgs', 'sort=cost'], queryFn: () => api('/pgs?sort=cost') })
+  const pgs = (list.data?.pgs ?? []).filter((p) => !taken.includes(p.id))
+  const missing = { ...(!pgs.some((p) => p.id === form.building) && { building: t('claim.noPg') }), ...(!form.name.trim() && { name: t('claim.noName') }) }
+  const errors = attempt ? missing : {}
+  const field = (key) => ({ id: key, value: form[key], error: errors[key], onChange: (e) => draft.set({ ...form, [key]: e.target.value }) })
+  const submit = (e) => {
+    e.preventDefault()
+    setAttempt(attempt + 1)
+    if (Object.keys(missing).length) return
+    if (!me?.user) navigate('/signin?next=/owners')
+    else send.mutate({ path: '/claims', body: { building: form.building, name: form.name.trim(), role: form.role } }, { onSuccess: () => { draft.clear(); setAttempt(0) } })
+  }
+  return (
+    <section className="sec">
+      <h2>{t(taken.length ? 'claim.another' : 'claim.form')}</h2>
+      <form noValidate className="mt-5 grid max-w-146 gap-5" onSubmit={submit}>
+        <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
+        <Field label={t('claim.pg')} as="select" options={[['', t('compare.choose')], ...pgs.map((p) => [p.id, `${p.name}, ${p.area}`])]} {...field('building')} />
+        <div className="g2">
+          <Field label={t('claim.name')} maxLength={80} autoComplete="name" {...field('name')} />
+          <Field label={t('claim.role')} as="select" options={ROLES.map((r) => [r, t(`claim.roles.${r}`)])} {...field('role')} />
+        </div>
+        {(send.isError || list.isError) && <p role="alert" className="err">{t(send.error?.code === 'lived_here' ? 'claim.livedHere' : 'claim.failed')}</p>}
+        <div>
+          <button className="btn" disabled={send.isPending}>{t(send.isPending ? 'common.sending' : 'claim.send')}</button>
+          {me && !me.user && <p className="s mt-3">{t('add.signInFirst')}</p>}
+        </div>
+      </form>
+    </section>
+  )
+}
+
+export default function Claim() {
+  const { t } = useTranslation()
+  const { data: me } = useMe()
+  const { data } = useClaims(!!me?.user)
+  const claims = data?.claims ?? []
+  const open = claims.filter((c) => ['new', 'called'].includes(c.status))
+  const closed = claims.filter((c) => ['refused', 'ended'].includes(c.status))
+  return (
+    <Page title={t('claim.title')}>
+      <h1>{t('claim.title')}</h1>
+      <p className="lead mt-3">{t('claim.lead')}</p>
+      <div className="two mt-10">
+        <div>
+          {me?.owner && <p className="note mb-8" role="status">{t('claim.verified')} <Link className="lnk min-h-6.5" to="/owner">{t('claim.open')}</Link></p>}
+          {closed.map((c) => <p key={c.id} className="err mb-8 wrap-anywhere">{t(`claim.${c.status}`, { name: c.pg.name })} {t('myReviews.reason', { reason: c.reason })}</p>)}
+          {open.map((c) => <EnterCode key={c.id} claim={c} />)}
+          {(!me?.user || data) && <ClaimForm me={me} taken={claims.filter((c) => !closed.includes(c)).map((c) => c.pg.id)} />}
+        </div>
+        <aside>
+          <h2>{t('claim.can')}</h2>
+          <ul className="mt-4">{t('claim.canList', { returnObjects: true }).map((x) => <li key={x} className="li">{x}</li>)}</ul>
+          <h2 className="mt-8">{t('claim.cannot')}</h2>
+          <ul className="mt-4">{t('claim.cannotList', { returnObjects: true }).map((x) => <li key={x} className="li">{x}</li>)}</ul>
+        </aside>
+      </div>
+    </Page>
+  )
+}

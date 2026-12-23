@@ -1,9 +1,12 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Check, Decision, Facts, Files, flagWords, useCheck } from '../components/Check.jsx'
 import { Field } from '../components/Field.jsx'
+import { Replies } from '../components/Replies.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
+import { api } from '../lib/api.js'
 import { inr, showDate } from '../lib/format.js'
 import { useMe } from '../lib/session.js'
 
@@ -26,6 +29,39 @@ function TellOwner({ base, phone }) {
       </div>
       {tell.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
     </div>
+  )
+}
+
+function OwnerReceipt({ base, file }) {
+  const { t } = useTranslation()
+  const open = useMutation({ mutationFn: () => api(`/staff/check/${base}/owner-files/${file}/link`) })
+  return (
+    <>
+      {open.data ? <a className="lnk" href={open.data.url} target="_blank" rel="noreferrer">{t('check.showReceipt')}</a> : <button type="button" className="lnk" disabled={open.isPending} onClick={() => open.mutate()}>{t('check.openReceipt')}</button>}
+      {open.isError && <p role="alert" className="bad">{t('proof.linkFailed')}</p>}
+    </>
+  )
+}
+
+// The owner sees none of the files, unless a checker chooses one and the student agrees.
+function Sharing({ base, files, shared }) {
+  const { t } = useTranslation()
+  const ask = useCheck(base)
+  const list = files.filter((f) => ['agreement', 'deposit_receipt', 'police_form'].includes(f.type))
+  if (!list.length) return null
+  return (
+    <section className="mt-10">
+      <h2>{t('check.share')}</h2>
+      <p className="mt-2">{t('check.shareText')}</p>
+      <ul className="mt-4">
+        {list.map((f) => {
+          const asked = shared.find((s) => s.file === f.id)
+          const name = t(`proof.types.${f.type}`)
+          return <li key={f.id} className="file"><h3>{name}</h3>{asked ? <p className="s">{t(asked.agreed === undefined ? 'check.shareAsked' : asked.agreed ? 'check.shareYes' : 'check.shareNo')}</p> : <button type="button" className="btn2" disabled={ask.isPending} aria-label={`${t('check.shareAsk')}: ${name}`} onClick={() => ask.mutate({ path: '/share', body: { files: [f.id] } })}>{t('check.shareAsk')}</button>}</li>
+        })}
+      </ul>
+      {ask.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
+    </section>
   )
 }
 
@@ -58,14 +94,17 @@ function CaseView({ base, data: c }) {
           <Files base={base} files={c.files} />
           <section className="mt-10"><h2>{t('check.student')}</h2><Facts rows={said} /></section>
           <section className="mt-10"><h2>{t('check.found')}</h2><Facts rows={rules} /></section>
+          {c.replies.length > 0 && <section className="mt-10"><h2>{t('replies.title')}</h2><div className="mt-4"><Replies replies={c.replies}>{(r) => r.file && <OwnerReceipt base={base} file={r.file} />}</Replies></div></section>}
+          {c.claimed && <Sharing base={base} files={c.files} shared={c.shared} />}
           {c.notices.length > 0 && <section className="mt-10"><h2>{t('check.notices')}</h2><ul className="mt-4">{c.notices.map((n, i) => <li key={i} className="li"><span className="font-semibold">{t(n.reached ? 'check.reachedOn' : 'check.notReachedOn', { date: showDate(n.on) })}</span><span className="s block wrap-anywhere">{n.note}</span></li>)}</ul></section>}
         </div>
         <aside className="side">
-          {!c.proven && c.state !== 'in_review' ? <><h2 className="h">{t('check.stayFirst')}</h2><p className="mt-1">{t('check.stayFirstText')}</p><Link className="btn keep mt-4 w-full" to={`/staff/stays/${c.stay}`}>{t('check.toStay')}</Link></>
+          {!c.proven && c.state === 'submitted' ? <><h2 className="h">{t('check.stayFirst')}</h2><p className="mt-1">{t('check.stayFirstText')}</p><Link className="btn keep mt-4 w-full" to={`/staff/stays/${c.stay}`}>{t('check.toStay')}</Link></>
             : c.state === 'submitted' ? (me?.staff?.role === 'admin' ? <TellOwner base={base} phone={c.phone} /> : <><h2 className="h">{t('check.tell')}</h2><p className="mt-1">{t('check.adminTells')}</p></>)
               : c.state === 'owner_notified' ? <><h2 className="h">{t('check.waiting')}</h2><p className="mt-1">{t('check.waitingText', { date: showDate(c.replyBy) })}</p></>
-                : c.state === 'in_review' ? (
+                : c.state === 'in_review' || c.appealing ? (
                   <>
+                    {c.appealing && <p className="note mb-5">{t('check.appeal')}</p>}
                     {c.ownerUnreached && <p className="note mb-5">{t('check.unreached')}</p>}
                     {c.myVote && <p className="note mb-5" role="status">{t('check.voted', { what: t(`check.kinds.${c.myVote}`) })}</p>}
                     <Decision name="case" save={save} choices={['counted', 'disputed', 'excluded'].map((k) => [k, t(`check.kinds.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} />

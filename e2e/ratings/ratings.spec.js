@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, newStudent, openCheck, pgNamed, provable, request, signIn } from '../helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, newOwner, newStudent, openCheck, pgNamed, provable, request, signIn } from '../helpers.js'
 
 const words = { scores: [3, 4, 4, 4, 5], text: 'Test words for a review. Dinner repeats every three days.', when: 'after' }
 const review = async (page, options) => { const stay = await provable(page, options); await request(page, 'POST', `/stays/${stay}/review`, words); return stay }
@@ -16,6 +16,12 @@ const PAGES = {
   'my reviews': async (page) => { await newStudent(page); await review(page, { left: 0 }); return '/me/reviews' },
   'my reviews, none yet': async (page) => { await newStudent(page); return '/me/reviews' },
   'My deposit with a review box': async (page) => { await newStudent(page); await addStay(page); return '/me' },
+  'an owner’s page with a record and reviews': async (page) => { await newOwner(page, 'Test PG 1'); return '/owner' },
+  'staff, words of an owner': async (page) => {
+    await newOwner(page, 'Test PG 3')
+    await request(page, 'POST', `/owner/pgs/${await pgNamed(page, 'Test PG 3')}/says`, { text: 'Test words beside the record.' })
+    return openCheck(page, 'words', { pg: 'Test PG 3' })
+  },
   'staff, one review': async (page) => { await newStudent(page); await review(page); return openCheck(page, 'review') },
 }
 for (const [name, path] of Object.entries(PAGES)) test(`${name}: fits at every width and is accessible`, async ({ page }) => fitsEverywhere(page, await path(page)))
@@ -148,4 +154,29 @@ test('a checker publishes a review, and a student with a proven stay answers a q
   await openPg(admin, 'Test PG 3')
   await expect(admin.getByText('Test answer: only on Sundays.')).toBeVisible()
   await admin.context().close()
+})
+
+test('an owner replies to a review, and everyone reads it once a checker has', async ({ page, browser }) => {
+  await newOwner(page, 'Test PG 2')
+  await page.goto('/owner')
+  await expect(page.getByText('5 of 5 students got all of it back.')).toBeVisible()
+  const row = page.getByRole('listitem').filter({ hasText: 'Test review 1 for Test PG 2' })
+  await expect(row).not.toContainText('Test Hidden')
+  await row.getByLabel('Your reply, shown under the review').fill('Test reply: we fixed the Wi-Fi.')
+  await row.getByRole('button', { name: 'Post reply' }).click()
+  await expect(page.getByText('A checker reads it first. Then everyone can see it.')).toBeVisible()
+  const reader = await (await browser.newContext()).newPage()
+  await openPg(reader, 'Test PG 2')
+  await expect(reader.getByText('Test reply: we fixed the Wi-Fi.')).toHaveCount(0)
+  await signIn(reader, 'reviewer2', { staff: true })
+  await reader.goto('/staff')
+  await reader.getByRole('link', { name: 'Check: Owner’s reply to a review, Test PG 2' }).click()
+  await reader.getByRole('button', { name: 'No, I have no link to it' }).click()
+  await reader.getByRole('radio', { name: 'Publish it', exact: true }).check()
+  await reader.getByLabel('Reason').fill('It names nobody at all.')
+  await reader.getByRole('button', { name: 'Save decision' }).click()
+  await expect(reader.getByText('These words are public.')).toBeVisible()
+  await openPg(reader, 'Test PG 2')
+  await expect(reader.getByText('Test reply: we fixed the Wi-Fi.')).toBeVisible()
+  await reader.context().close()
 })

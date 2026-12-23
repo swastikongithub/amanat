@@ -16,7 +16,9 @@
     "back": "Back",
     "messages": "Messages",
     "queue": "To check",
-    "log": "Activity log"
+    "log": "Activity log",
+    "yourPg": "Your PG",
+    "seen": "What students see"
   },
   "foot": {
     "site": "Amanat",
@@ -27,7 +29,8 @@
     "help": "Help",
     "legal": "Privacy and terms",
     "yours": "Your deposit",
-    "start": "Start a record"
+    "start": "Start a record",
+    "claim": "Claim your PG"
   },
   "type": {
     "boys": "Boys",
@@ -158,7 +161,8 @@
     "runByOnly": "Run by",
     "realCost": "{{amount}}, not the {{advertised}} they advertise.",
     "realCostOnly": "{{amount}}.",
-    "average": "This is the average from {{count}} students’ payments."
+    "average": "This is the average from {{count}} students’ payments.",
+    "ownerSays": "What the owner says"
   },
   "facts": {
     "meals": "Meals",
@@ -494,7 +498,8 @@
     "badPhone": "Type a 10-digit number.",
     "badPlace": "A place ID is letters, numbers, dashes and underscores only.",
     "badSource": "Say where this comes from. It cannot be Google.",
-    "badChecked": "Choose the day you checked it. It cannot be in the future."
+    "badChecked": "Choose the day you checked it. It cannot be in the future.",
+    "owners": "People we verified for this PG"
   },
   "suggested": {
     "title": "Suggested by students",
@@ -1386,7 +1391,8 @@
     "whyHint": "We remove a review only if its proof fails, or if it names or threatens a person. A person reads every report.",
     "sendReport": "Send the report",
     "reported": "Thank you. A person will read it and decide.",
-    "reportFailed": "The report was not sent. Try again."
+    "reportFailed": "The report was not sent. Try again.",
+    "reply": "Owner’s reply"
   },
   "ask": {
     "title": "Ask someone who lived there",
@@ -1416,7 +1422,8 @@
     "earlier": "Earlier names",
     "wasCalled": "{{name}} was called {{names}} before.",
     "oldCount": "Old cases still count under the new name.",
-    "noEarlier": "We do not know of any."
+    "noEarlier": "We do not know of any.",
+    "replies": "Replies to students"
   },
   "share": {
     "title": "Add your case to the record",
@@ -1506,9 +1513,11 @@
     "line": "{{who}} opened your file “{{file}}” on {{date}}.",
     "why": {
       "stay": "To check your stay",
-      "case": "To check your case"
+      "case": "To check your case",
+      "owner": "You agreed to show it"
     },
-    "all": "See all"
+    "all": "See all",
+    "owner": "The owner"
   },
   "myReviews": {
     "title": "My reviews",
@@ -1604,7 +1613,7 @@
     "after1": "Someone who has no link to this PG checks your proof.",
     "afterHold": "We hold it until you tell us that you have moved out.",
     "afterNow": "It goes live as soon as the proof passes.",
-    "after3": "The owner cannot remove it or see who wrote it.",
+    "after3": "The owner can reply. They cannot remove it or see who wrote it.",
     "seeMine": "See my reviews"
   },
   "queue": {
@@ -1617,7 +1626,9 @@
       "stay": "Stays ({{count}})",
       "review": "Reviews ({{count}})",
       "report": "Reports ({{count}})",
-      "pg": "New PGs ({{count}})"
+      "pg": "New PGs ({{count}})",
+      "words": "Owners’ words ({{count}})",
+      "claim": "Owners ({{count}})"
     },
     "empty": "Nothing is waiting.",
     "what": "What",
@@ -1638,7 +1649,11 @@
       "not_refunded": "Deposit case, nothing returned",
       "review": "Review, {{score}} out of 5",
       "report": "Reported review",
-      "pg": "New PG to add"
+      "pg": "New PG to add",
+      "appeal": "Appeal by the owner",
+      "reply": "Owner’s reply to a review",
+      "says": "Owner’s words beside the record",
+      "claim": "Owner claim"
     },
     "flags": {
       "stay_first": "Check the stay first",
@@ -1646,7 +1661,10 @@
       "two_checkers": "Needs two checkers",
       "same_file": "Same file as another stay",
       "shared_by_accounts": "Same file in another account",
-      "logged_late": "Saved shortly before the refund"
+      "logged_late": "Saved shortly before the refund",
+      "owner_replied": "The owner replied",
+      "owner_said_no": "The owner says no",
+      "call_owner": "Call the public number"
     }
   },
   "check": {
@@ -1794,7 +1812,24 @@
       "refused": "This review was not published.",
       "removed": "This review was taken down."
     },
-    "badStays": "A bad review is no reason to refuse it. Refuse only if it names, threatens or exposes a person."
+    "badStays": "A bad review is no reason to refuse it. Refuse only if it names, threatens or exposes a person.",
+    "wordsTitle": "Words of the owner, {{pg}}",
+    "under": "The review it answers",
+    "wordsRule": "The owner may disagree and say so. Refuse only if it names, describes or threatens a person.",
+    "wordsDone": {
+      "passed": "These words are public.",
+      "refused": "These words were not published."
+    },
+    "ownerNo": "The owner says that this student did not live here. Look closely, but decide by the proof.",
+    "appeal": "The owner sent new proof. The case counts until you decide.",
+    "openReceipt": "Open the owner’s file",
+    "showReceipt": "Show the owner’s file",
+    "share": "Show a file to the owner?",
+    "shareText": "The owner sees none of the files. If one would help them answer, ask the student.",
+    "shareAsk": "Ask the student",
+    "shareAsked": "Asked. No answer yet.",
+    "shareYes": "The student agreed.",
+    "shareNo": "The student said no."
   },
   "log": {
     "title": "Activity log",
@@ -1807,7 +1842,8 @@
     "gone": "Deleted account",
     "roles": {
       "reviewer": "Checker",
-      "admin": "Admin"
+      "admin": "Admin",
+      "owner": "Owner"
     },
     "reason": "Reason: {{reason}}",
     "older": "Show older lines",
@@ -1830,7 +1866,209 @@
       "owner_unreached": "Could not reach the owner of {{about}}",
       "case_counted": "Chose to count a case of {{about}}",
       "case_disputed": "Chose to mark a case of {{about}} as disputed",
-      "case_excluded": "Chose to leave out a case of {{about}}"
+      "case_excluded": "Chose to leave out a case of {{about}}",
+      "called_owner": "Called {{about}} about a claim. Number from: {{detail}}",
+      "claim_refused": "Refused a claim for {{about}}",
+      "claim_ended": "Ended the owner’s access to {{about}}",
+      "asked_to_share": "Asked a student of {{about}} to share a file",
+      "words_passed": "Published words of the owner of {{about}}",
+      "words_refused": "Did not publish words of the owner of {{about}}"
     }
+  },
+  "claim": {
+    "title": "Run a PG near LPU?",
+    "lead": "Claim it to answer students and show the deposits you returned. It is free.",
+    "form": "Claim your PG",
+    "another": "Claim another PG",
+    "pg": "PG",
+    "name": "Your name",
+    "role": "You are the",
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "caretaker": "Caretaker"
+    },
+    "send": "Send my claim",
+    "noPg": "Choose your PG",
+    "noName": "Type your name, so we know who to ask for",
+    "livedHere": "This account has a student record at this PG. Use another account to claim it.",
+    "failed": "Your claim was not sent. What you typed is still here.",
+    "willCall": "We will call {{name}}",
+    "callText": "We call the public number that we found ourselves and give you a code. This stops someone else from claiming your PG. The code works for one day.",
+    "code": "Code from the call",
+    "confirm": "Confirm",
+    "sixDigits": "The code has 6 digits.",
+    "codes": {
+      "wrong_code_one": "That code is not right. You have {{count}} try left.",
+      "wrong_code_other": "That code is not right. You have {{count}} tries left.",
+      "code_over": "This code no longer works. We will call the PG again with a new one.",
+      "wrong_state": "We have not called yet. The code comes from our call.",
+      "failed": "The code was not checked. Try again."
+    },
+    "verified": "You are verified.",
+    "open": "Open your PG page",
+    "refused": "We could not confirm your claim for {{name}}.",
+    "ended": "Your access to {{name}} has ended.",
+    "can": "What you can do",
+    "canList": [
+      "Reply to deposit cases and reviews",
+      "Add receipts for money you returned",
+      "Confirm that a student lived with you"
+    ],
+    "cannot": "What you can’t do",
+    "cannotList": [
+      "Hide or remove a true case or review",
+      "See who wrote a review",
+      "Pay for a better rating"
+    ]
+  },
+  "myPg": {
+    "signIn": "Sign in to see what waits for you.",
+    "claimFirst": "This page opens once we have confirmed that you run a PG.",
+    "failed": "Your page did not load",
+    "yours": "Your PGs",
+    "count_one": "{{count}} thing to answer",
+    "count_other": "{{count}} things to answer",
+    "nothing": "Nothing to answer right now.",
+    "waiting": "Waiting for you",
+    "case": {
+      "nothing": "A student says {{amount}} was not returned",
+      "part": "A student says {{amount}} is still missing",
+      "late": "A student says {{amount}} came back late",
+      "onTime": "A student says {{amount}} came back on time"
+    },
+    "reply": "Reply",
+    "see": "See it",
+    "replyBy_one": "Reply by {{date}}. {{count}} day left.",
+    "replyBy_other": "Reply by {{date}}. {{count}} days left.",
+    "replyToday": "Reply today. After that, the case can count without your side.",
+    "reading": "A checker is reading both sides.",
+    "canStill": "A checker is looking at it. You can still reply.",
+    "appealing": "A checker is reading your new proof. Until then, the case still counts.",
+    "states": {
+      "counted": "This case counts.",
+      "disputed": "Both sides have proof that does not match, so this case does not change your rating.",
+      "excluded": "This case was left out of your record."
+    },
+    "livedFrom": "Did a student live here from {{from}}?",
+    "livedFromTo": "Did a student live here from {{from}} to {{to}}?",
+    "room": "Room {{room}}.",
+    "asked": "The student asked you to confirm it.",
+    "yes": "Yes",
+    "no": "No",
+    "yourReply": "Your reply, shown under the review",
+    "sayHint": "Do not name or describe a student. A checker reads it before others can.",
+    "post": "Post reply",
+    "words": {
+      "waiting": "A checker reads it first. Then everyone can see it.",
+      "passed": "Everyone can see it."
+    },
+    "wordsRefused": "This was not published. Change it and send it again.",
+    "students": "What students see",
+    "noRecord": "No student has shared a deposit record yet.",
+    "says": "Your side",
+    "saysText": "A few words beside your deposit record, such as what you do differently now.",
+    "yourWords": "Your words",
+    "save": "Send for checking",
+    "raise": "Raise your rating",
+    "better_one": "{{count}} student got nothing back. If you pay them in full now, your rating goes from {{from}} to {{to}}.",
+    "better_other": "{{count}} students got nothing back. If you pay one of them in full now, your rating goes from {{from}} to {{to}}.",
+    "payLate": "Paying late still helps. When a student tells us that the money came, their case gets better points.",
+    "earlier": "Earlier"
+  },
+  "ownerCase": {
+    "replyBy": "Reply by {{date}}. After that, the case can count without your side.",
+    "words": "What happened, in your words",
+    "appeal": "Ask us to look again",
+    "appealText": "You can do this once for each decision, and only with new proof. The case counts until a checker has read it.",
+    "kinds": {
+      "returned": "I returned it",
+      "kept": "I kept some or all of it",
+      "will_pay": "I will return it now",
+      "not_here": "This student did not live here"
+    },
+    "amount": "Amount returned, in rupees",
+    "why": "Why, and how much for each thing?",
+    "more": "Anything else we should know?",
+    "textHint": "The student and a checker can read this. Everyone else cannot.",
+    "receipt": "Refund receipt",
+    "receiptText": "UPI or bank screenshot that shows the date and amount",
+    "bills": "Bills or photos, if you have them",
+    "billsText": "They help the checker decide what is fair",
+    "added": "Added",
+    "needReceipt": "Add the refund receipt, so we can check it.",
+    "needNew": "Add something new that shows your side.",
+    "badAmount": "Type the amount as a number, and pick the day you paid it.",
+    "needWhy": "Say what you kept money for, and how much.",
+    "send": "Send my reply",
+    "failed": "Your reply was not sent. What you typed is still here.",
+    "said": "What you told us",
+    "showed": "What the student showed",
+    "owed": "Owed after accepted cuts",
+    "wasDue": "Was due",
+    "chosen": "The student saw this before sending the case. You see a file only if they agreed to it.",
+    "show": "Show it: {{name}}"
+  },
+  "replies": {
+    "title": "What the owner says",
+    "returned": "They say they returned {{amount}} on {{date}}.",
+    "kept": "They kept some or all of it.",
+    "will_pay": "They say they will return it now.",
+    "not_here": "They say this student did not live here.",
+    "appeal": "Sent as an appeal",
+    "file": "With a file for the checker",
+    "didIt": "Did the money come back?",
+    "saveIt": "Save it, and your case gets the better result."
+  },
+  "shared": {
+    "title": "May the owner see these files?",
+    "text": "A checker thinks they would help the owner answer. You decide for each file. Cover private numbers first.",
+    "open": "Nothing is shown until you say yes.",
+    "yes": "The owner can see it.",
+    "no": "The owner cannot see it.",
+    "show": "Show it",
+    "hide": "Keep it private"
+  },
+  "askOwner": {
+    "title": "The owner of this PG can confirm your stay",
+    "text": "They will see the day you moved in, {{date}}, but not your name or your files.",
+    "textRoom": "They will see room {{room}} and the day you moved in, {{date}}, but not your name or your files.",
+    "ask": "Ask the owner",
+    "waiting": "You asked the owner to confirm your stay. We will show the answer here.",
+    "yes": "The owner confirmed your stay.",
+    "no": "The owner did not confirm your stay. Add a paper and proof of rent for 2 months, and a checker will look at it."
+  },
+  "staffClaim": {
+    "title": "Owner claim, {{pg}}",
+    "states": {
+      "new": "Nobody has called yet.",
+      "called": "We called and gave a code. It has not been used yet.",
+      "verified": "This person is verified.",
+      "refused": "This claim was refused.",
+      "ended": "This access has ended."
+    },
+    "who": "Who claims it",
+    "email": "Email",
+    "sent": "Sent on",
+    "saved": "Public number we have",
+    "others": "Already verified for this PG",
+    "nobody": "Nobody",
+    "called": "Called",
+    "call": "Call the PG",
+    "callText": "Use a number from somewhere else than this person: a board, a listing, or your own visit. Ask for {{name}}. When they are on the phone, show the code and read it out.",
+    "number": "Number you called",
+    "source": "Where the number comes from",
+    "sourceHint": "Such as “Board at the gate, 20 December”",
+    "getCode": "Show the code",
+    "newCode": "Show a new code",
+    "callFailed": "Check the number, then try again.",
+    "read": "Read this code out:",
+    "once": "It is shown only once, and works for one day.",
+    "refuse": "Not the owner?",
+    "refuseButton": "Refuse this claim",
+    "end": "End this access",
+    "endButton": "End the access",
+    "reasonHint": "The person who claimed it reads this.",
+    "closed": "Nothing more to do. The same person can claim it again."
   }
 }

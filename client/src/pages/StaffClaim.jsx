@@ -1,0 +1,92 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router'
+import { Facts } from '../components/Check.jsx'
+import { Field } from '../components/Field.jsx'
+import { Icon } from '../components/Icon.jsx'
+import { Page } from '../components/Page.jsx'
+import { Problem } from '../components/Problem.jsx'
+import { StaffOnly } from '../components/StaffOnly.jsx'
+import { LoadingPage } from '../components/StudentOnly.jsx'
+import { api } from '../lib/api.js'
+import { showDay } from '../lib/format.js'
+import NotFound from './NotFound.jsx'
+
+function useClaimSend(id) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ path, body }) => api(`/staff/claims/${id}/${path}`, { method: 'POST', body }),
+    onSuccess: () => Promise.all([['staff'], ['queue']].map((queryKey) => client.invalidateQueries({ queryKey }))),
+  })
+}
+
+function Call({ claim: c }) {
+  const { t } = useTranslation()
+  const call = useClaimSend(c.id)
+  const [form, setForm] = useState({ number: c.phone ?? '', source: '' })
+  const field = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) })
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); call.mutate({ path: 'call', body: { number: form.number.trim(), source: form.source.trim() } }) }}>
+      <h2 className="h">{t('staffClaim.call')}</h2>
+      <p className="mt-1">{t('staffClaim.callText', { name: c.name })}</p>
+      <Field className="mt-4" label={t('staffClaim.number')} type="tel" maxLength={20} {...field('number')} />
+      <Field className="mt-4" label={t('staffClaim.source')} maxLength={300} hint={t('staffClaim.sourceHint')} {...field('source')} />
+      <button className="btn keep mt-4 w-full" disabled={!form.number.trim() || !form.source.trim() || call.isPending}>{t(c.status === 'called' ? 'staffClaim.newCode' : 'staffClaim.getCode')}</button>
+      {call.isError && <p role="alert" className="bad mt-3">{t('staffClaim.callFailed')}</p>}
+      {call.data && <div role="status" className="note mt-4"><p>{t('staffClaim.read')}</p><p className="sum mt-2">{call.data.code.slice(0, 3)} {call.data.code.slice(3)}</p><p className="s mt-2">{t('staffClaim.once')}</p></div>}
+    </form>
+  )
+}
+
+function Close({ claim: c }) {
+  const { t } = useTranslation()
+  const close = useClaimSend(c.id)
+  const [reason, setReason] = useState('')
+  const key = c.status === 'verified' ? 'end' : 'refuse'
+  return (
+    <form className="mt-10 border-t border-line pt-6" onSubmit={(e) => { e.preventDefault(); close.mutate({ path: 'close', body: { reason: reason.trim() } }) }}>
+      <h2 className="h">{t(`staffClaim.${key}`)}</h2>
+      <Field className="mt-3" label={t('check.reason')} as="textarea" maxLength={1000} hint={t('staffClaim.reasonHint')} value={reason} onChange={(e) => setReason(e.target.value)} />
+      <button className="btn2 tall mt-4 w-full" disabled={reason.trim().length < 10 || close.isPending}>{t(`staffClaim.${key}Button`)}</button>
+      {close.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
+    </form>
+  )
+}
+
+function ClaimView({ id }) {
+  const { t } = useTranslation()
+  const { data, error, isPending, refetch } = useQuery({ queryKey: ['staff', 'claim', id], queryFn: () => api(`/staff/claims/${id}`), retry: false })
+  if (isPending) return <LoadingPage title={t('queue.items.claim')} />
+  if (error?.status === 404) return <NotFound />
+  if (!data) return <Page title={t('queue.items.claim')}><Problem title={t('check.failed')} error={error} retry={refetch} /></Page>
+  const c = data.claim
+  const title = t('staffClaim.title', { pg: c.pg })
+  const rows = [
+    [t('staffClaim.who'), `${c.name}, ${t(`claim.roles.${c.role}`)}`], [t('staffClaim.email'), c.email ?? t('log.gone')], [t('staffClaim.sent'), showDay(c.sentAt)],
+    [t('edit.address'), [c.address, c.area].filter(Boolean).join(', ')], [t('staffClaim.saved'), c.phone ?? t('common.notKnown')],
+    [t('staffClaim.others'), c.others.length ? c.others.map((o) => `${o.name}, ${t(`claim.roles.${o.role}`)}`).join('. ') : t('staffClaim.nobody')],
+    ...(c.call ? [[t('staffClaim.called'), `${showDay(c.call.at)}, ${c.call.number}, ${c.call.source}`]] : []),
+  ]
+  const open = ['new', 'called'].includes(c.status)
+  return (
+    <Page title={title} className="w pt-4 pb-18">
+      <Link className="lnk back" to="/staff"><Icon name="back" /><span>{t('queue.title')}</span></Link>
+      <h1 className="mt-2 wrap-anywhere">{title}</h1>
+      <p className="mt-2">{t(`staffClaim.states.${c.status}`)} {c.reason && t('myReviews.reason', { reason: c.reason })}</p>
+      <div className="two mt-8">
+        <Facts rows={rows} />
+        <aside className="side">
+          {open && <Call claim={c} />}
+          {(open || c.status === 'verified') ? <Close claim={c} /> : <p>{t('staffClaim.closed')}</p>}
+        </aside>
+      </div>
+    </Page>
+  )
+}
+
+export default function StaffClaim() {
+  const { t } = useTranslation()
+  const { id } = useParams()
+  return <StaffOnly title={t('queue.items.claim')} roles={['admin']}><ClaimView key={id} id={id} /></StaffOnly>
+}

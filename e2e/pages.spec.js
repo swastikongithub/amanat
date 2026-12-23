@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addFile, addStay, daysAgo, fitsEverywhere, leave, newStudent, openCheck, request, sendCase, signIn } from './helpers.js'
+import { addFile, addStay, daysAgo, fitsEverywhere, leave, newOwner, newStudent, openCheck, pgNamed, request, sendCase, signIn, toldCase } from './helpers.js'
 
 const firstPg = async (page) => (await (await page.request.get('/api/pgs?q=Test%20PG%201')).json()).pgs[0].id
 
@@ -35,6 +35,15 @@ const PAGES = {
   'staff queue': async (page) => { await newStudent(page); await sendCase(page); await signIn(page, 'admin', { staff: true }); return '/staff' },
   'staff, one case': async (page) => { await newStudent(page); await sendCase(page); return openCheck(page, 'case') },
   'staff, proof of a stay': async (page) => { await newStudent(page); await sendCase(page); return openCheck(page, 'stay') },
+  'claim a PG': '/owners',
+  'claim a PG, waiting for our call': async (page) => {
+    await newStudent(page)
+    await request(page, 'POST', '/owner/claims', { building: await pgNamed(page, 'Test PG 2'), name: 'Test Owner', role: 'owner' })
+    return '/owners'
+  },
+  'an owner’s page': async (page) => { await newOwner(page); await toldCase(page); return '/owner' },
+  'an owner replies to a case': async (page) => { await newOwner(page); return `/owner/cases/${await toldCase(page)}` },
+  'staff, an owner claim': async (page) => { const id = await newOwner(page); await signIn(page, 'admin', { staff: true }); return `/staff/claims/${id}` },
   'activity log': { path: '/staff/log', staff: 'admin' },
 }
 

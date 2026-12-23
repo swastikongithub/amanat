@@ -28,7 +28,7 @@ function Log() {
         <div className="wide-t" role="region" aria-label={t('log.title')} tabIndex={0}>
           <table className="t mt-8">
             <thead><tr><th scope="col" className="w-22/100">{t('log.when')}</th><th scope="col" className="w-18/100">{t('log.who')}</th><th scope="col">{t('log.what')}</th></tr></thead>
-            <tbody>{data.pages.flatMap((p) => p.lines).map((l) => <tr key={l.id}><td>{when(l.at)}</td><td>{l.who ?? t('log.gone')}<span className="s block">{t(`log.roles.${l.role}`)}</span></td><td className="wrap-anywhere">{what(l)}{l.reason && <span className="s block">{t('log.reason', { reason: ['stay', 'case'].includes(l.reason) ? t(`looks.why.${l.reason}`) : l.reason })}</span>}</td></tr>)}</tbody>
+            <tbody>{data.pages.flatMap((p) => p.lines).map((l) => <tr key={l.id}><td>{when(l.at)}</td><td>{l.who ?? t('log.gone')}<span className="s block">{t(`log.roles.${l.role}`)}</span></td><td className="wrap-anywhere">{what(l)}{l.reason && <span className="s block">{t('log.reason', { reason: ['stay', 'case', 'owner'].includes(l.reason) ? t(`looks.why.${l.reason}`) : l.reason })}</span>}</td></tr>)}</tbody>
           </table>
         </div>
       )}

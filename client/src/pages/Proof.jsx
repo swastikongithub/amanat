@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AddProof } from '../components/AddProof.jsx'
 import { Field } from '../components/Field.jsx'
 import { Page } from '../components/Page.jsx'
-import { LockedNote, Looks, ProofState } from '../components/ProofState.jsx'
+import { AskOwner, LockedNote, Looks, ProofState } from '../components/ProofState.jsx'
 import { PrivateImage, useFileLink } from '../components/PrivateImage.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
@@ -46,6 +46,7 @@ function Files({ stay }) {
       <h1>{t('proof.title')}</h1>
       <LockedNote stay={stay} />
       <ProofState stay={stay} />
+      <AskOwner stay={stay} />
       <div className="two mt-8">
         <div>
           <section className="panel bg-mist">

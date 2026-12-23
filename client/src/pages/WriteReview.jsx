@@ -7,6 +7,7 @@ import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Icon, Star } from '../components/Icon.jsx'
 import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
+import { AskOwner } from '../components/ProofState.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
 import { LoadingPage, StudentOnly } from '../components/StudentOnly.jsx'
@@ -114,6 +115,7 @@ function Proof({ stay }) {
         </li>
       </ul>
       <UploadStatus upload={upload} label={t('review.paper')} />
+      <AskOwner stay={stay} />
       {sheet && <SaveRent stay={stay} month={chosen} onClose={() => setSheet(false)} />}
     </>
   )

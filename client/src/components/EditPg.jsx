@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
 import { isAmount, toPaise } from '../lib/stays.js'
@@ -89,6 +90,7 @@ export function EditPg({ pg, onClose }) {
         </div>
         {field('from', t('edit.source'), { hint: t('edit.sourceHint'), maxLength: 300 })}
         {field('checkedOn', t('edit.checked'), { type: 'date', max: todayInIndia() })}
+        {pg.owners?.length > 0 && <div><p className="fl">{t('edit.owners')}</p><ul>{pg.owners.map((o) => <li key={o.id}><Link className="lnk" to={`/staff/claims/${o.id}`}>{o.name}, {t(`claim.roles.${o.role}`)}</Link></li>)}</ul></div>}
         <button className="btn" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : 'edit.save')}</button>
       </form>
     </Sheet>
