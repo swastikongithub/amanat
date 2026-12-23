@@ -54,7 +54,8 @@
     "saving": "Saving",
     "crash": "This page stopped working",
     "crashText": "The problem is on our side. Open the page again.",
-    "reload": "Open it again"
+    "reload": "Open it again",
+    "waits": "You are offline. What you just saved waits here, and is sent when you are back online. Keep this page open."
   },
   "find": {
     "title": "Find a PG",

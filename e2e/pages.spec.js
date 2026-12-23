@@ -104,6 +104,22 @@ test('the first load sends less than 200 KB of JavaScript over the line', async 
   expect(bytes).toBeLessThan(200_000)
 })
 
+test('pages do not jump while they load, even when the answers are slow', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page, { movedIn: daysAgo(70) })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/**', async (route) => { await new Promise((r) => setTimeout(r, 400)); await route.continue() })
+  await page.addInitScript(() => {
+    window.moved = 0
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.moved += e.value }).observe({ type: 'layout-shift', buffered: true })
+  })
+  for (const path of ['/pgs', `/pgs/${await firstPg(page)}`, '/compare', '/me', '/me/rent', '/me/proof', '/me/settings', '/me/start']) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    // Google calls less than 0.1 good.
+    expect([path, await page.evaluate(() => window.moved < 0.1 || window.moved)]).toEqual([path, true])
+  }
+})
+
 test('a keyboard alone can skip the header, search, and open a PG', async ({ page }) => {
   await page.goto('/pgs')
   await page.keyboard.press('Tab')

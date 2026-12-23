@@ -32,7 +32,7 @@ function Share({ name }) {
 function Loading() {
   const { t } = useTranslation()
   return (
-    <Page title={t('common.loading')} className="w pt-4 pb-18">
+    <Page title={t('common.loading')} className="w pt-4 pb-18 min-h-svh">
       <div role="status" aria-label={t('common.loading')}>
         <b className="sk w-20" /><b className="sk mt-8 h-10 w-72 max-w-full" /><b className="sk w-80 max-w-full" />
         <div className="two mt-18">

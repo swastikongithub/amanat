@@ -1,8 +1,10 @@
+import { useMutationState } from '@tanstack/react-query'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router'
 import { Footer } from './components/Footer.jsx'
 import { Header } from './components/Header.jsx'
+import { LoadingDeposit } from './components/Loading.jsx'
 import { Page } from './components/Page.jsx'
 import { PhoneBar } from './components/PhoneBar.jsx'
 import { Sky } from './components/Sky.jsx'
@@ -16,11 +18,12 @@ import { useStays } from './lib/stays.js'
 import FindPg from './pages/FindPg.jsx'
 
 // Which parts of the frame a page has. The rules come from the design.
-function frame(pathname, user) {
+function frame(pathname, me) {
   const signin = pathname === '/signin'
   const staff = pathname.startsWith('/staff')
   const owner = /^\/owner(\/|$)/.test(pathname)
-  const student = !!user && pathname.startsWith('/me')
+  // Until we know who this is, a student page already looks like one. A visitor goes on to sign in.
+  const student = pathname.startsWith('/me') && (!me || !!me.user)
   const start = pathname === '/me/start'
   const onePg = /^\/pgs\/(?!new$)[^/]+$/.test(pathname)
   return {
@@ -32,23 +35,26 @@ function frame(pathname, user) {
 
 function Loading() {
   const { t } = useTranslation()
-  return <Page title={t('common.loading')}><div role="status" aria-label={t('common.loading')}><b className="sk h-10 w-60" /><b className="sk w-80 max-w-full" /></div></Page>
+  const { pathname } = useLocation()
+  if (pathname === '/me') return <LoadingDeposit />
+  return <Page title={t('common.loading')} className="w page min-h-svh"><div role="status" aria-label={t('common.loading')}><b className="sk h-10 w-60" /><b className="sk w-80 max-w-full" /></div></Page>
 }
 
 function Frame({ children }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { data: me } = useMe()
-  const { data: stays } = useStays({ enabled: !!me?.user && pathname.startsWith('/me') })
-  const { signin, staff, student, owner, tabs, dock } = frame(pathname, me?.user)
+  // Asked for together with the account, not after it. That saves a slow phone one round trip.
+  const { data: stays, isError } = useStays({ enabled: pathname.startsWith('/me') && (!me || !!me.user) })
+  const { signin, staff, student, owner, tabs, dock } = frame(pathname, me)
   // My deposit fills the first screen with its own sky. Other student pages have a strip behind the header.
   const stay = stays?.stays[0]
-  const big = student && pathname === '/me' && !!stay?.deposit
+  const big = student && pathname === '/me' && (stays ? !!stay?.deposit : !isError)
   const strip = student && !big
   const looked = looking.use()
   const sky = (big && looked) || (stay ? BY_DATE[placeOf(stay, todayInIndia())] : 'Sky')
   const look = ['am', (signin || student) && 'airy', signin && 'join-on', strip && 'slimmed', big && 'on-page', dock && 'docked'].filter(Boolean).join(' ')
-  const vars = signin ? skyVars(SKIES.Sky) : student ? { ...skyVars(pickSky(me.user.background, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
+  const vars = signin ? skyVars(SKIES.Sky) : student ? { ...skyVars(pickSky(me?.user.background ?? { name: 'By date' }, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
   return (
     <div className={look} style={vars}>
       {strip && <Sky slim />}
@@ -57,9 +63,17 @@ function Frame({ children }) {
       {tabs && <StudentTabs />}
       <Suspense fallback={<Loading />}>{children}</Suspense>
       {!signin && !staff && <Footer />}
+      <Waiting />
       {dock && <PhoneBar />}
     </div>
   )
+}
+
+// Without internet, what someone saves waits here and is sent by itself later. Say so, or it looks stuck.
+function Waiting() {
+  const { t } = useTranslation()
+  const waiting = useMutationState({ filters: { predicate: (m) => m.state.isPaused } })
+  return <div role="status">{waiting.length > 0 && <div className="tray"><p className="w py-4">{t('common.waits')}</p></div>}</div>
 }
 
 function Crash() {

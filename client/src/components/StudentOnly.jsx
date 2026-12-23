@@ -2,19 +2,15 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useMe } from '../lib/session.js'
 import { useStays } from '../lib/stays.js'
+import { LoadingPage } from './Loading.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
 
-export function LoadingPage({ title }) {
-  const { t } = useTranslation()
-  return <Page title={title}><h1>{title}</h1><div role="status" aria-label={t('common.loading')} className="mt-8"><b className="sk h-5" /><b className="sk h-5" /><b className="sk h-5" /></div></Page>
-}
-
 // Sends a visitor to sign in, and back here afterwards. The server checks every request itself.
-export function StudentOnly({ title, children }) {
+export function StudentOnly({ title, loading = <LoadingPage title={title} />, children }) {
   const { pathname, search } = useLocation()
   const { data: me, isPending, error, refetch } = useMe()
-  if (isPending) return <LoadingPage title={title} />
+  if (isPending) return loading
   if (error) return <Page title={title}><h1>{title}</h1><Problem title={title} error={error} retry={refetch} /></Page>
   if (!me.user) return <Navigate to={`/signin?next=${encodeURIComponent(pathname + search)}`} replace />
   return children(me.user)
@@ -33,10 +29,10 @@ function Unfinished({ title, stay }) {
 }
 
 // A page about the newest stay.
-export function StayPage({ title, failed, needsDeposit, children }) {
+export function StayPage({ title, failed, needsDeposit, loading = <LoadingPage title={title} />, children }) {
   const { t } = useTranslation()
   const { data, isPending, error, refetch } = useStays()
-  if (isPending) return <LoadingPage title={title} />
+  if (isPending) return loading
   if (!data) return <Page title={title}><h1>{title}</h1><Problem title={failed} error={error} retry={refetch} /></Page>
   const [stay] = data.stays
   if (stay && !(needsDeposit && !stay.deposit)) return children(stay)

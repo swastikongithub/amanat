@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useOwnerPgs } from '../lib/owner.js'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
-import { LoadingPage } from './StudentOnly.jsx'
+import { LoadingPage } from './Loading.jsx'
 
 // Only a signpost. The server checks on every request which PGs this person was verified for.
 export function OwnerOnly({ title, children }) {

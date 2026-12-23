@@ -6,7 +6,7 @@ import { Page } from '../components/Page.jsx'
 import { hasCounts } from '../components/PgRecord.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { RecordBar, RecordLegend } from '../components/Record.jsx'
-import { LoadingPage } from '../components/StudentOnly.jsx'
+import { LoadingPage } from '../components/Loading.jsx'
 import { api } from '../lib/api.js'
 import NotFound from './NotFound.jsx'
 

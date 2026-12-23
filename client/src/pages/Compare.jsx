@@ -35,7 +35,7 @@ export default function Compare() {
   const add = (e) => { const pg = options.find((p) => p.id === e.target.value); if (pg) togglePick(pg) }
 
   return (
-    <Page title={t('compare.title')}>
+    <Page title={t('compare.title')} className={results.some((r) => r.isPending) || all.isPending ? 'w page min-h-svh' : 'w page'}>
       <h1>{t('compare.title')}</h1>
       {failed && <Problem title={t('find.failed')} error={failed.error} retry={() => results.forEach((r) => r.refetch())} />}
       {all.isError && !failed && <Problem title={t('find.failed')} error={all.error} retry={() => all.refetch()} />}

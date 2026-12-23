@@ -255,20 +255,33 @@ test.describe('the moving background', () => {
   })
 })
 
-test('saving without internet says so, keeps what was typed, and works again afterwards', async ({ page, context }) => {
+test('what is saved without internet waits, says so, and is sent by itself afterwards', async ({ page, context }) => {
   await newStudent(page)
   await addStay(page)
   await page.goto('/me/rent')
   await page.getByLabel('Rent', { exact: true }).fill('7350')
   await context.setOffline(true)
   await page.getByRole('button', { name: /^Save / }).first().click()
-  const anyway = page.getByRole('button', { name: 'Save without it' })
-  await anyway.click()
-  await expect(page.getByRole('alert').filter({ hasText: 'It was not saved. What you typed is still here.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save without it' }).click()
+  await expect(page.getByText('You are offline. What you just saved waits here, and is sent when you are back online.')).toBeVisible()
   await expect(page.getByLabel('Rent', { exact: true })).toHaveValue('7,350')
   await context.setOffline(false)
-  await anyway.click()
   await expect(page.getByText(/is saved\.$/)).toBeVisible()
+  await expect(page.getByText('You are offline.')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('cell', { name: '₹7,350' })).toBeVisible()
+})
+
+test('a save that the server refuses says so, and keeps what was typed', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/rent')
+  await page.getByLabel('Rent', { exact: true }).fill('7350')
+  await page.route('**/rent/*', (r) => r.fulfill({ status: 500, json: { error: { code: 'server' } } }))
+  await page.getByRole('button', { name: /^Save / }).first().click()
+  await page.getByRole('button', { name: 'Save without it' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'It was not saved. What you typed is still here.' })).toBeVisible()
+  await expect(page.getByLabel('Rent', { exact: true })).toHaveValue('7,350')
 })
 
 test('a student can keep files longer than 24 months', async ({ page }) => {

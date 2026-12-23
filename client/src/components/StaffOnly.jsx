@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useMe } from '../lib/session.js'
+import { LoadingPage } from './Loading.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
 
@@ -8,7 +9,7 @@ import { Problem } from './Problem.jsx'
 export function StaffOnly({ title, roles, children }) {
   const { t } = useTranslation()
   const { data: me, isPending, error, refetch } = useMe()
-  if (isPending) return <Page title={title}><h1>{title}</h1><div role="status" aria-label={t('common.loading')} className="mt-8"><b className="sk" /><b className="sk" /><b className="sk" /></div></Page>
+  if (isPending) return <LoadingPage title={title} />
   if (error) return <Page title={title}><h1>{title}</h1><Problem title={title} error={error} retry={refetch} /></Page>
   if (roles.includes(me.staff?.role)) return children
   return (

@@ -371,6 +371,7 @@
   .join-form h1{font-size:32px;line-height:35px}
   .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot{padding-bottom:0}
+  .foot .lnk{min-height:44px}
   }
   @container (max-width:388px){
   .roomy{display:none}

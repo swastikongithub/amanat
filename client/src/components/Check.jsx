@@ -8,7 +8,7 @@ import { Field } from './Field.jsx'
 import { Icon } from './Icon.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
-import { LoadingPage } from './StudentOnly.jsx'
+import { LoadingPage } from './Loading.jsx'
 
 const REASON = 10
 

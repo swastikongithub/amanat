@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
+import { LoadingDeposit } from '../components/Loading.jsx'
 import { MovingSky } from '../components/MovingSky.jsx'
 import { Page } from '../components/Page.jsx'
 import { Message } from '../components/Message.jsx'
@@ -98,9 +99,9 @@ function Overview({ stay, user }) {
 export default function Deposit() {
   const { t } = useTranslation()
   return (
-    <StudentOnly title={t('deposit.title')}>
+    <StudentOnly title={t('deposit.title')} loading={<LoadingDeposit />}>
       {(user) => (
-        <StayPage title={t('deposit.title')} failed={t('deposit.failed')} needsDeposit>
+        <StayPage title={t('deposit.title')} failed={t('deposit.failed')} needsDeposit loading={<LoadingDeposit />}>
           {(stay) => <Overview key={stay.id} stay={stay} user={user} />}
         </StayPage>
       )}
