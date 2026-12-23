@@ -53,7 +53,7 @@ export function moments(stay, today, t) {
       ...(asked ? everyStep : { ...open(t('deposit.left.open'), 'ask'), more: everyStep }),
     }),
     6: () => (c.owed === 0 ? { title: t('deposit.left.none'), text: t('deposit.left.noneText'), ...everyStep }
-      : { title: t('deposit.left.back'), text: c.onTime ? t('deposit.left.backOnTime', { name: stay.pg.name }) : t('deposit.left.backLate', { name: stay.pg.name, count: fullLate }), ...everyStep }),
+      : { title: t('deposit.left.back'), text: c.onTime ? t('deposit.left.backOnTime', { name: stay.pg.name }) : t('deposit.left.backLate', { name: stay.pg.name, count: fullLate }), ...go(t(c.submittedAt ? 'share.see' : 'share.add'), '/me/share'), more: everyStep }),
   }
 
   const last = c.movedOutOn ?? c.leaveOn

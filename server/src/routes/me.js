@@ -82,6 +82,8 @@ export function meRoutes({ env, files, now }) {
     await removeEverything(files, await Stay.distinct('_id', mine))
     await forgetCases(req.user._id, todayInIndia(now()))
     await Job.deleteMany({ user: req.user._id })
+    // The log keeps what staff did, but no longer whose file it was.
+    await Activity.updateMany({ student: req.user._id }, { $unset: { student: 1 } })
     const stays = await Stay.distinct('_id', mine)
     await ReviewVote.deleteMany({ $or: [{ user: req.user._id }, { review: { $in: await StudentReview.distinct('_id', mine) } }] })
     await StudentReview.deleteMany(mine)

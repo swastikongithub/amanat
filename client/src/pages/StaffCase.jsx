@@ -1,0 +1,85 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router'
+import { Check, Decision, Facts, Files, flagWords, useCheck } from '../components/Check.jsx'
+import { Field } from '../components/Field.jsx'
+import { StaffOnly } from '../components/StaffOnly.jsx'
+import { inr, showDate } from '../lib/format.js'
+import { useMe } from '../lib/session.js'
+
+function TellOwner({ base, phone }) {
+  const { t } = useTranslation()
+  const [how, setHow] = useState('phone')
+  const [note, setNote] = useState('')
+  const tell = useCheck(base)
+  const send = (reached) => () => tell.mutate({ path: '/notify', body: { how, reached, note: note.trim() } })
+  return (
+    <div>
+      <h2 className="h">{t('check.tell')}</h2>
+      <p className="mt-1">{t('check.tellText')}</p>
+      <p className="mt-3">{phone ? t('check.phone', { phone }) : t('check.noPhone')}</p>
+      <Field className="mt-4" label={t('check.how')} as="select" value={how} onChange={(e) => setHow(e.target.value)} options={['phone', 'other'].map((k) => [k, t(`check.ways.${k}`)])} />
+      <Field className="mt-4" label={t('check.said')} as="textarea" maxLength={500} hint={t('check.saidHint')} value={note} onChange={(e) => setNote(e.target.value)} />
+      <div className="mt-4 grid gap-3">
+        <button className="btn keep w-full" disabled={!note.trim() || tell.isPending} onClick={send(true)}>{t('check.reached')}</button>
+        <button className="btn2 tall w-full" disabled={!note.trim() || tell.isPending} onClick={send(false)}>{t('check.notReached')}</button>
+      </div>
+      {tell.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
+    </div>
+  )
+}
+
+function CaseView({ base, data: c }) {
+  const { t } = useTranslation()
+  const save = useCheck(base)
+  const { data: me } = useMe()
+  const { findings: f } = c
+  const cuts = c.cuts.map((x) => t('check.cut', { reason: x.reason, amount: inr(x.amount), answer: t(`check.answers.${x.response ?? 'open'}`) })).join('. ')
+  const said = [
+    [t('check.stay'), `${showDate(c.movedIn)} – ${showDate(c.movedOutOn)}`],
+    [t('share.deposit'), inr(c.deposit)],
+    [t('check.due'), `${showDate(c.dueOn)} (${t(c.refundDays == null ? 'check.dueDefault' : 'check.dueAgreed')})`],
+    [t('check.cuts'), cuts || t('check.noCuts')],
+    [t('check.owed'), inr(c.owed)],
+    [t('check.returned'), c.refunds.length ? c.refunds.map((r) => t('refund.line', { amount: inr(r.amount), date: showDate(r.on) })).join(', ') : t('share.nothing')],
+  ]
+  const rules = [
+    [t('check.rules.proven'), t(c.proven ? 'check.yes' : 'check.notYet')],
+    [t('check.rules.months'), String(f.months)],
+    [t('check.rules.since'), String(Math.max(0, f.daysSinceDue))],
+    [t('check.rules.points'), f.points == null ? t('check.noPoints') : t(f.needed > 1 ? 'check.pointsTwo' : 'check.points', { points: Math.round(f.points) })],
+    [t('check.rules.flags'), flagWords(f.flags.map((x) => x.kind), t)],
+  ]
+  return (
+    <>
+      <p className="mt-2">{t(`check.says.${c.result === 'refunded_full' ? (c.onTime ? 'onTime' : 'late') : c.result === 'refunded_part' ? 'part' : 'nothing'}`)}</p>
+      <div className="two mt-8">
+        <div>
+          <Files base={base} files={c.files} />
+          <section className="mt-10"><h2>{t('check.student')}</h2><Facts rows={said} /></section>
+          <section className="mt-10"><h2>{t('check.found')}</h2><Facts rows={rules} /></section>
+          {c.notices.length > 0 && <section className="mt-10"><h2>{t('check.notices')}</h2><ul className="mt-4">{c.notices.map((n, i) => <li key={i} className="li"><span className="font-semibold">{t(n.reached ? 'check.reachedOn' : 'check.notReachedOn', { date: showDate(n.on) })}</span><span className="s block wrap-anywhere">{n.note}</span></li>)}</ul></section>}
+        </div>
+        <aside className="side">
+          {!c.proven && c.state !== 'in_review' ? <><h2 className="h">{t('check.stayFirst')}</h2><p className="mt-1">{t('check.stayFirstText')}</p><Link className="btn keep mt-4 w-full" to={`/staff/stays/${c.stay}`}>{t('check.toStay')}</Link></>
+            : c.state === 'submitted' ? (me?.staff?.role === 'admin' ? <TellOwner base={base} phone={c.phone} /> : <><h2 className="h">{t('check.tell')}</h2><p className="mt-1">{t('check.adminTells')}</p></>)
+              : c.state === 'owner_notified' ? <><h2 className="h">{t('check.waiting')}</h2><p className="mt-1">{t('check.waitingText', { date: showDate(c.replyBy) })}</p></>
+                : c.state === 'in_review' ? (
+                  <>
+                    {c.ownerUnreached && <p className="note mb-5">{t('check.unreached')}</p>}
+                    {c.myVote && <p className="note mb-5" role="status">{t('check.voted', { what: t(`check.kinds.${c.myVote}`) })}</p>}
+                    <Decision name="case" save={save} choices={['counted', 'disputed', 'excluded'].map((k) => [k, t(`check.kinds.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} />
+                  </>
+                ) : <><h2 className="h">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.kindsDone.${c.state}`)}</p></>}
+        </aside>
+      </div>
+    </>
+  )
+}
+
+export default function StaffCase() {
+  const { t } = useTranslation()
+  const { id } = useParams()
+  const base = `cases/${id}`
+  return <StaffOnly title={t('queue.title')} roles={['reviewer', 'admin']}><Check key={id} base={base} title={(pg) => t('check.caseTitle', { pg })}>{(data) => <CaseView base={base} data={data} />}</Check></StaffOnly>
+}

@@ -1,0 +1,151 @@
+import { expect, test } from '@playwright/test'
+import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, newStudent, openCheck, pgNamed, provable, request, signIn } from '../helpers.js'
+
+const words = { scores: [3, 4, 4, 4, 5], text: 'Test words for a review. Dinner repeats every three days.', when: 'after' }
+const review = async (page, options) => { const stay = await provable(page, options); await request(page, 'POST', `/stays/${stay}/review`, words); return stay }
+const openPg = async (page, name) => { await page.goto(`/pgs/${await pgNamed(page, name)}`); await expect(page.getByRole('heading', { level: 1, name })).toBeVisible() }
+
+const PAGES = {
+  'find a PG': () => '/pgs',
+  'a PG with a full record': async (page) => `/pgs/${await pgNamed(page, 'Test PG 1')}`,
+  'a PG with too few cases': async (page) => `/pgs/${await pgNamed(page, 'Test PG 4')}`,
+  'a PG without records': async (page) => `/pgs/${await pgNamed(page, 'Test PG 5')}`,
+  'one owner': async (page) => `/owners/${(await request(page, 'GET', `/pgs/${await pgNamed(page, 'Test PG 1')}`)).pg.operator.id}`,
+  'write a review, first the stay': async (page) => { await newStudent(page); return `/pgs/${await pgNamed(page, 'Test PG 1')}/review` },
+  'write a review': async (page) => { await newStudent(page); await provable(page, { left: 0 }); return `/pgs/${await pgNamed(page, 'Test PG 1')}/review` },
+  'my reviews': async (page) => { await newStudent(page); await review(page, { left: 0 }); return '/me/reviews' },
+  'my reviews, none yet': async (page) => { await newStudent(page); return '/me/reviews' },
+  'My deposit with a review box': async (page) => { await newStudent(page); await addStay(page); return '/me' },
+  'staff, one review': async (page) => { await newStudent(page); await review(page); return openCheck(page, 'review') },
+}
+for (const [name, path] of Object.entries(PAGES)) test(`${name}: fits at every width and is accessible`, async ({ page }) => fitsEverywhere(page, await path(page)))
+
+test('the list shows ratings, counts and costs, best deposit rating first', async ({ page }) => {
+  await page.goto('/pgs')
+  const rows = page.locator('main li.row')
+  await expect(rows.first()).toContainText('Test PG 2')
+  await expect(rows.nth(0)).toContainText('Early rating. 5 of 5 got it all back')
+  await expect(rows.nth(1)).toContainText('3.6')
+  await expect(rows.nth(1)).toContainText('9 of 12 got it all back')
+  await expect(rows.nth(2)).toContainText('Too few to rate')
+  await expect(rows.nth(3)).toContainText('Not enough records yet')
+  await expect(rows.nth(4)).toContainText('No records yet')
+  await expect(rows.nth(1).getByRole('img', { name: '7 on time, 2 late, 1 in part, 2 nothing' })).toBeVisible()
+  await page.getByLabel('Sort by').selectOption('Best student reviews')
+  await expect(page).toHaveURL(/sort=reviews/)
+  await expect(rows.nth(4)).not.toContainText('Test PG 1')
+})
+
+test('a PG page explains its rating, and shows single cases on request', async ({ page }) => {
+  await openPg(page, 'Test PG 1')
+  await expect(page.getByText('9 of 12 students got all of it back.')).toBeVisible()
+  await expect(page.getByText('Deposit rating 3.6 out of 5')).toBeVisible()
+  await expect(page.getByText('₹7,850, not the ₹7,000 they advertise. This is the average from 5 students’ payments.')).toBeVisible()
+  await page.getByRole('button', { name: 'See all 12 cases' }).click()
+  await expect(page.locator('#deposit tbody tr')).toHaveCount(12)
+  await page.getByRole('link', { name: 'Test Operator A' }).click()
+  await expect(page.getByText('14 of 17 got it all back, across all their PGs.')).toBeVisible()
+  await openPg(page, 'Test PG 3')
+  await expect(page.getByText('No rating yet. It needs 5 cases.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /See all/ })).toHaveCount(0)
+})
+
+test('readers vote once, report, and ask', async ({ page }) => {
+  await openPg(page, 'Test PG 2')
+  const first = page.locator('#reviews li').filter({ hasText: 'Test review 2' })
+  await first.getByRole('button', { name: 'Helpful (0)' }).click()
+  await expect(page).toHaveURL(/\/signin\?next=/)
+  await newStudent(page)
+  await openPg(page, 'Test PG 2')
+  await first.getByRole('button', { name: 'Helpful (0)' }).click()
+  await expect(first.getByRole('button', { name: 'Helpful (1)' })).toHaveAttribute('aria-pressed', 'true')
+  await first.getByRole('button', { name: 'Helpful (1)' }).click()
+  await expect(first.getByRole('button', { name: 'Helpful (0)' })).toBeVisible()
+  await first.getByRole('button', { name: 'Report' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('What is wrong with it?').fill('Test report: it names a person')
+  await sheet.getByRole('button', { name: 'Send the report' }).click()
+  await expect(sheet.getByText('Thank you. A person will read it and decide.')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Ask', exact: true }).click()
+  await expect(page.getByText('Type your question first.')).toBeVisible()
+  await page.getByLabel('Your question').fill('Test question: when does the gate close?')
+  await page.getByRole('button', { name: 'Ask', exact: true }).click()
+  await expect(page.getByText('Sent. Students who lived here can see it now.', { exact: false })).toBeVisible()
+})
+
+test('someone without a record writes a review from start to end', async ({ page }) => {
+  await newStudent(page)
+  await openPg(page, 'Test PG 5')
+  await page.getByRole('link', { name: 'Write a review' }).first().click()
+  await page.getByRole('button', { name: 'Save and go on' }).click()
+  await expect(page.getByRole('alert')).toContainText('Choose the day you moved in')
+  await page.getByLabel('Moved in').fill(daysAgo(200))
+  await page.getByLabel('I still live here').check()
+  await page.getByLabel('Deposit you paid, in rupees').fill('14000')
+  await page.getByRole('button', { name: 'Save and go on' }).click()
+
+  await page.getByRole('button', { name: 'Send for checking' }).click()
+  const needed = page.getByRole('alert')
+  await expect(needed).toContainText('A paper with your name and the PG’s name')
+  await expect(needed).toContainText('Stars for Food, Cleanliness, Wi-Fi and power, Owner and staff, Safety')
+  await needed.getByRole('link', { name: /^Stars for/ }).click()
+  await expect(page.getByRole('radiogroup', { name: 'Food' }).getByRole('radio', { name: '1 out of 5' })).toBeFocused()
+
+  // The files, through the API: the upload itself has its own tests.
+  const [stay] = (await request(page, 'GET', '/stays')).stays
+  await addFile(page, stay.id, { type: 'agreement' })
+  for (const [i, month] of [daysAgo(60), daysAgo(120)].entries()) {
+    const file = await addFile(page, stay.id, { type: 'rent_payment' }, Buffer.concat([PIXEL, Buffer.from(stay.id + i)]))
+    await request(page, 'PUT', `/stays/${stay.id}/rent/${month.slice(0, 7)}`, { rent: 700000, method: 'upi', file: file.id })
+  }
+  for (const [i, name] of ['Food', 'Cleanliness', 'Wi-Fi and power', 'Owner and staff', 'Safety'].entries()) {
+    await page.getByRole('radiogroup', { name }).getByRole('radio', { name: `${[3, 4, 4, 4, 5][i]} out of 5` }).check({ force: true })
+  }
+  await page.getByLabel('What should the next student know?').fill(words.text)
+  // What they typed survives a reload.
+  await page.reload()
+  await expect(page.getByLabel('What should the next student know?')).toHaveValue(words.text)
+  await expect(page.getByRole('complementary')).toContainText('4.0')
+  await page.getByRole('button', { name: 'Send for checking' }).click()
+  await expect(page.getByText('Your review is waiting for a check.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'See my reviews' }).click()
+  await expect(page.getByText('Waiting for a check')).toBeVisible()
+  await page.getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByText('Your review of Test PG 5 is deleted.')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('Waiting for a check')).toBeVisible()
+})
+
+test('a checker publishes a review, and a student with a proven stay answers a question', async ({ page, browser }) => {
+  await newStudent(page)
+  await review(page, { pg: 'Test PG 3' })
+  const admin = await (await browser.newContext()).newPage()
+  const stay = await openCheck(admin, 'stay', { pg: 'Test PG 3' })
+  const api = `/staff/check${stay.replace('/staff', '')}`
+  const { files, payments } = await request(admin, 'GET', api)
+  await request(admin, 'PUT', api, { decision: 'proven', papers: [files.find((f) => f.type === 'agreement').id], months: payments.map((p) => p.month), receipts: [], payees: [{ name: payments[0].payee, onDocument: true }], reason: '' })
+  await admin.goto('/staff')
+  await admin.getByRole('link', { name: 'Check: Review, 4.0 out of 5, Test PG 3' }).click()
+  await admin.getByRole('radio', { name: 'Publish it', exact: true }).check()
+  await admin.getByLabel('Reason').fill('The proof is right and it names nobody.')
+  await admin.getByRole('button', { name: 'Save decision' }).click()
+  await expect(admin.getByText('This review passed.')).toBeVisible()
+  await openPg(admin, 'Test PG 3')
+  await expect(admin.getByText(words.text)).toBeVisible()
+  await expect(admin.locator('main')).not.toContainText('Test Student')
+
+  await signIn(admin, 'student4242')
+  await openPg(admin, 'Test PG 3')
+  await admin.getByLabel('Your question').fill('Test question: is the food spicy?')
+  await admin.getByRole('button', { name: 'Ask', exact: true }).click()
+  await expect(admin.getByText('Sent.', { exact: false })).toBeVisible()
+  await page.goto('/me/reviews')
+  await page.getByRole('listitem').filter({ hasText: 'is the food spicy?' }).getByLabel('Your answer').fill('Test answer: only on Sundays.')
+  await page.getByRole('button', { name: 'Post my answer' }).click()
+  await expect(page.getByText('is the food spicy?')).toHaveCount(0)
+  await openPg(admin, 'Test PG 3')
+  await expect(admin.getByText('Test answer: only on Sundays.')).toBeVisible()
+  await admin.context().close()
+})

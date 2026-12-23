@@ -139,7 +139,7 @@ function Months({ stay }) {
             </table>
           </section>
         </div>
-        <aside className="side"><h3>{t('rent.count', { count: stay.payments.length })}</h3><p className="mt-1">{t('rent.enough')}</p></aside>
+        <aside className="side"><h3>{t('rent.count', { count: stay.payments.length })}</h3><p className="mt-1">{t('rent.enough')}</p><h3 className="mt-6">{t('rent.helps')}</h3><p className="mt-1">{t('rent.helpsText')}</p></aside>
       </div>
     </Page>
   )

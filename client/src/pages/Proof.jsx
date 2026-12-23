@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AddProof } from '../components/AddProof.jsx'
 import { Field } from '../components/Field.jsx'
 import { Page } from '../components/Page.jsx'
+import { LockedNote, Looks, ProofState } from '../components/ProofState.jsx'
 import { PrivateImage, useFileLink } from '../components/PrivateImage.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
@@ -43,6 +44,8 @@ function Files({ stay }) {
   return (
     <Page title={t('proof.title')}>
       <h1>{t('proof.title')}</h1>
+      <LockedNote stay={stay} />
+      <ProofState stay={stay} />
       <div className="two mt-8">
         <div>
           <section className="panel bg-mist">
@@ -57,7 +60,7 @@ function Files({ stay }) {
           {deleted && (
             <p className="note mt-6" role="status">{t('proof.deleted')} <button className="lnk mx-1" onClick={() => change.mutate({ file: deleted, undo: true })}>{t('proof.undo')}</button> <span className="s">{t('proof.undoNote')}</span></p>
           )}
-          {change.isError && <p role="alert" className="err mt-6">{t('settings.failed')}</p>}
+          {change.isError && <p role="alert" className="err mt-6">{t(change.error.code === 'locked' ? 'share.locked' : 'settings.failed')}</p>}
           {files.length ? (
             <ul className="mt-8 border-b border-line">
               {files.map((file) => {
@@ -77,8 +80,8 @@ function Files({ stay }) {
           ) : <p className="lead mt-8">{t('proof.empty')}</p>}
         </div>
         <aside className="side">
-          <h3>{t('proof.who')}</h3><p className="mt-1">{t('proof.whoText')}</p>
-          <h3 className="mt-6">{t('proof.looked')}</h3><p className="mt-1">{t('proof.nobody')}</p>
+          <h3>{t('proof.who')}</h3><p className="mt-1">{t(stay.verification.status === 'none' ? 'proof.whoText' : 'proof.whoChecks')}</p>
+          <h3 className="mt-6">{t('proof.looked')}</h3><Looks most={3} />
         </aside>
       </div>
       {open && <ViewFile stay={stay.id} file={open} onClose={() => setOpen(null)} />}

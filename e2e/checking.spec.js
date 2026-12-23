@@ -1,0 +1,109 @@
+import { expect, test } from '@playwright/test'
+import { newStudent, provable, sendCase, signIn } from './helpers.js'
+
+const staffPage = async (browser, user) => {
+  const page = await (await browser.newContext()).newPage()
+  await signIn(page, user, { staff: true })
+  return page
+}
+
+test('a case goes from the student to two checkers, and the student sees every step', async ({ page, browser }) => {
+  test.slow()
+  await newStudent(page)
+  await provable(page, { pg: 'Test PG 4' })
+
+  await page.goto('/me/refund')
+  await page.getByRole('link', { name: 'Add my result' }).click()
+  await expect(page.getByText('One more student got nothing back from Test PG 4')).toBeVisible()
+  await page.getByRole('button', { name: 'Send my case' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Tick the box to send your case.')
+  await page.getByLabel('This is true, and these are my own records').check()
+  await page.getByRole('button', { name: 'Send my case' }).click()
+  await expect(page.getByText('You sent your case about Test PG 4.')).toBeVisible()
+  await expect(page.getByText('Records are not public yet.')).toBeVisible()
+
+  // An admin checks the stay. Nothing opens before the question about a link to the PG.
+  const admin = await staffPage(browser, 'admin')
+  await admin.goto('/staff')
+  await admin.getByRole('link', { name: 'Check: Deposit case, nothing returned, Test PG 4' }).click()
+  await expect(admin.getByText('Did you ever live in Test PG 4')).toBeVisible()
+  await expect(admin.getByText('₹14,000')).toHaveCount(0)
+  await admin.getByRole('button', { name: 'No, I have no link to it' }).click()
+  await expect(admin.getByText('0, so two checkers must agree')).toBeVisible()
+  const address = new URL(admin.url()).pathname
+  await admin.getByRole('link', { name: 'Check the stay' }).click()
+
+  await admin.getByRole('radio', { name: 'The stay is proven' }).check()
+  await admin.getByRole('button', { name: 'Save decision' }).click()
+  await expect(admin.getByRole('alert')).toContainText('Tick a paper that names the student')
+  await admin.getByRole('button', { name: 'Open the file: Rent agreement' }).click()
+  await expect(admin.getByRole('img', { name: 'Rent agreement' })).toBeVisible()
+  await admin.getByLabel('Rent agreement: name, PG and dates are right').check()
+  for (const box of await admin.getByRole('checkbox', { name: /^The payment for/ }).all()) await box.check()
+  await admin.getByLabel('It is printed on a paper of this PG').check()
+  await admin.getByRole('button', { name: 'Save decision' }).click()
+  await expect(admin.getByText('This stay is proven.')).toBeVisible()
+
+  // The owner cannot be reached twice, so the case goes on with two checkers.
+  await admin.goto(address)
+  for (const time of ['first', 'second']) {
+    await admin.getByLabel('What happened').fill(`Nobody answered the ${time} call`)
+    await admin.getByRole('button', { name: 'I could not reach them' }).click()
+    await expect(admin.getByText(`Nobody answered the ${time} call`)).toBeVisible()
+  }
+  await expect(admin.getByText('two checkers must agree', { exact: false }).first()).toBeVisible()
+
+  for (const user of ['reviewer', 'reviewer2']) {
+    const checker = await staffPage(browser, user)
+    await checker.goto(address)
+    await checker.getByRole('button', { name: 'No, I have no link to it' }).click()
+    await checker.getByRole('button', { name: 'Save decision' }).click()
+    await expect(checker.getByRole('alert')).toHaveText('Choose a decision.')
+    await checker.getByRole('radio', { name: 'Count it' }).check()
+    await checker.getByLabel('Reason').fill('The paper and both payments match.')
+    await checker.getByRole('button', { name: 'Save decision' }).click()
+    await expect(checker.getByText(user === 'reviewer' ? 'You chose “Count it”. Another checker must agree.' : 'This case counts.')).toBeVisible()
+    await checker.context().close()
+  }
+
+  await page.reload()
+  await expect(page.getByText('Your case counts. It joins the record on the 1st of the next month.')).toBeVisible()
+  await expect(page.getByText('The paper and both payments match.')).toBeVisible()
+  await page.goto('/me/proof')
+  await expect(page.getByText('Your stay is proven.')).toBeVisible()
+  await expect(page.getByText(/^An admin opened your file “Rent agreement”/)).toBeVisible()
+
+  await admin.goto('/staff/log')
+  await expect(admin.getByRole('row', { name: /Marked a stay at Test PG 4 as proven/ })).toBeVisible()
+  await expect(admin.getByRole('row', { name: /Opened a file, Rent agreement, for Test PG 4/ })).toBeVisible()
+  await admin.context().close()
+})
+
+test('a checker with a link to the PG never sees it again', async ({ page, browser }) => {
+  await newStudent(page)
+  await sendCase(page, { pg: 'Test PG 3' })
+  const checker = await staffPage(browser, 'reviewer')
+  await checker.goto('/staff')
+  await checker.getByRole('link', { name: 'Check: Proof of a stay, Test PG 3' }).first().click()
+  await checker.getByRole('button', { name: 'Yes, I have a link' }).click()
+  await expect(checker.getByText('You have a link to this PG, so other checkers look after it.')).toBeVisible()
+  await checker.getByRole('link', { name: 'Back to the list' }).click()
+  await expect(checker.getByRole('heading', { level: 1, name: 'To check' })).toBeVisible()
+  await expect(checker.getByRole('status', { name: /Loading/ })).toHaveCount(0)
+  await expect(checker.getByRole('cell', { name: 'Test PG 3' })).toHaveCount(0)
+  // A checker has no list of PGs, messages or log.
+  await expect(checker.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['To check'])
+  await checker.context().close()
+})
+
+test('a student can take a case back, and change things again', async ({ page }) => {
+  await newStudent(page)
+  await sendCase(page)
+  await page.goto('/me/last-day')
+  await expect(page.getByText('You sent your case, so your dates, cuts and files stay as they are.')).toBeVisible()
+  await page.getByRole('link', { name: 'See where my case is' }).click()
+  await page.getByRole('button', { name: 'Take my case back' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Add your case to the record' })).toBeVisible()
+  await page.goto('/me/last-day')
+  await expect(page.getByText('You sent your case')).toHaveCount(0)
+})

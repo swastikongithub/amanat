@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { Page } from '../components/Page.jsx'
+import { useMe } from '../lib/session.js'
 
 export default function How() {
   const { t } = useTranslation()
+  const { data: me } = useMe()
   return (
     <Page title={t('how.title')}>
       <h1>{t('how.title')}</h1>
-      <p className="note mt-6 max-w-192">{t('how.soon')}</p>
+      {!me?.ratings && <p className="note mt-6 max-w-192">{t('how.soon')}</p>}
       <div className="mt-10 max-w-192">
         <section className="sec">
           <h2>{t('how.rating')}</h2>

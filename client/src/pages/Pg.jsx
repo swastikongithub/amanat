@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
+import { PgRecord } from '../components/PgRecord.jsx'
+import { PgQuestions, PgReviews } from '../components/PgReviews.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { api } from '../lib/api.js'
 import { inr, showDate } from '../lib/format.js'
@@ -55,14 +57,14 @@ export default function Pg() {
   const picked = picks.some((p) => p.id === pg.id)
   const about = [t('pg.sub', { type: t(`type.${pg.type}`), area: pg.area }), pg.walkMinutes != null && t('pg.walk', { count: pg.walkMinutes })].filter(Boolean).join(', ')
   const start = `/me/start?pg=${pg.id}`
-  const tabs = [['deposit', 'tabDeposit'], ['reviews', 'tabReviews'], ['cost', 'tabCost'], ['rules', 'tabRules']]
+  const tabs = [['deposit', 'tabDeposit'], ['reviews', 'tabReviews'], ['cost', 'tabCost'], ['rules', 'tabRules'], ...(pg.questions ? [['questions', 'tabQuestions']] : [])]
   return (
     <Page title={pg.name} className="w pt-4 pb-18">
       <Link className="lnk back" to="/pgs"><Icon name="back" /><span>{t('pg.back')}</span></Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className="wrap-anywhere">{pg.name}</h1>
-          <p className="mt-2">{about}{pg.operator && `. ${t('pg.runBy', { name: pg.operator.name })}`}</p>
+          <p className="mt-2">{about}{pg.operator && (pg.record ? <>. {t('pg.runByOnly')} <Link className="lnk min-h-6.5" to={`/owners/${pg.operator.id}`}>{pg.operator.name}</Link></> : `. ${t('pg.runBy', { name: pg.operator.name })}`)}</p>
           {pg.earlierNames.length > 0 && <p className="s">{t('pg.earlier', { names: pg.earlierNames.join(', ') })}</p>}
         </div>
         <div className="flex gap-3">
@@ -79,19 +81,28 @@ export default function Pg() {
         <div>
           <section className="sec" id="deposit">
             <h2>{t('pg.deposit')}</h2>
-            <p className="lead mt-3">{t('pg.noRecord')}</p>
-            <Link className="lnk mt-3" to="/how">{t('pg.method')}</Link>
+            {pg.record ? <PgRecord record={pg.record} operator={pg.operator} /> : <><p className="lead mt-3">{t('pg.noRecord')}</p><Link className="lnk mt-3" to="/how">{t('pg.method')}</Link></>}
           </section>
-          <section className="sec" id="reviews">
-            <h2>{t('pg.reviews')}</h2>
-            <p className="lead mt-3">{t('pg.noReviews')}</p>
-          </section>
+          {pg.reviews ? <PgReviews pg={pg} /> : (
+            <section className="sec" id="reviews">
+              <h2>{t('pg.reviews')}</h2>
+              <p className="lead mt-3">{t('pg.noReviews')}</p>
+            </section>
+          )}
           <section className="sec" id="cost">
             <h2>{t('pg.cost')}</h2>
-            <p className="lead mt-3">{pg.rent ? t('pg.advertised', { amount: inr(pg.rent) }) : t('pg.noRent')}</p>
-            {pg.rentDate && <p className="s mt-2">{t('pg.advertisedOn', { date: showDate(pg.rentDate) })}</p>}
+            {pg.cost ? (
+              <>
+                <p className="lead mt-3">{pg.rent ? t('pg.realCost', { amount: inr(pg.cost.total), advertised: inr(pg.rent) }) : t('pg.realCostOnly', { amount: inr(pg.cost.total) })} {t('pg.average', { count: pg.cost.students })}</p>
+                <dl className="kv mt-6 max-w-110">
+                  {Object.entries(pg.cost.parts).filter(([, v]) => v).map(([key, v]) => <div key={key} className="contents"><dt>{t(`rent.${key}`)}</dt><dd className="font-normal">{inr(v)}</dd></div>)}
+                  <dt className="-mr-6 border-t border-line pt-2 font-semibold">{t('rent.total')}</dt><dd className="border-t border-line pt-2">{inr(pg.cost.total)}</dd>
+                </dl>
+              </>
+            ) : <p className="lead mt-3">{pg.rent ? t('pg.advertised', { amount: inr(pg.rent) }) : t('pg.noRent')}</p>}
+            {pg.rentDate && <p className="s mt-2">{t('pg.advertisedOn', { amount: inr(pg.rent), date: showDate(pg.rentDate) })}</p>}
           </section>
-          <section className="sec pb-0" id="rules">
+          <section className={pg.questions ? 'sec' : 'sec pb-0'} id="rules">
             <h2>{t('pg.rules')}</h2>
             <dl className="fact mt-5">
               {Object.entries(t('facts', { returnObjects: true })).map(([key, name]) => (
@@ -99,11 +110,12 @@ export default function Pg() {
               ))}
             </dl>
           </section>
+          {pg.questions && <PgQuestions pg={pg} />}
         </div>
         <aside className="side" aria-label={t('pg.beforeAside')}>
           <h3>{t('pg.moving')}</h3>
           <dl className="kv mt-3">
-            <dt>{t('pg.month')}</dt><dd>{pg.rent ? inr(pg.rent) : t('common.notKnownYet')}</dd>
+            <dt>{t('pg.month')}</dt><dd>{pg.cost || pg.rent ? inr(pg.cost?.total ?? pg.rent) : t('common.notKnownYet')}</dd>
             <dt>{t('pg.once')}</dt><dd>{pg.deposit ? inr(pg.deposit) : t('common.notKnownYet')}</dd>
             <dt>{t('pg.due')}</dt><dd>{t('pg.dueValue')}</dd>
           </dl>

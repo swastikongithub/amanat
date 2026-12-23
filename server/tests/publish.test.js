@@ -8,7 +8,7 @@ import { RatingSnapshot } from '../src/models/RatingSnapshot.js'
 import { User } from '../src/models/User.js'
 import { publishMonth } from '../src/services/publish.js'
 import { ORIGIN, addPg, signIn, testApp, useDb } from './helpers.js'
-import { addRecord } from './records.js'
+import { addRecord } from '../scripts/records.js'
 
 useDb()
 
@@ -113,7 +113,9 @@ describe('one owner with several PGs', () => {
     const { body } = await visitor.get(`/api/operators/${operator.id}`)
     expect(body.operator).toMatchObject({ name: 'Test Homes', earlierNames: ['Old Test Homes'], record: { cases: 6, full: 3, none: 3, tier: 'early' } })
     expect(body.operator.pgs.map((p) => p.name)).toEqual(['Test A', 'Test B'])
-    expect((await pgOf(a)).operator).toEqual({ id: operator.id, name: 'Test Homes' })
+    const shown = (await pgOf(a)).operator
+    expect(shown).toMatchObject({ id: operator.id, name: 'Test Homes', record: { cases: 6, full: 3 } })
+    expect(shown.record.lines).toBeUndefined()
     expect((await visitor.get('/api/operators/0123456789abcdef01234567')).status).toBe(404)
   })
 })

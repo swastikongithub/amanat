@@ -6,6 +6,8 @@ const PORT = process.env.E2E_PORT ?? '5199'
 
 export default defineConfig({
   testDir: 'e2e',
+  // These need ratings switched on: playwright.ratings.config.js runs them.
+  testIgnore: 'ratings/**',
   outputDir: `test-results/${PORT}`,
   fullyParallel: true,
   workers: 8,

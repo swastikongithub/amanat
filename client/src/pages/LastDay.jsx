@@ -6,6 +6,7 @@ import { FileButton, PHOTOS } from '../components/FileButton.jsx'
 import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
 import { PrivateImage } from '../components/PrivateImage.jsx'
+import { LockedNote } from '../components/ProofState.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { todayInIndia } from '../lib/days.js'
@@ -132,6 +133,7 @@ function LastDayView({ stay }) {
   return (
     <Page title={t('lastDay.title')}>
       <h1>{t('lastDay.title')}</h1>
+      <LockedNote stay={stay} />
       <section className="mt-8">
         <h2>{t('lastDay.compare')}</h2>
         {!areas.length && <p className="mt-3">{t('lastDay.noAreas')}</p>}

@@ -10,6 +10,9 @@
   --color-paper: var(--paper);
   --color-mist: var(--mist);
   --color-blue-wash: var(--blue-wash);
+  --color-blue-pale: var(--blue-pale);
+  --color-rust: var(--rust);
+  --color-rust-pale: var(--rust-pale);
   --color-line: var(--line);
   --color-line-2: var(--line-2);
 }

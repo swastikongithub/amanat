@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import mongoose from 'mongoose'
 import { createServer } from 'vite'
 import { startLocalDb } from './localDb.js'
+import { seedRecords } from './records.js'
 import { seedPgs } from './seed.js'
 import { createApp } from '../src/app.js'
 import { loadEnv } from '../src/config/env.js'
@@ -34,6 +35,7 @@ const env = loadEnv({
 })
 await mongoose.connect(env.MONGODB_URI)
 await seedPgs(env.MONGODB_URI)
+if (env.PUBLIC_RATINGS) await seedRecords()
 
 const vite = await createServer({ root: root('client'), configFile: root('client/vite.config.js'), server: { middlewareMode: true }, appType: 'spa' })
 const client = Object.assign((req, res, next) => vite.middlewares(req, res, next), { isVite: true })

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Field } from '../components/Field.jsx'
 import { Message } from '../components/Message.jsx'
 import { Page } from '../components/Page.jsx'
+import { LockedNote } from '../components/ProofState.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { addDays, todayInIndia } from '../lib/days.js'
 import { showDate } from '../lib/format.js'
@@ -25,6 +26,7 @@ function Plan({ stay }) {
   return (
     <Page title={t('leaving.title')}>
       <h1>{t('leaving.title')}</h1>
+      <LockedNote stay={stay} />
       {c.movedOutOn && <p className="note mt-6" role="status">{t('leaving.gone', { date: showDate(c.movedOutOn) })}</p>}
       <div className="two mt-8">
         <div>

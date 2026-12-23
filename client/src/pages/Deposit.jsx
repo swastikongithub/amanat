@@ -8,16 +8,20 @@ import { Message } from '../components/Message.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
-import { STUDENT_PAGES } from '../components/StudentTabs.jsx'
+import { useStudentPages } from '../components/StudentTabs.jsx'
 import { todayInIndia } from '../lib/days.js'
 import { inr } from '../lib/format.js'
 import { moments } from '../lib/moments.js'
+import { useMyReviews } from '../lib/reviews.js'
 import { BY_DATE, looking, pickSky } from '../lib/sky.js'
 
 function Overview({ stay, user }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState(null)
   const [sheet, setSheet] = useState(null)
+  const pages = useStudentPages()
+  const { data: mine } = useMyReviews()
+  const canReview = mine && !mine.reviews.some((r) => r.stay === stay.id)
   const { at: now, list, steps, proof } = moments(stay, todayInIndia(), t)
   const at = picked ?? now
   const here = list[at]
@@ -72,15 +76,16 @@ function Overview({ stay, user }) {
           <aside>
             <div className="flex items-center justify-between gap-4"><h2>{t('deposit.saved')}</h2><Link className="btn2" to="/me/proof">{t('deposit.addProof')}</Link></div>
             <ul className="mt-4">{proof.map(([k, v]) => <li key={k} className="flex items-baseline justify-between gap-4 border-t border-line py-3"><span>{k}</span><span className="s">{v}</span></li>)}</ul>
-            <p className="s mt-2">{t('deposit.onlyYou')}</p>
+            <p className="s mt-2">{t(stay.verification.status === 'none' ? 'deposit.onlyYou' : 'deposit.checkers')}</p>
             <nav className="only-phone mt-8" aria-label={t('deposit.open')}>
               <h2>{t('deposit.open')}</h2>
               <ul className="mt-4 border-b border-line">
-                {STUDENT_PAGES.slice(1).map(([to, key]) => (
+                {pages.slice(1).map(([to, key]) => (
                   <li key={to} className="border-t border-line"><Link className="flex min-h-14 items-center justify-between font-semibold" to={to}>{t(`tabs.${key}`)}<Icon name="next" /></Link></li>
                 ))}
               </ul>
             </nav>
+            {canReview && <div className="mt-8"><h3 className="wrap-anywhere">{t('myReviews.write', { name: stay.pg.name })}</h3><p className="mt-1">{t('myReviews.writeText')}</p><Link className="btn2 mt-3" to={`/pgs/${stay.pg.id}/review`}>{t('reviews.write')}</Link></div>}
           </aside>
         </div>
       </div>

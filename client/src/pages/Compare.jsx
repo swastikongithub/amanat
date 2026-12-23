@@ -19,14 +19,15 @@ export default function Compare() {
   const failed = results.find((r) => r.isError && r.error.status !== 404)
   const facts = t('facts', { returnObjects: true })
   const notKnown = t('common.notKnown')
-  // name of the row, what to show, the number that decides which is best, and the word for best
+  const rating = ({ record: r }) => (r?.rating != null ? `${r.rating.toFixed(1)}${r.tier === 'early' ? ` (${t('compare.early')})` : ''}` : t(r?.cases ? 'find.tooFew' : r?.tier === 'few' ? 'find.few' : 'find.noRecords'))
+  // name of the row, what to show, the number that decides which is best, the word for best, and whether more is better
   const rows = [
-    [t('find.deposit'), () => t('find.noRecords')],
-    [t('compare.back'), () => notKnown],
-    [t('find.wait'), () => notKnown],
-    [t('find.realCost'), (p) => (p.rent ? t('compare.advertised', { amount: inr(p.rent) }) : notKnown)],
+    [t('find.deposit'), rating, (p) => p.record?.rating, t('compare.best'), true],
+    [t('compare.back'), (p) => (p.record?.cases ? t('compare.of', { full: p.record.full, count: p.record.cases }) : notKnown)],
+    [t('find.wait'), (p) => (p.record?.wait != null ? t('find.days', { count: p.record.wait }) : notKnown), (p) => p.record?.wait, t('compare.fastest')],
+    [t('find.realCost'), (p) => (p.cost ? t('compare.real', { amount: inr(p.cost.total), count: p.cost.students }) : p.rent ? t('compare.advertised', { amount: inr(p.rent) }) : notKnown), (p) => p.cost?.total, t('compare.lowest')],
     [t('compare.depositToPay'), (p) => (p.deposit ? inr(p.deposit) : notKnown), (p) => p.deposit, t('compare.lowest')],
-    [t('find.reviews'), () => t('find.noReviews')],
+    [t('find.reviews'), ({ reviews: r }) => (r?.score ? t('compare.score', { score: r.score.toFixed(1), count: r.count }) : t(r?.count ? 'find.noScore' : 'find.noReviews')), (p) => p.reviews?.score, t('compare.best'), true],
     [t('compare.walk'), (p) => (p.walkMinutes != null ? t('compare.minutes', { count: p.walkMinutes }) : notKnown), (p) => p.walkMinutes, t('compare.shortest')],
     ...Object.entries(facts).map(([key, name]) => [name, (p) => p.facts[key] ?? t('common.notKnownYet')]),
   ]
@@ -61,8 +62,8 @@ export default function Compare() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(([name, show, number, word]) => {
-              const first = number ? best(columns.map((c) => c?.data && number(c.data.pg))) : -1
+            {rows.map(([name, show, number, word, more]) => {
+              const first = number ? best(columns.map((c) => c?.data && number(c.data.pg)), { lowest: !more }) : -1
               return (
                 <tr key={name}>
                   <th scope="row">{name}</th>

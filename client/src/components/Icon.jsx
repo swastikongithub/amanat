@@ -8,3 +8,6 @@ const PATHS = {
 export const Icon = ({ name, className = '' }) => (
   <svg className={`ic ${className}`} viewBox="0 0 18 18" aria-hidden="true">{PATHS[name].map((d) => <path key={d} d={d} />)}</svg>
 )
+
+const STAR = 'M9 1.300l2.370 4.900 5.330.720-3.880 3.740.960 5.340L9 13.440 4.220 16l.960-5.340L1.300 6.920l5.330-.720z'
+export const Star = ({ className = 'st', fill }) => <svg className={className} viewBox="0 0 18 18" aria-hidden="true" fill={fill}><path d={STAR} /></svg>

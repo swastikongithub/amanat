@@ -8,6 +8,7 @@ import { Page } from '../components/Page.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { addDays, daysBetween, todayInIndia } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
+import { isBack } from '../lib/place.js'
 import { isAmount, toPaise, useCase } from '../lib/stays.js'
 
 const REPLY_DAYS = 7
@@ -126,7 +127,9 @@ function RefundView({ stay }) {
   }
   const late = daysBetween(c.dueOn, today)
   const values = { amount: inr(c.owed - c.returned), date: showDate(c.dueOn), count: late }
-  const done = c.state === 'refunded_full'
+  const done = isBack(c)
+  // From 30 days after the due date, nothing back is a result too.
+  const canShare = c.owed > 0 && ['refunded_full', 'refunded_part', 'not_refunded'].includes(c.result)
   return (
     <Page title={t('refund.title')}>
       <h1>{t('refund.title')}</h1>
@@ -140,6 +143,13 @@ function RefundView({ stay }) {
           <h3>{t('refund.file')}</h3>
           <p className="mt-1">{t('refund.fileText')}</p>
           <Link className="btn2 mt-4" to="/me/case-file">{t('refund.openFile')}</Link>
+          {c.owed > 0 && (
+            <>
+              <h3 className="mt-7">{t('refund.tell')}</h3>
+              <p className="mt-1">{c.submittedAt ? t('share.sentOn', { name: stay.pg.name }) : canShare ? t('refund.canTell', { name: stay.pg.name }) : t('refund.tellLater', { name: stay.pg.name, date: showDate(addDays(c.dueOn, 30)) })}</p>
+              {(c.submittedAt || canShare) && <Link className="btn2 mt-4" to="/me/share">{t(c.submittedAt ? 'share.see' : 'share.add')}</Link>}
+            </>
+          )}
         </aside>
       </div>
     </Page>

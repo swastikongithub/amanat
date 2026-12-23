@@ -109,9 +109,10 @@
   .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
   .rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:4px 0}
   .rate span+span{display:flex}
-  .star{width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+  .star{position:relative;width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
   .star svg{width:26px;height:26px;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
   .rate .star:last-child{margin-right:-9px}
+  .star:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-2px;border-radius:8px}
   .state{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 72px;padding:32px;border-radius:20px}
   .step{display:grid;grid-template-columns:152px minmax(0,1fr) auto;column-gap:24px;padding:16px 0;border-top:1px solid var(--line)}
   .tray{position:sticky;bottom:0;z-index:3;background:var(--paper);border-top:1px solid var(--line-2)}

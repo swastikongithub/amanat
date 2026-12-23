@@ -7,9 +7,11 @@ import { Filters } from '../components/Filters.jsx'
 import { Page } from '../components/Page.jsx'
 import { LoadingRows, PgRow } from '../components/PgRow.jsx'
 import { Problem } from '../components/Problem.jsx'
+import { RecordKey } from '../components/Record.jsx'
 import { api } from '../lib/api.js'
 import { showDay } from '../lib/format.js'
 import { usePicks } from '../lib/picks.js'
+import { useMe } from '../lib/session.js'
 import { stored, useOnline } from '../lib/stored.js'
 
 const FILTERS = ['q', 'area', 'who', 'max']
@@ -18,13 +20,14 @@ const saved = stored('amanat.list', null)
 export default function FindPg() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
+  const { data: me } = useMe()
   const picks = usePicks()
   const online = useOnline()
   const lastList = saved.use()
 
   // The filters live in the address, so a search can be shared and the Back button keeps it.
   const value = Object.fromEntries(FILTERS.map((k) => [k, params.get(k) ?? '']))
-  const sort = params.get('sort') ?? 'cost'
+  const sort = params.get('sort') ?? ''
   const change = (part) => setParams((old) => {
     const next = new URLSearchParams(old)
     for (const [k, v] of Object.entries(part)) { if (v) next.set(k, v); else next.delete(k) }
@@ -70,9 +73,11 @@ export default function FindPg() {
               <h2 aria-live="polite">{t('find.count', { count: shown.total })}</h2>
               <label className="s flex items-center gap-3 text-ink">
                 {t('find.sort')}
-                <select className="in short w-56" value={sort} onChange={(e) => change({ sort: e.target.value })}>
+                <select className="in short w-56" value={sort || shown.sort || 'cost'} onChange={(e) => change({ sort: e.target.value })}>
+                  {me?.ratings && <option value="deposit">{t('find.sortDeposit')}</option>}
                   <option value="cost">{t('find.sortCost')}</option>
                   <option value="walk">{t('find.sortWalk')}</option>
+                  {me?.ratings && <option value="reviews">{t('find.sortReviews')}</option>}
                 </select>
               </label>
             </div>
@@ -84,6 +89,7 @@ export default function FindPg() {
                 <ul className="border-b border-line">
                   {shown.pgs.map((pg) => <PgRow key={pg.id} pg={pg} picked={picks.some((p) => p.id === pg.id)} />)}
                 </ul>
+                {shown.pgs.some((pg) => pg.record?.cases) && <RecordKey />}
               </>
             )}
             {!shown.pgs.length && (

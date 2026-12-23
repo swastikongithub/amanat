@@ -14,7 +14,7 @@ const query = z.strictObject({
   area: z.enum(['', ...AREAS]).default(''),
   who: z.enum(['', 'boys', 'girls']).default(''),
   max: z.union([z.literal(''), z.coerce.number().int().positive()]).default(''),
-  sort: z.enum(['cost', 'walk', 'deposit', 'reviews']).default('cost'),
+  sort: z.enum(['cost', 'walk', 'deposit', 'reviews']).optional(),
 })
 
 // Only these leave the server. The phone number, place ID and sources are for staff.
@@ -57,7 +57,7 @@ export function pgRoutes({ env, limits }) {
   }
 
   router.get('/', async (req, res) => {
-    const { q, area, who, max, sort } = query.parse(req.query)
+    const { q, area, who, max, sort = env.PUBLIC_RATINGS ? 'deposit' : 'cost' } = query.parse(req.query)
     if (!env.PUBLIC_RATINGS && ['deposit', 'reviews'].includes(sort)) throw new HttpError(400, 'invalid')
     const found = await Building.find({
       status: { $ne: 'hidden' },
@@ -70,15 +70,18 @@ export function pgRoutes({ env, limits }) {
       .filter((b) => !max || (b.cost?.total ?? b.rent ?? Infinity) <= max * 100)
       .sort(by(ORDER[sort]))
     // shortcut: reads every PG and sends at most 300, add pages when the list grows past that.
-    res.json({ total: matches.length, pgs: matches.slice(0, RULES.searchResults).map((b) => ({ ...inList(b), record: b.record, cost: b.cost, reviews: b.reviews })) })
+    res.json({ total: matches.length, ...(env.PUBLIC_RATINGS && { sort }), pgs: matches.slice(0, RULES.searchResults).map((b) => ({ ...inList(b), record: b.record, cost: b.cost, reviews: b.reviews })) })
   })
 
   router.get('/:id', async (req, res) => {
     const found = await Building.findOne({ _id: req.params.id, status: { $ne: 'hidden' } }).populate('operator', 'name').lean()
     if (!found) throw notFound()
     if (!env.PUBLIC_RATINGS) return res.json({ pg: onPage(found) })
-    const [published, reviews, questions] = await Promise.all([publishedFor([found._id]), reviewsOfPg(found._id, req.user), questionsOfPg(found._id)])
-    res.json({ pg: { ...onPage(found), ...published(found._id), reviews, questions } })
+    const [published, reviews, questions] = await Promise.all([publishedFor([found._id, found.operator?._id]), reviewsOfPg(found._id, req.user), questionsOfPg(found._id)])
+    const page = onPage(found)
+    // An owner's record covers all their PGs, and shows on each of them.
+    const { lines, ...together } = found.operator ? published(found.operator._id).record : {}
+    res.json({ pg: { ...page, operator: page.operator && { ...page.operator, record: together }, ...published(found._id), reviews, questions } })
   })
   return router
 }

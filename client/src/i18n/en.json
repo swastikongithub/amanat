@@ -14,9 +14,12 @@
     "deposit": "My deposit",
     "settings": "Settings",
     "back": "Back",
-    "messages": "Messages"
+    "messages": "Messages",
+    "queue": "To check",
+    "log": "Activity log"
   },
   "foot": {
+    "site": "Amanat",
     "all": "All PGs",
     "add": "Add a missing PG",
     "owners": "PG owners",
@@ -88,7 +91,22 @@
     "empty": "There are no PGs on the list yet. Tell us about one, and we will check it.",
     "missing": "Can’t find your PG?",
     "tell": "Tell us its name",
-    "first": "Be the first to add one"
+    "first": "Be the first to add one",
+    "sortDeposit": "Best deposit rating",
+    "sortReviews": "Best student reviews",
+    "few": "Not enough records yet",
+    "tooFew": "Too few to rate",
+    "early": "Early rating",
+    "back": "{{full}} of {{count}} got it all back",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "inside": "Inside 30 days",
+    "over": "More than 30 days",
+    "from": "From {{count}} students",
+    "advertisedAt": "Advertised {{amount}}",
+    "noScore": "No score yet",
+    "reviewCount_one": "{{count}} review",
+    "reviewCount_other": "{{count}} reviews"
   },
   "tray": {
     "one": "{{name}} picked. Choose one or two more.",
@@ -122,7 +140,7 @@
     "noReviews": "No reviews yet.",
     "cost": "What will I really pay each month?",
     "advertised": "They advertise {{amount}}. No student has shared payments yet, so ask what else is charged.",
-    "advertisedOn": "This was the advertised rent on {{date}}.",
+    "advertisedOn": "{{amount}} was the advertised rent on {{date}}.",
     "noRent": "We do not know the rent yet. Ask for the full monthly amount in writing.",
     "rules": "Rules and facilities",
     "moving": "If you move in here",
@@ -135,7 +153,12 @@
     "before": "Before you pay",
     "failed": "This PG did not load",
     "movingIn": "I’m moving in here",
-    "free": "Free. We help you save proof and get your deposit back."
+    "free": "Free. We help you save proof and get your deposit back.",
+    "tabQuestions": "Questions",
+    "runByOnly": "Run by",
+    "realCost": "{{amount}}, not the {{advertised}} they advertise.",
+    "realCostOnly": "{{amount}}.",
+    "average": "This is the average from {{count}} students’ payments."
   },
   "facts": {
     "meals": "Meals",
@@ -165,7 +188,13 @@
     "advertised": "{{amount}} advertised",
     "lowest": "Lowest",
     "shortest": "Shortest",
-    "gone": "This PG is no longer on the list."
+    "gone": "This PG is no longer on the list.",
+    "early": "early",
+    "best": "Best",
+    "fastest": "Fastest",
+    "of": "{{full}} of {{count}}",
+    "real": "{{amount}}, from {{count}} students",
+    "score": "{{score}} ({{count}} reviews)"
   },
   "add": {
     "title": "Add a missing PG",
@@ -296,7 +325,7 @@
       },
       {
         "q": "Who can see my files?",
-        "a": "Only you. Nobody else can open them, and each link to a file stops working after 5 minutes."
+        "a": "Only you, until you send a case or a review. Then a checker with no link to your PG can open them to check your stay. You see each time they do. Each link stops working after 5 minutes."
       },
       {
         "q": "I have no rent agreement. What can I do?",
@@ -495,7 +524,8 @@
     "photos": "Room photos",
     "rent": "Rent",
     "leaving": "Leaving",
-    "refund": "Refund"
+    "refund": "Refund",
+    "reviews": "My reviews"
   },
   "proof": {
     "title": "Saved proof",
@@ -527,12 +557,12 @@
     "who": "Who can see this?",
     "whoText": "Only you.",
     "looked": "Who has looked",
-    "nobody": "Nobody so far.",
     "openPdf": "Open the PDF",
     "openNote": "The link works for 5 minutes, and only for you.",
     "failed": "Your proof did not load",
     "linkFailed": "The file did not open",
-    "rentOf": "Rent payment, {{month}}"
+    "rentOf": "Rent payment, {{month}}",
+    "whoChecks": "Only you, and a checker with no link to this PG while they check your stay."
   },
   "upload": {
     "percent": "{{percent}}% uploaded",
@@ -880,7 +910,8 @@
       "none": "Nothing is owed",
       "noneText": "You accepted cuts for the whole deposit.",
       "partText": "{{returned}} came back. {{owed}} is still owed."
-    }
+    },
+    "checkers": "Only you and our checkers can see these."
   },
   "settings": {
     "title": "Settings",
@@ -907,13 +938,13 @@
     "saved": "Saved.",
     "failed": "That was not saved. Try again.",
     "opened": "Who opened your proof",
-    "openedText": "Nobody has opened your files. We list every person here, with the date and the reason.",
+    "openedText": "We list every time someone else opened one of your files, with the date and the reason.",
     "data": "Your data",
     "dataText": "Download everything we have about you, or delete your account.",
     "download": "Download my data",
     "delete": "Delete my account",
     "sure": "Delete your account and all your proof?",
-    "sureText": "This can’t be undone.",
+    "sureText": "This can’t be undone. If your case already counts for a PG, its result stays, with nothing that points to you.",
     "deleteAll": "Delete everything",
     "deleting": "Deleting",
     "keep": "Keep my account",
@@ -984,7 +1015,9 @@
     "sheetShot": "Add the payment screenshot",
     "yes": "Yes, save it",
     "split": "Split the costs instead",
-    "badAmount": "Type the amount as a number, such as 7850."
+    "badAmount": "Type the amount as a number, such as 7850.",
+    "helps": "How this helps others",
+    "helpsText": "Once a checker has proven your stay, your costs go into the PG’s average. Nobody sees whose they are."
   },
   "email": {
     "stop": "You can change these emails on the Settings page.",
@@ -1227,7 +1260,10 @@
     "removeLabel": "Remove {{line}}",
     "file": "Your case file",
     "fileText": "Your dates, payments, photos and messages in one PDF. Useful for a helpline, a complaint or a lawyer.",
-    "openFile": "Open the case file"
+    "openFile": "Open the case file",
+    "tell": "Tell the next student",
+    "canTell": "You can add this case to the record of {{name}}. We check it first, and never show your name.",
+    "tellLater": "If nothing has come back by {{date}}, you can add this case to the record of {{name}}."
   },
   "templates": {
     "title": "Messages",
@@ -1264,5 +1300,534 @@
     "failed": "That was not saved. Try again.",
     "loadFailed": "The messages did not load",
     "empty": "Write the message first."
+  },
+  "record": {
+    "bar": "{{onTime}} on time, {{late}} late, {{part}} in part, {{none}} nothing",
+    "block": "Each block is one student",
+    "key": {
+      "onTime": "All back on time",
+      "late": "All back, late",
+      "part": "Part back",
+      "none": "Nothing back"
+    },
+    "count": {
+      "onTime": "{{count}} on time",
+      "late": "{{count}} late",
+      "part": "{{count}} in part",
+      "none": "{{count}} nothing"
+    },
+    "notes": {
+      "onTime": "All of it, by the due date",
+      "late": "All of it, after the due date",
+      "part": "Some of it",
+      "none": "Not returned"
+    },
+    "few": "There are not enough records yet. We show the counts once 3 students have shared theirs.",
+    "lead": "{{full}} of {{count}} students got all of it back.",
+    "wait_one": "The typical wait was {{count}} day.",
+    "wait_other": "The typical wait was {{count}} days.",
+    "rating": "Deposit rating {{rating}} out of 5",
+    "early": "Deposit rating {{rating}} out of 5 (early rating)",
+    "noRating": "No rating yet. It needs 5 cases.",
+    "see": "See all {{count}} cases",
+    "hide": "Hide the cases",
+    "table": {
+      "left": "Left in",
+      "paid": "Paid",
+      "got": "Got back",
+      "when": "When"
+    },
+    "after_one": "After {{count}} day",
+    "after_other": "After {{count}} days",
+    "partBack": "Only part came back",
+    "notReturned": "Not returned",
+    "together": "Across all PGs of {{name}}, {{full}} of {{count}} got it all back.",
+    "togetherRating": "Together they rate {{rating}} out of 5.",
+    "tracked_one": "{{count}} was saved here from the first month.",
+    "tracked_other": "{{count}} were saved here from the first month.",
+    "reported_one": "{{count}} was added later.",
+    "reported_other": "{{count}} were added later.",
+    "disputed_one": "{{count}} more is disputed and does not count.",
+    "disputed_other": "{{count}} more are disputed and do not count.",
+    "updated": "Last updated on 1 {{month}}."
+  },
+  "reviews": {
+    "write": "Write a review",
+    "parts": [
+      "Food",
+      "Cleanliness",
+      "Wi-Fi and power",
+      "Owner and staff",
+      "Safety"
+    ],
+    "lead": "{{score}} out of 5, from {{count}} students who proved their stay.",
+    "fewLead_one": "One student has reviewed it so far. A score appears from 3 reviews.",
+    "fewLead_other": "{{count}} students have reviewed it so far. A score appears from 3 reviews.",
+    "none": "No reviews yet. If you lived here, yours would help the next student.",
+    "stayed_one": "Stayed {{count}} month, left in {{year}}",
+    "stayed_other": "Stayed {{count}} months, left in {{year}}",
+    "livesThere": "Lives there now",
+    "proofChecked": "Proof checked: {{proof}}",
+    "and": " and ",
+    "proof": {
+      "agreement": "rent agreement",
+      "payments": "rent payments",
+      "receipts": "rent receipts",
+      "owner": "the owner confirmed it"
+    },
+    "helpful": "Helpful ({{count}})",
+    "own": "You can’t vote on your own review.",
+    "reportShort": "Report",
+    "report": "Report this review",
+    "why": "What is wrong with it?",
+    "whyHint": "We remove a review only if its proof fails, or if it names or threatens a person. A person reads every report.",
+    "sendReport": "Send the report",
+    "reported": "Thank you. A person will read it and decide.",
+    "reportFailed": "The report was not sent. Try again."
+  },
+  "ask": {
+    "title": "Ask someone who lived there",
+    "lead": "Only students with a proven stay can answer.",
+    "yours": "Your question",
+    "example": "Is there a study room?",
+    "send": "Ask",
+    "signIn": "Sign in to ask",
+    "short": "Type your question first.",
+    "sent": "Sent. Students who lived here can see it now. It appears on this page once one of them answers.",
+    "failed": "Your question was not sent. Try again."
+  },
+  "owner": {
+    "loading": "PG owner",
+    "failed": "This owner did not load",
+    "runs_one": "Runs {{count}} PG near LPU.",
+    "runs_other": "Runs {{count}} PGs near LPU.",
+    "title": "Do they return deposits?",
+    "lead_one": "{{full}} of {{cases}} got it all back.",
+    "lead_other": "{{full}} of {{cases}} got it all back, across all their PGs.",
+    "none": "We do not know yet. Nobody has shared a deposit record for their PGs.",
+    "rating": "Together they rate {{rating}} out of 5.",
+    "early": "Together they rate {{rating}} out of 5 (early rating).",
+    "pgs": "Their PGs",
+    "open": "Open",
+    "openLabel": "Open {{name}}",
+    "earlier": "Earlier names",
+    "wasCalled": "{{name}} was called {{names}} before.",
+    "oldCount": "Old cases still count under the new name.",
+    "noEarlier": "We do not know of any."
+  },
+  "share": {
+    "title": "Add your case to the record",
+    "sentTitle": "Your case for the record",
+    "add": "Add my result",
+    "see": "See where my case is",
+    "everyone": "What everyone will see",
+    "result": {
+      "onTime": "One more student got all of it back from {{name}}, on time.",
+      "late_one": "One more student got all of it back from {{name}}, {{count}} day late.",
+      "late_other": "One more student got all of it back from {{name}}, {{count}} days late.",
+      "part": "One more student got only part of it back from {{name}}.",
+      "nothing": "One more student got nothing back from {{name}}, 30 days after it was due."
+    },
+    "owner": "What the owner will see",
+    "stay": "Stay",
+    "range": "{{from}} to {{to}}",
+    "deposit": "Deposit",
+    "returned": "Came back",
+    "returnedOn": "{{amount}}, {{date}}",
+    "nothing": "Nothing yet",
+    "guess": "They will probably know it is you from the dates.",
+    "true": "This is true, and these are my own records",
+    "tick": "Tick the box to send your case.",
+    "send": "Send my case",
+    "failed": "Your case was not sent. Try again.",
+    "never": "Never shared",
+    "neverList": [
+      "Your name and email",
+      "Your room number",
+      "Your files, unless you agree first"
+    ],
+    "canTakeBack": "You can take your case back until it counts.",
+    "sentOn": "You sent your case about {{name}}.",
+    "steps": {
+      "proof": {
+        "when": "First",
+        "title": "A checker reads your proof",
+        "text": "Someone with no link to this PG."
+      },
+      "owner": {
+        "when": "Then",
+        "title": "The owner has 7 days to reply",
+        "text": "We tell them, and you see what they say."
+      },
+      "both": {
+        "when": "After that",
+        "title": "A checker reads both sides",
+        "text": "If nothing came back, two checkers must agree."
+      },
+      "counts": {
+        "when": "On the 1st",
+        "title": "Your case counts",
+        "text": "Records change once a month, so the date does not point to you."
+      }
+    },
+    "replyBy": "They can reply until {{date}}.",
+    "done": "Done",
+    "now": "Now",
+    "decided": {
+      "counted": "Your case counts. It joins the record on the 1st of the next month.",
+      "disputed": "Both sides have proof that does not match, so your case is marked as disputed. It does not change the rating.",
+      "excluded": "Your case was left out of the record."
+    },
+    "reason": "The checker’s reason",
+    "notPublic": "Records are not public yet. Your case will be ready when they open.",
+    "toDeposit": "Back to My deposit",
+    "takeBack": "Take my case back",
+    "takeBackFailed": "Your case was not taken back. Reload the page, then try again.",
+    "locked": "You sent your case, so your dates, cuts and files stay as they are.",
+    "wait": "There is no result yet. You can add your case as soon as money comes back, or 30 days after the due date, {{date}}.",
+    "nothingOwed": "You accepted cuts for the whole deposit, so there is nothing to count.",
+    "notLeft": "You can add your case after you move out and know what came back.",
+    "toRefund": "Go to Refund"
+  },
+  "proofState": {
+    "asked": "A checker will look at your proof. You do not need to do anything.",
+    "proven": "Your stay is proven.",
+    "refused": "The checker could not confirm your stay yet",
+    "again": "I added more proof, check again"
+  },
+  "looks": {
+    "nobody": "Nobody so far.",
+    "failed": "We could not load this list. Reload the page.",
+    "reviewer": "A checker",
+    "admin": "An admin",
+    "line": "{{who}} opened your file “{{file}}” on {{date}}.",
+    "why": {
+      "stay": "To check your stay",
+      "case": "To check your case"
+    },
+    "all": "See all"
+  },
+  "myReviews": {
+    "title": "My reviews",
+    "failed": "Your reviews did not load",
+    "status": {
+      "waiting": "Waiting for a check",
+      "live": "Live",
+      "held": "Hidden until you move out",
+      "refused": "Not published",
+      "removed": "Taken down"
+    },
+    "note": {
+      "waiting": "Only you can read it for now.",
+      "live": "Your proof passed. Everyone can read it.",
+      "held": "Your proof passed. Only you can read it for now.",
+      "refused": "Change it and send it again.",
+      "removed": "We took this review down."
+    },
+    "reason": "Reason: {{reason}}",
+    "edit": "Edit",
+    "publish": "Publish it now",
+    "hide": "Hide it again",
+    "delete": "Delete",
+    "deleted": "Your review of {{name}} is deleted.",
+    "none": "You have not written a review yet.",
+    "noStay": "You have not written a review yet. Find the PG that you lived in, and choose “Write a review” on its page.",
+    "find": "Find a PG",
+    "write": "Review {{name}}",
+    "writeText": "Your saved proof is enough. You can keep the review hidden until you move out.",
+    "questions": "Questions you can answer",
+    "questionsText": "Someone asked about a PG where your stay is proven.",
+    "answer": "Your answer",
+    "answerHint": "Everyone can read it. We never show your name.",
+    "post": "Post my answer",
+    "postFailed": "Your answer was not posted. Try again."
+  },
+  "review": {
+    "title": "Review {{name}}",
+    "editTitle": "Edit your review of {{name}}",
+    "lead": "Takes about 3 minutes. We never show your name, but the owner may still guess who wrote it.",
+    "editLead": "A checker reads it again after you change it. Until then, nobody else can read it.",
+    "loadFailed": "The form did not load",
+    "missing": "Still needed",
+    "stay": "1. Your stay",
+    "from": "Moved in",
+    "to": "Moved out",
+    "still": "I still live here",
+    "movedOut": "I have moved out",
+    "deposit": "Deposit you paid, in rupees",
+    "depositHint": "For your own record. We never show it with your review.",
+    "next": "Save and go on",
+    "stayFailed": "Your stay was not saved. Reload the page, then try again.",
+    "badFrom": "Choose the day you moved in",
+    "badTo": "Choose the day you moved out, or tick “I still live here”",
+    "badDeposit": "Type the deposit as a number, such as 14000",
+    "proof": "2. Proof that you stayed",
+    "proofText": "Only our checker sees these files. Cover your Aadhaar, PAN and bank account numbers first.",
+    "proven": "Your stay is already proven. You do not need to add anything.",
+    "paper": "A paper with your name and the PG’s name",
+    "paperText": "Rent agreement or police form",
+    "months": "Proof of rent for 2 different months",
+    "monthsText": "UPI screenshots, transfer slips or receipts",
+    "monthsSaved": "Saved: {{list}}",
+    "whichMonth": "Month",
+    "addMonth": "Add this month",
+    "addFile": "Add a file",
+    "saved": "Saved",
+    "needPaper": "A paper with your name and the PG’s name",
+    "needMonths": "Proof of rent for 2 different months",
+    "needScores": "Stars for {{list}}",
+    "needText": "At least one full sentence about your stay",
+    "yours": "3. Your review",
+    "outOf": "{{n}} out of 5",
+    "text": "What should the next student know?",
+    "example": "Food, noise, repairs, how the owner treated you",
+    "textHint": "Say what happened to you. Leave out names and phone numbers.",
+    "letters": "{{count}} letters left.",
+    "whenTitle": "4. When should it go live?",
+    "when": {
+      "after": "After I move out",
+      "now": "As soon as my proof is checked"
+    },
+    "safer": "Safer if you still live there.",
+    "send": "Send for checking",
+    "failed": "Your review was not sent. What you typed is still here.",
+    "seen": "What people will see",
+    "yourScore": "Your score",
+    "until": "Stayed until {{year}}",
+    "yourWords": "Your words will appear here.",
+    "filesNever": "Your files are never shown, only that we checked them.",
+    "sent": "Your review is waiting for a check.",
+    "after": "What happens next",
+    "after1": "Someone who has no link to this PG checks your proof.",
+    "afterHold": "We hold it until you tell us that you have moved out.",
+    "afterNow": "It goes live as soon as the proof passes.",
+    "after3": "The owner cannot remove it or see who wrote it.",
+    "seeMine": "See my reviews"
+  },
+  "queue": {
+    "title": "To check",
+    "failed": "The list did not load",
+    "type": "Type",
+    "kinds": {
+      "all": "All ({{count}})",
+      "case": "Deposits ({{count}})",
+      "stay": "Stays ({{count}})",
+      "review": "Reviews ({{count}})",
+      "report": "Reports ({{count}})",
+      "pg": "New PGs ({{count}})"
+    },
+    "empty": "Nothing is waiting.",
+    "what": "What",
+    "waiting": "Waiting",
+    "first": "Look at first",
+    "check": "Check",
+    "checkLabel": "Check: {{what}}, {{pg}}",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "noFlags": "Nothing flagged",
+    "items": {
+      "stay": "Proof of a stay",
+      "refunded_full": "Deposit case, all returned on time",
+      "refunded_late": "Deposit case, all returned late",
+      "refunded_part": "Deposit case, part returned",
+      "not_refunded": "Deposit case, nothing returned",
+      "review": "Review, {{score}} out of 5",
+      "report": "Reported review",
+      "pg": "New PG to add"
+    },
+    "flags": {
+      "stay_first": "Check the stay first",
+      "tell_owner": "Tell the owner",
+      "two_checkers": "Needs two checkers",
+      "same_file": "Same file as another stay",
+      "shared_by_accounts": "Same file in another account",
+      "logged_late": "Saved shortly before the refund"
+    }
+  },
+  "check": {
+    "caseTitle": "Deposit case, {{pg}}",
+    "stayTitle": "Proof of a stay, {{pg}}",
+    "reviewTitle": "Review of {{pg}}",
+    "failed": "This check did not load",
+    "link": "Did you ever live in {{pg}}, work for it, or argue with its owner?",
+    "linkWhy": "Nobody checks a PG that they have a link to. If you say yes, everything about this PG goes to other checkers, for good.",
+    "noLink": "No, I have no link to it",
+    "haveLink": "Yes, I have a link",
+    "conflict": "You have a link to this PG, so other checkers look after it.",
+    "toQueue": "Back to the list",
+    "files": "Files",
+    "open": "Open the file",
+    "openLabel": "Open the file: {{name}}",
+    "opened": "The student sees each time you open a file.",
+    "noFiles": "No files are saved.",
+    "lastDay": "Taken on the last day",
+    "stay": "Stay",
+    "due": "Due on",
+    "dueAgreed": "agreed in writing",
+    "dueDefault": "30 days, our default",
+    "cuts": "Cuts",
+    "noCuts": "None",
+    "cut": "{{reason}}, {{amount}}, {{answer}}",
+    "answers": {
+      "accepted": "accepted",
+      "refused": "refused",
+      "open": "not answered"
+    },
+    "owed": "Owed after accepted cuts",
+    "returned": "Came back",
+    "student": "What the student saved",
+    "found": "What the rules found",
+    "rules": {
+      "proven": "The stay is proven",
+      "months": "Rent months that a checker saw",
+      "since": "Days since the refund was due",
+      "points": "Points if it counts",
+      "flags": "Flags"
+    },
+    "yes": "Yes",
+    "notYet": "Not yet",
+    "noPoints": "None yet",
+    "points": "{{points}}, one checker decides",
+    "pointsTwo": "{{points}}, so two checkers must agree",
+    "says": {
+      "onTime": "The student says all of it came back on time.",
+      "late": "The student says all of it came back late.",
+      "part": "The student says part of it came back.",
+      "nothing": "The student says nothing was returned."
+    },
+    "notices": "Telling the owner",
+    "reachedOn": "Told on {{date}}",
+    "notReachedOn": "Tried on {{date}}, not reached",
+    "stayFirst": "Check the stay first",
+    "stayFirstText": "A case can go on only when the stay is proven.",
+    "reviewStayFirst": "A review can go live only when the stay is proven.",
+    "toStay": "Check the stay",
+    "tell": "Tell the owner",
+    "tellText": "Call the PG’s public number. Say that a student shared a deposit case, and that they have 7 days to reply. Do not name the student.",
+    "adminTells": "An admin calls the PG next. After that, the owner has 7 days to reply.",
+    "phone": "Public number: {{phone}}",
+    "noPhone": "No public number is saved. Look for one that does not come from the student.",
+    "how": "How",
+    "ways": {
+      "phone": "Phone call",
+      "other": "Another public contact"
+    },
+    "said": "What happened",
+    "saidHint": "Who you talked to and what they said. Kept as proof.",
+    "reached": "I reached the owner",
+    "notReached": "I could not reach them",
+    "waiting": "Waiting for the owner",
+    "waitingText": "They can reply until {{date}}. The decision opens after that.",
+    "unreached": "The owner could not be reached after two tries, so two checkers must agree.",
+    "voted": "You chose “{{what}}”. Another checker must agree. You can still change your choice.",
+    "decision": "Your decision",
+    "kinds": {
+      "counted": "Count it",
+      "disputed": "Mark it as disputed",
+      "excluded": "Leave it out"
+    },
+    "kindsDone": {
+      "counted": "This case counts.",
+      "disputed": "This case is marked as disputed.",
+      "excluded": "This case was left out."
+    },
+    "decided": "Already decided",
+    "reason": "Reason",
+    "reasonHint": "The student and the owner can ask to see it.",
+    "choose": "Choose a decision.",
+    "reasonShort": "Write a reason of at least 10 letters.",
+    "save": "Save decision",
+    "saveFailed": "It was not saved. Try again.",
+    "changed": "Someone else changed this at the same moment. Look again, then save.",
+    "stayLine": "{{name}}, moved in on {{date}}",
+    "flagNote": "A flag is only a reason to look closer.",
+    "papers": "The paper",
+    "papersText": "Tick a paper only if it shows this student’s name, this PG and the dates.",
+    "paperRight": "{{name}}: name, PG and dates are right",
+    "noPaper": "There is no rent agreement or police form yet.",
+    "payments": "Rent payments",
+    "paymentsText": "Open each file. Tick a month only if the date, amount, account and transaction ID are the same as here. We cannot check a payment with a bank.",
+    "noPayments": "No rent is saved yet.",
+    "notGiven": "Not given",
+    "seen": "Matches",
+    "seenPayment": "The payment for {{month}} matches its file",
+    "seenReceipt": "The receipt for {{month}} is from the PG",
+    "accounts": "Accounts the rent went to",
+    "known": {
+      "document": "Known: it is on a paper of this PG.",
+      "owner": "Known: the owner confirmed it.",
+      "stays": "Known: seen in 3 proven stays.",
+      "reviewer": "Known: a checker accepted it before."
+    },
+    "newPayee": "We do not know this account yet.",
+    "onPaper": "It is printed on a paper of this PG",
+    "otherReason": "Another reason why it belongs to this PG",
+    "proven": "The stay is proven",
+    "refused": "Not proven yet",
+    "notProven": "The rules need more. {{list}}",
+    "missing": {
+      "paper": "Tick a paper that names the student, the PG and the dates.",
+      "months": "Tick 2 different months that went to a known account, or 2 receipts from the PG."
+    },
+    "stayDone": {
+      "proven": "This stay is proven.",
+      "refused": "The student was asked for better proof."
+    },
+    "goesLive": "Goes live",
+    "reports": "Reports",
+    "aboutReport": "What about the report?",
+    "report": {
+      "keep": "Keep the review",
+      "remove": "Take the review down"
+    },
+    "review": {
+      "passed": "Publish it",
+      "refused": "Do not publish it"
+    },
+    "reviewDone": {
+      "passed": "This review passed.",
+      "refused": "This review was not published.",
+      "removed": "This review was taken down."
+    },
+    "badStays": "A bad review is no reason to refuse it. Refuse only if it names, threatens or exposes a person."
+  },
+  "log": {
+    "title": "Activity log",
+    "lead": "Every time staff open a file or change a record. Nobody can edit this list.",
+    "failed": "The log did not load",
+    "empty": "Nothing has happened yet.",
+    "when": "When",
+    "who": "Who",
+    "what": "What",
+    "gone": "Deleted account",
+    "roles": {
+      "reviewer": "Checker",
+      "admin": "Admin"
+    },
+    "reason": "Reason: {{reason}}",
+    "older": "Show older lines",
+    "actions": {
+      "opened_file": "Opened a file, {{detail}}, for {{about}}",
+      "edited_pg": "Changed the details of {{about}}",
+      "changed_status": "Changed {{about}} to “{{detail}}”",
+      "added_suggestion": "Added {{about}} to the list",
+      "declined_suggestion": "Did not add {{about}}",
+      "imported": "Imported {{detail}} PGs",
+      "wrote_message": "Wrote a new version of “{{about}}” in {{detail}}",
+      "approved_message": "Marked “{{about}}” in {{detail}} as approved",
+      "stay_proven": "Marked a stay at {{about}} as proven",
+      "stay_refused": "Asked for better proof of a stay at {{about}}",
+      "review_passed": "Published a review of {{about}}",
+      "review_refused": "Did not publish a review of {{about}}",
+      "report_keep": "Kept a reported review of {{about}}",
+      "report_remove": "Took down a review of {{about}}",
+      "told_owner": "Told the owner of {{about}} about a case",
+      "owner_unreached": "Could not reach the owner of {{about}}",
+      "case_counted": "Chose to count a case of {{about}}",
+      "case_disputed": "Chose to mark a case of {{about}} as disputed",
+      "case_excluded": "Chose to leave out a case of {{about}}"
+    }
   }
 }

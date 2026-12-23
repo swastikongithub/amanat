@@ -1,0 +1,44 @@
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { api } from '../lib/api.js'
+import { showDay } from '../lib/format.js'
+import { useCase } from '../lib/stays.js'
+
+// After a student asked us to check their stay: where that is, and what to do when it was not enough.
+export function ProofState({ stay }) {
+  const { t } = useTranslation()
+  const again = useCase(stay.id)
+  const { status, reason } = stay.verification
+  if (status === 'none') return null
+  if (status !== 'refused') return <p className="note mt-4" role="status">{t(`proofState.${status}`)}</p>
+  return (
+    <div className="err mt-4">
+      <p className="font-semibold">{t('proofState.refused')}</p>
+      <p className="mt-1 wrap-anywhere">{reason}</p>
+      <button className="btn2 mt-3" disabled={again.isPending} onClick={() => again.mutate({ method: 'POST', path: 'ask-again' })}>{t('proofState.again')}</button>
+      {again.isError && <p role="alert" className="bad mt-2">{t('settings.failed')}</p>}
+    </div>
+  )
+}
+
+// A case that was sent is being read, so its dates, cuts and proof stay as they are.
+export function LockedNote({ stay }) {
+  const { t } = useTranslation()
+  return stay.case.submittedAt ? <p className="note mt-4">{t('share.locked')} <Link className="lnk min-h-6.5" to="/me/share">{t('share.see')}</Link></p> : null
+}
+
+// Every time someone else opened a file, newest first.
+export function Looks({ most }) {
+  const { t } = useTranslation()
+  const { data, isError } = useQuery({ queryKey: ['looks'], queryFn: () => api('/me/looks') })
+  if (isError) return <p className="mt-1">{t('looks.failed')}</p>
+  if (!data) return <b className="sk mt-3" />
+  if (!data.looks.length) return <p className="mt-1">{t('looks.nobody')}</p>
+  return (
+    <>
+      <ul className="mt-1">{data.looks.slice(0, most).map((l, i) => <li key={i} className="li">{t('looks.line', { who: t(`looks.${l.role}`), file: t(`proof.types.${l.file}`), date: showDay(l.at) })}<span className="s block">{t(`looks.why.${l.reason}`)}</span></li>)}</ul>
+      {most && data.looks.length > most && <Link className="lnk" to="/me/settings">{t('looks.all')}</Link>}
+    </>
+  )
+}

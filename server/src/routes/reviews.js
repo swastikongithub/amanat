@@ -121,7 +121,7 @@ export function reviewRoutes({ env, limits, now }) {
     res.json({
       reviews: reviews.map((r) => ({
         stay: r.stay, pg: { id: r.building._id, name: r.building.name }, scores: r.scores, text: r.text, when: r.when, status: r.status,
-        live: showsReview(r, cases.find((c) => c.stay.equals(r.stay)) ?? {}), reason: r.removal?.reason ?? r.reason,
+        ...((c) => ({ left: !!c.movedOutOn, live: showsReview(r, c) }))(cases.find((c) => c.stay.equals(r.stay)) ?? {}), reason: r.removal?.reason ?? r.reason,
       })),
       questions: questions.map((q) => ({ id: q._id, text: q.text, pg: q.building.name, at: q.createdAt })),
     })

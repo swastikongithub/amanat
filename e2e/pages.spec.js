@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { WIDTHS, accessible, addFile, addStay, daysAgo, leave, newStudent, noSidewaysScroll, nothingSpills, request, signIn } from './helpers.js'
+import { addFile, addStay, daysAgo, fitsEverywhere, leave, newStudent, openCheck, request, sendCase, signIn } from './helpers.js'
 
 const firstPg = async (page) => (await (await page.request.get('/api/pgs?q=Test%20PG%201')).json()).pgs[0].id
 
@@ -30,6 +30,12 @@ const PAGES = {
   'saved proof': { path: '/me/proof', stay: {} },
   'room photos': { path: '/me/photos', stay: { photos: true } },
   settings: { path: '/me/settings', student: true },
+  'share a case': { path: '/me/share', stay: { movedIn: daysAgo(400) }, left: 62 },
+  'a case that was sent': async (page) => { await newStudent(page); await sendCase(page); return '/me/share' },
+  'staff queue': async (page) => { await newStudent(page); await sendCase(page); await signIn(page, 'admin', { staff: true }); return '/staff' },
+  'staff, one case': async (page) => { await newStudent(page); await sendCase(page); return openCheck(page, 'case') },
+  'staff, proof of a stay': async (page) => { await newStudent(page); await sendCase(page); return openCheck(page, 'stay') },
+  'activity log': { path: '/staff/log', staff: 'admin' },
 }
 
 for (const [name, target] of Object.entries(PAGES)) {
@@ -43,21 +49,16 @@ for (const [name, target] of Object.entries(PAGES)) {
       if (target.left) await leave(page, stay, target.left)
     }
     const path = typeof target === 'function' ? await target(page) : target.path ?? target
-    const problems = []
-    page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
-    page.on('pageerror', (e) => problems.push(e.message))
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 844 })
-      await page.goto(path)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
-      await noSidewaysScroll(page)
-      await nothingSpills(page)
-      if (width === 390 || width === 1440) await accessible(page)
-    }
-    expect(problems).toEqual([])
+    await fitsEverywhere(page, path)
   })
 }
+
+test('staff, before a case opens: fits at every width and is accessible', async ({ page }) => {
+  await newStudent(page)
+  await sendCase(page)
+  // The server refuses to show the case until the question is answered.
+  await fitsEverywhere(page, await openCheck(page, 'case', { declare: false }), { expected: /status of 403/ })
+})
 
 test('the site opens on the PG list, and the logo leads there', async ({ page }) => {
   await page.goto('/')

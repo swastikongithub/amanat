@@ -78,3 +78,49 @@ export async function accessible(page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }
+
+// Opens a page at every width: it fits, nothing is cut off, it is accessible, and nothing goes wrong in the console.
+export async function fitsEverywhere(page, path, { expected } = {}) {
+  const problems = []
+  page.on('console', (m) => { if (m.type() === 'error' && !expected?.test(m.text())) problems.push(m.text()) })
+  page.on('pageerror', (e) => problems.push(e.message))
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
+    await noSidewaysScroll(page)
+    await nothingSpills(page)
+    if (width === 390 || width === 1440) await accessible(page)
+  }
+  expect([...new Set(problems)]).toEqual([])
+}
+
+// A student who left 62 days ago with everything a checker needs: a paper, and proof of rent for 2 months.
+export async function provable(page, { pg = 'Test PG 1', left = 62 } = {}) {
+  const stay = await addStay(page, { pg, movedIn: daysAgo(400) })
+  await addFile(page, stay, { type: 'agreement' })
+  for (const n of [5, 6]) {
+    const file = await addFile(page, stay, { type: 'rent_payment' }, Buffer.concat([PIXEL, Buffer.from(stay + n)]))
+    await request(page, 'PUT', `/stays/${stay}/rent/${monthsAgo(n)}`, { rent: 700000, method: 'upi', payee: `${stay}@upi`, transactionId: `${stay.slice(-8)}${n}`, file: file.id })
+  }
+  if (left) await leave(page, stay, left)
+  return stay
+}
+
+export async function sendCase(page, options) {
+  const stay = await provable(page, options)
+  await request(page, 'POST', `/stays/${stay}/case`, { true: true })
+  return stay
+}
+
+// An admin opens something that waits for a check, and first says that they have no link to the PG.
+export async function openCheck(page, kind, { pg = 'Test PG 1', declare = true } = {}) {
+  // Nobody has said anything about this PG yet when the question must still be there.
+  await signIn(page, declare ? 'admin' : 'reviewer2', { staff: true })
+  const { items } = await request(page, 'GET', '/staff/check')
+  const { id } = items.find((i) => i.kind === kind && i.pg === pg)
+  const path = `/${{ case: 'cases', stay: 'stays', review: 'reviews' }[kind]}/${id}`
+  if (declare) await request(page, 'POST', `/staff/check${path}/declare`, { free: true })
+  return `/staff${path}`
+}

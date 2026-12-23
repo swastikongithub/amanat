@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Page } from '../components/Page.jsx'
+import { Looks } from '../components/ProofState.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
 import { api } from '../lib/api.js'
 import { SKIES, readable, skyVars } from '../lib/skies.js'
@@ -114,7 +115,7 @@ export default function Settings() {
             </section>
             <Background user={user} />
             <Reminders user={user} />
-            <section className="sec"><h2>{t('settings.opened')}</h2><p className="mt-3">{t('settings.openedText')}</p></section>
+            <section className="sec"><h2>{t('settings.opened')}</h2><p className="mt-3">{t('settings.openedText')}</p><div className="mt-3"><Looks /></div></section>
             <YourData />
             <section className="sec"><button className="btn2" disabled={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</button></section>
           </div>

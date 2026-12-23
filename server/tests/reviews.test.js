@@ -7,7 +7,7 @@ import { StudentReview } from '../src/models/StudentReview.js'
 import { purge } from '../src/services/files.js'
 import { publishMonth } from '../src/services/publish.js'
 import { ORIGIN, addPg, memoryStore, post, signIn, testApp, useDb } from './helpers.js'
-import { addRecord } from './records.js'
+import { addRecord } from '../scripts/records.js'
 
 useDb()
 

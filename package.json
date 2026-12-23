@@ -15,7 +15,7 @@
     "start": "npm start -w server",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test && playwright test -c playwright.ratings.config.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

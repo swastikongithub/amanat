@@ -78,7 +78,7 @@ describe('signing in with Google', () => {
   it('knows a staff email with capital letters, on every page after signing in', async () => {
     const agent = request.agent(testApp({ google: fakeGoogle({ sub: 'google:capital', email: 'Admin@Example.Test' }) }))
     const state = stateOf(await start(agent, { staff: true }))
-    expect((await agent.get(`/api/auth/google/callback?code=x&state=${state}`)).headers.location).toBe('/staff/pgs')
+    expect((await agent.get(`/api/auth/google/callback?code=x&state=${state}`)).headers.location).toBe('/staff')
     expect((await agent.get('/api/staff/pgs')).status).toBe(200)
   })
 

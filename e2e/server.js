@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import mongoose from 'mongoose'
 import { startLocalDb } from '../server/scripts/localDb.js'
+import { seedRecords } from '../server/scripts/records.js'
 import { seedPgs } from '../server/scripts/seed.js'
 import { createApp } from '../server/src/app.js'
 import { builtClient } from '../server/src/client.js'
@@ -13,6 +14,7 @@ const db = await startLocalDb()
 const env = loadEnv({
   NODE_ENV: 'development',
   ALLOW_DEV_SIGNIN: 'true',
+  PUBLIC_RATINGS: process.env.PUBLIC_RATINGS,
   PORT: process.env.PORT,
   APP_URL: `http://localhost:${process.env.PORT}`,
   MONGODB_URI: db.getUri('e2e'),
@@ -22,6 +24,7 @@ const env = loadEnv({
 })
 await mongoose.connect(env.MONGODB_URI)
 await seedPgs(env.MONGODB_URI)
+if (env.PUBLIC_RATINGS) await seedRecords()
 // Every test comes from one address, so the limits are higher here.
 const limits = Object.fromEntries(Object.entries(RULES.limits).map(([name, rule]) => [name, { ...rule, limit: 100_000 }]))
 createApp({ env, limits, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }).listen(env.PORT)
