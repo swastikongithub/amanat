@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 const GROUPS = [
   ['nav.find', [['/pgs', 'foot.all'], ['/compare', 'nav.compare'], ['/pgs/new', 'foot.add']]],
+  ['foot.yours', [['/me/start', 'foot.start'], ['/me', 'nav.deposit']]],
   ['foot.owners', [['/how', 'foot.ratings']]],
   ['Amanat', [['/help', 'foot.help'], ['/privacy', 'foot.legal']]],
 ]

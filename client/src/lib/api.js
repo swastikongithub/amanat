@@ -6,12 +6,13 @@ export class ApiError extends Error {
 }
 
 // Status 0 means that the request never reached the server.
-export async function api(path, { method = 'GET', body, csv } = {}) {
+export async function api(path, { method = 'GET', body, csv, part } = {}) {
   let res
   try {
     res = await fetch(`/api${path}`, {
       method,
       ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      ...(part && { headers: { 'Content-Type': 'application/octet-stream' }, body: part }),
       ...(csv && { headers: { 'Content-Type': 'text/csv' }, body: csv }),
     })
   } catch {

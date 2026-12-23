@@ -1,0 +1,18 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from './api.js'
+
+export const ROOM_AREAS = ['room', 'wall', 'bed', 'desk', 'cupboard']
+
+export const useStays = (options) => useQuery({ queryKey: ['stays'], queryFn: () => api('/stays'), ...options })
+
+export function useSaveStay() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }) => (id ? api(`/stays/${id}`, { method: 'PATCH', body }) : api('/stays', { method: 'POST', body })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['stays'] }),
+  })
+}
+
+export const hasPaper = (stay) => stay.files.some((f) => f.type === 'agreement' || f.type === 'police_form')
+export const filesDone = (stay) => Number(hasPaper(stay)) + Number(stay.files.some((f) => f.type === 'deposit_receipt'))
+export const photosDone = (stay) => ROOM_AREAS.filter((area) => stay.files.some((f) => f.area === area)).length

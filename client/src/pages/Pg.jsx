@@ -54,6 +54,7 @@ export default function Pg() {
   const { pg } = data
   const picked = picks.some((p) => p.id === pg.id)
   const about = [t('pg.sub', { type: t(`type.${pg.type}`), area: pg.area }), pg.walkMinutes != null && t('pg.walk', { count: pg.walkMinutes })].filter(Boolean).join(', ')
+  const start = `/me/start?pg=${pg.id}`
   const tabs = [['deposit', 'tabDeposit'], ['reviews', 'tabReviews'], ['cost', 'tabCost'], ['rules', 'tabRules']]
   return (
     <Page title={pg.name} className="w pt-4 pb-18">
@@ -107,6 +108,8 @@ export default function Pg() {
             <dt>{t('pg.due')}</dt><dd>{t('pg.dueValue')}</dd>
           </dl>
           <p className="s mt-3">{t('pg.dueNote')}</p>
+          <Link className="btn mt-5 w-full" to={start}>{t('pg.movingIn')}</Link>
+          <p className="s mt-3">{t('pg.free')}</p>
           <h3 className="mt-7">{t('pg.before')}</h3>
           <ul className="mt-1">
             {t('checks', { returnObjects: true }).map((text) => (
@@ -115,6 +118,7 @@ export default function Pg() {
           </ul>
         </aside>
       </div>
+      <div className="stick -mx-4"><Link className="btn w-full" to={start}>{t('pg.movingIn')}</Link></div>
     </Page>
   )
 }

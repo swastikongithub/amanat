@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useMe, useSignOut } from '../lib/session.js'
+import { onDeposit } from './StudentTabs.jsx'
 
 const SITE = [['/pgs', 'find'], ['/compare', 'compare'], ['/how', 'how']]
 const STAFF = [['/staff/pgs', 'pgList']]
@@ -13,7 +14,6 @@ export function Header({ staff }) {
   const menu = useRef(null)
   const { pathname } = useLocation()
   const links = staff ? (me?.staff ? STAFF : []) : SITE
-  const signedIn = staff ? me?.staff : me?.user
 
   useEffect(() => {
     const close = (e) => {
@@ -26,9 +26,10 @@ export function Header({ staff }) {
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close) }
   }, [])
 
-  const account = (className) => signedIn
-    ? <button className={className} disabled={signOut.isPending} onClick={() => signOut.mutate()}>{t(staff ? 'nav.leave' : 'nav.signOut')}</button>
-    : !staff && <NavLink className={className} to="/signin">{t('nav.signIn')}</NavLink>
+  const account = (className) => (staff
+    ? me?.staff && <button className={className} disabled={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.leave')}</button>
+    : me?.user ? <NavLink className={className} to="/me/settings">{t('nav.settings')}</NavLink> : <NavLink className={className} to="/signin">{t('nav.signIn')}</NavLink>)
+  const deposit = (className) => <Link className={className} to="/me" aria-current={onDeposit(pathname) ? 'page' : undefined}>{t('nav.deposit')}</Link>
 
   return (
     <header className="head">
@@ -37,13 +38,15 @@ export function Header({ staff }) {
         <nav aria-label={t('nav.main')} className="nav">
           {links.map(([to, key]) => <NavLink key={to} to={to}>{t(`nav.${key}`)}</NavLink>)}
         </nav>
+        {!staff && deposit('mine wide-only')}
         {account('mine wide-only')}
-        {(links.length > 0 || signedIn) && (
+        {links.length > 0 && (
           // A new page closes the menu.
           <details key={pathname} className="menu" ref={menu}>
             <summary>{t('nav.menu')}</summary>
             <div>
               {links.map(([to, key]) => <NavLink key={to} className="lnk" to={to}>{t(`nav.${key}`)}</NavLink>)}
+              {!staff && deposit('lnk')}
               {account('lnk')}
             </div>
           </details>

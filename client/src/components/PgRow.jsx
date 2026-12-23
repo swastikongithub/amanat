@@ -3,11 +3,11 @@ import { Link } from 'react-router'
 import { inr } from '../lib/format.js'
 import { togglePick } from '../lib/picks.js'
 
-const Cell = ({ label, value, note }) => (
+const Cell = ({ label, value, note, none }) => (
   <div>
     <span className="lab">{label}</span>
     <p className={note === undefined ? 'fig no' : 'fig'}>{value}</p>
-    {note && <p className="s">{note}</p>}
+    {(note ?? none) && <p className="s">{note ?? none}</p>}
   </div>
 )
 
@@ -21,7 +21,7 @@ export function PgRow({ pg, picked }) {
         <p className="s">{about}</p>
         {pg.status !== 'confirmed' && <p className="s">{t(`find.${pg.status}`)}</p>}
       </div>
-      <Cell label={t('find.deposit')} value={t('find.noRecords')} />
+      <Cell label={t('find.deposit')} value={t('find.noRecords')} none={t('find.first')} />
       <Cell label={t('find.wait')} value={t('common.notKnown')} />
       {pg.rent ? <Cell label={t('find.realCost')} value={inr(pg.rent)} note={t('find.advertised')} /> : <Cell label={t('find.realCost')} value={t('common.notKnown')} />}
       <Cell label={t('find.reviews')} value={t('find.noReviews')} />

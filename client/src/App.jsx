@@ -5,15 +5,26 @@ import { Footer } from './components/Footer.jsx'
 import { Header } from './components/Header.jsx'
 import { Page } from './components/Page.jsx'
 import { PhoneBar } from './components/PhoneBar.jsx'
+import { Sky } from './components/Sky.jsx'
+import { StudentTabs } from './components/StudentTabs.jsx'
+import { useMe } from './lib/session.js'
 import { SKIES, skyVars } from './lib/skies.js'
+import { moment, pickSky } from './lib/sky.js'
+import { useStays } from './lib/stays.js'
 import FindPg from './pages/FindPg.jsx'
 
 // Which parts of the frame a page has. The rules come from the design.
-function frame(pathname) {
+function frame(pathname, user) {
   const signin = pathname === '/signin'
   const staff = pathname.startsWith('/staff')
+  const student = !!user && pathname.startsWith('/me')
+  const start = pathname === '/me/start'
   const onePg = /^\/pgs\/(?!new$)[^/]+$/.test(pathname)
-  return { signin, staff, dock: !staff && !signin && !onePg }
+  return {
+    signin, staff, student,
+    tabs: student && !start && pathname !== '/me/settings',
+    dock: !staff && !signin && !onePg && !start,
+  }
 }
 
 function Loading() {
@@ -24,12 +35,21 @@ function Loading() {
 function Frame({ children }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const { signin, staff, dock } = frame(pathname)
-
+  const { data: me } = useMe()
+  const { data: stays } = useStays({ enabled: !!me?.user && pathname === '/me' })
+  const { signin, staff, student, tabs, dock } = frame(pathname, me?.user)
+  // My deposit fills the first screen with its own sky. Other student pages have a strip behind the header.
+  const big = student && pathname === '/me' && !!stays?.stays[0]?.deposit
+  const strip = student && !big
+  const sky = moment.use()
+  const look = ['am', (signin || student) && 'airy', signin && 'join-on', strip && 'slimmed', big && 'on-page', dock && 'docked'].filter(Boolean).join(' ')
+  const vars = signin ? skyVars(SKIES.Sky) : student ? { ...skyVars(pickSky(me.user.background, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
   return (
-    <div className={['am', signin && 'airy join-on', dock && 'docked'].filter(Boolean).join(' ')} style={signin ? skyVars(SKIES.Sky) : undefined}>
+    <div className={look} style={vars}>
+      {strip && <Sky slim />}
       <a className="btn skip" href="#main">{t('nav.skip')}</a>
       <Header staff={staff} />
+      {tabs && <StudentTabs />}
       <Suspense fallback={<Loading />}>{children}</Suspense>
       {!signin && !staff && <Footer />}
       {dock && <PhoneBar />}
@@ -62,6 +82,11 @@ export const router = createBrowserRouter([{
     { path: '/pgs/:id', element: page(() => import('./pages/Pg.jsx')) },
     { path: '/compare', element: page(() => import('./pages/Compare.jsx')) },
     { path: '/signin', element: page(() => import('./pages/SignIn.jsx')) },
+    { path: '/me', element: page(() => import('./pages/Deposit.jsx')) },
+    { path: '/me/start', element: page(() => import('./pages/Start.jsx')) },
+    { path: '/me/proof', element: page(() => import('./pages/Proof.jsx')) },
+    { path: '/me/photos', element: page(() => import('./pages/Photos.jsx')) },
+    { path: '/me/settings', element: page(() => import('./pages/Settings.jsx')) },
     { path: '/how', element: page(() => import('./pages/How.jsx')) },
     { path: '/help', element: page(() => import('./pages/Help.jsx')) },
     { path: '/privacy', element: page(() => import('./pages/Legal.jsx')) },

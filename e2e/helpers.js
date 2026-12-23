@@ -12,6 +12,41 @@ export async function signIn(page, user, { staff } = {}) {
   expect(res.ok()).toBe(true)
 }
 
+// A student of their own for each test, so that tests can run side by side.
+export async function newStudent(page) {
+  const number = [...test.info().testId].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 89_999, 7) + 10_000
+  await signIn(page, `student${number}`)
+  return `student${number}`
+}
+
+const send = (page, method, path, data) => page.request.fetch(`/api${path}`, {
+  method, headers: { Origin: new URL(test.info().project.use.baseURL).origin, ...(Buffer.isBuffer(data) && { 'Content-Type': 'application/octet-stream' }) }, data,
+})
+export async function request(page, method, path, data) {
+  const res = await send(page, method, path, data)
+  expect([method, path, res.status()]).toEqual([method, path, expect.any(Number)])
+  expect(res.ok(), `${method} ${path}: ${res.status()} ${res.ok() ? '' : await res.text()}`).toBe(true)
+  return res.json()
+}
+
+export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+
+export async function addFile(page, stay, about, body = PIXEL) {
+  const { id } = await request(page, 'POST', `/stays/${stay}/uploads`, { size: body.length, ...about })
+  return (await request(page, 'PUT', `/stays/${stay}/uploads/${id}?at=0`, body)).file
+}
+
+export const pgNamed = async (page, name) => (await request(page, 'GET', `/pgs?q=${encodeURIComponent(name)}`)).pgs[0].id
+
+// A finished record, made through the API.
+export async function addStay(page, { pg = 'Test PG 1', movedIn, photos = false, ...change } = {}) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+  const { id } = await request(page, 'POST', '/stays', { building: await pgNamed(page, pg), movedIn: movedIn ?? today })
+  await request(page, 'PATCH', `/stays/${id}`, { deposit: 1400000, rent: 700000, depositHow: 'upi', step: 5, finished: true, ...change })
+  if (photos) for (const area of ['room', 'wall', 'bed', 'desk', 'cupboard']) await addFile(page, id, { type: 'room_photo', area })
+  return id
+}
+
 export async function noSidewaysScroll(page) {
   const { wide, view } = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth, view: window.innerWidth }))
   expect(wide, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(view)

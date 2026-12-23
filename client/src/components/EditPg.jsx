@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api.js'
+import { todayInIndia } from '../lib/days.js'
 import { ErrorSummary, Field } from './Field.jsx'
 import { AREAS } from './Filters.jsx'
 import { Sheet } from './Sheet.jsx'
@@ -9,7 +10,7 @@ import { Sheet } from './Sheet.jsx'
 const FACTS = ['meals', 'gateCloses', 'rooms', 'wifi', 'powerBackup', 'visitors']
 const TEXTS = ['name', 'operator', 'address', 'googlePlaceId', 'rentDate', ...FACTS]
 const rupees = (paise) => (paise ? String(paise / 100) : '')
-const todayInIndia = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+
 
 const fromPg = (pg) => ({
   ...Object.fromEntries(TEXTS.map((k) => [k, pg[k] ?? ''])),

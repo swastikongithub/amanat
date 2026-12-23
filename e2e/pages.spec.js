@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { WIDTHS, accessible, noSidewaysScroll, nothingSpills, signIn } from './helpers.js'
+import { WIDTHS, accessible, addFile, addStay, newStudent, noSidewaysScroll, nothingSpills, signIn } from './helpers.js'
 
 const firstPg = async (page) => (await (await page.request.get('/api/pgs?q=Test%20PG%201')).json()).pgs[0].id
 
@@ -15,11 +15,19 @@ const PAGES = {
   'not found': '/nothing/here',
   'staff sign in': '/staff/signin',
   'staff PG list': { path: '/staff/pgs', staff: 'admin' },
+  'My deposit, just started': { path: '/me', stay: {} },
+  'My deposit, no record yet': { path: '/me', student: true },
+  'start a record': { path: '/me/start', student: true },
+  'saved proof': { path: '/me/proof', stay: {} },
+  'room photos': { path: '/me/photos', stay: { photos: true } },
+  settings: { path: '/me/settings', student: true },
 }
 
 for (const [name, target] of Object.entries(PAGES)) {
   test(`${name}: fits at every width and is accessible`, async ({ page }) => {
     if (target.staff) await signIn(page, target.staff, { staff: true })
+    if (target.student || target.stay) await newStudent(page)
+    if (target.stay) await addFile(page, await addStay(page, target.stay), { type: 'agreement' })
     const path = typeof target === 'function' ? await target(page) : target.path ?? target
     const problems = []
     page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })

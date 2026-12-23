@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { signIn } from './helpers.js'
 
 const list = '**/api/pgs?*'
 
@@ -129,11 +128,4 @@ test('someone under 18 gets no account and a way on', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0)
   await page.locator('main').getByRole('link', { name: 'Find a PG' }).click()
   await expect(page).toHaveURL('/pgs')
-})
-
-test('signing out ends the session', async ({ page }) => {
-  await signIn(page, 'student2')
-  await page.goto('/pgs')
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
 })

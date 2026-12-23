@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api.js'
 
+export const useSaveSettings = () => {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body) => api('/me/settings', { method: 'PUT', body }),
+    // Show the choice at once. If saving fails, asking the server again puts the old one back.
+    onMutate: (body) => client.setQueryData(['me'], (me) => ({ ...me, user: { ...me.user, ...body } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ['me'] }),
+  })
+}
+
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api('/me'), staleTime: 5 * 60_000 })
 
 export function useSignOut(staff) {

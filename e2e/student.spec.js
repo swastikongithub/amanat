@@ -1,0 +1,256 @@
+import { expect, test } from '@playwright/test'
+import { PIXEL, addFile, addStay, newStudent, pgNamed, request, signIn } from './helpers.js'
+
+const picture = (name = 'photo.png') => ({ name, mimeType: 'image/png', buffer: PIXEL })
+const next = (page, name = 'Save and continue') => page.getByRole('button', { name, exact: true }).click()
+
+test('from a PG page to a finished record, with a break in the middle', async ({ page, browser }) => {
+  await page.goto(`/pgs/${await pgNamed(page, 'Test PG 2')}`)
+  await page.locator('aside').getByRole('link', { name: 'I’m moving in here' }).click()
+  await expect(page).toHaveURL(/\/signin\?next=/)
+  await page.getByLabel('I am 18 or older').check()
+  await page.getByLabel('I agree to the terms').check()
+  const student = 'student7701'
+  // The page only offers a few test users, so this one signs in the same way the buttons do.
+  await signIn(page, student)
+  await page.goto(new URL(page.url()).searchParams.get('next'))
+
+  await expect(page.getByText('Step 1 of 5: Your PG')).toBeVisible()
+  await expect(page.getByLabel('PG', { exact: true })).toHaveValue(await pgNamed(page, 'Test PG 2'))
+  await page.getByLabel('Room number, if you like').fill('12')
+  await next(page)
+  await expect(page.getByText('Step 2 of 5: Money')).toBeVisible()
+  await next(page)
+  await expect(page.getByRole('alert')).toBeFocused()
+  await expect(page.getByRole('alert')).toContainText('Type the deposit as a number, such as 14000.')
+  await page.getByLabel('Deposit in rupees').fill('8500')
+  await page.getByLabel('Rent each month in rupees').fill('8500')
+  await page.getByLabel('How you paid the deposit').selectOption('Cash')
+  await expect(page.getByText('Cash is hard to prove later.')).toBeVisible()
+  await next(page)
+  await page.getByLabel('Days to return the deposit').fill('45')
+  await page.getByLabel('Meals').check()
+  await page.getByRole('button', { name: 'Finish later' }).click()
+  await expect(page.getByRole('heading', { name: 'Your record is not finished' })).toBeVisible()
+
+  // Another device, another day.
+  const other = await (await browser.newContext()).newPage()
+  await signIn(other, student)
+  await other.goto('/me')
+  await expect(other.getByText('₹8,500').first()).toBeVisible()
+  await other.getByRole('link', { name: 'Carry on' }).click()
+  await expect(other.getByText('Step 3 of 5: What they promised')).toBeVisible()
+  await expect(other.getByLabel('Days to return the deposit')).toHaveValue('45')
+  await expect(other.getByLabel('Meals')).toBeChecked()
+  await next(other)
+  await expect(other.getByRole('button', { name: 'Add proof later' })).toBeVisible()
+  await other.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(other.getByText('Step 3 of 5')).toBeVisible()
+  await other.goBack()
+  await expect(other.getByText('Step 4 of 5: Proof')).toBeVisible()
+  await next(other, 'Add proof later')
+  await expect(other.getByText('Step 5 of 5: Room photos')).toBeVisible()
+  await other.locator('input[type=file]').first().setInputFiles(picture())
+  await expect(other.getByRole('button', { name: 'Take another: Whole room' })).toBeVisible()
+  await expect(other.getByText('1 of 5')).toBeVisible()
+  await next(other, 'Finish')
+  await expect(other.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+  await expect(other.getByText('45 days after', { exact: true })).toBeVisible()
+  await other.context().close()
+})
+
+test('the timeline works with a keyboard, and leads back to today', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me')
+  const rail = page.getByRole('slider', { name: 'Move through your stay' })
+  await expect(rail).toHaveAttribute('aria-valuetext', 'Today, You paid it today')
+  await rail.focus()
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { name: 'If it is late', level: 2 })).toBeVisible()
+  // Late is always Ember.
+  const main = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--s1').trim())
+  await expect.poll(main).toMatch(/#ffc4a6|rgb\(255, 196, 166\)/i)
+  await page.getByRole('button', { name: 'Back to today' }).click()
+  await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+})
+
+test('numbers on a photo can be covered with a mouse or a keyboard, and are gone from the saved file', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page)
+  await page.goto('/me/proof')
+  // A plain white picture, so that any dark pixel must come from a cover.
+  const white = Buffer.from(await page.evaluate(async () => {
+    const c = new OffscreenCanvas(200, 100); const pen = c.getContext('2d'); pen.fillStyle = 'white'; pen.fillRect(0, 0, 200, 100)
+    return [...new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())]
+  }))
+  await page.locator('input[type=file]').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: white })
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('button', { name: 'Nothing to cover, save it' })).toBeVisible()
+  const box = await sheet.locator('.cover-in').boundingBox()
+  await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.3, { steps: 4 })
+  await page.mouse.up()
+  await sheet.getByRole('button', { name: 'Add a box' }).click()
+  await sheet.getByRole('button', { name: /^Covered part 2/ }).focus()
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Shift+ArrowRight')
+  await sheet.getByRole('button', { name: 'Save with 2 covered' }).click()
+  await expect(page.getByRole('heading', { name: 'Rent agreement', level: 3 })).toBeVisible()
+
+  const [file] = (await request(page, 'GET', `/stays/${stay}`)).stay.files
+  const { url } = await request(page, 'GET', `/stays/${stay}/files/${file.id}/link`)
+  const dark = await page.evaluate(async (src) => {
+    const picture = await createImageBitmap(await (await fetch(src)).blob())
+    const c = new OffscreenCanvas(picture.width, picture.height); const pen = c.getContext('2d'); pen.drawImage(picture, 0, 0)
+    const at = (x, y) => pen.getImageData(Math.round(x * picture.width), Math.round(y * picture.height), 1, 1).data[0] < 60
+    return { mouse: at(0.25, 0.2), keyboard: at(0.5, 0.58), rest: at(0.9, 0.9) }
+  }, url)
+  expect(dark).toEqual({ mouse: true, keyboard: true, rest: false })
+})
+
+test('an upload carries on after the connection drops', async ({ page, context }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/proof')
+  let parts = 0
+  await page.route('**/uploads/*?at=*', async (route) => {
+    parts++
+    if (parts === 3) { await context.setOffline(true); return route.abort('internetdisconnected') }
+    return route.continue()
+  })
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(1_200_000, 65)])
+  await page.locator('input[type=file]').setInputFiles({ name: 'long.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await expect(page.getByText('Waiting for the internet')).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '43')
+  await context.setOffline(false)
+  await expect(page.getByText(/^PDF, added/)).toBeVisible()
+  // 5 parts, and one of them twice. Nothing started again from the beginning.
+  expect(parts).toBe(6)
+})
+
+test('a file that is too big or not a picture gets a useful answer', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/proof')
+  const input = page.locator('input[type=file]')
+  await input.setInputFiles({ name: 'Agreement-scan.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(14 * 1024 * 1024) })
+  await expect(page.getByRole('alert')).toContainText('Agreement-scan.pdf is too bigIt is 14.0 MB and the limit is 10 MB. Take a photo of each page instead.')
+  await input.setInputFiles({ name: 'setup.pdf', mimeType: 'application/pdf', buffer: Buffer.from('MZ this is a program') })
+  await expect(page.getByRole('alert')).toContainText('setup.pdf is not a file we can keep')
+  await expect(page.getByText('Nothing saved yet.')).toBeVisible()
+})
+
+test('a file opens in a sheet, and deleting it can be undone', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page)
+  await addFile(page, stay, { type: 'police_form' })
+  await page.goto('/me/proof')
+  await page.getByRole('button', { name: 'View Police form' }).click()
+  await expect(page.getByRole('dialog').getByRole('img', { name: 'Police form' })).toHaveJSProperty('complete', true)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Delete Police form' }).click()
+  await expect(page.getByText('Nothing saved yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('heading', { name: 'Police form' })).toBeVisible()
+})
+
+test('the background can be changed, stays changed, and text stays readable', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/settings')
+  await page.getByRole('button', { name: 'Night' }).click()
+  await expect(page.getByRole('button', { name: 'Night' })).toHaveAttribute('aria-pressed', 'true')
+  await page.waitForLoadState('networkidle')
+  await page.goto('/me')
+  const on = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--on').trim())
+  await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+  expect(await on()).toBe('#FDFDFF')
+  await page.goto('/me/settings')
+  await page.getByRole('button', { name: 'My colours' }).click()
+  // Grey in the middle: neither dark nor light text reads well on it, so it must be softened.
+  for (const label of ['Main', 'Edges', 'Glow']) await page.getByRole('textbox', { name: label }).fill('#777777')
+  await expect(page.getByText('We softened these colours a little')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(600)
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Main' })).toHaveValue('#777777')
+})
+
+test('an account can be deleted, after one clear question', async ({ page }) => {
+  const student = await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/settings')
+  await page.getByRole('button', { name: 'Delete my account' }).click()
+  await page.getByRole('button', { name: 'Keep my account' }).click()
+  await page.getByRole('button', { name: 'Delete my account' }).click()
+  await page.getByRole('button', { name: 'Delete everything' }).click()
+  await expect(page).toHaveURL('/pgs')
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await signIn(page, student)
+  await page.goto('/me')
+  await expect(page.getByRole('heading', { name: 'You have no deposit record yet' })).toBeVisible()
+})
+
+test('signing out is in Settings', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/me/settings')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await page.goto('/me/proof')
+  await expect(page).toHaveURL('/signin?next=%2Fme%2Fproof')
+})
+
+test('when the record does not load, it says so and tries again', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  let broken = true
+  await page.route('**/api/stays', (r) => (broken ? r.fulfill({ status: 500, json: {} }) : r.continue()))
+  await page.goto('/me')
+  await expect(page.getByRole('heading', { name: 'Your record did not load' })).toBeVisible()
+  broken = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+})
+
+test.describe('the moving background', () => {
+  const loads = async (page) => {
+    let asked = false
+    page.on('request', (r) => { if (r.url().includes('/assets/Gradient-')) asked = true })
+    await newStudent(page)
+    await addStay(page)
+    await page.goto('/me')
+    await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+    await page.waitForTimeout(1500)
+    return () => asked
+  }
+
+  test('fades in on a computer, after the page can be used, and leaves with the page', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+    const asked = await loads(page)
+    expect(asked()).toBe(true)
+    await expect(page.locator('.field canvas')).toHaveCount(1)
+    await page.getByRole('link', { name: 'Proof', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Saved proof', level: 1 })).toBeVisible()
+    await expect(page.locator('.field')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('is never downloaded on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    expect((await loads(page))()).toBe(false)
+  })
+
+  test('is never downloaded with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect((await loads(page))()).toBe(false)
+  })
+
+  test('is never downloaded with data saver', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, addEventListener() {} } }))
+    expect((await loads(page))()).toBe(false)
+  })
+})

@@ -10,7 +10,10 @@
     "signOut": "Sign out",
     "quick": "Quick links",
     "pgList": "PG list",
-    "leave": "Leave"
+    "leave": "Leave",
+    "deposit": "My deposit",
+    "settings": "Settings",
+    "back": "Back"
   },
   "foot": {
     "all": "All PGs",
@@ -18,10 +21,18 @@
     "owners": "PG owners",
     "ratings": "How ratings work",
     "help": "Help",
-    "legal": "Privacy and terms"
+    "legal": "Privacy and terms",
+    "yours": "Your deposit",
+    "start": "Start a record"
   },
-  "type": { "boys": "Boys", "girls": "Girls", "co-living": "Co-living" },
-  "area": { "other": "Somewhere else near LPU" },
+  "type": {
+    "boys": "Boys",
+    "girls": "Girls",
+    "co-living": "Co-living"
+  },
+  "area": {
+    "other": "Somewhere else near LPU"
+  },
   "common": {
     "close": "Close",
     "tryAgain": "Try again",
@@ -75,7 +86,8 @@
     "clear": "Clear the filters",
     "empty": "There are no PGs on the list yet. Tell us about one, and we will check it.",
     "missing": "Can’t find your PG?",
-    "tell": "Tell us its name"
+    "tell": "Tell us its name",
+    "first": "Be the first to add one"
   },
   "tray": {
     "one": "{{name}} picked. Choose one or two more.",
@@ -120,7 +132,9 @@
     "dueValue": "30 days after leaving",
     "dueNote": "30 days is what we use when nothing is agreed in writing. It is not a law, so agree on a date before you pay.",
     "before": "Before you pay",
-    "failed": "This PG did not load"
+    "failed": "This PG did not load",
+    "movingIn": "I’m moving in here",
+    "free": "Free. We help you save proof and get your deposit back."
   },
   "facts": {
     "meals": "Meals",
@@ -201,12 +215,30 @@
     "failed": "Signing in did not work. Please try again."
   },
   "posters": [
-    { "name": "Pay", "text": "Save the receipt and photos of your room." },
-    { "name": "Live", "text": "Save each rent payment. It proves you live there." },
-    { "name": "Notice", "text": "We work out the last day to give notice, and write it for you." },
-    { "name": "Leave", "text": "Take the same photos again on your last day." },
-    { "name": "Due", "text": "We remind you on the day your money is due." },
-    { "name": "Late", "text": "Send a message in English, Hindi or Punjabi, with your proof." }
+    {
+      "name": "Pay",
+      "text": "Save the receipt and photos of your room."
+    },
+    {
+      "name": "Live",
+      "text": "Save each rent payment. It proves you live there."
+    },
+    {
+      "name": "Notice",
+      "text": "We work out the last day to give notice, and write it for you."
+    },
+    {
+      "name": "Leave",
+      "text": "Take the same photos again on your last day."
+    },
+    {
+      "name": "Due",
+      "text": "We remind you on the day your money is due."
+    },
+    {
+      "name": "Late",
+      "text": "Send a message in English, Hindi or Punjabi, with your proof."
+    }
   ],
   "how": {
     "title": "How it works",
@@ -216,10 +248,22 @@
     "got": "What the student got back",
     "points": "Points",
     "rows": [
-      ["All of it, on time", "100"],
-      ["All of it, but late", "70"],
-      ["Part of it", "A share of 70"],
-      ["Nothing, 30 days after it was due", "0"]
+      [
+        "All of it, on time",
+        "100"
+      ],
+      [
+        "All of it, but late",
+        "70"
+      ],
+      [
+        "Part of it",
+        "A share of 70"
+      ],
+      [
+        "Nothing, 30 days after it was due",
+        "0"
+      ]
     ],
     "average": "We take the average and turn it into a score out of 5. An average of 80 points becomes 4.0.",
     "few": "A PG with 3 or 4 cases shows its counts but no score. With 1 or 2 cases, we wait for more.",
@@ -237,11 +281,38 @@
     "title": "Help",
     "questions": "Common questions",
     "faq": [
-      { "q": "Is it free?", "a": "Yes. Searching is free, and so is every tool for students. PGs cannot pay to change anything." },
-      { "q": "Why does every PG say “No records yet”?", "a": "The site is new. A PG gets a record only when students who lived there share theirs, with proof." },
-      { "q": "My PG is missing. What can I do?", "a": "Send us its name from the “Add a missing PG” page. We check it before it goes on the site." },
-      { "q": "Will you get my money back for me?", "a": "No. We help you keep your dates and proof ready. You decide what to do." },
-      { "q": "Is this legal advice?", "a": "No. We share general information. For advice about your own case, talk to a lawyer or a free legal aid office." }
+      {
+        "q": "Is it free?",
+        "a": "Yes. Searching is free, and so is every tool for students. PGs cannot pay to change anything."
+      },
+      {
+        "q": "Why does every PG say “No records yet”?",
+        "a": "The site is new. A PG gets a record only when students who lived there share theirs, with proof."
+      },
+      {
+        "q": "My PG is missing. What can I do?",
+        "a": "Send us its name from the “Add a missing PG” page. We check it before it goes on the site."
+      },
+      {
+        "q": "Who can see my files?",
+        "a": "Only you. Nobody else can open them, and each link to a file stops working after 5 minutes."
+      },
+      {
+        "q": "I have no rent agreement. What can I do?",
+        "a": "Save what you have, such as a police form, receipts and messages. You can use every private tool without an agreement."
+      },
+      {
+        "q": "Will you get my money back for me?",
+        "a": "No. We help you keep your dates and proof ready. You decide what to do."
+      },
+      {
+        "q": "Is this legal advice?",
+        "a": "No. We share general information. For advice about your own case, talk to a lawyer or a free legal aid office."
+      },
+      {
+        "q": "How do I delete my data?",
+        "a": "Go to Settings and choose “Delete my account”. Your record and all your files are removed at once."
+      }
     ],
     "wrong": "Something is wrong",
     "wrongText": "Tell us about a wrong record, a fake review or a privacy problem.",
@@ -256,9 +327,21 @@
     "why": "Why",
     "long": "How long",
     "rows": [
-      ["Name and email", "To sign you in and send reminders", "Until you delete your account"],
-      ["Agreement, payments and photos", "To prove your stay and your deposit", "24 months after your case closes"],
-      ["Counted result", "To work out the PG’s rating, without your name", "24 months after you moved out"]
+      [
+        "Name and email",
+        "To sign you in and send reminders",
+        "Until you delete your account"
+      ],
+      [
+        "Agreement, payments and photos",
+        "To prove your stay and your deposit",
+        "24 months after your case closes"
+      ],
+      [
+        "Counted result",
+        "To work out the PG’s rating, without your name",
+        "24 months after you moved out"
+      ]
     ],
     "never": "What we never do",
     "neverList": [
@@ -291,7 +374,12 @@
     "checked": "Last checked",
     "status": "Status",
     "statusLabel": "Status of {{name}}",
-    "statuses": { "confirmed": "Confirmed", "needs_checking": "Needs checking", "possibly_closed": "May be closed", "hidden": "Hidden" },
+    "statuses": {
+      "confirmed": "Confirmed",
+      "needs_checking": "Needs checking",
+      "possibly_closed": "May be closed",
+      "hidden": "Hidden"
+    },
     "statusSaved": "{{name}} is now “{{status}}”.",
     "statusFailed": "The status of {{name}} did not change. Try again.",
     "empty": "The list is empty. Import a CSV file to fill it.",
@@ -398,5 +486,313 @@
     "declined": "{{name}} was declined.",
     "failed": "That did not work. Try again.",
     "loadFailed": "The suggestions did not load"
+  },
+  "tabs": {
+    "label": "My deposit",
+    "overview": "Overview",
+    "proof": "Proof",
+    "photos": "Room photos"
+  },
+  "proof": {
+    "title": "Saved proof",
+    "add": "Add proof",
+    "what": "What is it?",
+    "choose": "Choose a file",
+    "hint": "JPG, PNG, WebP or PDF, up to 10 MB. Cover your Aadhaar, PAN and bank account numbers first.",
+    "types": {
+      "agreement": "Rent agreement",
+      "deposit_receipt": "Deposit receipt",
+      "rent_payment": "Rent payment",
+      "police_form": "Police form",
+      "owner_chat": "Message from the owner",
+      "room_photo": "Room photo"
+    },
+    "kind": {
+      "image": "Photo",
+      "pdf": "PDF"
+    },
+    "added": "{{kind}}, added {{date}}",
+    "view": "View",
+    "viewLabel": "View {{name}}",
+    "delete": "Delete",
+    "deleteLabel": "Delete {{name}}",
+    "deleted": "Deleted.",
+    "undo": "Undo",
+    "undoNote": "It is gone for good after one day.",
+    "empty": "Nothing saved yet. Start with your rent agreement, or the receipt for your deposit.",
+    "who": "Who can see this?",
+    "whoText": "Only you.",
+    "looked": "Who has looked",
+    "nobody": "Nobody so far.",
+    "openPdf": "Open the PDF",
+    "openNote": "The link works for 5 minutes, and only for you.",
+    "failed": "Your proof did not load",
+    "linkFailed": "The file did not open"
+  },
+  "upload": {
+    "percent": "{{percent}}% uploaded",
+    "waiting": "Waiting for the internet",
+    "carryOn": "If your internet drops, this carries on when you are back.",
+    "tooBig": "{{name}} is too big",
+    "tooBigText": "It is {{size}} MB and the limit is 10 MB. Take a photo of each page instead.",
+    "wrongType": "{{name}} is not a file we can keep",
+    "wrongTypeText": "Choose a JPG, PNG or WebP photo, or a PDF.",
+    "wrongPhoto": "Choose a JPG, PNG or WebP photo.",
+    "failed": "{{name}} was not saved",
+    "failedText": "The problem is on our side. Choose the file again.",
+    "tooMany": "You added a lot of files in the last hour. Wait a little, then try again."
+  },
+  "cover": {
+    "title": "Cover your numbers",
+    "text": "Drag over your Aadhaar, PAN and bank account numbers. What you cover is gone from the photo we save.",
+    "photo": "Your photo",
+    "box": "Covered part {{n}}. Arrow keys move it, Shift and an arrow resize it, Delete removes it.",
+    "addBox": "Add a box",
+    "undo": "Remove the last box",
+    "save": "Save with {{count}} covered",
+    "saveOne": "Save with 1 covered",
+    "none": "Nothing to cover, save it",
+    "failed": "This photo could not be opened. Choose a JPG, PNG or WebP photo."
+  },
+  "start": {
+    "title": "Start your deposit record",
+    "where": "Step {{n}} of 5: {{name}}",
+    "names": [
+      "Your PG",
+      "Money",
+      "What they promised",
+      "Proof",
+      "Room photos"
+    ],
+    "later": "Finish later",
+    "done": "Steps done",
+    "next": "Save and continue",
+    "proofLater": "Add proof later",
+    "finish": "Finish",
+    "back": "Back",
+    "failed": "It was not saved. What you typed is still here.",
+    "problem": "Check these parts",
+    "another": "You already have a record with {{name}}. This starts another one.",
+    "h1": "Where do you live, and since when?",
+    "pg": "PG",
+    "choosePg": "Choose your PG",
+    "movedIn": "Moved in",
+    "room": "Room number, if you like",
+    "missing": "Not on the list?",
+    "tell": "Tell us its name",
+    "noPg": "Choose your PG.",
+    "noDate": "Choose the day you moved in, or will move in.",
+    "badDate": "Choose a day after 2014, and not more than 6 months from now.",
+    "h2": "What did you pay?",
+    "deposit": "Deposit in rupees",
+    "rent": "Rent each month in rupees",
+    "how": "How you paid the deposit",
+    "ways": {
+      "upi": "UPI",
+      "bank": "Bank transfer",
+      "cash": "Cash"
+    },
+    "tips": {
+      "upi": "Good. Keep the UPI screenshot that shows the transaction ID.",
+      "bank": "Good. Keep the transfer receipt from your bank app.",
+      "cash": "Cash is hard to prove later. Ask for a signed receipt with the PG’s name today."
+    },
+    "badDeposit": "Type the deposit as a number, such as 14000.",
+    "badRent": "Type the rent as a number, such as 7000.",
+    "h3": "What did they promise?",
+    "promiseText": "Look at your agreement. If you have none, use what they told you and tick the last box.",
+    "refundDays": "Days to return the deposit",
+    "refundHint": "Leave it empty if nothing was agreed. We then use 30 days. That is our own rule, not a law.",
+    "noticeDays": "Days of notice before leaving",
+    "included": "Included in the rent",
+    "promises": {
+      "meals": "Meals",
+      "wifi": "Wi-Fi",
+      "laundry": "Laundry",
+      "power_backup": "Power backup",
+      "cleaning": "Room cleaning"
+    },
+    "noAgreement": "I have no written agreement",
+    "badDays": "Type a number of days from 0 to 365.",
+    "h4": "Add your proof",
+    "proofText": "Photos or PDFs, up to 10 MB each. Cover your Aadhaar, PAN and bank account numbers first.",
+    "agreementHint": "All pages, or a police form that names the PG",
+    "receipt": "Proof of the deposit",
+    "receiptHint": "UPI screenshot, transfer slip or signed receipt",
+    "addFile": "Add a file",
+    "addMore": "Added, add another",
+    "h5": "Take photos of your room",
+    "photoText": "Do it before you unpack. Include every mark, crack and broken thing.",
+    "addPhoto": "Add photo",
+    "again": "Take another",
+    "soFar": "Your record so far",
+    "private": "Saved as you go. Only you can see it.",
+    "notSet": "Not set",
+    "ofTwo": "{{count}} of 2",
+    "ofFive": "{{count}} of 5",
+    "afterLeaving_one": "{{count}} day after leaving",
+    "afterLeaving_other": "{{count}} days after leaving",
+    "paid": "Deposit"
+  },
+  "rooms": {
+    "room": {
+      "name": "Whole room",
+      "hint": "Stand in the doorway"
+    },
+    "wall": {
+      "name": "Wall by the bed",
+      "hint": "Marks, holes and damp"
+    },
+    "bed": {
+      "name": "Bed",
+      "hint": "Frame and mattress"
+    },
+    "desk": {
+      "name": "Desk and chair",
+      "hint": "Drawer and legs too"
+    },
+    "cupboard": {
+      "name": "Cupboard",
+      "hint": "Doors, lock and shelves"
+    },
+    "other": {
+      "name": "Something else",
+      "hint": "Bathroom, window, fan or switch"
+    }
+  },
+  "photos": {
+    "title": "Room photos",
+    "add": "Add photos",
+    "text_one": "{{count}} photo. The date is saved with it.",
+    "text_other": "{{count}} photos. The date is saved with each one.",
+    "empty": "No photos yet. Take them before you unpack, and include every mark.",
+    "caption": "{{name}}, {{date}}",
+    "lastDay": "On your last day, we open these photos one by one so you can take the same shots again.",
+    "notShown": "This photo did not load"
+  },
+  "deposit": {
+    "title": "My deposit",
+    "with": "Deposit with {{name}}",
+    "ahead": "Drag to look ahead",
+    "aheadShort": "Drag ahead",
+    "today": "Today",
+    "backToday": "Back to today",
+    "move": "Move through your stay",
+    "dates": "Your dates",
+    "saved": "Saved proof",
+    "addProof": "Add proof",
+    "onlyYou": "Only you can see these.",
+    "open": "Open a page",
+    "record": "Deposit record",
+    "files": "Files",
+    "photos": "Room photos",
+    "failed": "Your record did not load",
+    "none": "You have no deposit record yet",
+    "noneText": "Save the receipt, the agreement and room photos in about 5 minutes. It is free, and only you can see it.",
+    "start": "Start my record",
+    "unfinished": "Your record is not finished",
+    "unfinishedText": "You stopped at step {{n}} of 5. Everything you saved is still here.",
+    "carryOn": "Carry on",
+    "paidToday": "You paid it today",
+    "paidDays_one": "Held for {{count}} day",
+    "paidDays_other": "Held for {{count}} days",
+    "movesIn": "You move in on {{date}}",
+    "needPhotos": "Next, take photos of your room before you unpack. Include every mark.",
+    "addPhotos": "Add room photos",
+    "complete": "Your record is complete",
+    "completeText": "Every date and file is in one place. Drag the line below to see what comes next.",
+    "seeProof": "See my proof",
+    "when": {
+      "month": "Each month",
+      "notice_one": "{{count}} day before you leave",
+      "notice_other": "{{count}} days before you leave",
+      "last": "Your last day",
+      "due_one": "{{count}} day after that",
+      "due_other": "{{count}} days after that",
+      "late": "If it is late",
+      "back": "When it comes back"
+    },
+    "next": {
+      "rent": [
+        "Save your rent",
+        "Save each payment. It proves that you live there."
+      ],
+      "notice": [
+        "Give notice",
+        "Tell them in writing. Check the notice period in your agreement."
+      ],
+      "leave": [
+        "You move out",
+        "Take the same room photos again. The {{count}} days start now."
+      ],
+      "due": [
+        "Due back",
+        "If it has not come by that night, ask in writing the next day."
+      ],
+      "late": [
+        "If it is late",
+        "Ask for it in writing, with your proof."
+      ],
+      "back": [
+        "It comes back",
+        "Write down what came back, and when."
+      ]
+    },
+    "steps": {
+      "done": "Done",
+      "now": "Now",
+      "paid": "Deposit saved, {{amount}}",
+      "paidBy": "Paid by {{way}}",
+      "photos": "Take photos of your room",
+      "photosWhy": "They prove what was already damaged.",
+      "photosDone": "Room photos saved",
+      "photosCount": "{{count}} of 5",
+      "rent": "Save your rent payment",
+      "rentWhy": "It proves that you live there.",
+      "notice": "Give notice in writing",
+      "noticeWhen": "Before you leave",
+      "noticeWhy": "Check the notice period in your agreement.",
+      "due": "Deposit due back",
+      "dueWhen_one": "{{count}} day after",
+      "dueWhen_other": "{{count}} days after",
+      "dueWhy": "Ask in writing the next day if it has not come."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "english": "English",
+    "languageText": "Hindi and Punjabi will come once people who speak them have checked every word.",
+    "background": "Background",
+    "backgroundText": "By date, it changes as your stay moves on. Late is always orange.",
+    "skies": {
+      "By date": "By date",
+      "First light": "First light",
+      "Sky": "Sky",
+      "Lilac": "Lilac",
+      "Deep sky": "Deep sky",
+      "Dusk": "Dusk",
+      "Night": "Night",
+      "My colours": "My colours"
+    },
+    "main": "Main",
+    "edges": "Edges",
+    "glow": "Glow",
+    "softened": "We softened these colours a little so the text stays easy to read.",
+    "plain": "Text turns dark or light by itself, so it stays easy to read.",
+    "saved": "Saved.",
+    "failed": "That was not saved. Try again.",
+    "opened": "Who opened your proof",
+    "openedText": "Nobody has opened your files. We list every person here, with the date and the reason.",
+    "data": "Your data",
+    "dataText": "Download everything we have about you, or delete your account.",
+    "download": "Download my data",
+    "delete": "Delete my account",
+    "sure": "Delete your account and all your proof?",
+    "sureText": "This can’t be undone.",
+    "deleteAll": "Delete everything",
+    "deleting": "Deleting",
+    "keep": "Keep my account",
+    "deleteFailed": "Your account was not deleted. Try again."
   }
 }

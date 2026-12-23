@@ -12,9 +12,9 @@ const random = () => randomBytes(32).toString('base64url')
 const yes = z.literal(true)
 const publicIntent = z.strictObject({ adult: yes, consent: yes, returnTo: z.string().max(500).optional() })
 const staffIntent = z.strictObject({ staff: yes })
-const devUsers = Object.fromEntries(['student1', 'student2', 'student3', 'owner1', 'owner2', 'reviewer', 'reviewer2', 'admin'].map((id) => {
-  const name = `Test ${id[0].toUpperCase()}${id.slice(1).replace(/(\d)/, ' $1')}`
-  return [id, { sub: `dev:${id}`, email: `${id}@example.test`, name }]
+// Test users: student1, student2 and so on, owner1 and so on, reviewer, reviewer2 and admin.
+const devUser = z.string().regex(/^((student|owner)\d{1,5}|reviewer2?|admin)$/).transform((id) => ({
+  sub: `dev:${id}`, email: `${id}@example.test`, name: `Test ${id[0].toUpperCase()}${id.slice(1).replace(/(\d+)/, ' $1')}`,
 }))
 
 // Only a path on our own site. The URL parser catches the tricks: "//", "/\" and hidden tabs.
@@ -74,7 +74,7 @@ export function authRoutes({ env, google, limits, now }) {
   if (env.ALLOW_DEV_SIGNIN) {
     router.post('/dev', async (req, res) => {
       const { user, ...intent } = req.body ?? {}
-      const profile = devUsers[z.enum(Object.keys(devUsers)).parse(user)]
+      const profile = devUser.parse(user)
       res.json({ url: await finish(req, profile, z.union([publicIntent, staffIntent]).parse(intent)) })
     })
   }
