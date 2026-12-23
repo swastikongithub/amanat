@@ -56,7 +56,7 @@ export default function SignIn() {
                 <Link className="lnk" to="/privacy">{t('signin.read')}</Link>
                 <button className="lnk" onClick={() => setYoung(true)}>{t('signin.under')}</button>
               </div>
-              <DevSignIn users={['student1', 'student2', 'student3']} onPick={go} />
+              <DevSignIn users={['student1', 'student2', 'student3', 'owner1']} onPick={go} />
             </>
           )}
         </div>
