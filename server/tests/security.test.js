@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { RULES } from '../src/config/rules.js'
 import { errorHandler } from '../src/middleware/errors.js'
 import { createLogger, scrub } from '../src/middleware/logger.js'
-import { ORIGIN, testApp, testEnv } from './helpers.js'
+import { ORIGIN, testApp, useDb } from './helpers.js'
+
+useDb()
 
 const capture = () => {
   let text = ''
@@ -66,7 +68,7 @@ describe('limits and headers', () => {
 describe('logs', () => {
   it('leave out cookies, queries and bodies', async () => {
     const { stream, read } = capture()
-    const app = testApp({ logger: createLogger(testEnv(), stream) })
+    const app = testApp({ logger: createLogger(stream) })
     await request(app).post('/api/health?code=secret-code').set('Origin', ORIGIN)
       .set('Cookie', 'amanat.sid=secret-cookie').send({ phone: '9000000001' })
     expect(read()).toContain('/api/health')

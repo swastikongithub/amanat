@@ -19,8 +19,7 @@ const serializers = {
   }),
 }
 
-export const createLogger = (env, stream) =>
-  pino({ level: env.NODE_ENV === 'test' && !stream ? 'silent' : 'info', serializers }, stream)
+export const createLogger = (stream) => pino({ level: 'info', serializers }, stream)
 
 // The serializers above replace the ones built in to pino-http, which would log cookies.
 export const requestLog = (logger) => pinoHttp({ logger, serializers, wrapSerializers: false, quietReqLogger: true })

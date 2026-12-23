@@ -18,7 +18,7 @@ const client = express.Router()
 client.use(express.static(dist, { index: false, maxAge: '1h' }))
 client.get('/{*path}', (req, res) => res.sendFile('index.html', { root: dist, maxAge: 0 }))
 
-const logger = createLogger(env)
+const logger = createLogger()
 await mongoose.connect(env.MONGODB_URI)
 const server = createApp({ env, logger, client }).listen(env.PORT, () => logger.info(`Amanat is running at ${env.APP_URL}`))
 
