@@ -96,7 +96,10 @@ function Crash() {
 
 const page = (load, props) => { const View = lazy(load); return <View {...props} /> }
 
-export const router = createBrowserRouter([{
+// The three directions of the redesign, in development only.
+const lab = import.meta.env.DEV ? [{ path: '/lab/*', element: <Suspense fallback={null}>{page(() => import('./lab/lab.jsx'))}</Suspense> }] : []
+
+export const router = createBrowserRouter([...lab, {
   element: <Frame><Outlet /><ScrollRestoration /></Frame>,
   errorElement: <Crash />,
   children: [

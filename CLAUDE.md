@@ -45,14 +45,15 @@ If a tool was installed another way, its name may not have the part before the c
 
 ### When a skill disagrees with the design
 
-Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it does), then `DESIGN_PLAN.md` (how it looks), then this file, then the skills.
+Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it does), then `REDESIGN.md` (how it looks, until Swastik has picked a direction), then `DESIGN_PLAN.md`, then this file, then the skills.
 
-The look is already approved. Use the skills to build it well, never to replace it:
+**The look is being redesigned on the branch `redesign`. `REDESIGN.md` replaces every rule here about the look, and about loading all skills at the start.** Until Swastik has picked a direction:
 
-- No new palette, font, theme, layout or art direction, even if a skill offers one. If you think one is better, ask first.
-- Ponytail asks "does this need to exist?" Everything in the brief and the design plan does. Never use Ponytail to drop a feature, a screen state, a test or a design detail.
+- Palette, type, layout, navigation, shape and motion are free. Use the skills to design, not only to check.
+- What `REDESIGN.md` lists under "Never changes" stays: features, privacy, no invented facts, contrast, keyboard.
+- Ponytail asks "does this need to exist?" Everything in the brief and in `REDESIGN.md` does. Never use Ponytail to drop a feature, a screen state, a test or a design detail.
 - Never run `/ponytail-task-to-pr`. It pushes and posts on GitHub in its own way. Follow section 5 instead.
-- Keep the gradients in `DESIGN_PLAN.md`. A skill may call them AI-looking. Swastik chose them.
+- Swastik likes the moving gradients. A skill may call them AI-looking. Push them further, or build something better on top.
 - Ignore Taste Skill's "at least eight sections" rule and UI UX Pro Max's advice to use TypeScript. This project uses plain JavaScript.
 - Impeccable and Hallmark look for `PRODUCT.md` and `DESIGN.md`. In Stage 1, make both as short summaries of the brief and the design plan. Their first line must say that the original file wins.
 
@@ -104,11 +105,12 @@ To scan a running page: `npx impeccable detect http://localhost:5173`
 | File | Decides |
 |---|---|
 | `PROJECT_BRIEF.md` | Features, rules, data, build stages and their checks |
-| `DESIGN_PLAN.md` | Colours, backgrounds, type, spacing, every screen and its address |
+| `REDESIGN.md` | The new look, how it is made, and what never changes |
+| `DESIGN_PLAN.md` | Every screen and its address. Its look rules are replaced by `REDESIGN.md` |
 | `RESEARCH.md` | Why the rules exist. It stays on this computer and is never pushed |
 | `design/README.md` | Where to find a picture and the source of every screen |
 
-**Before building a screen, open its pictures in `design/screens/` and read its block in `design/Site.dc.html`.** If something is missing, ask Swastik. Do not guess. Ignore the `old/` folder: it holds replaced files.
+The pictures in `design/screens/` and `design/Site.dc.html` show the old look. Open them only to check that no feature was lost. Ignore the `old/` folder: it holds replaced files.
 
 This file already exists. Never replace it. Suggest changes to Swastik instead.
 
@@ -156,7 +158,7 @@ Then commit and push the documents and the design folder as the first commit, be
 
 ## 6. A screen is finished when
 
-- [ ] It matches the design at 360, 390, 820 and 1440 px wide, and everything lines up
+- [ ] It passes the "is it still basic?" test in `REDESIGN.md` at 390 and 1440 px, and everything lines up at 360 and 820 px too
 - [ ] Loading, empty, error and offline states work
 - [ ] It works with a keyboard only, and text contrast is at least 4.5 to 1
 - [ ] The words are plain, and a first-time visitor knows what to do next
