@@ -35,18 +35,35 @@ test('a visitor chooses, and the address keeps the choices, also after Back', as
   await expect(say(page)).toHaveText('1 PG for girls in Green Valley up to ₹8,000')
 })
 
+test('a choice shows its result at once, also when the server is slow', async ({ page }) => {
+  await page.goto('/pgs')
+  await expect(all(page, 'All 5 PGs')).toBeVisible()
+  await page.route(list, async (r) => { await new Promise((done) => setTimeout(done, 3000)); await r.continue().catch(() => {}) })
+  await say(page).getByRole('button', { name: 'both areas' }).click()
+  await page.getByRole('radio', { name: 'Green Valley' }).check()
+  await expect(all(page, '2 PGs')).toBeVisible({ timeout: 1000 })
+  await expect(page.locator('.cards h3')).toHaveText(['Test PG 2', 'Test PG 4'])
+})
+
+test('the link back from a PG keeps the choices', async ({ page }) => {
+  await page.goto('/pgs?area=Law+Gate')
+  await page.getByRole('link', { name: 'Test PG 1', exact: true }).click()
+  await page.locator('main').getByRole('link', { name: 'All PGs' }).click()
+  await expect(say(page)).toHaveText('3 PGs for anyone in Law Gate at any cost')
+})
+
 test('the order of the list is chosen in a sheet, and stays in the address', async ({ page }) => {
   await page.goto('/pgs')
   const names = page.locator('.cards h3')
-  await expect(names).toHaveText(['Test PG 4', 'Test PG 1', 'Test PG 2', 'Test PG 3', 'Test PG 5'])
-  await page.getByRole('button', { name: 'Lowest cost first' }).click()
+  await expect(names).toHaveText(['Test PG 3', 'Test PG 1', 'Test PG 5', 'Test PG 2', 'Test PG 4'])
+  await page.getByRole('button', { name: 'Shortest walk first' }).click()
   const sheet = page.getByRole('dialog', { name: 'Which PGs come first?' })
   // Without ratings there is nothing about deposits or reviews to choose.
   await expect(sheet.getByRole('radio')).toHaveCount(2)
-  await sheet.getByRole('radio', { name: 'Shortest walk first' }).check()
+  await sheet.getByRole('radio', { name: 'Lowest cost first' }).check()
   await sheet.getByRole('button', { name: 'Show 5 PGs' }).click()
-  await expect(names).toHaveText(['Test PG 3', 'Test PG 1', 'Test PG 5', 'Test PG 2', 'Test PG 4'])
-  await expect(page).toHaveURL(/sort=walk/)
+  await expect(names).toHaveText(['Test PG 4', 'Test PG 1', 'Test PG 2', 'Test PG 3', 'Test PG 5'])
+  await expect(page).toHaveURL(/sort=cost/)
 })
 
 test('when nothing fits, it says which choice is in the way, and the nearest change is one press away', async ({ page }) => {
@@ -115,7 +132,9 @@ test('offline, it shows the saved list and its date, then recovers', async ({ pa
   await say(page).getByRole('button', { name: 'both areas' }).click()
   await page.getByRole('dialog').getByRole('radio', { name: 'Law Gate' }).check()
   await page.keyboard.press('Escape')
-  await expect(card(page, 'Test PG 2')).toBeVisible()
+  // The choices work on the saved list too: a PG in the other area is gone.
+  await expect(card(page, 'Test PG 1')).toBeVisible()
+  await expect(card(page, 'Test PG 2')).toHaveCount(0)
   await context.setOffline(false)
   await expect(all(page, '3 PGs')).toBeVisible()
   await expect(page.getByText('You are offline')).toHaveCount(0)
@@ -141,8 +160,12 @@ test('one PG explains a failed load', async ({ page }) => {
 test('up to three PGs can be compared, and the best value is marked', async ({ page }) => {
   await page.goto('/pgs')
   for (const n of [1, 2, 3, 4]) await page.getByRole('checkbox', { name: `Compare Test PG ${n}` }).check()
-  // The fourth one lets go of the first.
+  // The fourth one lets go of the first, says so, and it can be undone.
   await expect(page.getByRole('checkbox', { name: 'Compare Test PG 1' })).not.toBeChecked()
+  await expect(page.getByText('You can compare 3 PGs. Test PG 1 is out.')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Compare Test PG 1' })).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Compare Test PG 4' }).check()
   await page.getByRole('checkbox', { name: 'Compare Test PG 4' }).uncheck()
   await page.getByRole('checkbox', { name: 'Compare Test PG 1' }).check()
   await page.locator('.tray').getByRole('link', { name: 'Compare 3 PGs' }).click()

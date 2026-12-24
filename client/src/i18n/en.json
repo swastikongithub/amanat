@@ -194,14 +194,23 @@
     "tooFew": "Too few to rate",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "noScore": "No score yet"
+    "noScore": "No score yet",
+    "key": {
+      "onTime": "All back on time",
+      "late": "All back, but late",
+      "part": "A part back",
+      "none": "Nothing back"
+    }
   },
   "tray": {
     "more": "Pick one or two more",
     "clear": "Clear",
     "compare_one": "Compare",
     "compare_other": "Compare {{count}} PGs",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "full": "You can compare 3 PGs. {{name}} is out.",
+    "first": "{{name}} is picked. Now pick one or two more.",
+    "cleared": "Nothing is picked any more"
   },
   "pg": {
     "back": "All PGs",

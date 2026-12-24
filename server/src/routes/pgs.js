@@ -65,7 +65,7 @@ export function pgRoutes({ env, limits, now }) {
   }
 
   router.get('/', async (req, res) => {
-    const { q, area, who, max, sort = env.PUBLIC_RATINGS ? 'deposit' : 'cost' } = query.parse(req.query)
+    const { q, area, who, max, sort = env.PUBLIC_RATINGS ? 'deposit' : 'walk' } = query.parse(req.query)
     if (!env.PUBLIC_RATINGS && ['deposit', 'reviews'].includes(sort)) throw new HttpError(400, 'invalid')
     const found = await Building.find({
       status: { $ne: 'hidden' },

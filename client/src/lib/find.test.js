@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_FILTERS, costBars, fits, marked, readFilters, wayOut } from './find.js'
+import { NO_FILTERS, costBars, fits, marked, narrow, readFilters, wayOut } from './find.js'
 
 const pg = (area, type, rent, cost) => ({ area, type, rent, ...(cost && { cost: { total: cost } }) })
 const LIST = [pg('Law Gate', 'boys', 700000, 785000), pg('Green Valley', 'girls', 650000), pg('Law Gate', 'co-living', 950000), pg('Green Valley', 'boys')]
@@ -8,6 +8,13 @@ const want = (change) => ({ ...NO_FILTERS, ...change })
 it('filters like the server: co-living fits both, the real cost counts, an unknown cost never fits', () => {
   const count = (change) => LIST.filter((p) => fits(p, want(change))).length
   expect([count({}), count({ who: 'girls' }), count({ area: 'Law Gate' }), count({ max: '7000' }), count({ max: '7850' }), count({ max: '99999' })]).toEqual([4, 2, 2, 1, 2, 3])
+})
+
+it('narrows the whole list like the server, also by name and area', () => {
+  const list = { total: 2, sort: 'cost', pgs: [{ ...LIST[0], name: 'Test P.G. 1' }, { ...LIST[1], name: 'Test PG 2' }] }
+  const names = (change) => narrow(list, want(change)).pgs.map((p) => p.name)
+  expect([names({}), names({ q: 'p g 1' }), names({ q: 'green TEST' }), names({ who: 'boys' }), names({ q: 'zzz' })]).toEqual([['Test P.G. 1', 'Test PG 2'], ['Test P.G. 1'], ['Test PG 2'], ['Test P.G. 1'], []])
+  expect(narrow(list, want({ who: 'boys' }))).toMatchObject({ total: 1, sort: 'cost' })
 })
 
 it('reads only filters that exist from the address', () => {

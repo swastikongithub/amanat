@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { CompareTray } from '../components/CompareTray.jsx'
 import { FilterSheet, OrderSheet, useWayOut } from '../components/Filters.jsx'
 import { FirstScreen } from '../components/FirstScreen.jsx'
@@ -8,9 +8,11 @@ import { Icon } from '../components/Icon.jsx'
 import { Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { LoadingCards, PgCard } from '../components/PgCard.jsx'
+import { hasLights } from '../lib/facts.js'
+import { narrow } from '../lib/find.js'
 import { showDay } from '../lib/format.js'
 import { SECONDS, loadGsap } from '../lib/motion.js'
-import { useAllPgs, usePgList } from '../lib/pgList.js'
+import { lastSearch, useAllPgs, usePgList } from '../lib/pgList.js'
 import { usePicks } from '../lib/picks.js'
 import { byWalk, startOf } from '../lib/row.js'
 import { useMe } from '../lib/session.js'
@@ -34,6 +36,17 @@ const Coming = () => (
     <div className="first-act"><b className="sk" /></div>
   </Shapes>
 )
+
+// What the colours of the lights mean, and where the numbers come from.
+const Key = () => {
+  const { t } = useTranslation()
+  return (
+    <div className="key">
+      <ul>{['onTime', 'late', 'part', 'none'].map((kind) => <li key={kind}><i className={kind} />{t(`find.key.${kind}`)}</li>)}</ul>
+      <Link className="lnk" to="/how">{t('pg.method')}</Link>
+    </div>
+  )
+}
 
 // When a filter or the order changes, the cards move to their new places. Call `keep` before the change, while the old cards still stand there.
 // GSAP loads when the first sheet opens, so that nobody waits for it. Without it, the new list is simply there.
@@ -65,16 +78,16 @@ export default function FindPg() {
   const picks = usePicks()
   const online = useOnline()
   const lastList = saved.use()
-  const { filters, sort, list, change: set } = usePgList()
+  const { filters, sort, list, whole, known, change: set } = usePgList()
+  const { search } = useLocation()
   const [ask, setAsk] = useState(null)
 
-  useEffect(() => {
-    if (list.data && !list.isPlaceholderData) saved.set({ at: Date.now(), ...list.data })
-  }, [list.data, list.isPlaceholderData])
+  useEffect(() => { if (whole.data) saved.set({ at: whole.dataUpdatedAt, ...whole.data }) }, [whole.data])
+  useEffect(() => { lastSearch.set(search) }, [search])
 
   const offline = !online || list.error?.status === 0
-  const fresh = list.isSuccess && !list.isPlaceholderData
-  const shown = offline ? (fresh ? list.data : lastList) : list.data
+  const kept = useMemo(() => lastList && narrow(lastList, filters), [lastList, JSON.stringify(filters)])
+  const shown = offline && !known ? kept : list.data
   const loading = useLoading(!shown && list.isPending && online)
   const failed = !shown && !loading
   const filtered = Object.values(filters).some(Boolean)
@@ -115,8 +128,9 @@ export default function FindPg() {
         <section className="list" id="list" tabIndex={-1} aria-label={t('find.pgs')}>
           <div className="list-top">
             <h2 aria-live="polite">{loading ? <b className="sk m-0! h-7! w-32" /> : t(filtered ? 'find.pgs' : 'find.all', { count: total })}</h2>
-            {!loading && <button type="button" className="choice" aria-haspopup="dialog" aria-describedby="ask-sort" onClick={() => setAsk('sort')}><u>{t(`find.order.${sort || shown.sort || 'cost'}`)}</u><Icon name="down" /></button>}
+            {!loading && <button type="button" className="choice" aria-haspopup="dialog" aria-describedby="ask-sort" onClick={() => setAsk('sort')}><u>{t(`find.order.${sort || shown.sort || 'walk'}`)}</u><Icon name="down" /></button>}
           </div>
+          {pgs.some(hasLights) && <Key />}
           {loading ? <Shapes label={t('find.loading')}><ul className="cards"><LoadingCards /></ul></Shapes>
             : <ul ref={grid} className="cards">{pgs.map((pg) => <PgCard key={pg.id} pg={pg} sky={skies.get(pg.id)} picked={picks.some((p) => p.id === pg.id)} />)}</ul>}
           {total > pgs.length && <p className="mt-10">{t('find.firstOnes', { shown: pgs.length, count: total })}</p>}
@@ -128,7 +142,7 @@ export default function FindPg() {
       {/* What each choice of the sentence asks, for screen readers. */}
       <div hidden>{['q', 'who', 'area', 'max', 'sort'].map((key) => <span key={key} id={`ask-${key}`}>{t(`find.ask.${key}`)}</span>)}</div>
       <FilterSheet ask={ask === 'sort' ? null : ask} filters={filters} total={total} launch={!ratings} onChange={change} onClose={() => setAsk(null)} />
-      <OrderSheet open={ask === 'sort'} sort={sort || shown?.sort || 'cost'} ratings={ratings} total={total} onChange={change} onClose={() => setAsk(null)} />
+      <OrderSheet open={ask === 'sort'} sort={sort || shown?.sort || 'walk'} ratings={ratings} total={total} onChange={change} onClose={() => setAsk(null)} />
     </Page>
   )
 }

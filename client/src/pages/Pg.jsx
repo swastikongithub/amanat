@@ -10,6 +10,7 @@ import { PgQuestions, PgReviews } from '../components/PgReviews.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { api } from '../lib/api.js'
 import { inr, showDate } from '../lib/format.js'
+import { lastSearch } from '../lib/pgList.js'
 import { togglePick, usePicks } from '../lib/picks.js'
 import NotFound from './NotFound.jsx'
 
@@ -61,7 +62,7 @@ export default function Pg() {
   const tabs = [['deposit', 'tabDeposit'], ['reviews', 'tabReviews'], ['cost', 'tabCost'], ['rules', 'tabRules'], ...(pg.questions ? [['questions', 'tabQuestions']] : [])]
   return (
     <Page title={pg.name} className="w pt-4 pb-18">
-      <Link className="lnk back" to="/pgs"><Icon name="back" /><span>{t('pg.back')}</span></Link>
+      <Link className="lnk back" to={`/pgs${lastSearch.get()}`}><Icon name="back" /><span>{t('pg.back')}</span></Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className="wrap-anywhere">{pg.name}</h1>

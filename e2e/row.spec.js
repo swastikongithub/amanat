@@ -66,6 +66,19 @@ test('a mouse drags the row, and a tap on a small PG brings it to the middle', a
   await expect(name(page)).toHaveText('Test PG 5')
 })
 
+test('on a phone, two PGs can be compared from the first screen', async ({ page }) => {
+  await page.setViewportSize(phone)
+  await page.goto('/pgs')
+  const first = page.locator('main section').first()
+  await first.getByRole('button', { name: 'Compare Test PG 5' }).click()
+  await expect(page.getByText('Test PG 5 is picked. Now pick one or two more.')).toBeVisible()
+  await expect(first.getByRole('button', { name: 'Compare Test PG 5' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Next PG' }).click()
+  await first.getByRole('button', { name: 'Compare Test PG 2' }).click()
+  await first.getByRole('link', { name: 'Compare 2' }).click()
+  await expect(page).toHaveURL('/compare')
+})
+
 test.describe('with a finger', () => {
   test.use({ viewport: phone, hasTouch: true, isMobile: true })
   const swipe = async (page, [x0, y0], [x1, y1]) => {
@@ -159,6 +172,7 @@ test.describe('Search', () => {
     await page.goto('/pgs')
     await page.getByRole('button', { name: 'Search' }).click()
     const sheet = page.getByRole('dialog', { name: 'Find a PG by name' })
+    await expect(sheet.getByRole('searchbox')).toBeFocused()
     await page.keyboard.type('pg 2', { delay: 30 })
     await expect(sheet.getByRole('link', { name: /^Test PG 2.*No records yet$/ })).toBeVisible()
     expect(asked).toEqual(['pg 2'])
@@ -174,6 +188,7 @@ test.describe('Search', () => {
     await page.route('**/api/pgs?q=*', (r) => r.fulfill({ status, json: {} }))
     await page.getByRole('button', { name: 'Search' }).click()
     const sheet = page.getByRole('dialog', { name: 'Find a PG by name' })
+    await expect(sheet.getByRole('searchbox')).toBeFocused()
     await page.keyboard.type('a')
     await expect(sheet.getByText('That was a lot of requests in a short time.')).toBeVisible()
     status = 500

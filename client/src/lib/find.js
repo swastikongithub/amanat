@@ -14,6 +14,16 @@ const RULES = {
 }
 export const fits = (pg, filters) => Object.entries(RULES).every(([key, rule]) => !filters[key] || rule(pg, filters[key]))
 
+// The server also looks through earlier names. Until it has answered, the name and the area are enough.
+const words = (text) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+const named = (pg, q) => { const all = words(`${pg.name} ${pg.area}`); return words(q).split(' ').every((word) => all.includes(word)) }
+
+// The same answer as from the server, worked out from the whole list, so that a choice shows its result at once, also without internet.
+export function narrow(list, filters) {
+  const pgs = list.pgs.filter((pg) => fits(pg, filters) && named(pg, filters.q))
+  return { ...list, pgs, total: pgs.length }
+}
+
 // Only what the page knows. An address can be typed by hand.
 export const readFilters = (params) => {
   const read = (key, known) => { const value = params.get(key) ?? ''; return known(value) ? value : '' }
@@ -63,13 +73,12 @@ export function wayOut(all, filters) {
   return all.length ? { key: 'several', change: { area: '', who: '', max: '' }, count: all.length } : { key: 'q', change: { q: '' } }
 }
 
-const plain = (text) => text.toLowerCase()
 // The name in pieces, [text, found]: the letters that someone typed stand out.
 export function marked(name, typed) {
-  const [low, q] = [plain(name), plain(typed).trim()]
-  const words = low.includes(q) ? [q] : q.split(/\s+/)
+  const [low, q] = [name.toLowerCase(), typed.toLowerCase().trim()]
+  const parts = low.includes(q) ? [q] : q.split(/\s+/)
   const found = Array(name.length).fill(false)
-  for (const word of words.filter(Boolean)) { const at = low.indexOf(word); if (at >= 0) found.fill(true, at, at + word.length) }
+  for (const word of parts.filter(Boolean)) { const at = low.indexOf(word); if (at >= 0) found.fill(true, at, at + word.length) }
   const pieces = []
   found.forEach((is, i) => { if (pieces.at(-1)?.[1] === is) pieces.at(-1)[0] += name[i]; else pieces.push([name[i], is]) })
   return pieces

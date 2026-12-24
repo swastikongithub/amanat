@@ -54,6 +54,7 @@ test('the row says what the lights mean, or that there is no record yet', async 
   await row.press('ArrowLeft')
   await expect(row).toHaveAttribute('aria-valuetext', 'Test PG 1. 9 of 12 got all of it back. ₹7,850 a month, really paid. 7 minutes on foot to LPU')
   await expect(page.getByText('Each light is one student')).toBeVisible()
+  await expect(page.getByText('7 on time, 2 late, 1 in part, 2 nothing')).toBeVisible()
   await row.press('End')
   await expect(page.getByText('Not enough records yet. Details not checked')).toBeVisible()
 })

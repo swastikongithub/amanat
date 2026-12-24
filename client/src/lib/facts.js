@@ -9,6 +9,9 @@ export const hasLights = (pg) => !!pg.record?.cases
 // "9 of 12 got all of it back", "No records yet" or "Not enough records yet".
 export const answerOf = (t, { record }) => (record?.cases ? t('find.back', { full: record.full, count: record.cases }) : t(record?.tier === 'few' ? 'find.few' : 'find.noRecords'))
 
+// "7 on time, 2 late, 1 in part, 2 nothing": the lights in words, from left to right.
+export const countsOf = (t, record) => ['onTime', 'late', 'part', 'none'].filter((kind) => record[kind]).map((kind) => t(`record.count.${kind}`, { count: record[kind] })).join(', ')
+
 // "May be closed" or "Details not checked", or nothing for a PG that was checked.
 export const statusOf = (t, { status }) => (status === 'confirmed' ? undefined : t(`find.${status}`))
 

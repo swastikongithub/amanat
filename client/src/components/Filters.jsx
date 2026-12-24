@@ -108,7 +108,7 @@ export function FilterSheet({ ask, filters, total, launch, onChange, onClose }) 
 export function OrderSheet({ open, sort, ratings, total, onChange, onClose }) {
   const { t } = useTranslation()
   const [draft, set] = useDraft({ sort }, onChange)
-  const orders = ratings ? ['deposit', 'cost', 'walk', 'reviews'] : ['cost', 'walk']
+  const orders = ratings ? ['deposit', 'cost', 'walk', 'reviews'] : ['walk', 'cost']
   return (
     <Sheet title={t('find.ask.sort')} open={open} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); onClose() }}>

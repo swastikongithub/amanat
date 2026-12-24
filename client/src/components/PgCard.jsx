@@ -4,12 +4,13 @@ import { answerOf, hasLights, statusOf } from '../lib/facts.js'
 import { costOf } from '../lib/find.js'
 import { inr } from '../lib/format.js'
 import { panesOf } from '../lib/light.js'
-import { togglePick } from '../lib/picks.js'
+import { usePicker } from './CompareTray.jsx'
 import { Lights } from './Lights.jsx'
 
 // One PG of the white list: its picture and four short lines. The whole card opens it, the box beside the name picks it to compare.
 export function PgCard({ pg, sky, picked }) {
   const { t } = useTranslation()
+  const pick = usePicker()
   const cost = costOf(pg)
   const about = [t(`type.${pg.type}`), pg.area, pg.walkMinutes != null && t('find.min', { count: pg.walkMinutes })].filter(Boolean).join(', ')
   return (
@@ -17,7 +18,7 @@ export function PgCard({ pg, sky, picked }) {
       <Lights sky={sky} panes={panesOf(pg.record)} label={hasLights(pg) ? t('record.bar', pg.record) : undefined} className="h-59 rounded-pic" />
       <div className="card-top">
         <h3><Link to={`/pgs/${pg.id}`} state={{ sky }}>{pg.name}</Link></h3>
-        <label className="pick"><input className="ck" type="checkbox" checked={picked} onChange={() => togglePick(pg)} aria-label={t('find.compareLabel', { name: pg.name })} />{t('find.compare')}</label>
+        <label className="pick"><input className="ck" type="checkbox" checked={picked} onChange={() => pick(pg)} aria-label={t('find.compareLabel', { name: pg.name })} />{t('find.compare')}</label>
       </div>
       <p>{answerOf(t, pg)}</p>
       <p className="text-soft">{about}</p>

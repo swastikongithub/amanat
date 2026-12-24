@@ -90,16 +90,17 @@ describe('searching without an account', () => {
     { name: 'Test PG Secret', status: 'hidden' },
   ), '?confirm=yes'))
 
-  it('lists every PG except hidden ones, cheapest first, unknown rent last', async () => {
-    expect(await names()).toEqual(['Test PG Shut', 'Test PG Green', 'Test PG Blue', 'Test PG Mixed'])
-    expect(await names('?sort=walk')).toEqual(['Test PG Blue', 'Test PG Mixed', 'Test PG Green', 'Test PG Shut'])
+  it('lists every PG except hidden ones, shortest walk or lowest rent first, unknown last', async () => {
+    expect(await names()).toEqual(['Test PG Blue', 'Test PG Mixed', 'Test PG Green', 'Test PG Shut'])
+    expect(await names('?sort=walk')).toEqual(await names())
+    expect(await names('?sort=cost')).toEqual(['Test PG Shut', 'Test PG Green', 'Test PG Blue', 'Test PG Mixed'])
   })
 
   it('filters by name, area, who it is for and cost', async () => {
     expect(await names('?q=GREEN')).toEqual(['Test PG Green'])
     expect(await names('?q=blue%20gate')).toEqual(['Test PG Blue'])
     expect(await names('?area=Green%20Valley')).toEqual(['Test PG Green'])
-    expect(await names('?who=girls')).toEqual(['Test PG Green', 'Test PG Mixed'])
+    expect(await names('?who=girls')).toEqual(['Test PG Mixed', 'Test PG Green'])
     expect(await names('?who=boys&max=8000')).toEqual(['Test PG Shut'])
     expect(await names('?q=.*')).toHaveLength(4)
     expect(await names('?q=nothing')).toEqual([])
