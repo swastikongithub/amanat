@@ -120,6 +120,12 @@ describe('searching without an account', () => {
     for (const text of texts) expect(text).not.toMatch(/9000000001|ChIJ|pg\.example|Secret|matchKey|payees/)
   })
 
+  it('sends the list with these public facts, and nothing else', async () => {
+    await Building.updateOne({ name: 'Test PG Blue' }, { gateCloses: '10 pm', meals: 'Test meals', deposit: 900000, earlierNames: ['Test PG Before'] })
+    const pg = (await visitor.get('/api/pgs')).body.pgs.find((p) => p.name === 'Test PG Blue')
+    expect(pg).toEqual({ id: expect.any(String), name: 'Test PG Blue', area: 'Law Gate', type: 'boys', status: 'confirmed', walkMinutes: 3, rent: 900000, gateCloses: '10 pm' })
+  })
+
   it('answers calmly to an address that leads nowhere', async () => {
     for (const id of ['1', 'x'.repeat(24), '0123456789abcdef01234567', '%00']) expect((await visitor.get(`/api/pgs/${id}`)).status).toBe(404)
   })

@@ -30,7 +30,7 @@ function keep(key, picture) {
 }
 
 // The size of an element in css pixels. Known before the first paint.
-function useSize(ref) {
+export function useSize(ref) {
   const [size, setSize] = useState(null)
   useLayoutEffect(() => {
     const measure = () => { const { clientWidth: width, clientHeight: height } = ref.current; setSize((now) => (now?.width === width && now.height === height ? now : { width, height })) }

@@ -35,12 +35,12 @@ export function panesOf(record) {
 
 // Where the panes stand, in css pixels that fall on whole device pixels, so that every edge is crisp and every pane is
 // as wide as the next. `room` says what a screen offers: left and width, `ground` is the height of the waterline,
-// `tall` the height of the panes, `most` the widest pane. No panes means one clear sheet.
-export function fit(panes, { left, width, ground, tall, most = 46, gap = 0.24 }, scale) {
+// `tall` the height of the panes, `most` the widest pane. No panes means one clear sheet, at most `broad` times as wide as it is tall.
+export function fit(panes, { left, width, ground, tall, most = 46, gap = 0.24, broad = 1.13 }, scale) {
   const px = (css) => Math.round(css * scale)
   const [room, height] = [px(width), px(tall)]
   const n = panes?.length ?? 1
-  const ideal = panes ? room / (n + (n - 1) * gap) : Math.min(room, height * 1.13)
+  const ideal = panes ? room / (n + (n - 1) * gap) : Math.min(room, height * broad)
   const narrow = ideal <= px(most) || !panes
   const one = Math.max(1, Math.floor(panes ? Math.min(ideal, px(most)) : ideal))
   const between = narrow ? Math.floor((room - n * one) / Math.max(1, n - 1)) : Math.round(one * gap)
@@ -155,7 +155,7 @@ const TAPS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2].map((x) => [x * BLUR, Math.
 const TAPS_SUM = sum(TAPS.map(([, much]) => much))
 
 // The panes upside down, a little blurred. It starts at full strength exactly at the waterline, so there is no seam.
-// `deep` is the height of the water. Where text stands, it is only as strong as the sky allows.
+// `deep` is the height of the water. Where text stands, it is only as strong as the sky allows. `place.mirror` makes all of it weaker.
 export function drawReflection(c, glass, place, sky, deep) {
   const { width, height } = reflectionSize(place)
   const [w, h] = [width, height].map((v) => Math.max(1, Math.round(v * SOFT)))
@@ -175,7 +175,8 @@ export function drawReflection(c, glass, place, sky, deep) {
   c.globalAlpha = 1
   c.globalCompositeOperation = 'destination-in'
   const text = Math.min(0.9, (WATER_TEXT * deep) / height)
-  c.fillStyle = gradient(c, [0, 0, 0, h], [[0, `rgb(0 0 0/${REFLECTION})`], [text, `rgb(0 0 0/${Math.min(sky.reflection ?? 1, REFLECTION * (1 - text))})`], [1, '#0000']])
+  const strong = REFLECTION * (place.mirror ?? 1)
+  c.fillStyle = gradient(c, [0, 0, 0, h], [[0, `rgb(0 0 0/${strong})`], [text, `rgb(0 0 0/${Math.min(sky.reflection ?? 1, strong * (1 - text))})`], [1, '#0000']])
   c.fillRect(0, 0, w, h)
 }
 

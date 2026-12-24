@@ -32,7 +32,7 @@ export default function Owner() {
             {hasCounts(record) ? (
               <>
                 <p className="lead mt-3">{t('owner.lead', { full: record.full, cases: record.cases, count: o.pgs.length })}</p>
-                <div className="mt-6"><RecordBar record={record} big /></div>
+                <div className="mt-6"><RecordBar record={record} /></div>
                 <RecordLegend record={record} />
                 <p className="mt-6">{record.rating != null ? t(record.tier === 'early' ? 'owner.early' : 'owner.rating', { rating: record.rating.toFixed(1) }) : t('record.noRating')}</p>
               </>

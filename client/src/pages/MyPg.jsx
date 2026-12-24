@@ -106,7 +106,7 @@ function PgView({ pg }) {
             {hasCounts(record) ? (
               <>
                 <p className="lead mt-3">{t('record.lead', { full: record.full, count: record.cases })}</p>
-                <div className="mt-5"><RecordBar record={record} big /></div>
+                <div className="mt-5"><RecordBar record={record} /></div>
                 <RecordLegend record={record} />
               </>
             ) : <p className="lead mt-3">{t(record.tier === 'few' ? 'record.few' : 'myPg.noRecord')}</p>}

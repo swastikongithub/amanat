@@ -5,23 +5,13 @@ const PARTS = [['onTime', 'bg-act'], ['late', 'bg-cool-3'], ['part', 'bg-warm-3'
 const MOST_BLOCKS = 40
 
 // One block for each student.
-export function RecordBar({ record, big }) {
+export function RecordBar({ record }) {
   const { t } = useTranslation()
   const kinds = PARTS.filter(([key]) => record[key] > 0)
   return (
-    <div className={big ? 'seg big' : 'seg'} role="img" aria-label={t('record.bar', record)}>
+    <div className="seg" role="img" aria-label={t('record.bar', record)}>
       {record.cases > MOST_BLOCKS ? kinds.map(([key, colour]) => <i key={key} className={colour} style={{ flexGrow: record[key] }} />)
         : kinds.flatMap(([key, colour]) => Array.from({ length: record[key] }, (_, i) => <i key={key + i} className={colour} />))}
-    </div>
-  )
-}
-
-export function RecordKey() {
-  const { t } = useTranslation()
-  return (
-    <div className="key s mt-3">
-      <span>{t('record.block')}</span>
-      {PARTS.map(([key, colour]) => <span key={key}><i className={colour} />{t(`record.key.${key}`)}</span>)}
     </div>
   )
 }

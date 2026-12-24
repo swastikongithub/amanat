@@ -34,7 +34,7 @@ export function PgRecord({ record, operator }) {
   return (
     <>
       <p className="lead mt-3">{t('record.lead', { full: record.full, count: record.cases })} {record.wait != null && t('record.wait', { count: record.wait })}</p>
-      <div className="mt-6"><RecordBar record={record} big /></div>
+      <div className="mt-6"><RecordBar record={record} /></div>
       <RecordLegend record={record} notes />
       <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-1">
         <p>{record.rating != null ? t(record.tier === 'early' ? 'record.early' : 'record.rating', { rating: record.rating.toFixed(1) }) : t('record.noRating')}</p>

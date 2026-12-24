@@ -26,20 +26,36 @@ const PAGES = {
 }
 for (const [name, path] of Object.entries(PAGES)) test(`${name}: fits at every width and is accessible`, async ({ page }) => fitsEverywhere(page, await path(page)))
 
-test('the list shows ratings, counts and costs, best deposit rating first', async ({ page }) => {
+test('the list shows counts and real costs, most deposits returned first', async ({ page }) => {
   await page.goto('/pgs')
-  const rows = page.locator('main li.row')
-  await expect(rows.first()).toContainText('Test PG 2')
-  await expect(rows.nth(0)).toContainText('Early rating. 5 of 5 got it all back')
-  await expect(rows.nth(1)).toContainText('3.6')
-  await expect(rows.nth(1)).toContainText('9 of 12 got it all back')
-  await expect(rows.nth(2)).toContainText('Too few to rate')
-  await expect(rows.nth(3)).toContainText('Not enough records yet')
-  await expect(rows.nth(4)).toContainText('No records yet')
-  await expect(rows.nth(1).getByRole('img', { name: '7 on time, 2 late, 1 in part, 2 nothing' })).toBeVisible()
-  await page.getByLabel('Sort by').selectOption('Best student reviews')
+  const cards = page.locator('main li.card')
+  await expect(cards.nth(0)).toContainText('Test PG 2')
+  await expect(cards.nth(0)).toContainText('5 of 5 got all of it back')
+  await expect(cards.nth(1)).toContainText('9 of 12 got all of it back')
+  await expect(cards.nth(1)).toContainText('₹7,850 a month')
+  await expect(cards.nth(2)).toContainText('3 of 4 got all of it back')
+  await expect(cards.nth(3)).toContainText('Not enough records yet')
+  await expect(cards.nth(3)).toContainText('a month, advertised')
+  await expect(cards.nth(4)).toContainText('No records yet')
+  await expect(cards.nth(1).getByRole('img', { name: '7 on time, 2 late, 1 in part, 2 nothing' })).toBeVisible()
+  await page.getByRole('button', { name: 'Most deposits returned first' }).click()
+  await page.getByRole('radio', { name: 'Best reviews first' }).check()
+  await page.getByRole('button', { name: 'Show 5 PGs' }).click()
   await expect(page).toHaveURL(/sort=reviews/)
-  await expect(rows.nth(4)).not.toContainText('Test PG 1')
+  await expect(cards.nth(4)).not.toContainText('Test PG 1')
+})
+
+test('the row says what the lights mean, or that there is no record yet', async ({ page }) => {
+  await page.goto('/pgs')
+  const row = page.getByRole('slider', { name: 'PGs by walking time' })
+  await expect(page.getByRole('heading', { level: 2, name: 'Test PG 5' })).toBeVisible()
+  await expect(page.getByText('No records yet. May be closed')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Lived here? Yours can be the first light' })).toHaveAttribute('href', /\/me\/start\?pg=/)
+  await row.press('ArrowLeft')
+  await expect(row).toHaveAttribute('aria-valuetext', 'Test PG 1. 9 of 12 got all of it back. ₹7,850 a month, really paid. 7 minutes on foot to LPU')
+  await expect(page.getByText('Each light is one student')).toBeVisible()
+  await row.press('End')
+  await expect(page.getByText('Not enough records yet. Details not checked')).toBeVisible()
 })
 
 test('a PG page explains its rating, and shows single cases on request', async ({ page }) => {

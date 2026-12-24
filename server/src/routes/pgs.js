@@ -17,7 +17,7 @@ const query = z.strictObject({
 })
 
 // Only these leave the server. The phone number, place ID and sources are for staff.
-const inList = (b) => ({ id: b._id, name: b.name, area: b.area, type: b.type, status: b.status, walkMinutes: b.walkMinutes, rent: b.rent })
+const inList = (b) => ({ id: b._id, name: b.name, area: b.area, type: b.type, status: b.status, walkMinutes: b.walkMinutes, rent: b.rent, gateCloses: b.gateCloses })
 const onPage = (b) => ({
   ...inList(b),
   earlierNames: b.earlierNames,
@@ -71,13 +71,13 @@ export function pgRoutes({ env, limits, now }) {
       status: { $ne: 'hidden' },
       ...(area && { area }),
       ...(who && { type: { $in: [who, 'co-living'] } }),
-    }, 'name earlierNames area type status walkMinutes rent').lean()
+    }, 'name earlierNames area type status walkMinutes rent gateCloses').lean()
     const words = plain(q).split(' ')
     const named = found.filter((b) => { const names = plain([b.name, ...b.earlierNames, b.area].join(' ')); return words.every((w) => names.includes(w)) })
     const matches = (await addPublic(named))
       .filter((b) => !max || (b.cost?.total ?? b.rent ?? Infinity) <= max * 100)
       .sort(by(ORDER[sort]))
-    // shortcut: reads every PG and sends at most 300, add pages when the list grows past that.
+    // Reads every PG and sends at most 300. The page says so when there are more.
     res.json({ total: matches.length, ...(env.PUBLIC_RATINGS && { sort }), pgs: matches.slice(0, RULES.searchResults).map((b) => ({ ...inList(b), record: b.record, cost: b.cost, reviews: b.reviews })) })
   })
 

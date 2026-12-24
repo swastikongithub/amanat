@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { phone } from '../lib/phone.js'
 import { Icon } from './Icon.jsx'
 import { useWaits } from './Toast.jsx'
 
-const phone = matchMedia('(max-width: 760px)')
 const OWN_TOUCH = 'textarea, input[type=range], .cover-in' // things in a sheet that a finger moves by itself
 const FAR = 0.35 // of its height: from here on, letting go closes it
 const FAST = 0.4 // px in a ms: a flick closes it from anywhere
@@ -73,7 +73,8 @@ function follow(box, close) {
 
 // A short job that opens over the page. The browser's own dialog handles Escape, focus and the backdrop.
 // Keep it on the page and change `open`: then what was typed is still there when it opens again.
-export function Sheet({ title, open, onClose, wide, children }) {
+// bare: it has no title that can be seen, and brings its own way to close.
+export function Sheet({ title, open, onClose, wide, bare, className = '', children }) {
   const { t } = useTranslation()
   const box = useRef(null)
   const waits = useWaits()
@@ -116,17 +117,19 @@ export function Sheet({ title, open, onClose, wide, children }) {
   }
   return (
     <dialog
-      ref={box} className={wide ? 'sheet wide' : 'sheet'} aria-label={title} tabIndex={-1} inert={!open}
+      ref={box} className={`sheet ${wide ? 'wide' : ''} ${className}`} aria-label={title} tabIndex={-1} inert={!open}
       onCancel={(e) => { if (e.target === box.current) { e.preventDefault(); onClose() } }}
       onClose={(e) => e.target === box.current && open && !box.current.open && onClose()}
       onMouseDown={(e) => outside(e) && onClose()}
     >
       {used && (
         <div className="sheet-in">
-          <div className="sheet-top">
-            <h2>{title}</h2>
-            <button type="button" aria-label={t('common.close')} onClick={onClose}><Icon name="close" /></button>
-          </div>
+          {!bare && (
+            <div className="sheet-top">
+              <h2>{title}</h2>
+              <button type="button" aria-label={t('common.close')} onClick={onClose}><Icon name="close" /></button>
+            </div>
+          )}
           {/* The message of the page lies under the sheet. */}
           {waits && <p role="status" className="note mt-4">{t('common.waits')}</p>}
           {children}

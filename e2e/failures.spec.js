@@ -9,7 +9,7 @@ test('every page that needs data says when the server fails, and tries again', a
   await toldCase(page)
   // One page for each address that a page reads first. [page, address to break, words of the page once it works]
   const pages = [
-    ['/pgs', '**/api/pgs?*', 'PGs near LPU'], ['/owner', '**/api/owner', 'Waiting for you'], ['/owners', '**/api/pgs?*', 'Claim'],
+    ['/pgs', '**/api/pgs?*', 'All 5 PGs'], ['/owner', '**/api/owner', 'Waiting for you'], ['/owners', '**/api/pgs?*', 'Claim'],
   ]
   for (const [path, address, works] of pages) {
     await page.route(address, (r) => r.fulfill(broken))
