@@ -33,8 +33,8 @@ const TIERS = { stars: 0, early: 0, counts: 1, few: 2, none: 3 }
 const ORDER = {
   cost: (b) => b.cost?.total ?? b.rent,
   walk: (b) => b.walkMinutes,
-  // Rated PGs by rating, then the ones with counts only, then the rest.
-  deposit: (b) => TIERS[b.record.tier] * 10 - (b.record.rating ?? 0),
+  // Rated PGs by rating, then the ones with counts only by the share that came back in full, then the rest.
+  deposit: ({ record: { tier, rating, full, cases } }) => TIERS[tier] * 10 - (rating ?? (cases ? full / cases : 0)),
   reviews: (b) => (b.reviews.score ? -b.reviews.score : undefined),
 }
 

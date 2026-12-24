@@ -103,8 +103,14 @@ function Arrows({ stage, chosen, last, onChoose, className }) {
   return <div className={className}>{arrow('before', 'back', chosen - 1, stage?.arrows?.back)}{arrow('next', 'next', chosen + 1, stage?.arrows?.next)}</div>
 }
 
+// The way to give a PG its first record, or one more.
+function AddLight({ pg }) {
+  const { t } = useTranslation()
+  return <Link className="add-light" to={`/me/start?pg=${pg.id}`}>{t(pg.record?.tier === 'few' ? 'find.addLight' : 'find.firstLight')}</Link>
+}
+
 // What the glass means, or that there is no record yet. Once the site shows ratings, a phone leaves the gate out: it stands on the PG's page.
-function Meaning({ pg, counts, className, style }) {
+function Meaning({ pg, counts, link, className, style }) {
   const { t } = useTranslation()
   const lights = hasLights(pg)
   const what = lights ? (pg.record.cases > MOST_PANES ? t('find.lightShare', { count: pg.record.cases }) : t('find.light')) : answerOf(t, pg)
@@ -112,7 +118,7 @@ function Meaning({ pg, counts, className, style }) {
     <div className={`meaning ${className}`} style={style}>
       <p>{[what, statusOf(t, pg)].filter(Boolean).join('. ')}</p>
       {lights && counts && <p className="font-normal">{countsOf(t, pg.record)}</p>}
-      {!lights && <Link to={`/me/start?pg=${pg.id}`}>{t(pg.record?.tier === 'few' ? 'find.addLight' : 'find.firstLight')}</Link>}
+      {!lights && link && <AddLight pg={pg} />}
     </div>
   )
 }
@@ -133,6 +139,8 @@ function ChosenPg({ pg, sky, launch, phone, children }) {
     <>
       <Name>{pg.name}</Name>
       <div className={launch ? 'facts launch' : 'facts'}>
+        {/* It takes the line that "9 of 12 got all of it back" has on the other PGs, so that the name and the arrows stay where they are. */}
+        {phone && !launch && !hasLights(pg) && <p className="known answer"><AddLight pg={pg} /></p>}
         {factsOf(t, pg).map(([key, value, meaning]) => (
           <p key={key} className={`known ${key}`}>
             {phone && key === 'gate' ? t('find.gateAt', { time: value }) : phone && key === 'walk' ? <><b>{t('find.min', { count: pg.walkMinutes })}</b> <span>{t('find.onFoot')}</span></> : <><b>{value}</b> <span>{meaning}</span></>}
@@ -179,11 +187,11 @@ export function FirstScreen({ pgs, skies, chosen, onChoose, value, total, loadin
       <div ref={above} className="first-top"><Say value={value} total={total} loading={loading} onOpen={onOpen} />{note}</div>
       {lined && <Horizon {...lined} stage={stage} sky={sky} chosen={at} onChoose={choose} label={t('find.row')} say={(i) => sentenceOf(t, pgs[i])} still={!some} />}
       {arrows && !phone && stage && <Arrows {...arrows} className="beside" />}
-      {pg && !phone && stage && <Meaning pg={pg} counts className="under" style={{ left: stage.centre, top: stage.words }} />}
+      {pg && !phone && stage && <Meaning pg={pg} counts link className="under" style={{ left: stage.centre, top: stage.words }} />}
       <div ref={below} className={launch ? 'first-end in-water launch' : 'first-end in-water'}>
         {pg ? (
           <>
-            {phone && <Meaning pg={pg} className="over" />}
+            {phone && <Meaning pg={pg} link={launch} className="over" />}
             <ChosenPg pg={pg} sky={skies.get(pg.id)} launch={launch} phone={phone}>{arrows && phone && <Arrows {...arrows} stage={null} className="arrows" />}</ChosenPg>
           </>
         ) : children}

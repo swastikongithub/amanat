@@ -159,12 +159,12 @@ describe('the real monthly cost', () => {
 })
 
 describe('sorting', () => {
-  it('puts the best deposit rating first, then PGs with counts, then unknown ones', async () => {
-    const pgs = await Promise.all(['Test None', 'Test Low', 'Test High', 'Test Counts'].map((name) => addPg({ name })))
+  it('puts the best deposit rating first, then PGs with counts, the one that gave more back first, then unknown ones', async () => {
+    const pgs = await Promise.all(['Test None', 'Test Low', 'Test High', 'Test Counts', 'Test Counts, less back'].map((name) => addPg({ name })))
     for (let i = 0; i < 5; i++) { await addRecord({ building: pgs[1]._id, points: 0 }); await addRecord({ building: pgs[2]._id }) }
-    for (let i = 0; i < 3; i++) await addRecord({ building: pgs[3]._id })
+    for (let i = 0; i < 4; i++) { await addRecord({ building: pgs[3]._id, ...(i === 0 && { points: 0 }) }); await addRecord({ building: pgs[4]._id, ...(i && { points: 0 }) }) }
     await publish('2027-07-01')
-    expect((await visitor.get('/api/pgs?sort=deposit')).body.pgs.map((p) => p.name)).toEqual(['Test High', 'Test Low', 'Test Counts', 'Test None'])
+    expect((await visitor.get('/api/pgs?sort=deposit')).body.pgs.map((p) => p.name)).toEqual(['Test High', 'Test Low', 'Test Counts', 'Test Counts, less back', 'Test None'])
   })
 })
 

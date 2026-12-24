@@ -59,6 +59,25 @@ test('the row says what the lights mean, or that there is no record yet', async 
   await expect(page.getByText('Not enough records yet. Details not checked')).toBeVisible()
 })
 
+for (const [width, height] of [[390, 844], [360, 640], [320, 700]]) {
+  test(`the waterline, the arrows and the buttons stay in place whichever PG is chosen, at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pgs')
+    const row = page.getByRole('slider', { name: 'PGs by walking time' })
+    const places = () => page.evaluate(() => ['.stands', '.round', '.first-act'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
+    await row.press('Home')
+    await expect(page.getByRole('heading', { level: 2, name: 'Test PG 3' })).toBeVisible()
+    const first = await places()
+    // With lights, with too few records, and without any: the words differ, the places do not.
+    for (const name of ['Test PG 1', 'Test PG 5', 'Test PG 2', 'Test PG 4']) {
+      await row.press('ArrowRight')
+      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
+      expect([name, ...await places()]).toEqual([name, ...first])
+    }
+    await expect(page.getByRole('link', { name: 'Lived here? Add yours' })).toBeVisible()
+  })
+}
+
 test('a PG page explains its rating, and shows single cases on request', async ({ page }) => {
   await openPg(page, 'Test PG 1')
   await expect(page.getByText('9 of 12 students got all of it back.')).toBeVisible()
