@@ -111,6 +111,7 @@ To scan a running page: `npx impeccable detect http://localhost:5173`
 | `REDESIGN.md` | The idea, the bar, the steps, and what never changes |
 | `DESIGN_PLAN.md` | Every colour, size, part, screen, address and state |
 | `DESIGN_ENGINEERING.md` | How it behaves, and what is measured |
+| `UX_CHECK.md` | 24 questions for each screen, once, after the whole screen is built. Fix every "no", then show Swastik. Every helper gets it |
 | `RESEARCH.md` | Why the rules exist. It stays on this computer and is never pushed |
 | `design/README.md` | Where to find a picture and the source of every screen |
 
