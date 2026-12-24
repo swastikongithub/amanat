@@ -4,31 +4,36 @@ Amanat is a website that helps PG students near LPU get their security deposit b
 
 ## 1. Use every skill, all the way through. This is the most important rule
 
-Swastik chose eight tools for this project. **Use all of them actively, from the first file to the last, not once at the end.** Skipping one means the work is not finished.
+Swastik chose ten tools for this project. **Use all of them actively, from the first file to the last, not once at the end.** Skipping one means the work is not finished.
 
 | # | Tool | Load it as | What it is for |
 |---|---|---|---|
-| 1 | Ponytail | `ponytail:ponytail`, plus `ponytail-review`, `ponytail-audit`, `ponytail-debt` | The smallest code that fully works |
+| 1 | Ponytail | `ponytail:ponytail`, plus `ponytail-review`, `ponytail-audit`, `ponytail-debt` | The smallest code that fully works. Code only, never the look |
 | 2 | Karpathy guidelines | `andrej-karpathy-skills:karpathy-guidelines` | Think first, change only what is needed, prove that it works |
-| 3 | UI UX Pro Max | `ui-ux-pro-max:ui-ux-pro-max` | Its `ux` and `react` guidance for forms, accessibility and states |
-| 4 | ShaderGradient | npm library, not a skill | The moving background on the landing page and My deposit |
-| 5 | Impeccable | `impeccable:impeccable` | `critique`, `audit` and `polish`, plus its `detect` command |
+| 3 | UI UX Pro Max | `ui-ux-pro-max:ui-ux-pro-max` | Forms, states, accessibility, charts |
+| 4 | ShaderGradient | npm library, not a skill | The slow movement of the sky on a first screen |
+| 5 | Impeccable | `impeccable:impeccable` | `typeset`, `layout`, `clarify`, `quieter`, `polish`, then `critique` and `audit` |
 | 6 | Taste Skill | `taste-skill:design-taste-frontend`, `taste-skill:taste-copywriting` | The finish of a screen, and its words |
-| 7 | Hallmark | `hallmark:hallmark` | `audit`. It only runs on existing work when you name it |
-| 8 | Unslop | `unslop:unslop` | Polish mode: anything that still looks AI-made |
+| 7 | Hallmark | `hallmark:hallmark` | `audit` |
+| 8 | Unslop | `unslop:unslop` | Anything that still looks AI-made |
+| 9 | GSAP | `gsap-skills:gsap-react`, `gsap-timeline`, `gsap-plugins`, `gsap-scrolltrigger`, `gsap-performance` | All motion. The library is `gsap` with `@gsap/react` |
+| 10 | Emil Kowalski's skills | `emil:emil-design-eng`, `choreograph`, `gestures`, `interrupt-ui`, `break-ui`, `fix-layout-shift`, `animation-performance`, `improve-animations` | How it feels to use. See `DESIGN_ENGINEERING.md` |
 
 If a tool was installed another way, its name may not have the part before the colon.
 
 ### When to use each one
 
+Load **one skill at a time**, and let helper agents load them, not the main conversation. All of them together do not fit. See section 0 of `REDESIGN.md`.
+
 | Moment | Use |
 |---|---|
-| Start of every session | Check that all seven skills are installed. Load Ponytail at level `full` and the Karpathy guidelines. Both apply to every file, screens and server alike |
-| Before a screen | UI UX Pro Max, then the screen's design pictures |
-| While building a screen | Taste Skill for the finish, and `taste-copywriting` for any words that the design does not give. ShaderGradient where the design plan asks for it |
-| When the screen works | Impeccable, then Hallmark, then Unslop. Fix what they find |
-| Before every commit | `ponytail-review` on the changes. Fix what it finds |
-| End of every stage | `ponytail-audit` on the whole project, `ponytail-debt`, then the report below |
+| Start of the work | Check that all skills are installed. Say which are missing |
+| Before a screen | The pictures in `design/light/`, `DESIGN_PLAN.md`, then UI UX Pro Max |
+| While building a screen | Taste Skill for the finish and the words. Impeccable `typeset` and `layout`. Emil's `emil-design-eng` for the shared parts |
+| When something moves | The GSAP skills, then `choreograph` or `gestures`, then `interrupt-ui` |
+| When the screen works | Impeccable, Hallmark, Unslop, `break-ui`, `fix-layout-shift`. Fix what they find |
+| Before every commit | `ponytail-review` on the changes, and `emil:interrupt-ui` and `emil:improve-animations` if something moves. Only Swastik can start `/emil:review-animations`: remind him when you stop |
+| End of every stage | `ponytail-audit`, `ponytail-debt`, then the report below |
 
 ### Rules for using them
 
@@ -45,17 +50,16 @@ If a tool was installed another way, its name may not have the part before the c
 
 ### When a skill disagrees with the design
 
-Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it does), then `REDESIGN.md` (how it looks, until Swastik has picked a direction), then `DESIGN_PLAN.md`, then this file, then the skills.
+Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it does), then `REDESIGN.md` and `DESIGN_PLAN.md` (how it looks), then `DESIGN_ENGINEERING.md` (how it feels), then this file, then the skills.
 
-**The look is being redesigned on the branch `redesign`. `REDESIGN.md` replaces every rule here about the look, and about loading all skills at the start.** Until Swastik has picked a direction:
+**The look is chosen: "Light on glass".** Use the skills to make it finer, never to replace it:
 
-- Palette, type, layout, navigation, shape and motion are free. Use the skills to design, not only to check.
-- What `REDESIGN.md` lists under "Never changes" stays: features, privacy, no invented facts, contrast, keyboard.
-- Ponytail asks "does this need to exist?" Everything in the brief and in `REDESIGN.md` does. Never use Ponytail to drop a feature, a screen state, a test or a design detail.
+- No new palette, font, theme or art direction. No houses, cartoons, painted signs or decoration. If a skill says "be bolder", the answer is better light, type and spacing.
+- Ponytail asks "does this need to exist?" Everything in the brief and the design plan does. Never use it to drop a feature, a screen state, a test or a design detail.
 - Never run `/ponytail-task-to-pr`. It pushes and posts on GitHub in its own way. Follow section 5 instead.
-- Swastik likes the moving gradients. A skill may call them AI-looking. Push them further, or build something better on top.
+- Keep the skies. A skill may call gradients AI-looking. Swastik chose them.
 - Ignore Taste Skill's "at least eight sections" rule and UI UX Pro Max's advice to use TypeScript. This project uses plain JavaScript.
-- Impeccable and Hallmark look for `PRODUCT.md` and `DESIGN.md`. In Stage 1, make both as short summaries of the brief and the design plan. Their first line must say that the original file wins.
+- Emil's skills also describe other animation libraries. Keep GSAP and take the principle.
 
 ## 2. Install the tools
 
@@ -78,6 +82,8 @@ claude plugin marketplace add pbakaus/impeccable
 claude plugin marketplace add Leonxlnx/taste-skill
 claude plugin marketplace add nutlope/hallmark
 claude plugin marketplace add heydamir/unslop
+claude plugin marketplace add greensock/gsap-skills
+claude plugin marketplace add emilkowalski/skills
 
 claude plugin install ponytail@ponytail --scope project
 claude plugin install andrej-karpathy-skills@karpathy-skills --scope project
@@ -86,14 +92,16 @@ claude plugin install impeccable@impeccable --scope project
 claude plugin install taste-skill@taste-skill --scope project
 claude plugin install hallmark@hallmark --scope project
 claude plugin install unslop@heydamir --scope project
+claude plugin install gsap-skills@gsap-skills --scope project
+claude plugin install emil@emilkowalski --scope project
 ```
 
-Skip the lines for any tool that is already installed. Check with `claude plugin list`: all seven should say "enabled". They need Node 22 or newer, and UI UX Pro Max needs Python 3.
+Skip the lines for any tool that is already installed. Check with `claude plugin list`: all nine should say "enabled". They need Node 22 or newer, and UI UX Pro Max needs Python 3.
 
-You install ShaderGradient inside `client/` when you build the landing page. It is already approved:
+ShaderGradient and GSAP are npm packages inside `client/`. Both are approved, and both are already installed:
 
 ```
-npm i @shadergradient/react @react-three/fiber three three-stdlib camera-controls
+npm i @shadergradient/react @react-three/fiber three@0.169.0 three-stdlib camera-controls gsap @gsap/react
 ```
 
 Use React 19 with `@react-three/fiber` 9, and check the React versions that it accepts before you install.
@@ -105,12 +113,13 @@ To scan a running page: `npx impeccable detect http://localhost:5173`
 | File | Decides |
 |---|---|
 | `PROJECT_BRIEF.md` | Features, rules, data, build stages and their checks |
-| `REDESIGN.md` | The new look, how it is made, and what never changes |
-| `DESIGN_PLAN.md` | Every screen and its address. Its look rules are replaced by `REDESIGN.md` |
+| `REDESIGN.md` | The idea, the bar, the steps, and what never changes |
+| `DESIGN_PLAN.md` | Every colour, size, part, screen, address and state |
+| `DESIGN_ENGINEERING.md` | How it behaves, and what is measured |
 | `RESEARCH.md` | Why the rules exist. It stays on this computer and is never pushed |
 | `design/README.md` | Where to find a picture and the source of every screen |
 
-The pictures in `design/screens/` and `design/Site.dc.html` show the old look. Open them only to check that no feature was lost. Ignore the `old/` folder: it holds replaced files.
+**Before building a screen, open its pictures in `design/light/`.** `design/screens/` and `design/Site.dc.html` show the old look. Open them only to check that no feature was lost. Ignore the `old/` folder: it holds replaced files.
 
 This file already exists. Never replace it. Suggest changes to Swastik instead.
 
@@ -158,12 +167,14 @@ Then commit and push the documents and the design folder as the first commit, be
 
 ## 6. A screen is finished when
 
-- [ ] It passes the "is it still basic?" test in `REDESIGN.md` at 390 and 1440 px, and everything lines up at 360 and 820 px too
+- [ ] It passes the test in section 8 of `REDESIGN.md`, and it is as good as its picture in `design/light/`
+- [ ] Everything lines up at 360, 390, 820, 1366 x 768 and 1440 px
+- [ ] Its row in section 10 of `DESIGN_ENGINEERING.md` has measured numbers
 - [ ] Loading, empty, error and offline states work
 - [ ] It works with a keyboard only, and text contrast is at least 4.5 to 1
 - [ ] The words are plain, and a first-time visitor knows what to do next
 - [ ] It works on a slow phone, and with reduced motion turned on
-- [ ] All eight tools were used, and you can say what each one found
+- [ ] The tools were used, and you can say what each one found
 
 ## 7. Commands
 

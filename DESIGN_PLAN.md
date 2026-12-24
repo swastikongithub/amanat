@@ -1,239 +1,219 @@
 # Amanat: design plan
 
-Version 5, for the **website**. Every screen in version 1 of the product is now designed. Read it with `PROJECT_BRIEF.md`: the brief decides what the product does, and this file decides how it looks and behaves. The screens are on the first seven pages of the "Amanat app design" canvas. The pages whose names start with "Old" are earlier attempts: do not build from them.
+Version 6, "Light on glass", chosen by Swastik on 24 December 2026. It replaces version 5 completely.
+
+| File | Decides |
+|---|---|
+| `PROJECT_BRIEF.md` | What the product does |
+| `REDESIGN.md` | The idea, the bar, the steps |
+| **This file** | Every value, part and screen |
+| `DESIGN_ENGINEERING.md` | How it behaves, and what is measured |
+| `design/light/` | Pictures of the screens, and their source. `design/README.md` lists them |
+
+If a picture and this file differ, this file wins. If something is missing, take the nearest picture and use the same values. Do not invent a new style.
 
 ## 1. The aim
 
 **A student who has never seen the site can tell in 5 seconds whether a PG gives deposits back, and can finish any task without help.**
 
-People come here to get something done, so ease comes first and style second. "Better than Airbnb" is a target to test (section 9), not a claim.
+Every question a student has is a heading, and the answer is the first line under it. The proof comes directly after. One thing leads each screen.
 
-### What was wrong before
+## 2. Grid
 
-| Problem | Now |
+| | Phone, to 760 px | Tablet, to 1040 px | Computer |
+|---|---|---|---|
+| Side margin | 22 | 32 | 56 on a sky, 128 on white |
+| White page | 1 column | 1 column | Main column at most 760, side box 360 to 420, or one column of 640 |
+| Header | 74 to 84 px high | 84 | 84 |
+
+- Spacing: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 72. Nothing else
+- Header, first line, picture, buttons and footer share the same left and right edge
+- Pictures in the list: 4 columns, 3 from 900 px, 2 from 620 px, 1 on phones. Gap 24
+- Wider than 1600 px: the sky goes edge to edge, its content stays inside 1440
+- Low screens, under 760 px high: the panes get shorter and the gaps smaller. Text keeps its size, and nothing is cut
+
+## 3. Colour
+
+| Token | Value | Use | On white |
+|---|---|---|---|
+| `--ink` | `#12161D` | Text, focus ring | 18 to 1 |
+| `--soft` | `#5F6672` | Second lines, notes | 5.8 to 1 |
+| `--act` | `#1D3FBF` | The main action, and what is chosen | 8.3 to 1 |
+| `--act-2` | `#17339B` | The same, pressed | |
+| `--wash` | `#EEF2FD` | Behind a chosen option | |
+| `--fill` | `#F4F5F7` | Quiet buttons, facts, notices | |
+| `--line` | `#E4E6EA` | Dividers, options | |
+| `--edge` | `#8A91A0` | Border of an input or a tick box | 3.2 to 1 |
+| `--bad` | `#B42318` | Errors only. Never for a PG's result | 6.6 to 1 |
+| `--night` | `#0B1634` | Text on a light sky, and on white buttons | |
+
+White text on a dark sky. `--night` on a light sky. Measure against the lightest place where the text can stand: at least 4.5 to 1. Only one blue thing leads a screen.
+
+### Light
+
+| | Colours, middle to edge |
 |---|---|
-| A stripe chart people had to decode | One plain sentence, then a bar with written labels |
-| Big text everywhere | One big number per page at most: the deposit amount |
-| Gradients picked by hand on each screen | One background system, set in one place, with text that is always readable |
-| A slider that hid the next step | The timeline always shows today, one clear button, and "Back to today". The full list of dates is below it |
-| Pages lined up differently | One grid for every page |
+| Warm: on time, part, rent saved | `#FFF9EE`, `#FFE6BE`, `#FFC987` |
+| Cool: late | `#EEF5FF`, `#BFD6FF`, `#8FB2F5` |
+| Dark glass | See `pane()` in `light.js` |
 
-## 2. The idea
+### Skies
 
-**Every question a student has is a heading, and the answer is the first line under it.**
+The full values are in `scene.js`: five stops above the waterline, four below, and one glow.
 
-- Will I get my deposit back? *9 of 12 students got all of it back. The typical wait was 24 days.*
-- What is it like to live there? *3.9 out of 5, from 4 students who proved their stay.*
-- What will I really pay each month? *₹7,850, not the ₹7,000 they advertise.*
+| Sky | Used for |
+|---|---|
+| Dusk, night, dawn, teal, plum, slate | PGs. Each gets one from its ID and keeps it. It never says anything about the PG, and two neighbours never share one |
+| Soft morning, in `deposit-computer` | My deposit, while living there |
+| Dusk | Moved out, waiting |
+| **Ember** | Late. Always, whatever sky the student picked |
+| **Morning** | It came back |
 
-The proof sits directly under the answer. The one signature element is the **record bar**: one block for each student, coloured by what happened to their money.
+In Settings a student picks "By date", one of the six, or three colours of their own: top, middle and horizon. Text colour is then worked out, and the sky is softened until the text reaches 4.5 to 1. Test it with 300 random skies.
 
-## 3. The grid
+## 4. Type
 
-Alignment is checked against this, on every page.
+**Host Grotesk**, variable, from `@fontsource-variable/host-grotesk`. **Mukta** for Hindi and **Mukta Mahee** for Punjabi. Load only the letters that a page needs. The ₹ sign is in the `latin-ext` file: always load it.
 
-| | Phone (up to 760 px) | Tablet (to 1040 px) | Computer |
-|---|---|---|---|
-| Side margin | 16 | 24 | 24, content at most 1200 wide |
-| Columns | 1 | 1 | Main column, plus 360 px at the side |
-| Gap between the two | 40 below | 40 below | 72 |
-
-- The logo, headline, search box, results and footer share the same left and right edges
-- Column headings and the values under them use the same grid, never separate widths
-- All first lines in a result row share one baseline, and so do all second lines
-- Spacing comes from 4, 8, 12, 16, 20, 24, 32, 40, 48, 72. The only exceptions are small optical fixes, such as moving the last star 9 px so its shape meets the edge
-
-Use container queries, as the canvas file does, so a block adapts to the space it has.
-
-## 4. Visual system
-
-### Colour
-
-| Token | Hex | Used for |
-|---|---|---|
-| `--paper` | `#FDFDFF` | Page and inputs |
-| `--ink` | `#10161D` | Text, stars, review bars, **main buttons** |
-| `--soft` | `#4C5672` | Second lines and notes |
-| `--line`, `--line-2`, `--edge` | `#DDE3F0`, `#C6CEE2`, `#7C87A6` | Dividers, boxes, input borders |
-| `--mist` | `#F1F6FC` | Owner replies |
-| `--blue` | `#2746C7` | "All back on time", ticked boxes, chosen options |
-| `--blue-pale` | `#A9BEFA` | "All back, late" |
-| `--rust-pale` | `#FFBE94` | "Part back" |
-| `--rust` | `#D9481A` | "Nothing back" |
-| `--blue-wash` | `#E3F0FF` | Panels and chosen options |
-
-Main buttons are ink, not blue, so they work on every background.
-
-Colour is never the only signal. Every bar has the same facts in words beside it.
-
-### Type
-**Familjen Grotesk**, with **Mukta** for Hindi and **Mukta Mahee** for Punjabi.
-
-| Role | Size and line | Weight |
-|---|---|---|
-| Deposit amount | Up to 252, phone up to 108. It shrinks to fit longer amounts | 500 |
-| Home headline | 64/64, phone 46/46 | 500 |
-| Sign-up headline | 48/50, phone 32/35 | 500 |
-| Status on My deposit | 40/42, phone 36/38 | 500 |
-| Page title | 40/44, phone 36/38 | 500 |
-| Question heading | 28/32, phone 25/30 | 500 |
-| The answer | 21/30, phone 19/28 | 400 |
-| Name or figure in a row | 21/28 | 600 |
-| Body, buttons, inputs | 17/26 | 400 or 600 |
-| Notes | 15/22 | 400 |
-
-Nothing is smaller than 15 px. Numbers use equal-width figures so columns line up.
-
-### Shape
-Inputs and buttons have 14 px corners and are 44 to 52 px tall. On phones, main buttons are 56 px tall, full width, with 16 px corners. Boxes have 20 px corners. Sheets have 28 px corners. No shadows and no cards inside cards. No small labels above headings, no emoji.
-
-### Backgrounds
-
-Every background is three colours: main, edge and glow. Keep them in one file. Adding a line there adds a gradient to the whole site.
-
-| Name | Main | Edge | Glow | When |
+| Role | Computer | Phone | Weight | Letter spacing |
 |---|---|---|---|---|
-| First light | `#F0FBFF` | `#C7E0FF` | `#FFFFFF` | The day you pay |
-| Sky | `#D3EEFF` | `#9CCBFF` | `#F4FEFF` | Living there. Also the landing page and Settings |
-| Lilac | `#DCE8FF` | `#B4D0FF` | `#FCEAF3` | Notice day |
-| Deep sky | `#C4E1FF` | `#84B8FF` | `#EAF6FF` | Moved out, waiting |
-| Dusk | `#FFDCC8` | `#C9D6FF` | `#FFF3EA` | Due day |
-| Ember | `#FFC4A6` | `#FF8C63` | `#FFDCCB` | Late |
-| Clear | `#F4F8FF` | `#E2ECFF` | `#FFFFFF` | It came back |
-| Night | `#3353D2` | `#2746C7` | `#3E5FDC` | Only if someone picks it |
+| Deposit amount | 216/200 | 88/90 | 400 | -0.065em |
+| PG name in the row | 104/96 | 58/58 | 400 | -0.045em |
+| The answer on a sky | 76/76 | 50/51 | 400 | -0.042em |
+| One number on white | 84/92 | 58/60 | 500 | -0.05em |
+| Page title | 32/38 | 28/34 | 550 | -0.024em |
+| Question | 25/31 | 21/27 | 550 | -0.018em |
+| Part title | 19/26 | 19/26 | 550 | -0.008em |
+| Filter sentence | 27/40 | 21/33 | 350, choices 500 | -0.012em |
+| Text, buttons, inputs | 17/25 | 17/25 | 400, strong 550 | 0 |
+| Menu, list lines | 16/22 | 16/22 | 400 or 550 | 0 |
+| Notes | 15/21 | 15/21 | 400 | 0 |
 
-Rules:
-1. **Text colour is worked out, never typed.** Compare ink and paper text against all three colours and the shades between them, and use whichever reads better. If neither reaches 4.5 to 1, soften the colours until one does. Tested on 300 random gradients: the lowest was 4.5 to 1.
-2. **Late is always Ember**, whatever background someone picked.
-3. Students can change the background in Settings: by date, one fixed gradient, or three colours of their own.
-4. Changing from one gradient to another takes 0.7 seconds.
-5. The gradient fills the whole first screen on the landing page and My deposit. On other student pages it is only a strip behind the header. Public, owner and staff pages stay plain.
+Nothing is smaller than 15 px. Numbers have equal width. The amount shrinks to fit ₹1,25,000. Hindi and Punjabi get 10% more line height. No single word alone on a last line. At most 70 characters in a line.
 
-**Two layers.** A light CSS version (registered colour properties and two drifting glows) is always there, on every device. On computers 760 px or wider, ShaderGradient fades in on top, on the landing page and My deposit only. It is about 346 KB compressed, so load it after the page is usable, never on phones, with reduced motion or with data saver, and stop it when the page changes or scrolls away. Draw it at about a tenth of the size and scale it up with a soft blur: that hides its hard edges and is far less work for the laptop. Use brightness 1.25, so the colours on screen match the colours in the file.
+## 5. The picture
 
-### My deposit
-- The amount, the status in words, one main button and the timeline. On phones this fills the screen, and the button sits under the timeline near the thumb.
-- Dragging the timeline shows what happens at each of the 7 moments, and the background changes with it. "Back to today" is always one tap away.
-- The timeline is a normal range input, so it works with a keyboard and a screen reader.
+Build one component, `Lights`. Its input: the panes, the sky, the size, and one sentence for screen readers.
 
-### Sheets
-Short jobs open over the page: saving the rent, and reading the message to the owner. On phones they come up from the bottom, on computers they sit in the middle. Use the browser's own `<dialog>`, so Escape, focus and the backdrop work without extra code.
+| | First screen | Card in a list |
+|---|---|---|
+| Waterline | 70% to 74% of the height | 79% |
+| Height of the panes | 41% to 51% of the height | 55% |
+| Width of a pane | 20 to 46 px | Fits, at most 16 px |
+| Gap | 24% of a pane | 26% |
+| Corners of a pane | 3 px at most | 2 px |
 
-### Sign up
-Six tall posters, one for each moment of a deposit, with ₹14,000 running across them. Hovering, tapping or tabbing to a poster opens it and says what Amanat does at that moment. The posters use only CSS. On phones the form is a white sheet over them.
+- Order: on time, late, in part, nothing. From 5 cases on, a part is filled to its real share. With 3 or 4 cases it is filled to half, because single cases are not public yet
+- Glow: two soft layers, 20% and 5% of the height. Reflection: blurred by about 2 px, 42% at the waterline, gone after 62% of the height
+- No records, 1 or 2 cases, or ratings off: one clear sheet of glass, no count
+- More than 24 cases: 24 panes in the same shares, and the text gives the real numbers
+- The number of each kind stands under its panes at the large size. From 5 cases on, the panes can be reached by keyboard, one at a time, and say only what the server already gives: the amount, what came back, the days and the year
+- Drawn once at the needed sharpness, kept, and drawn again only when size or data change
 
-### Phone bar
-"Find a PG" and "My deposit" stay at the bottom. Hide the bar on a PG's page, sign-up and the record steps, which have their own button.
+## 6. Parts
 
-## 5. Pages
+See `parts.jpg` and `kit.css`. Build each with all its states before any screen, and show them together at `/parts`, in development only.
 
-Every screen below is on the canvas. "Stage" is the build stage in `PROJECT_BRIEF.md`.
+| Part | Rest | Other states |
+|---|---|---|
+| Main button | 54 high, corners 14, `--act`, 17/550, 28 px at the sides | Over: 6% darker. Pressed: `--act-2`, 98% size. Working: keeps its width and words, with a small moving line. Focus: 3 px ring in `--ink`, 3 px away. On a sky: white with `--night` |
+| Quiet button | `--fill` | On a sky: white at 15% |
+| Link | Underlined, 4 px below the text | |
+| Input | 54 high, corners 14, 1 px `--edge`, label above | Typing: 2 px `--ink`. Error: 2 px `--bad`, and a sentence below that says how to fix it |
+| Choices | 48 high, corners 14, 1 px `--line` | Chosen: 2 px `--act` on `--wash`, weight 550 |
+| Tick box | 24, corners 7 | Chosen: `--act` with a white tick |
+| Row | 14 px above and below, 1 px `--line` between | A whole row is one target |
+| Side box | White, corners 20, shadow `--s2`, 26 px inside | It stays in view while you scroll |
+| Sheet | Phone: from the bottom, corners 28 on top. Computer: in the middle, 480 wide, corners 28 | Native `<dialog>`. Drag down, Escape or a tap outside closes it. What was typed stays |
+| Message with Undo | Ink, corners 14, above the phone bar | 6 seconds, stops while touched, read out to screen readers |
+| Notice | `--fill`, corners 14, on the page. Never a banner over it | |
+| Progress in 5 steps | 5 small panes that fill | Also in words: "Step 2 of 5" |
+| Phone bar | 74 high: Find a PG, My deposit, Help. See-through on a sky, white on white | Hidden on a PG's page and in the steps, which have their own button |
 
-### Public (canvas page: Website)
+Icons: lines of 1.7 px on a 20 px grid, round ends, and always with a word beside them, except back and close. Not more than 15 in the whole site.
 
-| Screen | Address | Its one job | Stage |
+## 7. Screens
+
+| Screen | Address | Picture | Notes |
 |---|---|---|---|
-| Landing page | `/` | Explain the site through one real example, and start a search | 1 |
-| Find a PG | `/pgs` | Filter, sort and pick | 1 |
-| One PG | `/pgs/:id` | Answer the questions, then "I'm moving in here" | 1 |
-| Compare | `/compare` | Up to 3 PGs side by side | 1 |
-| One owner | `/owners/:id` | Show all PGs run by the same person | 5 |
-| Add a missing PG | `/pgs/new` | Send a name for checking | 1 |
-| Sign up or sign in | `/signin` | 18+ check, consent, then Google | 1 |
-| How it works, Help, Privacy and terms, Not found | `/how`, `/help`, `/privacy`, `*` | Explain and recover | 1 |
+| Landing page | `/` | None yet | **Not built.** Goes to `/pgs` until Swastik gives his ideas |
+| Find a PG | `/pgs` | `find-computer`, `find-phone`, `find-computer-no-records` | Row by walking time, then the white list. `filter-sheet-phone`, `search-phone` |
+| One PG | `/pgs/:id` | `pg-computer`, `pg-phone`, `pg-below-computer` | Order: deposit, real cost, reviews, rules, questions |
+| Compare | `/compare` | `compare-computer` | Rows that differ first. On phones: 2 at a time, swipe for the third |
+| One owner | `/owners/:id` | As the white list | All PGs run by one operator, under one sentence |
+| Add a missing PG | `/pgs/new` | As `start-computer` | One question at a time |
+| Sign up or in | `/signin` | `signup-computer`, `signup-phone` | 18+, consent, then Google |
+| How it works, Help, Privacy, Not found | `/how`, `/help`, `/privacy`, `*` | White, one column of 640 | Not found: one clear sheet of glass, and Search |
+| Start a record | `/me/start` | `start-computer`, `start-phone` | 5 steps. It saves itself |
+| My deposit | `/me` | `deposit-computer`, `deposit-phone`, `deposit-late-phone`, `deposit-back-phone` | States: just started, living there, waiting, late, back |
+| Rent | `/me/rent` | `rent-sheet-phone` | The sheet opens over My deposit. The page lists all months |
+| Proof, Room photos | `/me/proof`, `/me/photos` | White, pictures with corners 20 | Real upload progress |
+| Leaving, Last day | `/me/leaving`, `/me/last-day` | As `start-computer` | First-day and last-day photos beside each other |
+| Refund, Case file | `/me/refund`, `/me/case-file` | `refund-computer` | One step is open. The rest wait |
+| Add a case | `/me/share` | As `refund-computer` | Shows exactly what each person will see |
+| Write a review, My reviews | `/pgs/:id/review`, `/me/reviews` | As `start-computer` | |
+| Settings | `/me/settings` | `settings-computer` | Skies first |
+| Claim a PG, Owner page, Reply | `/owners`, `/owner`, `/owner/cases/:id` | As `staff-computer` | Equal requests are one row |
+| Staff | `/staff`, `/staff/cases/:id`, `/staff/pgs`, `/staff/messages`, `/staff/log` | `staff-computer` | Works fully by keyboard. No skies |
+| Loading, nothing found, error, offline | Everywhere | `states-phone` | |
 
-### Student (canvas page: Student pages)
+**My deposit in each state.** Just started: one pane begins to fill. Living there: one pane for each month of rent. Waiting: the panes are full and calm, "29 days left" is the sentence. Late: the days are the huge number, the panes are dark, the sky is ember. Back: every pane is full, the sky is morning. If only a part came back, the panes fill to that share, and the sentence says what is still owed.
 
-| Screen | Address | Its one job | Stage |
-|---|---|---|---|
-| Start a record, 5 steps | `/me/start` | PG, money, promises, proof, room photos | 2 |
-| My deposit | `/me` | The next step. States: just started, living there, waiting, late, back | 2 to 4 |
-| Saved proof, Room photos | `/me/proof`, `/me/photos` | Add, view and delete files | 2 |
-| Rent | `/me/rent` | Save this month in under 20 seconds | 3 |
-| Leaving, Last day | `/me/leaving`, `/me/last-day` | Notice date, photo comparison, cuts | 4 |
-| Refund, Case file | `/me/refund`, `/me/case-file` | Four steps to ask for the money, and one PDF | 4 |
-| Add a case to the record | `/me/share` | Show exactly what is shared, then send | 5 |
-| Write a review, My reviews | `/pgs/:id/review`, `/me/reviews` | Write, hide, publish, answer questions | 5 |
-| Settings | `/me/settings` | Language, background, reminders, data, sign out | 2 |
+## 8. Words
 
-### Owners and staff
+- Class 8 English. Short sentences. "Got all of it back", not "recovery rate"
+- A button says what happens: "Save December's rent", "Show 7 PGs"
+- The same thing has the same name everywhere
+- Errors: what happened, whose fault, what to do. Empty: what this place is for, and the first step
+- Never: exclamation marks, jokes, "Oops", "fraud", "scam", or a word that accuses a PG
+- Money: ₹14,000 and ₹1,25,000. Dates: 22 November 2026, or "in 29 days"
+- Every word is in the language file. Allow 40% more length for Hindi and Punjabi
 
-| Screen | Address | Its one job | Stage |
-|---|---|---|---|
-| Claim a PG | `/owners` | Name, then a code from our call | 6 |
-| Owner page, Reply to a case | `/owner`, `/owner/cases/:id` | Answer cases, stays and reviews | 6 |
-| To check, Check one case | `/staff`, `/staff/cases/:id` | Decide with a reason | 5 |
-| PG list | `/staff/pgs` | Import, edit, set status | 1 |
-| Messages, Activity log | `/staff/messages`, `/staff/log` | Approvals, and who did what | 4, 5 |
-
-**Staff pages need their own sign-in.** The "Staff" link in the footer is only there so the preview can be clicked through. Leave it out of the live site.
-
-**Photos.** The room pictures on the canvas are computer-made samples. Never use them on the live site. A PG with no student photos shows "No photos yet", as Chhatri House does on the canvas.
-
-## 6. Making it easy
-
-1. **Start inside the task.** The search and the first results are on the first screen.
-2. **Short lists.** At most 4 filters. No account needed to look.
-3. **Plain words.** "Got it all back", not "recovery rate". About a Class 8 reading level.
-4. **One main button per page.** On phones it stays at the bottom of a PG's page.
-5. **Reuse what they gave us.** Saved proof fills the review form with one click.
-6. **Errors help.** List what is missing at the top, link to each part, and keep everything they typed.
-7. **No dead ends.** No results offers "Clear the filters". An empty record invites the first one.
-8. **Be honest about risk.** Say that an owner may guess who wrote a review.
-9. **Undo beats "Are you sure?"** Deleting a file or review can be undone. Only deleting an account asks first.
-10. **Show before sharing.** A student sees exactly what the owner and the public will see before a case is sent.
-
-## 7. States
+## 9. States
 
 | State | Rule |
 |---|---|
-| Loading | Keep the final layout with grey lines. No spinner in the middle of the page. On the canvas |
-| No records | "We do not know yet", never a low score |
-| 1 or 2 cases | "Not enough records yet". No bar and no counts |
-| 3 or 4 cases | Counts and bar, no score, no list of single cases |
-| 5 to 9 cases | Score marked "early" |
+| Loading | Clear glass and grey shapes in the final places, after 200 ms |
+| No records | "No records yet". Never a low score |
+| 1 or 2 cases | The same as no records, with "Not enough records yet" |
+| 3 or 4 cases | Panes and counts, no rating, no list of single cases |
+| 5 to 9 cases | Rating marked "early" |
 | Under 3 reviews | Show the reviews, no score |
-| Upload | Real progress, and it continues after a dropped connection. A file that is too big says its size, the limit and what to do. On the canvas |
-| Offline | Say when the list was saved. Saved stays can be read. New entries wait, then send. On the canvas |
-| Load failed | Say whose fault it is, keep the filters, offer "Try again". On the canvas |
+| Nothing found | Say which filter is in the way, and offer the nearest change as a button |
+| Upload | Real progress, continues after a dropped connection |
+| Offline | Say when the list was saved. New entries wait, and are sent later |
+| Load failed | Whose fault, what is kept, and "Try now" |
+| Ratings off | How the site launches: known facts only, clear glass, no empty places where ratings would be |
 
-## 8. Quality bar
+## 10. Quality
 
-- WCAG 2.1 AA, full keyboard use, 44 px touch targets, 200% text size without breaking
-- Main content in under 2.5 seconds on a mid-range Android phone with 4G
-- First load under 200 KB of JavaScript, compressed, not counting the moving gradient, which loads later
-- Buttons react in 150 to 250 ms. No page-load animations
+- WCAG 2.2 AA, full keyboard use, targets of 44 px, text at 200% without breaking
+- Checked at 360, 390, 820, 1366 x 768, 1440 and 1920 px
+- Main content in 2.5 seconds on a mid-price Android phone, a tap answered in 200 ms, layout shift 0.1 or less
+- First load under 200 KB of JavaScript. GSAP plugins and ShaderGradient load later
+- Browser bar colour matches the top of the sky or the white page
+- Printing a page gives black text on white with no sky
 
-## 9. How we'll know it is good
-
-Test the canvas with 5 students before writing code. Do not help them.
+## 11. Is it good? Ask 5 students, with no help
 
 | Task | Target |
 |---|---|
-| "Would you trust Patang House with your deposit? Why?" | Correct reason in 5 seconds, 4 of 5 |
-| "What do the coloured blocks mean?" | 4 of 5 correct |
+| "Would you give this PG your deposit? Why?" | Right reason in 5 seconds, 4 of 5 |
+| "What is one light?" | 4 of 5 |
 | Find the cheapest boys' PG in Law Gate | Under 30 seconds, 5 of 5 |
-| Send a review | No help needed, 4 of 5 |
-| "Who can see your proof?" | 5 of 5 correct |
+| Save this month's rent | Under 20 seconds, 5 of 5 |
+| "Who can see your proof?" | 5 of 5 |
+| "Does this look like a site you can trust with money?" | 4 of 5 |
 
 If a target is missed, change the page, not the target.
 
-## 10. Rules for Claude Code
-
-1. Follow the canvas and this plan. Ask before changing the look.
-2. Build in this order: tokens, backgrounds, grid, button, input, record bar, result row, sheet, timeline, then pages.
-3. Put colours, sizes and spacing in one token file. No one-off values.
-4. Use every skill listed in `CLAUDE.md`, at the moments it gives. If a skill disagrees with this plan, this plan wins.
-5. All PGs and reviews on the canvas are invented. Never put them in the live database.
-6. Check every page at 360, 390, 820 and 1440 px wide.
-7. A page is finished only when its loading, empty, error and offline states work.
-
-## 11. Credits
+## 12. Credits
 
 | Source | Licence |
 |---|---|
+| Host Grotesk, Mukta, Mukta Mahee | SIL Open Font License. Keep the licence files with the fonts |
+| GSAP | Its standard "no charge" licence |
 | ShaderGradient by ruucm | Check its repository before release |
-| Impeccable by Paul Bakaus | Apache 2.0 |
-| Hallmark, Taste Skill, UI UX Pro Max | MIT |
+| Impeccable | Apache 2.0 |
+| Hallmark, Taste Skill, UI UX Pro Max, GSAP skills, Emil Kowalski's skills | MIT |
 | Unslop by Damir Sokolovsky (@heydamir) | CC BY 4.0, credit if its text is reused |
-| Familjen Grotesk, Mukta, Mukta Mahee | Free on Google Fonts. Keep their licence files if you host them |

@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ui.css><style>
+body{width:1440px;height:1500px}#c{height:900px}header{left:56px;right:56px;top:34px;display:flex;align-items:baseline;gap:36px;font-size:16px}header strong{font-size:23px;font-weight:550;letter-spacing:-.02em;margin-right:auto}
+.who{left:56px;top:112px}.who h2{font-size:40px;line-height:44px;font-weight:450;letter-spacing:-.03em}.who p{font-size:17px;margin-top:8px;opacity:.76}
+h1{left:56px;top:246px;width:480px;font-size:76px;line-height:76px;font-weight:400;letter-spacing:-.042em}
+.sub{left:56px;top:422px;font-size:20px;line-height:29px;width:430px;opacity:.92;font-weight:400}
+.k{font-size:16px;line-height:22px;transform:translateX(-50%);text-align:center;white-space:nowrap}.k b{display:block;font-size:24px;line-height:30px;font-weight:500}
+.one{font-size:16px;line-height:23px;white-space:nowrap}
+.f{top:786px;line-height:1.2}.f b{display:block;font-size:30px;font-weight:450;letter-spacing:-.02em}.f span{font-size:15px;opacity:.76}
+.lift{right:56px;top:250px;display:grid;gap:15px;justify-items:end;font-size:15px}.lift span{opacity:.62}.lift b{font-weight:550}
+</style><canvas id=c></canvas>
+<header class=a><strong>Amanat</strong><span>Search</span><span>Compare</span><span>My deposit</span><span>Sign in</span></header>
+<div class="a who"><h2>Test PG 1</h2><p>Boys, Law Gate</p></div>
+<h1 class=a>9 of 12 got all of it back</h1>
+<p class="a sub">The typical wait was 20 days. Each light is one student, filled as far as the deposit came back.</p>
+<nav class="a lift"><b>Deposit</b><span>Real cost</span><span>Reviews</span><span>Rules</span><span>Questions</span></nav>
+<div id=k></div>
+<div class="a f" style="left:56px"><b>₹7,850</b><span>a month, really paid</span></div>
+<div class="a f" style="left:290px"><b>₹14,000</b><span>deposit</span></div>
+<div class="a f" style="left:480px"><b>7 minutes</b><span>on foot to LPU</span></div>
+<span class="a btn" style="right:56px;top:788px">I’m moving in here</span>
+<div class=low style="top:900px;height:600px;padding:64px 128px 0"><div style="width:620px"><h2>What will I really pay each month?</h2><p style="font-size:84px;line-height:92px;letter-spacing:-.05em;font-weight:500;margin-top:14px">₹7,850</p><p class=s style="font-size:18px;line-height:27px;margin-top:4px">Advertised as ₹7,000. This is the average that 5 students really paid.</p><div style="width:440px;margin-top:22px"><p class=row><span>Rent</span><span>₹7,000</span></p><p class=row><span>Electricity</span><span>₹600</span></p><p class=row><span>Laundry and other</span><span>₹250</span></p></div><hr style="margin:34px 0"><h2>What is it like to live there?</h2></div>
+<div class="a sidebox" style="right:128px;top:64px;width:392px"><h3 style="margin:0 0 10px;font-size:19px">Before you pay</h3><p style="display:flex;gap:12px;padding:7px 0"><span style="color:#1D3FBF"><svg width=20 height=20 viewBox="0 0 20 20"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg></span>Get the refund date in writing</p><p style="display:flex;gap:12px;padding:7px 0"><span style="color:#1D3FBF"><svg width=20 height=20 viewBox="0 0 20 20"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg></span>Pay by UPI or bank, not cash</p><p style="display:flex;gap:12px;padding:7px 0"><span style="color:#1D3FBF"><svg width=20 height=20 viewBox="0 0 20 20"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg></span>Take photos of the room on day one</p><span class=act style="margin-top:18px">I’m moving in here</span><p class=s style="text-align:center;font-size:15px;margin-top:10px">Free. We help you save proof</p></div></div><script src=light.js></script><script src=scene.js></script><script>
+document.fonts.ready.then(()=>{const [c,W,H]=canvas('c'),G=668
+sky(c,W,H,DEEP,G,DUSKF,[[880,G,800,'#FFCF9A',.6]])
+const w=42,gap=10,x=566,h=456;facade(c,x,G,kinds(1),{w,h,gap,bloom:1,floor:1})
+const k=document.getElementById('k'),mid=(a,b)=>x+(a*(w+gap)+b*(w+gap)+w)/2
+for(const [a,b,n,t] of [[0,6,7,'on time'],[7,8,2,'late'],[9,9,1,'in part'],[10,11,2,'nothing']])k.insertAdjacentHTML('beforeend',`<p class="a k" style="left:${mid(a,b)}px;top:${G+16}px"><b>${n}</b>${t}</p>`)
+// one light, touched
+const px=x+4*(w+gap)+w/2;c.strokeStyle='rgba(255,255,255,.8)';c.beginPath();c.moveTo(px,G-h-8);c.lineTo(px,G-h-46);c.stroke()
+k.insertAdjacentHTML('beforeend',`<p class="a one" style="left:${px+12}px;top:${G-h-58}px"><b>₹14,000 back after 12 days</b><br><span class=q>This student left in 2026</span></p>`)
+document.title='ok'})
+</script>

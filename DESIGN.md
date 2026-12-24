@@ -1,10 +1,12 @@
-**The look is not locked. `REDESIGN.md` is the original, and it wins whenever the two differ. Design tools: propose something new here. Do not tidy the old look.**
+**The look is "Light on glass", chosen by Swastik. `DESIGN_PLAN.md` is the original, and it wins whenever the two differ. Refine this look. Do not replace it.**
 
 # How Amanat looks
 
-- **Now:** three directions are being built on the branch `redesign`, at `/lab/a`, `/lab/b` and `/lab/c`. Swastik picks one, or mixes them. Then this file describes the choice.
-- **Free:** palette, typefaces, layout, navigation, shapes, depth, texture, illustration, tone of the words, page transitions and scroll effects.
-- **Raw material he likes:** the moving colour gradients, the huge number on My deposit, the sign-up posters, and phone screens that feel like an app.
-- **Motion:** GSAP, from one small set of named timelines. It tells something: where I came from, what changed, how much, how late.
-- **Fixed:** WCAG 2.1 AA, keyboard use, reduced motion that still looks beautiful, Hindi and Punjabi partners for every typeface, no invented facts or photos, no picture that accuses a PG, and no counts below 3 cases.
-- **Test:** cover the logo. If this could be any other site, or if it is a title, a box and a table, start the screen again.
+- **Idea:** data is the photo. One pane of glass is one student, filled with light as far as their deposit came back, on still water under a sky.
+- **Shape of a page:** the first screen of Find a PG, One PG, My deposit, Compare and sign-up is a full sky with one answer and one button. Below it, and everywhere else, the page is white and calm.
+- **Bar:** as disciplined as Airbnb, never a copy of it. Sophisticated, mature, professional. Nothing childish, loud or decorative.
+- **Colour:** ink `#12161D`, soft `#5F6672`, one accent `#1D3FBF` for the main action. Warm light for on time, cool light for late. Skies in `design/light/scene.js`.
+- **Type:** Host Grotesk, with Mukta and Mukta Mahee. Text 17/25, notes 15/21, nothing smaller. One huge thing on a screen.
+- **Shape:** corners 20 pictures, 28 sheets, 14 buttons. Two soft shadows. Lines of 1 px.
+- **Motion:** GSAP, quiet, 0.15 to 0.45 s, always interruptible. One big moment: the money came back.
+- **Pictures:** `design/light/*.jpg`. Tokens and parts: `design/light/kit.css`.

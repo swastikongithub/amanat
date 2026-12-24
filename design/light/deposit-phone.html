@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ui.css><style>
+body{width:390px;height:844px;color:#0B1634}
+header{left:22px;right:22px;top:26px;display:flex;justify-content:space-between;align-items:baseline;font-size:16px}header strong{font-size:22px;font-weight:550;letter-spacing:-.02em}
+h1{left:16px;top:84px;font-size:89px;line-height:90px;font-weight:400;letter-spacing:-.065em}
+.s{left:22px;top:186px;font-size:21px;line-height:29px;font-weight:450;width:330px}
+.t{left:22px;right:22px;font-size:15px;color:#fff}.btn{left:22px;right:22px;bottom:76px;background:#fff;color:#0B1634}
+nav{left:0;right:0;bottom:22px;display:flex;justify-content:space-around;font-size:15px;color:#fff}nav span{opacity:.7}nav b{font-weight:550}
+</style><canvas id=c></canvas>
+<header class=a><strong>Amanat</strong><span>Settings</span></header>
+<h1 class=a>₹14,000</h1><p class="a s">Test PG 1 has it. You have saved 10 months of rent, with 2 to go.</p>
+<div class="a t" style="top:640px;display:flex;justify-content:space-between"><b>Today</b><span class=q>Drag to look ahead</span></div>
+<span class="a btn">Save December’s rent</span>
+<nav class=a><span>Find a PG</span><b>My deposit</b><span>Help</span></nav>
+<script src=light.js></script><script>
+document.fonts.ready.then(()=>{const [c,W,H]=canvas('c'),G=592
+sky(c,W,H,[[0,'#B9D4F2'],[.35,'#D6E5F3'],[.68,'#F6E6D3'],[.88,'#FFD3A0'],[1,'#FFBE82']],G,[[0,'#7C6A72'],[.12,'#34436F'],[.5,'#16234A'],[1,'#0C1530']],[[195,G,420,'#FFB66E',.5]])
+// ten months lived, one light each. The last two are still to come
+const w=22,gap=6.9,h=248;const ms=Array(10).fill('on').concat('none','none');facade(c,22,G,ms,{w,h,gap,bloom:.8,floor:.9})
+c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(22,684);c.lineTo(368,684);c.stroke()
+for(let i=0;i<=6;i++){c.fillStyle=i===2?'#fff':'rgba(255,255,255,.6)';const x=22+i*346/6;c.fillRect(x-(i===2?2:.5),684-(i===2?14:6),i===2?4:1,i===2?28:12)}
+document.title='ok'})
+</script>

@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ui.css><style>
+body{width:390px;height:844px}
+header{left:22px;right:22px;top:26px;display:flex;justify-content:space-between;align-items:baseline;font-size:16px}header strong{font-size:22px;font-weight:550;letter-spacing:-.02em}
+.say{left:22px;top:74px;right:22px;font-size:21px;line-height:33px;font-weight:350;letter-spacing:-.01em}.say u{text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:rgba(255,255,255,.55);font-weight:500}
+u{white-space:nowrap}h1{left:20px;top:534px;font-size:58px;line-height:58px;font-weight:400;letter-spacing:-.045em}
+.p{left:22px;top:600px;font-size:19px}.r{left:22px;top:638px;display:flex;gap:34px;line-height:1.25}.r b{display:block;font-size:22px;font-weight:450;letter-spacing:-.015em}.r span{font-size:15px;opacity:.76}
+.btn{left:22px;width:222px;bottom:76px}.b2{position:absolute;right:22px;bottom:76px;height:56px;width:112px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:rgba(255,255,255,.14)}
+nav{left:0;right:0;bottom:22px;display:flex;justify-content:space-around;font-size:15px}nav span{opacity:.66}nav b{font-weight:550}
+</style><canvas id=c></canvas>
+<header class=a><strong>Amanat</strong><span style="margin-left:auto;margin-right:22px">Search</span><span>List</span></header>
+<p class="a say"><span class=q>PGs for</span> <u>anyone</u> <span class=q>in</span> <u>both areas</u> <span class=q>at</span> <u>any cost</u></p>
+<h1 class=a>Test PG 1</h1><p class="a p">9 of 12 got all of it back</p>
+<div class="a r"><div><b>₹7,850</b><span>a month, really paid</span></div><div><b>7 min</b><span>on foot</span></div></div>
+<span class="a btn">Open</span><span class=b2>Compare</span>
+<nav class=a><b>Find a PG</b><span>My deposit</span><span>Help</span></nav>
+<script src=light.js></script><script>
+document.fonts.ready.then(()=>{const [c,W,H]=canvas('c'),G=510
+sky(c,W,H,DUSK,G,DUSKF,[[180,G,420,'#FFCF9A',.55]])
+const w=20,gap=5,h=322;facade(c,22,G,kinds(1),{w,h,gap,bloom:1,floor:.55});facade(c,366,G,kinds(5).length?[]:kinds(2),{w,h,gap,dim:.8,bloom:.6,floor:.7})
+document.title='ok'})
+</script>

@@ -1,6 +1,43 @@
 # Design files
 
-These show what to build. `DESIGN_PLAN.md`, in the folder above, gives the rules. If a picture and the plan disagree, ask Swastik.
+**Build from `light/`.** The rules are in `DESIGN_PLAN.md`, in the folder above.
+
+## `light/`: the look, "Light on glass"
+
+Every `.jpg` has an `.html` file with the same name: its source, with exact sizes and words. Open it in a browser. All PGs, people and numbers in them are made up.
+
+| Picture | Screen |
+|---|---|
+| `parts` | **Start here.** Colours, skies, the five kinds of glass, type, buttons, inputs |
+| `find-computer`, `find-phone` | Find a PG: the row under the sky, then the white list |
+| `find-computer-no-records` | The same on launch day, with ratings off |
+| `filter-sheet-phone`, `search-phone` | Changing the cost, and finding a PG by name |
+| `pg-computer`, `pg-phone` | One PG: the answer first, then the white page |
+| `pg-below-computer` | Further down that page: reviews, rules, questions, and the menu that stays on top |
+| `compare-computer` | Compare 3 PGs |
+| `signup-computer`, `signup-phone` | Sign up or in |
+| `start-computer`, `start-phone` | One step of a form. All forms look like this |
+| `deposit-computer`, `deposit-phone` | My deposit, while living there |
+| `deposit-late-phone`, `deposit-back-phone` | My deposit when it is late, and when it came back |
+| `rent-sheet-phone` | Saving a month of rent. All sheets look like this |
+| `refund-computer` | Getting the money back, one step at a time |
+| `settings-computer` | Settings, with the skies to choose from |
+| `staff-computer` | Staff and owner pages |
+| `states-phone` | Loading, nothing found, error, offline |
+
+| Code | What it is |
+|---|---|
+| `kit.css` | Colours, sizes, shadows, motion values and all parts |
+| `ui.css` | The same for the six main pictures |
+| `light.js` | Draws the panes, the glow, the reflection and the sky |
+| `scene.js` | All skies, the clear sheet of glass, and one function that draws a whole picture |
+| `l.woff2`, `le.woff2` | Host Grotesk, for these files only. The site gets it from `@fontsource-variable/host-grotesk` |
+
+These are sketches. Copy the values, and build the parts properly in React.
+
+## `screens/` and `Site.dc.html`: the old look
+
+Open them only to check that no feature, word or state was lost. Do not copy how they look.
 
 | File | What it is |
 |---|---|
@@ -11,7 +48,7 @@ These show what to build. `DESIGN_PLAN.md`, in the folder above, gives the rules
 
 Long pages are split into `-part1`, `-part2` and so on, from top to bottom.
 
-## Which picture is which page
+### Which old picture is which page
 
 | Pictures starting with | Page |
 |---|---|
@@ -27,7 +64,7 @@ Long pages are split into `-part1`, `-part2` and so on, from top to bottom.
 | `staff-…` | Checkers and admins |
 | `find-loading`, `find-offline`, `find-error`, `proof-uploading`, `staff-bad-import` | Loading and error states |
 
-The addresses are in `DESIGN_PLAN.md`, section 5.
+The addresses are in `DESIGN_PLAN.md`, section 7.
 
 ## Reading Site.dc.html
 

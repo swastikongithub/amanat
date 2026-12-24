@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ui.css><style>
+body{width:1440px;height:1420px}#c{height:900px}header{left:56px;right:56px;top:34px;display:flex;align-items:baseline;gap:36px;font-size:16px}header strong{font-size:23px;font-weight:550;letter-spacing:-.02em;margin-right:auto}
+.say{left:56px;top:104px;font-size:27px;line-height:40px;font-weight:350;letter-spacing:-.012em}.say u{text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:rgba(255,255,255,.55);font-weight:500}
+.n{font-size:15px;text-align:center;transform:translateX(-50%);line-height:20px;white-space:nowrap}
+h1{left:52px;top:752px;font-size:104px;line-height:96px;font-weight:400;letter-spacing:-.045em}
+.f{top:786px;line-height:1.2}.f b{display:block;font-size:30px;font-weight:450;letter-spacing:-.02em}.f span{font-size:15px;opacity:.76}
+</style><canvas id=c></canvas>
+<header class=a><strong>Amanat</strong><span>Search</span><span>Compare</span><span>My deposit</span><span>Sign in</span></header>
+<p class="a say"><span class=q>PGs for</span> <u>anyone</u> <span class=q>in</span> <u>both areas</u> <span class=q>at</span> <u>any cost</u></p>
+<div id=names></div>
+<h1 class=a>Test PG 1</h1>
+<div class="a f" style="left:640px"><b>9 of 12</b><span>got all of it back</span></div>
+<div class="a f" style="left:838px"><b>₹7,850</b><span>a month, really paid</span></div>
+<div class="a f" style="left:1050px"><b>7 minutes</b><span>on foot to LPU</span></div>
+<span class="a btn" style="right:56px;top:788px">Open</span>
+<div class=low style="top:900px;height:520px;padding:44px 56px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>All 12 PGs</h2><p class=s>Most deposits returned first</p></div><div id=g style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:24px"></div></div><script src=light.js></script><script src=scene.js></script><script>
+document.fonts.ready.then(()=>{const [c,W,H]=canvas('c'),G=636
+sky(c,W,H,DUSK,G,DUSKF,[[760,G,760,'#FFCF9A',.55],[200,G,520,'#7FA3D8',.35]])
+const small={w:11,h:128,gap:4.5,dim:.86,bloom:.75,floor:.8}
+const row=[[6,'3 min',76],[3,'5 min',262],[1,'7 min',0],[5,'No records yet',988],[7,'11 min',1078],[2,'12 min',1212],[11,'14 min',1322]]
+const names=document.getElementById('names');const put=(t,m,x,big)=>names.insertAdjacentHTML('beforeend',`<p class="a n" style="left:${x}px;top:${G+ (big?22:16)}px">${t?`<b>${t}</b><br>`:''}<span class=q>${m}</span></p>`)
+for(const [id,m,x] of row){ if(id===1)continue
+ if(!P[id]){c.save();c.setLineDash([3,4]);c.strokeStyle='rgba(255,255,255,.6)';c.strokeRect(x,G-96,34,96);c.restore();put('Test PG 5',m,x+17);continue}
+ const w=facade(c,x,G,kinds(id),small);put('Test PG '+id,m,Math.min(x+w/2,1392))}
+const big={w:33,h:372,gap:8,bloom:1,floor:1},wb=12*41-8,x=(W-wb)/2-26;facade(c,x,G,kinds(1),big);
+const T=[[6,'teal','8 of 8 got all of it back','Boys, Law Gate, 3 min','₹8,960'],[2,'plum','5 of 5 got all of it back','Girls, Green Valley, 12 min','₹7,850'],[11,'slate','19 of 21 got all of it back','Co-living, Law Gate, 14 min','₹11,460'],[1,'dusk','9 of 12 got all of it back','Boys, Law Gate, 7 min','₹7,850']]
+g.innerHTML=T.map(([id,s,a,b,c])=>`<div><div class=pic style="height:236px"><canvas id=t${id}></canvas></div><h3>Test PG ${id}</h3><p>${a}</p><p class=s>${b}</p><p class=s><b style="color:#12161D">${c}</b> a month</p></div>`).join('');for(const [id,s] of T)scene(document.getElementById('t'+id),id,s,{ground:.79,h:.55,use:.68})
+document.title='ok'})
+</script>
