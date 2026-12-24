@@ -69,8 +69,8 @@ test('the timeline works with a keyboard, and leads back to today', async ({ pag
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('heading', { name: 'If it is late', level: 2 })).toBeVisible()
   // Late is always Ember.
-  const main = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--s1').trim())
-  await expect.poll(main).toMatch(/#ffc4a6|rgb\(255, 196, 166\)/i)
+  const top = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())
+  await expect.poll(top).toMatch(/^linear-gradient\(#130D1D/i)
   await page.getByRole('button', { name: 'Back to today' }).click()
   await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
 })
@@ -166,16 +166,16 @@ test('the background can be changed, stays changed, and text stays readable', as
   await page.goto('/me')
   const on = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--on').trim())
   await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
-  expect(await on()).toBe('#FDFDFF')
+  expect(await on()).toBe('#FFFFFF')
   await page.goto('/me/settings')
   await page.getByRole('button', { name: 'My colours' }).click()
   // Grey in the middle: neither dark nor light text reads well on it, so it must be softened.
-  for (const label of ['Main', 'Edges', 'Glow']) await page.getByRole('textbox', { name: label }).fill('#777777')
+  for (const label of ['Top', 'Middle', 'Horizon']) await page.getByRole('textbox', { name: label }).fill('#777777')
   await expect(page.getByText('We softened these colours a little')).toBeVisible()
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(600)
   await page.reload()
-  await expect(page.getByRole('textbox', { name: 'Main' })).toHaveValue('#777777')
+  await expect(page.getByRole('textbox', { name: 'Top' })).toHaveValue('#777777')
 })
 
 test('an account can be deleted, after one clear question', async ({ page }) => {
@@ -226,16 +226,17 @@ test.describe('the moving background', () => {
     return () => asked
   }
 
-  test('fades in on a computer, after the page can be used, and leaves with the page', async ({ page }) => {
+  // Whether it may stay depends on the graphics card, see keepsUp() in lib/motion.test.js. This computer has none.
+  test('comes on a computer, after the page can be used, and leaves with the page', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
     const asked = await loads(page)
     expect(asked()).toBe(true)
-    await expect(page.locator('.field canvas')).toHaveCount(1)
+    await expect(page.locator('.drift')).toHaveCount(1)
     await page.getByRole('link', { name: 'Proof', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Saved proof', level: 1 })).toBeVisible()
-    await expect(page.locator('.field')).toHaveCount(0)
+    await expect(page.locator('.drift')).toHaveCount(0)
     expect(errors).toEqual([])
   })
 

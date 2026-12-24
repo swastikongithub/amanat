@@ -16,6 +16,7 @@ import { todayInIndia } from '../lib/days.js'
 import { inr } from '../lib/format.js'
 import { moments } from '../lib/moments.js'
 import { useMyReviews } from '../lib/reviews.js'
+import { flatSky } from '../lib/skies.js'
 import { BY_DATE, looking, pickSky } from '../lib/sky.js'
 
 function Overview({ stay, user }) {
@@ -36,7 +37,8 @@ function Overview({ stay, user }) {
   return (
     <Page title={t('deposit.title')} className="">
       <section className="now on-sky">
-        <MovingSky colours={pickSky(user.background, sky)} />
+        <div className="sky" aria-hidden="true" />
+        <MovingSky sky={flatSky(pickSky(user.background, sky))} ground="100%" />
         <div className="w now-in">
           <div className="now-top">
             <h1 className="wrap-anywhere">{t('deposit.with', { name: stay.pg.name })}</h1>

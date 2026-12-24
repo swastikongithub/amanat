@@ -62,6 +62,21 @@ describe('publishing', () => {
     expect((await pgOf(five)).record.rating).toBe(5)
   })
 
+  it('sends the shares of part refunds from 5 cases on, never below, and nothing while ratings are off', async () => {
+    const part = { points: 35, returned: 350000 }
+    const pgs = await Promise.all([1, 2, 3, 4, 5, 10].map(async (n) => [n, await addPg({ name: `Test PG ${n}` })]))
+    for (const [n, pg] of pgs) for (let i = 0; i < n; i++) await addRecord({ building: pg._id, ...(i < 2 && part) })
+    await publish('2027-07-01')
+    const list = async (app) => new Map((await app.get('/api/pgs')).body.pgs.map((p) => [p.name, p]))
+    const shown = await list(visitor)
+    for (const [n, pg] of pgs) {
+      for (const { record } of [shown.get(pg.name), await pgOf(pg)]) expect(record.parts, `${n} cases`).toEqual(n < 5 ? undefined : [0.25, 0.25])
+      expect(shown.get(pg.name).record.lines).toBeUndefined()
+      expect((await off.get(`/api/pgs/${pg.id}`)).body.pg).not.toHaveProperty('record')
+      expect((await list(off)).get(pg.name)).not.toHaveProperty('record')
+    }
+  })
+
   it('never counts a disputed case, and says how many there are', async () => {
     const pg = await addPg()
     for (let i = 0; i < 5; i++) await addRecord({ building: pg._id })

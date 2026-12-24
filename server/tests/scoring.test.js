@@ -70,7 +70,7 @@ describe('the public record', () => {
       one(), one({ fullOn: '2026-06-10' }), one({ points: 70, fullOn: '2026-07-20', tracked: false }), one({ points: 35, returned: 700000, fullOn: undefined }), one({ points: 0, returned: 0, fullOn: undefined, tracked: false }),
       one({ state: 'disputed' }),
     ]
-    expect(recordOf(cases, today)).toMatchObject({ tier: 'early', rating: 3.1, cases: 5, onTime: 2, late: 1, part: 1, none: 1, full: 3, wait: 20, tracked: 3, reported: 2, disputed: 1 })
+    expect(recordOf(cases, today)).toMatchObject({ tier: 'early', rating: 3.1, cases: 5, onTime: 2, late: 1, part: 1, none: 1, full: 3, wait: 20, tracked: 3, reported: 2, disputed: 1, parts: [0.5] })
   })
 
   it('never counts a case that is disputed, left out, or still being checked', () => {
@@ -85,7 +85,11 @@ describe('the public record', () => {
   it('shows nothing that could point to a person below 5 cases', () => {
     expect(recordOf([one()], today)).toEqual({ tier: 'few', cases: undefined, disputed: 0 })
     expect(recordOf([one(), one()], today)).toEqual({ tier: 'few', cases: undefined, disputed: 0 })
-    expect(recordOf([one(), one(), one(), one()], today).lines).toBeUndefined()
+    const half = one({ points: 35, returned: 700000, fullOn: undefined })
+    for (const cases of [[half], [half, half], [half, half, half], [half, half, half, one()]]) {
+      expect(recordOf(cases, today).lines).toBeUndefined()
+      expect(recordOf(cases, today).parts).toBeUndefined()
+    }
     expect(recordOf([], today)).toEqual({ tier: 'none', cases: undefined, disputed: 0 })
     const { lines } = recordOf([one(), one(), one(), one(), one({ points: 0, returned: 0, fullOn: undefined })], today)
     expect(lines).toHaveLength(5)

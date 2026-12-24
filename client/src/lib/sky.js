@@ -1,14 +1,15 @@
-import { SKIES } from './skies.js'
+import { SKIES, ownSky } from './skies.js'
 import { stored } from './stored.js'
 
-// The sky for each of the 7 moments of a stay.
-export const BY_DATE = ['First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Ember', 'Clear']
+// The sky for each of the 7 moments of a stay: paid, living there, notice, last day, due, late, back.
+export const BY_DATE = ['Soft morning', 'Soft morning', 'Soft morning', 'Dusk', 'Dusk', 'Ember', 'Morning']
 
 // The moment that someone is looking at on My deposit. The header above it follows.
 export const looking = stored('amanat.looking', null, 'sessionStorage')
 
-// Late is always Ember, whatever someone picked.
+// Late is always Ember, whatever someone picked. A name that no longer exists counts as "By date".
 export function pickSky(background, name) {
-  if (name === 'Ember' || !background || background.name === 'By date') return SKIES[name] ?? SKIES.Sky
-  return background.name === 'My colours' ? background.colours : SKIES[background.name]
+  if (name === 'Ember') return SKIES.Ember
+  if (background?.name === 'My colours') return ownSky(background.colours)
+  return SKIES[background?.name] ?? SKIES[name]
 }

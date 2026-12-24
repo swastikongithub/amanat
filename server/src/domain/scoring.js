@@ -51,13 +51,15 @@ export function recordOf(cases, today) {
   const tracked = count((c) => c.tracked)
   const rating = ratingOf(counted.map((c) => c.points))
   const wait = median(counted.map(days).filter((d) => d != null))
+  const lines = counted.map((c) => ({ year: c.movedOutOn.slice(0, 4), paid: c.deposit, back: c.returned, ...(c.fullOn && { days: days(c) }) }))
   // What is not known is left out, because a database would turn it into "null".
   return {
     tier, disputed, cases: counted.length, ...(rating !== null && { rating }), ...(wait !== undefined && { wait }),
     onTime, late, none, part: counted.length - onTime - late - none, full: onTime + late,
     tracked, reported: counted.length - tracked,
     // Single cases only from 5 on, best first, so that the order does not show who came when.
-    ...(tier !== 'counts' && { lines: counted.map((c) => ({ year: c.movedOutOn.slice(0, 4), paid: c.deposit, back: c.returned, ...(c.fullOn && { days: days(c) }) })) }),
+    // `parts` is for lists, which leave the lines out: how much of each deposit came back, where only a part did.
+    ...(tier !== 'counts' && { lines, parts: lines.slice(onTime + late, counted.length - none).map((l) => l.back / l.paid) }),
   }
 }
 

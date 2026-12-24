@@ -8,7 +8,7 @@ export const AREAS = ['Law Gate', 'Green Valley']
 export const PG_TYPES = ['boys', 'girls', 'co-living']
 export const PG_STATUSES = ['confirmed', 'needs_checking', 'possibly_closed', 'hidden']
 
-export const BACKGROUNDS = ['By date', 'First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Night', 'My colours']
+export const BACKGROUNDS = ['By date', 'Dusk', 'Night', 'Dawn', 'Teal', 'Plum', 'Slate', 'My colours']
 export const PROOF_TYPES = ['agreement', 'deposit_receipt', 'rent_payment', 'police_form', 'owner_chat', 'room_photo']
 export const ROOM_AREAS = ['room', 'wall', 'bed', 'desk', 'cupboard', 'other']
 export const PAID_BY = ['upi', 'bank', 'cash']

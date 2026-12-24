@@ -7,7 +7,6 @@ import { Header } from './components/Header.jsx'
 import { LoadingDeposit } from './components/Loading.jsx'
 import { Page } from './components/Page.jsx'
 import { PhoneBar } from './components/PhoneBar.jsx'
-import { Sky } from './components/Sky.jsx'
 import { StudentTabs } from './components/StudentTabs.jsx'
 import { todayInIndia } from './lib/days.js'
 import { placeOf } from './lib/place.js'
@@ -57,12 +56,12 @@ function Frame({ children }) {
   const big = student && pathname === '/me' && (stays ? !!stay?.deposit : !isError)
   const strip = student && !big
   const looked = looking.use()
-  const sky = (big && looked) || (stay ? BY_DATE[placeOf(stay, todayInIndia())] : 'Sky')
+  const sky = (big && looked) || (stay ? BY_DATE[placeOf(stay, todayInIndia())] : 'Soft morning')
   const look = ['am', (signin || student) && 'airy', signin && 'join-on', strip && 'slimmed', big && 'on-page', dock && 'docked'].filter(Boolean).join(' ')
-  const vars = signin ? skyVars(SKIES.Sky) : student ? { ...skyVars(pickSky(me?.user.background ?? { name: 'By date' }, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
+  const vars = signin ? skyVars(SKIES['Soft morning']) : student ? { ...skyVars(pickSky(me?.user.background ?? { name: 'By date' }, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
   return (
     <div className={look} style={vars}>
-      {strip && <Sky slim />}
+      {strip && <div className="sky slim" aria-hidden="true" />}
       <a className="btn skip" href="#main">{t('nav.skip')}</a>
       <Header staff={staff} owner={owner} />
       {tabs && <StudentTabs />}
@@ -137,6 +136,8 @@ export const router = createBrowserRouter([{
     { path: '/staff/signin', element: page(() => import('./pages/StaffSignIn.jsx')) },
     { path: '/staff/pgs', element: page(() => import('./pages/StaffPgs.jsx')) },
     { path: '/staff/messages', element: page(() => import('./pages/StaffMessages.jsx')) },
+    // All shared parts with all their states. The live build leaves this out.
+    ...(import.meta.env.DEV ? [{ path: '/parts', element: page(() => import('./pages/Parts.jsx')) }] : []),
     { path: '*', element: page(() => import('./pages/NotFound.jsx')) },
   ],
 }])

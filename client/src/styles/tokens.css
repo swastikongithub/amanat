@@ -1,34 +1,118 @@
-/* Every colour, and the type and spacing scale. Values come from DESIGN_PLAN.md, section 4. */
+/* Every value of the look, from DESIGN_PLAN.md, sections 2 to 6. No loose colour, size or length anywhere else. */
 @theme {
-  --font-sans: 'Familjen Grotesk Variable', 'Mukta', 'Mukta Mahee', sans-serif;
-  /* mt-1 is 4 px, mt-2 is 8 px. Use 4, 8, 12, 16, 20, 24, 32, 40, 48 and 72 only. */
+  --font-sans: 'Host Grotesk Variable', 'Host Fallback', 'Mukta', 'Mukta Mahee', sans-serif;
+  --font-weight-semibold: 550;
+
+  /* One class for each role: text-title sets size, line, weight and letter spacing.
+     Phone values at 390 px, computer values from 1440 px on, and a smooth line between them. */
+  --text-*: initial;
+  --text-amount: clamp(4.9667rem, 2.5286rem + 12.1905vw, 13.5rem);
+  --text-amount--line-height: calc(clamp(5.1667rem, 3.0714rem + 10.4762vw, 12.5rem) * var(--tall));
+  --text-amount--font-weight: 400;
+  --text-amount--letter-spacing: -.065em;
+  --text-name: clamp(3.4333rem, 2.5571rem + 4.381vw, 6.5rem);
+  --text-name--line-height: calc(clamp(3.4667rem, 2.7429rem + 3.619vw, 6rem) * var(--tall));
+  --text-name--font-weight: 400;
+  --text-name--letter-spacing: -.045em;
+  --text-answer: clamp(3.0167rem, 2.5214rem + 2.4762vw, 4.75rem);
+  --text-answer--line-height: calc(clamp(3.0833rem, 2.6071rem + 2.381vw, 4.75rem) * var(--tall));
+  --text-answer--font-weight: 400;
+  --text-answer--letter-spacing: -.042em;
+  --text-number: clamp(3.5167rem, 3.0214rem + 2.4762vw, 5.25rem);
+  --text-number--line-height: calc(clamp(3.6167rem, 3.0071rem + 3.0476vw, 5.75rem) * var(--tall));
+  --text-number--font-weight: 500;
+  --text-number--letter-spacing: -.05em;
+  --text-title: clamp(1.75rem, 1.6571rem + .381vw, 2rem);
+  --text-title--line-height: calc(clamp(2.125rem, 2.0321rem + .381vw, 2.375rem) * var(--tall));
+  --text-title--font-weight: 550;
+  --text-title--letter-spacing: -.024em;
+  --text-question: clamp(1.3125rem, 1.2196rem + .381vw, 1.5625rem);
+  --text-question--line-height: calc(clamp(1.6875rem, 1.5946rem + .381vw, 1.9375rem) * var(--tall));
+  --text-question--font-weight: 550;
+  --text-question--letter-spacing: -.018em;
+  --text-part: 1.1875rem;
+  --text-part--line-height: calc(1.625rem * var(--tall));
+  --text-part--font-weight: 550;
+  --text-part--letter-spacing: -.008em;
+  --text-filter: clamp(1.3125rem, 1.1732rem + .5714vw, 1.6875rem);
+  --text-filter--line-height: calc(clamp(2.0625rem, 1.9rem + .6667vw, 2.5rem) * var(--tall));
+  --text-filter--font-weight: 350;
+  --text-filter--letter-spacing: -.012em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: calc(1.5625rem * var(--tall));
+  --text-menu: 1rem;
+  --text-menu--line-height: calc(1.375rem * var(--tall));
+  --text-note: .9375rem;
+  --text-note--line-height: calc(1.3125rem * var(--tall));
+
+  /* mt-1 is 4 px. Gaps are 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56 and 72 only: 1 2 3 4 5 6 7 8 10 12 14 18. */
   --spacing: 4px;
+  --radius-pic: 20px;
+  --radius-sheet: 28px;
+  --radius-btn: 14px;
+  --radius-small: 10px;
+  --shadow-s1: var(--s1);
+  --shadow-s2: var(--s2);
+  --ease-calm: var(--ease);
+
   --color-*: initial;
+  --color-white: #fff;
   --color-ink: var(--ink);
   --color-soft: var(--soft);
+  --color-act: var(--act);
+  --color-act-2: var(--act-2);
+  --color-wash: var(--wash);
+  --color-fill: var(--fill);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-bad: var(--bad);
+  --color-bad-wash: var(--bad-wash);
+  --color-night: var(--night);
+  --color-warm-1: var(--warm-1);
+  --color-warm-2: var(--warm-2);
+  --color-warm-3: var(--warm-3);
+  --color-cool-1: var(--cool-1);
+  --color-cool-2: var(--cool-2);
+  --color-cool-3: var(--cool-3);
+
+  /* Names of the first design, for pages that are not redesigned yet. Take each out with its last user. */
   --color-blue: var(--blue);
-  --color-paper: var(--paper);
   --color-mist: var(--mist);
   --color-blue-wash: var(--blue-wash);
   --color-blue-pale: var(--blue-pale);
   --color-rust: var(--rust);
   --color-rust-pale: var(--rust-pale);
-  --color-line: var(--line);
   --color-line-2: var(--line-2);
 }
 
 :root {
-  --ink: #10161D; --ink-2: #2B3440; --soft: #4C5672; --hint: #5F6986;
-  --blue: #2746C7; --blue-deep: #1B339B; --blue-pale: #A9BEFA; --blue-wash: #E3F0FF; --mark: #C9D6FF;
-  --rust: #D9481A; --rust-pale: #FFBE94; --rust-wash: #FFE4D4; --rust-ink: #5C3A2B;
-  --paper: #FDFDFF; --mist: #F1F6FC; --fill: #EDF1F7; --fill-2: #E1E8F2;
-  --line: #DDE3F0; --line-2: #C6CEE2; --edge: #7C87A6; --track: #E3E8F3;
-  --error: #B83A10; --error-wash: #FFF3EC;
-  --shade: rgb(16 22 29 / 36%);
-}
+  --ink: #12161D; --soft: #5F6672;
+  --act: #1D3FBF; --act-2: #17339B; --wash: #EEF2FD;
+  --fill: #F4F5F7; --line: #E4E6EA; --edge: #8A91A0;
+  --bad: #B42318; --bad-wash: #FDF2F1;
+  --night: #0B1634;
+  --warm-1: #FFF9EE; --warm-2: #FFE6BE; --warm-3: #FFC987;
+  --cool-1: #EEF5FF; --cool-2: #BFD6FF; --cool-3: #8FB2F5;
 
-/* The moving background: s0 shade, s1 main, s2 edge, s3 glow. Registered, so that one gradient fades into another. */
-@property --s0 { syntax: '<color>'; inherits: true; initial-value: #7DB9FF; }
-@property --s1 { syntax: '<color>'; inherits: true; initial-value: #D3EEFF; }
-@property --s2 { syntax: '<color>'; inherits: true; initial-value: #9CCBFF; }
-@property --s3 { syntax: '<color>'; inherits: true; initial-value: #F4FEFF; }
+  --s1: 0 0 0 1px rgb(18 22 29/.03), 0 2px 6px rgb(18 22 29/.05), 0 6px 14px rgb(18 22 29/.08);
+  --s2: 0 0 0 1px rgb(18 22 29/.04), 0 12px 34px rgb(18 22 29/.12);
+  --shade: rgb(18 22 29/.36);
+
+  /* The same lengths as in lib/motion.js. */
+  --ease: cubic-bezier(.2, 0, 0, 1); --fast: .15s; --mid: .25s; --slow: .45s;
+
+  /* The left and right edge of everything on a sky, and of everything on a white page. */
+  --side: 22px; --side-page: 22px;
+  --tall: 1;
+
+  /* Names of the first design, see above. */
+  --ink-2: color-mix(in srgb, var(--ink) 88%, white); --hint: var(--soft);
+  --blue: var(--act); --blue-pale: var(--cool-3); --blue-wash: var(--wash); --mark: var(--cool-2);
+  --rust: var(--night); --rust-pale: var(--warm-3);
+  --paper: white; --mist: var(--fill); --fill-2: var(--line); --line-2: var(--line); --track: var(--line);
+  --error: var(--bad); --error-wash: var(--bad-wash);
+}
+@media (min-width: 761px) { :root { --side: 32px; --side-page: 32px; } }
+@media (min-width: 1041px) { :root { --side: 56px; --side-page: 128px; } }
+/* Hindi and Punjabi letters stand taller. */
+:root:is(:lang(hi), :lang(pa)) { --tall: 1.1; }

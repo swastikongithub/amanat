@@ -49,6 +49,14 @@ describe('a stay', () => {
 })
 
 describe('settings and personal data', () => {
+  it('treats a background of the first design as "By date", and still saves', async () => {
+    const student = await signIn(testApp(), 'student77')
+    await User.collection.updateOne({ email: 'student77@example.test' }, { $set: { background: { name: 'Lilac' } } })
+    expect((await student.get('/api/me')).body.user.background).toEqual({ name: 'By date' })
+    expect((await student.put('/api/me/settings').set('Origin', ORIGIN).send({ keepProof: true })).status).toBe(200)
+    expect((await User.findOne({ email: 'student77@example.test' }).lean()).background.name).toBe('By date')
+  })
+
   it('keeps the background a student picked, and refuses anything that is not a colour', async () => {
     const student = await signIn(app, 'student1')
     const put = (background) => student.put('/api/me/settings').set('Origin', ORIGIN).send({ background })

@@ -5,16 +5,17 @@ import { Page } from '../components/Page.jsx'
 import { Looks } from '../components/ProofState.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
 import { api } from '../lib/api.js'
-import { SKIES, readable, skyVars } from '../lib/skies.js'
-import { BY_DATE } from '../lib/sky.js'
+import { PG_SKIES, SKIES, ownSky, readable, skyVars } from '../lib/skies.js'
 import { useSaveSettings, useSignOut } from '../lib/session.js'
 
-const CHOICES = ['By date', 'First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Night', 'My colours']
+const CHOICES = ['By date', ...PG_SKIES, 'My colours']
+// Where someone starts who mixes their own.
+const FIRST_MIX = ['#A9CBF0', '#F3E6D6', '#FFC288']
 
 function Background({ user }) {
   const { t } = useTranslation()
   const save = useSaveSettings()
-  const { name, colours = SKIES.Sky } = user.background
+  const { name, colours = FIRST_MIX } = user.background
   const [mix, setMix] = useState(colours)
   // Dragging in the colour picker sends many changes: save shortly after the last one.
   useEffect(() => {
@@ -22,7 +23,7 @@ function Background({ user }) {
     const wait = setTimeout(() => save.mutate({ background: { name, colours: mix } }), 400)
     return () => clearTimeout(wait)
   }, [mix]) // only a new colour may start a save
-  const parts = (choice) => (choice === 'By date' ? BY_DATE.slice(0, 6).map((n) => SKIES[n]) : [choice === 'My colours' ? mix : SKIES[choice]])
+  const parts = (choice) => (choice === 'By date' ? ['Soft morning', 'Dusk', 'Ember', 'Morning'].map((n) => SKIES[n]) : [choice === 'My colours' ? ownSky(mix) : SKIES[choice]])
   return (
     <section className="sec">
       <h2>{t('settings.background')}</h2>
@@ -38,11 +39,11 @@ function Background({ user }) {
       {name === 'My colours' && (
         <>
           <div className="mix">
-            {['main', 'edges', 'glow'].map((key, i) => (
+            {['top', 'middle', 'horizon'].map((key, i) => (
               <label key={key} className="fl">{t(`settings.${key}`)}<input type="color" value={mix[i]} onChange={(e) => setMix(mix.map((c, j) => (j === i ? e.target.value : c)))} /></label>
             ))}
           </div>
-          <p className="s mt-3" role="status">{t(readable(mix).softened ? 'settings.softened' : 'settings.plain')}</p>
+          <p className="s mt-3" role="status">{t(readable(ownSky(mix)).softened ? 'settings.softened' : 'settings.plain')}</p>
         </>
       )}
       {save.isError && <p role="alert" className="bad mt-3">{t('settings.failed')}</p>}

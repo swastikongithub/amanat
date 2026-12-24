@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SKIES, skyVars } from '../lib/skies.js'
 
 // Six moments of a deposit, in the same order as "posters" in the words file.
-const COLOURS = ['First light', 'Sky', 'Lilac', 'Deep sky', 'Dusk', 'Ember'].map((name) => skyVars(SKIES[name]))
+const COLOURS = ['Soft morning', 'Morning', 'Soft morning', 'Morning', 'Soft morning', 'Morning'].map((name) => skyVars(SKIES[name]))
 
 export function Posters() {
   const { t } = useTranslation()

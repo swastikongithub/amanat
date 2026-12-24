@@ -60,9 +60,9 @@ test('late: ask in writing from My deposit, then follow every step until the mon
   await newStudent(page)
   const stay = await addStay(page, { movedIn: daysAgo(300) })
   await leave(page, stay, 33)
-  // Late is orange on every student page, also when My deposit was never opened.
+  // Late is Ember on every student page, also when My deposit was never opened.
   await page.goto('/me/refund')
-  await expect.poll(() => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--s1').trim())).toMatch(/#ffc4a6|rgb\(255, 196, 166\)/i)
+  await expect.poll(() => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())).toMatch(/^linear-gradient\(#130D1D/i)
   await page.goto('/me')
   await expect(page.getByRole('heading', { name: '3 days late' })).toBeVisible()
   await page.getByRole('button', { name: 'Open the message' }).click()

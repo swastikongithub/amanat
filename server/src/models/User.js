@@ -18,4 +18,7 @@ const schema = new mongoose.Schema({
   status: { type: String, enum: ['active', 'blocked'], default: 'active' },
 }, { timestamps: true })
 
+// The backgrounds of the first design are gone. Whoever had picked one of them gets "By date".
+schema.post('init', (user) => { if (user.background?.name && !BACKGROUNDS.includes(user.background.name)) user.background = { name: 'By date' } })
+
 export const User = mongoose.model('User', schema)
