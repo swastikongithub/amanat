@@ -4,20 +4,19 @@ Amanat is a website that helps PG students near LPU get their security deposit b
 
 ## 1. Use every skill, all the way through. This is the most important rule
 
-Swastik chose ten tools for this project. **Use all of them actively, from the first file to the last, not once at the end.** Skipping one means the work is not finished.
+Swastik chose nine tools for this project. **Use all of them actively, from the first file to the last, not once at the end.** Skipping one means the work is not finished.
 
 | # | Tool | Load it as | What it is for |
 |---|---|---|---|
-| 1 | Ponytail | `ponytail:ponytail`, plus `ponytail-review`, `ponytail-audit`, `ponytail-debt` | The smallest code that fully works. Code only, never the look |
-| 2 | Karpathy guidelines | `andrej-karpathy-skills:karpathy-guidelines` | Think first, change only what is needed, prove that it works |
-| 3 | UI UX Pro Max | `ui-ux-pro-max:ui-ux-pro-max` | Forms, states, accessibility, charts |
-| 4 | ShaderGradient | npm library, not a skill | The slow movement of the sky on a first screen |
-| 5 | Impeccable | `impeccable:impeccable` | `typeset`, `layout`, `clarify`, `quieter`, `polish`, then `critique` and `audit` |
-| 6 | Taste Skill | `taste-skill:design-taste-frontend`, `taste-skill:taste-copywriting` | The finish of a screen, and its words |
-| 7 | Hallmark | `hallmark:hallmark` | `audit` |
-| 8 | Unslop | `unslop:unslop` | Anything that still looks AI-made |
-| 9 | GSAP | `gsap-skills:gsap-react`, `gsap-timeline`, `gsap-plugins`, `gsap-scrolltrigger`, `gsap-performance` | All motion. The library is `gsap` with `@gsap/react` |
-| 10 | Emil Kowalski's skills | `emil:emil-design-eng`, `choreograph`, `gestures`, `interrupt-ui`, `break-ui`, `fix-layout-shift`, `animation-performance`, `improve-animations` | How it feels to use. See `DESIGN_ENGINEERING.md` |
+| 1 | Karpathy guidelines | `andrej-karpathy-skills:karpathy-guidelines` | Think first, change only what is needed, prove that it works |
+| 2 | UI UX Pro Max | `ui-ux-pro-max:ui-ux-pro-max` | Forms, states, accessibility, charts |
+| 3 | ShaderGradient | npm library, not a skill | The slow movement of the sky on a first screen |
+| 4 | Impeccable | `impeccable:impeccable` | `typeset`, `layout`, `clarify`, `quieter`, `polish`, then `critique` and `audit` |
+| 5 | Taste Skill | `taste-skill:design-taste-frontend`, `taste-skill:taste-copywriting` | The finish of a screen, and its words |
+| 6 | Hallmark | `hallmark:hallmark` | `audit` |
+| 7 | Unslop | `unslop:unslop` | Anything that still looks AI-made |
+| 8 | GSAP | `gsap-skills:gsap-react`, `gsap-timeline`, `gsap-plugins`, `gsap-scrolltrigger`, `gsap-performance` | All motion. The library is `gsap` with `@gsap/react` |
+| 9 | Emil Kowalski's skills | `emil:emil-design-eng`, `choreograph`, `gestures`, `interrupt-ui`, `break-ui`, `fix-layout-shift`, `animation-performance`, `improve-animations` | How it feels to use. See `DESIGN_ENGINEERING.md` |
 
 If a tool was installed another way, its name may not have the part before the colon.
 
@@ -32,8 +31,8 @@ Load **one skill at a time**, and let helper agents load them, not the main conv
 | While building a screen | Taste Skill for the finish and the words. Impeccable `typeset` and `layout`. Emil's `emil-design-eng` for the shared parts |
 | When something moves | The GSAP skills, then `choreograph` or `gestures`, then `interrupt-ui` |
 | When the screen works | Impeccable, Hallmark, Unslop, `break-ui`, `fix-layout-shift`. Fix what they find |
-| Before every commit | `ponytail-review` on the changes, and `emil:interrupt-ui` and `emil:improve-animations` if something moves. Only Swastik can start `/emil:review-animations`: remind him when you stop |
-| End of every stage | `ponytail-audit`, `ponytail-debt`, then the report below |
+| Before every commit | Review your own changes: is it correct, are errors, edge cases and all states handled, does it work by keyboard, is it tested. If something moves, also `emil:interrupt-ui` and `emil:improve-animations`. Only Swastik can start `/emil:review-animations`: remind him when you stop |
+| End of every stage | The report below |
 
 ### Rules for using them
 
@@ -41,7 +40,7 @@ Load **one skill at a time**, and let helper agents load them, not the main conv
 2. **Load the real skill** with the Skill tool. Load it again after a restart, or after the conversation has been compacted. Never work from memory of what it says.
 3. **Never say you used a skill that you did not load.**
 4. Fix what they find, or write one line on why not.
-5. Work with no screen needs only Ponytail and Karpathy. Mark the rest "not needed: no screen changed".
+5. Work with no screen needs only Karpathy. Mark the rest "not needed: no screen changed".
 6. With every commit, tell Swastik in one line which skills you used and what they changed.
 7. **Finish every stage with this report.** A stage without it is not done.
 
@@ -55,8 +54,6 @@ Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it d
 **The look is chosen: "Light on glass".** Use the skills to make it finer, never to replace it:
 
 - No new palette, font, theme or art direction. No houses, cartoons, painted signs or decoration. If a skill says "be bolder", the answer is better light, type and spacing.
-- Ponytail asks "does this need to exist?" Everything in the brief and the design plan does. Never use it to drop a feature, a screen state, a test or a design detail.
-- Never run `/ponytail-task-to-pr`. It pushes and posts on GitHub in its own way. Follow section 5 instead.
 - Keep the skies. A skill may call gradients AI-looking. Swastik chose them.
 - Ignore Taste Skill's "at least eight sections" rule and UI UX Pro Max's advice to use TypeScript. This project uses plain JavaScript.
 - Emil's skills also describe other animation libraries. Keep GSAP and take the principle.
@@ -75,7 +72,6 @@ Set-Content .claude\settings.json '{ "attribution": { "commit": "", "pr": "", "s
 **Step 2. Install the skills.**
 
 ```
-claude plugin marketplace add DietrichGebert/ponytail
 claude plugin marketplace add multica-ai/andrej-karpathy-skills
 claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
 claude plugin marketplace add pbakaus/impeccable
@@ -85,7 +81,6 @@ claude plugin marketplace add heydamir/unslop
 claude plugin marketplace add greensock/gsap-skills
 claude plugin marketplace add emilkowalski/skills
 
-claude plugin install ponytail@ponytail --scope project
 claude plugin install andrej-karpathy-skills@karpathy-skills --scope project
 claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill --scope project
 claude plugin install impeccable@impeccable --scope project
@@ -96,7 +91,7 @@ claude plugin install gsap-skills@gsap-skills --scope project
 claude plugin install emil@emilkowalski --scope project
 ```
 
-Skip the lines for any tool that is already installed. Check with `claude plugin list`: all nine should say "enabled". They need Node 22 or newer, and UI UX Pro Max needs Python 3.
+Skip the lines for any tool that is already installed. Check with `claude plugin list`: all eight should say "enabled". They need Node 22 or newer, and UI UX Pro Max needs Python 3.
 
 ShaderGradient and GSAP are npm packages inside `client/`. Both are approved, and both are already installed:
 
@@ -141,8 +136,8 @@ This file already exists. Never replace it. Suggest changes to Swastik instead.
 
 Repository: `https://github.com/swastikongithub/amanat.git`, branch `main`.
 
-1. **After every 3 to 4 finished code files, commit and push.** Do not wait to be asked. If a stage ends with fewer left over, push those too.
-2. A file is finished when it runs, its tests pass and `ponytail-review` is done. Never push broken code or failing tests.
+1. **After every 2 finished code files, commit and push.** Do not wait to be asked. If a stage ends with fewer left over, push those too.
+2. A file is finished when it runs, its tests pass and you have reviewed your own change. Never push broken code or failing tests.
 3. **Swastik is the only contributor.** Never add a co-author line, "Generated with", a session link, or the name of any AI tool to a commit or pull request. Before the first commit, check that `.claude/settings.json` has the `attribution` setting from section 2. If it is missing, stop and ask Swastik to add it.
 4. Before each push, run `git log origin/main..HEAD --format="%an <%ae>%n%B"`. Only Swastik's name and the message may appear.
 5. Also check the list of files. Never push `.env`, keys, uploads, real student data or anything in `.gitignore`. If a secret was ever committed, stop and tell Swastik, because that key must be replaced.

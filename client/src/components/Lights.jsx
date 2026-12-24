@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CARD_GROUND, drawCard, drawGlow, drawPanes, drawReflection, drawSheet, fit, glowSize, nearGlow, reflectionSize } from '../lib/light.js'
 import { climb, play } from '../lib/motion.js'
 import { SKIES, TEXT_UNTIL, cssSky, readable } from '../lib/skies.js'
+import { useTopSky } from '../lib/top.js'
 import { Sky, useScale } from './Sky.jsx'
 
 // Small pictures wait for their turn, one for each frame, so that drawing never holds up the page.
@@ -62,7 +63,7 @@ function Card({ panes, sky, label, className = '' }) {
     watch.observe(box.current)
     return () => { watch.disconnect(); stop() }
   }, [panes, sky, size, scale])
-  return <div ref={box} role="img" aria-label={label} className={`lights ${className}`} style={{ background: cssSky(SKIES[sky], CARD_GROUND) }}><canvas className="layer" /></div>
+  return <div ref={box} role={label && 'img'} aria-label={label} aria-hidden={!label || undefined} className={`lights ${className}`} style={{ background: cssSky(SKIES[sky], CARD_GROUND) }}><canvas className="layer" /></div>
 }
 
 // Pictures whose light has risen already in this visit.
@@ -147,8 +148,9 @@ export const placeOf = (panes, { height, ...room }, scale) => ({ ...fit(panes, r
 
 // The first screen: sky, water and one row of glass, as big as the element around it.
 // place(width, height) gives { left, width, ground, tall }, and `until`, how far down the sky text stands (0 to 1).
+// first: this sky starts the page, so the header lies on it.
 // children(place) puts text where the panes are: place.ground, place.top, place.middle(i), place.on.
-function Hero({ panes, sky, place: room, moving, className = '', children, ...glass }) {
+function Hero({ panes, sky, place: room, moving, first, className = '', children, ...glass }) {
   const box = useRef(null)
   const size = useSize(box)
   const scale = useScale()
@@ -158,6 +160,7 @@ function Hero({ panes, sky, place: room, moving, className = '', children, ...gl
   const far = place && place.top - until * place.ground
   const near = !panes || !place ? 0 : far > 0 ? nearGlow(far, place.tall) : 0.1
   const shown = readable(typeof sky === 'string' ? SKIES[sky] : sky, until, Number(near.toFixed(2)))
+  useTopSky(first && shown)
   return (
     <div ref={box} className={`lights ${className}`} style={{ color: shown.on }}>
       {place && (

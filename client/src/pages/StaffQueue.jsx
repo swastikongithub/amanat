@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { flagWords } from '../components/Check.jsx'
+import { Choices } from '../components/Field.jsx'
+import { Lines, Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
@@ -15,6 +17,7 @@ function Queue() {
   const { t } = useTranslation()
   const [kind, setKind] = useState('')
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['queue'], queryFn: () => api('/staff/check') })
+  const pending = useLoading(isPending)
   const waiting = (since) => {
     const hours = Math.floor((Date.now() - Date.parse(since)) / 3_600_000)
     return hours < 24 ? t('queue.hours', { count: Math.max(1, hours) }) : t('queue.days', { count: Math.floor(hours / 24) })
@@ -24,13 +27,11 @@ function Queue() {
   return (
     <Page title={t('queue.title')}>
       <h1>{t('queue.title')}</h1>
-      {isPending && <div role="status" aria-label={t('common.loading')} className="mt-8"><b className="sk h-5" /><b className="sk h-5" /><b className="sk h-5" /></div>}
-      {error && <Problem title={t('queue.failed')} error={error} retry={refetch} />}
-      {data && (
+      {pending && <Shapes className="mt-8"><Lines /></Shapes>}
+      {error && <Problem small title={t('queue.failed')} error={error} retry={refetch} />}
+      {!pending && data && (
         <>
-          <div className="tabs mt-4 border-b border-line" role="group" aria-label={t('queue.type')}>
-            {['', ...KINDS].map((k) => <button key={k} className="tab" aria-pressed={k === kind} onClick={() => setKind(k)}>{t(`queue.kinds.${k || 'all'}`, { count: items.filter((i) => !k || i.kind === k).length })}</button>)}
-          </div>
+          <Choices className="mt-5" quiet label={t('queue.type')} value={kind} onChange={setKind} options={['', ...KINDS].map((k) => [k, t(`queue.kinds.${k || 'all'}`, { count: items.filter((i) => !k || i.kind === k).length })])} />
           {!shown.length ? <p className="lead mt-8">{t('queue.empty')}</p> : (
             <div className="wide-t" role="region" aria-label={t('queue.title')} tabIndex={0}>
               <table className="t mt-2">

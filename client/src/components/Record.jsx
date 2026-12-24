@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-const PARTS = [['onTime', 'bg-blue'], ['late', 'bg-blue-pale'], ['part', 'bg-rust-pale'], ['none', 'bg-rust']]
+const PARTS = [['onTime', 'bg-act'], ['late', 'bg-cool-3'], ['part', 'bg-warm-3'], ['none', 'bg-night']]
 // More blocks than this no longer fit a list on a phone, so each kind becomes one long block.
 const MOST_BLOCKS = 40
 

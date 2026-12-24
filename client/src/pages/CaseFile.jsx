@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
 import { PrivateImage } from '../components/PrivateImage.jsx'
@@ -49,7 +50,7 @@ function Preview({ stay, include }) {
       {include.includes('timeline') && (
         <>
           <h3 className="mt-8">{w('timeline')}</h3>
-          <table className="t mt-2"><tbody>{lines.map(([on, text], i) => <tr key={i}><td className="w-34/100">{showDate(on)}</td><td>{text}</td></tr>)}</tbody></table>
+          <table className="t mt-2"><tbody>{lines.map(([on, text], i) => <tr key={i}><td className="whitespace-nowrap">{showDate(on)}</td><td className="w-full">{text}</td></tr>)}</tbody></table>
         </>
       )}
       {include.includes('rent') && stay.payments.length > 0 && <><h3 className="mt-8">{w('rent')}</h3><p className="mt-1">{w('months', { count: stay.payments.length, amount: inr(total) })}</p></>}
@@ -80,8 +81,8 @@ function CaseFileView({ stay }) {
             {PARTS.map((part) => <li key={part}><label className="tick"><input className="ck" type="checkbox" checked={include.includes(part)} onChange={(e) => setInclude(e.target.checked ? PARTS.filter((p) => p === part || include.includes(p)) : include.filter((p) => p !== part))} /><span>{t(`caseFile.parts.${part}`)}</span></label></li>)}
           </ul>
           <p className="s mt-3">{t('caseFile.language')}</p>
-          <button className="btn keep mt-5 w-full" disabled={get.isPending} onClick={() => get.mutate({ id: stay.id, include })}><span aria-live="polite">{t(get.isPending ? 'caseFile.making' : 'caseFile.download')}</span></button>
-          {get.isError && <p role="alert" className="bad mt-3">{t(get.error.status === 0 ? 'common.offlineText' : get.error.status === 429 ? 'caseFile.tooMany' : 'caseFile.failed')}</p>}
+          <Button className="btn mt-5 w-full" busy={get.isPending} onClick={() => get.mutate({ id: stay.id, include })}><span aria-live="polite">{t('caseFile.download')}</span></Button>
+          {get.isError && <p role="alert" className="bad mt-3">{t(get.error.status === 0 ? 'common.offlineSend' : get.error.status === 429 ? 'caseFile.tooMany' : 'caseFile.failed')}</p>}
           <p className="s mt-3">{t('caseFile.check')}</p>
         </aside>
       </div>

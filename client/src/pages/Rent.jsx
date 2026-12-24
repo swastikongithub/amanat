@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddProof } from '../components/AddProof.jsx'
+import { Button } from '../components/Button.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
+import { toast } from '../components/Toast.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { monthsBetween, todayInIndia } from '../lib/days.js'
 import { inr, monthName, showMonth } from '../lib/format.js'
@@ -44,6 +46,12 @@ function MonthForm({ stay, month, onDone, onCancel }) {
   const total = ['rent', 'electricity', 'other'].reduce((sum, k) => sum + (isAmount(form[k]) ? toPaise(form[k]) : 0), 0)
   const field = (id, label, more) => <Field id={id} label={label} error={errors[id]} value={form[id]} onChange={(e) => setForm({ ...form, [id]: e.target.value })} {...more} />
   const money = { as: Money }
+  // Undo puts back what was there: the payment as it was, or nothing.
+  const done = (words) => () => {
+    const { month: _, total: __, ...before } = old ?? {}
+    onDone()
+    toast(t(words, { month: name }), () => save.mutateAsync(old ? { month, ...before } : { month, remove: true }))
+  }
 
   const send = (anyway) => {
     setAttempt((n) => n + 1)
@@ -52,10 +60,10 @@ function MonthForm({ stay, month, onDone, onCancel }) {
     save.mutate({
       month, rent: toPaise(form.rent), electricity: toPaise(form.electricity || 0), other: toPaise(form.other || 0), method: form.method, file,
       payee: form.payee.trim() || undefined, paidOn: form.paidOn || undefined, transactionId: form.transactionId.trim() || undefined,
-    }, { onSuccess: () => onDone({ month }) })
+    }, { onSuccess: done('rent.saved') })
   }
   return (
-    <section className="panel bg-blue-wash">
+    <section className="panel bg-wash">
       <h2>{showMonth(month)}</h2>
       <p className="mt-2">{old ? t('rent.change') : last ? t('rent.same', { month: monthName(last.month) }) : t('rent.first')}</p>
       <form noValidate onSubmit={(e) => { e.preventDefault(); send(false) }}>
@@ -79,8 +87,8 @@ function MonthForm({ stay, month, onDone, onCancel }) {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p><span className="s block">{t('rent.total')}</span><span className="sum" aria-live="polite">{inr(total)}</span></p>
           <div className="flex flex-wrap gap-3">
-            <AddProof type="rent_payment" upload={upload} onSaved={(f) => { setFile(f?.id); setWarned(false) }} className="btn2 tall" aria-pressed={!!file}>{t(file ? 'rent.shotAdded' : 'rent.addShot')}</AddProof>
-            <button className="btn" disabled={save.isPending || upload.isPending}>{save.isPending ? t('common.saving') : t('rent.save', { month: name })}</button>
+            <AddProof type="rent_payment" upload={upload} onSaved={(f) => { setFile(f?.id); setWarned(false) }} className="btn2" aria-pressed={!!file}>{t(file ? 'rent.shotAdded' : 'rent.addShot')}</AddProof>
+            <Button className="btn" busy={(save.isPending && !save.variables.remove) || upload.isPending}>{t('rent.save', { month: name })}</Button>
           </div>
         </div>
         <UploadStatus upload={upload} label={t('rent.addShot')} />
@@ -88,7 +96,7 @@ function MonthForm({ stay, month, onDone, onCancel }) {
         {save.isError && <p role="alert" className="err mt-4">{t(save.error.code === 'transaction_used' ? 'rent.used' : 'rent.failed')}</p>}
         {old && (
           <div className="mt-2 flex flex-wrap gap-x-6">
-            <button type="button" className="lnk" onClick={() => save.mutate({ month, remove: true }, { onSuccess: () => onDone({ month, removed: true }) })}>{t('rent.delete')}</button>
+            <Button type="button" className="lnk" busy={save.isPending && save.variables.remove} onClick={() => save.mutate({ month, remove: true }, { onSuccess: done('rent.deleted') })}>{t('rent.delete')}</Button>
             <button type="button" className="lnk" onClick={onCancel}>{t('rent.cancel')}</button>
           </div>
         )}
@@ -102,19 +110,18 @@ function Months({ stay }) {
   const months = monthsBetween(stay.movedIn, todayInIndia())
   const paymentOf = (month) => stay.payments.find((p) => p.month === month)
   const [picked, setPicked] = useState(null)
-  const [done, setDone] = useState(null)
+  const [done, setDone] = useState(false)
   // This month opens by itself until it is saved.
   const open = picked ?? (!done && months[0] && !paymentOf(months[0]) ? months[0] : null)
-  const show = (month) => { setPicked(month); setDone(null); window.scrollTo(0, 0) }
+  const show = (month) => { setPicked(month); setDone(false); window.scrollTo(0, 0) }
   const proofOf = (p) => (stay.files.some((f) => f.id === p.file) ? t(`rent.proofs.${p.method}`) : t('rent.noProof'))
   return (
     <Page title={t('rent.title')}>
       <h1>{t('rent.title')}</h1>
       <div className="two mt-8">
         <div>
-          {done && <p className="note" role="status">{t(done.removed ? 'rent.deleted' : 'rent.saved', { month: monthName(done.month) })}</p>}
-          {open && <MonthForm key={open} stay={stay} month={open} onDone={(what) => { setDone(what); setPicked(null) }} onCancel={() => setPicked(null)} />}
-          <section className={done || open ? 'mt-10' : undefined}>
+          {open && <MonthForm key={open} stay={stay} month={open} onDone={() => { setDone(true); setPicked(null) }} onCancel={() => setPicked(null)} />}
+          <section className={open ? 'mt-10' : undefined}>
             <h2>{t('rent.months')}</h2>
             <table className="t mt-4">
               <thead><tr><th scope="col" className="w-34/100">{t('rent.month')}</th><th scope="col" className="w-22/100">{t('rent.paid')}</th><th scope="col">{t('rent.proof')}</th></tr></thead>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
+import { Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { PgRecord } from '../components/PgRecord.jsx'
 import { PgQuestions, PgReviews } from '../components/PgReviews.jsx'
@@ -33,13 +34,13 @@ function Loading() {
   const { t } = useTranslation()
   return (
     <Page title={t('common.loading')} className="w pt-4 pb-18 min-h-svh">
-      <div role="status" aria-label={t('common.loading')}>
+      <Shapes>
         <b className="sk w-20" /><b className="sk mt-8 h-10 w-72 max-w-full" /><b className="sk w-80 max-w-full" />
         <div className="two mt-18">
           <div>{[1, 2, 3].map((n) => <div key={n} className="sec"><b className="sk h-7 w-72 max-w-full" /><b className="sk h-5 w-full" /></div>)}</div>
           <div className="side"><b className="sk h-5 w-40" /><b className="sk" /><b className="sk" /><b className="sk" /></div>
         </div>
-      </div>
+      </Shapes>
     </Page>
   )
 }
@@ -49,9 +50,9 @@ export default function Pg() {
   const { id } = useParams()
   const picks = usePicks()
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['pg', id], queryFn: () => api(`/pgs/${id}`) })
-  if (isPending) return <Loading />
+  if (useLoading(isPending)) return <Loading />
   if (error?.status === 404) return <NotFound />
-  if (error) return <Page title={t('pg.failed')}><Problem title={t('pg.failed')} error={error} retry={refetch} /></Page>
+  if (error) return <Page title={t('pg.failed')}><Problem as="h1" title={t('pg.failed')} error={error} retry={refetch} /></Page>
 
   const { pg } = data
   const picked = picks.some((p) => p.id === pg.id)
@@ -72,7 +73,7 @@ export default function Pg() {
           <Share name={pg.name} />
         </div>
       </div>
-      <nav aria-label={t('pg.onPage')} className="tabs mt-6 mb-10 border-y border-line">
+      <nav aria-label={t('pg.onPage')} className="tabs mt-4 mb-8">
         {tabs.map(([to, key]) => <a key={to} href={`#${to}`}>{t(`pg.${key}`)}</a>)}
       </nav>
       {pg.status !== 'confirmed' && <p className="note mb-4">{t(`pg.${pg.status}`)}</p>}
@@ -81,7 +82,7 @@ export default function Pg() {
         <div>
           <section className="sec" id="deposit">
             <h2>{t('pg.deposit')}</h2>
-            {pg.record ? <><PgRecord record={pg.record} operator={pg.operator} />{pg.says && <div className="msg mt-6"><h3>{t('pg.ownerSays')}</h3><p className="mt-1 whitespace-pre-line wrap-anywhere">{pg.says}</p></div>}</> : <><p className="lead mt-3">{t('pg.noRecord')}</p><Link className="lnk mt-3" to="/how">{t('pg.method')}</Link></>}
+            {pg.record ? <><PgRecord record={pg.record} operator={pg.operator} />{pg.says && <div className="note mt-6"><h3>{t('pg.ownerSays')}</h3><p className="mt-1 whitespace-pre-line wrap-anywhere">{pg.says}</p></div>}</> : <><p className="lead mt-3">{t('pg.noRecord')}</p><Link className="lnk mt-3" to="/how">{t('pg.method')}</Link></>}
           </section>
           {pg.reviews ? <PgReviews pg={pg} /> : (
             <section className="sec" id="reviews">
@@ -120,7 +121,7 @@ export default function Pg() {
             <dt>{t('pg.due')}</dt><dd>{t('pg.dueValue')}</dd>
           </dl>
           <p className="s mt-3">{t('pg.dueNote')}</p>
-          <Link className="btn mt-5 w-full" to={start}>{t('pg.movingIn')}</Link>
+          <Link className="btn wide-only mt-5 w-full" to={start}>{t('pg.movingIn')}</Link>
           <p className="s mt-3">{t('pg.free')}</p>
           <h3 className="mt-7">{t('pg.before')}</h3>
           <ul className="mt-1">
@@ -130,7 +131,7 @@ export default function Pg() {
           </ul>
         </aside>
       </div>
-      <div className="stick -mx-4"><Link className="btn w-full" to={start}>{t('pg.movingIn')}</Link></div>
+      <div className="stick"><Link className="btn w-full" to={start}>{t('pg.movingIn')}</Link></div>
     </Page>
   )
 }

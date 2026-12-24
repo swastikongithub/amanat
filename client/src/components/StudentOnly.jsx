@@ -3,17 +3,18 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { useMe } from '../lib/session.js'
 import { useRecord } from '../lib/record.js'
 import { useStays } from '../lib/stays.js'
-import { LoadingPage } from './Loading.jsx'
+import { LoadingPage, useLoading } from './Loading.jsx'
 import { OtherRecords } from './OtherRecords.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
 
 // Sends a visitor to sign in, and back here afterwards. The server checks every request itself.
 export function StudentOnly({ title, loading = <LoadingPage title={title} />, children }) {
+  const { t } = useTranslation()
   const { pathname, search } = useLocation()
   const { data: me, isPending, error, refetch } = useMe()
-  if (isPending) return loading
-  if (error) return <Page title={title}><h1>{title}</h1><Problem title={title} error={error} retry={refetch} /></Page>
+  if (useLoading(isPending)) return loading
+  if (error) return <Page title={title}><h1>{title}</h1><Problem title={t('common.notLoaded')} error={error} retry={refetch} /></Page>
   if (!me.user) return <Navigate to={`/signin?next=${encodeURIComponent(pathname + search)}`} replace />
   return children(me.user)
 }
@@ -36,7 +37,7 @@ export function StayPage({ title, failed, needsDeposit, loading = <LoadingPage t
   const { t } = useTranslation()
   const { data, isPending, error, refetch } = useStays()
   const stay = useRecord(data?.stays)
-  if (isPending) return loading
+  if (useLoading(isPending)) return loading
   if (!data) return <Page title={title}><h1>{title}</h1><Problem title={failed} error={error} retry={refetch} /></Page>
   if (stay && !(needsDeposit && !stay.deposit)) return children(stay)
   if (stay) return <Unfinished title={title} stay={stay} />

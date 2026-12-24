@@ -36,7 +36,7 @@ function Shots({ stay }) {
         </ul>
       )}
       <div className="note mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><p>{t('photos.lastDay')}</p><Link className="btn2" to="/me/leaving">{t('photos.plan')}</Link></div>
-      {adding && <Sheet title={t('photos.add')} onClose={() => setAdding(false)}><RoomPhotoList stay={stay} areas={ORDER} /></Sheet>}
+      <Sheet title={t('photos.add')} open={adding} onClose={() => setAdding(false)}><RoomPhotoList stay={stay} areas={ORDER} /></Sheet>
     </Page>
   )
 }

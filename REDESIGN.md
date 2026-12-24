@@ -131,7 +131,7 @@ Really load them, one at a time.
 | Unslop | Find what still looks AI-made. Its answer may not be decoration |
 | GSAP skills, Emil's skills | Section 5, and `DESIGN_ENGINEERING.md` |
 | ShaderGradient | Only the sky of a first screen |
-| Ponytail, Karpathy | Code |
+| Karpathy | Code |
 
 A skill may not bring in a new art direction. If one says "be bolder", the answer is better light, type and spacing.
 
@@ -163,5 +163,5 @@ If 1 is yes, or 2 or 5 is no, or we lose calm, clarity or trust, change the scre
 3. Build Find a PG, One PG and My deposit in the real site, on computer and phone, with records and without. Also at 1366 x 768 and 360 x 640. Put your screenshots beside `design/light/*.jpg` and fix every difference that makes ours worse
 4. Run section 8. **Then stop once and show Swastik**
 5. After his yes, all other screens in the order of section 4, with `DESIGN_ENGINEERING.md`
-6. Commit and push to `redesign` after every 3 to 4 finished files, with Swastik as the only name. All tests pass each time. Change a test only when words or layout moved, never when a rule did
+6. Commit and push to `redesign` after every 2 finished code files, with Swastik as the only name. All tests pass each time. Change a test only when words or layout moved, never when a rule did
 7. Merge into `main` only when Swastik says so

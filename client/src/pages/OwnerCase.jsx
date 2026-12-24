@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
+import { Button } from '../components/Button.jsx'
 import { Field } from '../components/Field.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Money } from '../components/Money.jsx'
@@ -10,7 +11,7 @@ import { OwnerOnly } from '../components/OwnerOnly.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { Replies } from '../components/Replies.jsx'
-import { LoadingPage } from '../components/Loading.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { ApiError, api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
@@ -62,18 +63,18 @@ function ReplyForm({ c }) {
           <Field label={t('refund.date')} type="date" max={today} value={form.on} onChange={(e) => set({ on: e.target.value })} />
         </div>
       )}
-      <Field className="low mt-5" label={t(kind === 'kept' ? 'ownerCase.why' : 'ownerCase.more')} as="textarea" maxLength={1000} hint={t('ownerCase.textHint')} value={form.text} onChange={(e) => set({ text: e.target.value })} />
+      <Field className="mt-5" label={t(kind === 'kept' ? 'ownerCase.why' : 'ownerCase.more')} as="textarea" maxLength={1000} hint={t('ownerCase.textHint')} value={form.text} onChange={(e) => set({ text: e.target.value })} />
       {wantsFile && (
         <div className="file mt-5">
           <div><h3>{t(kind === 'returned' ? 'ownerCase.receipt' : 'ownerCase.bills')}</h3><p className="s">{t(kind === 'returned' ? 'ownerCase.receiptText' : 'ownerCase.billsText')}</p></div>
           {file ? <div className="flex items-center gap-4"><p className="font-semibold" role="status">{t('ownerCase.added')}</p><button type="button" className="lnk" onClick={() => setFile(null)}>{t('refund.remove')}</button></div>
-            : <AddProof type="receipt" upload={upload} onSaved={({ id }) => setFile(id)} className="btn2">{t(upload.isPending ? 'common.sending' : 'review.addFile')}</AddProof>}
+            : <AddProof type="receipt" upload={upload} onSaved={({ id }) => setFile(id)} className="btn2">{t('review.addFile')}</AddProof>}
         </div>
       )}
       <UploadStatus upload={upload} label={t('ownerCase.receipt')} />
       {asked && problem && <p role="alert" className="bad mt-4">{problem}</p>}
       {send.isError && <p role="alert" className="err mt-4">{t('ownerCase.failed')}</p>}
-      <button className="btn mt-6" disabled={send.isPending || upload.isPending}>{t(send.isPending ? 'common.sending' : 'ownerCase.send')}</button>
+      <Button className="btn mt-6" busy={send.isPending || upload.isPending}>{t('ownerCase.send')}</Button>
     </form>
   )
 }
@@ -84,7 +85,7 @@ function SharedFile({ id, file }) {
   const open = useMutation({ mutationFn: () => api(`/owner/cases/${id}/files/${file.id}/link`) })
   return (
     <li className="li">
-      {open.data ? <a className="lnk" href={open.data.url} target="_blank" rel="noreferrer">{t('ownerCase.show', { name })}</a> : <button className="lnk" disabled={open.isPending} onClick={() => open.mutate()}>{name}</button>}
+      {open.data ? <a className="lnk" href={open.data.url} target="_blank" rel="noreferrer">{t('ownerCase.show', { name })}</a> : <Button className="lnk" busy={open.isPending} onClick={() => open.mutate()}>{name}</Button>}
       {open.isError && <p role="alert" className="bad">{t('proof.linkFailed')}</p>}
     </li>
   )
@@ -93,9 +94,9 @@ function SharedFile({ id, file }) {
 function CaseView({ id }) {
   const { t } = useTranslation()
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['owner', 'case', id], queryFn: () => api(`/owner/cases/${id}`), retry: false })
-  if (isPending) return <LoadingPage title={t('nav.yourPg')} />
+  if (useLoading(isPending)) return <LoadingPage title={t('nav.yourPg')} />
   if (error?.status === 404) return <NotFound />
-  if (!data) return <Page title={t('nav.yourPg')}><Problem title={t('myPg.failed')} error={error} retry={refetch} /></Page>
+  if (!data) return <Page title={t('nav.yourPg')}><Problem small as="h1" title={t('myPg.failed')} error={error} retry={refetch} /></Page>
   const c = data.case
   const title = caseTitle(c, t)
   const lead = c.appealing ? t('myPg.appealing') : c.state === 'owner_notified' ? t('ownerCase.replyBy', { date: showDate(c.replyBy) }) : c.state === 'in_review' ? t(c.replies.length ? 'myPg.reading' : 'myPg.canStill') : t(`myPg.states.${c.state}`)
@@ -112,7 +113,7 @@ function CaseView({ id }) {
           {mayReply && <ReplyForm key={c.replies.length} c={c} />}
         </div>
         <aside className="side">
-          <h2 className="h">{t('ownerCase.showed')}</h2>
+          <h2 className="text-part">{t('ownerCase.showed')}</h2>
           <dl className="kv mt-3">
             <dt>{t('share.stay')}</dt><dd>{t('share.range', { from: showMonth(c.from), to: showMonth(c.to) })}</dd>
             <dt>{t('share.deposit')}</dt><dd>{inr(c.deposit)}</dd>

@@ -7,13 +7,36 @@ export function Field({ label, hint, error, as: Tag = 'input', options, id, clas
   const about = [hint && `${inputId}-hint`, error && `${inputId}-error`].filter(Boolean).join(' ')
   return (
     <div className={className}>
-      <label className="fl" htmlFor={inputId}>{label}</label>
+      <label id={`${inputId}-label`} className="fl" htmlFor={inputId}>{label}</label>
       <Tag id={inputId} className="in" aria-invalid={error ? true : undefined} aria-describedby={about || undefined} {...input}>
         {options?.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </Tag>
-      {hint && <p id={`${inputId}-hint`} className="s mt-1">{hint}</p>}
-      {error && <p id={`${inputId}-error`} className="bad mt-1">{error}</p>}
+      {hint && <p id={`${inputId}-hint`} className="s mt-2">{hint}</p>}
+      {error && <p id={`${inputId}-error`} className="bad mt-2">{error}</p>}
     </div>
+  )
+}
+
+// One of a few, or with `several` some of a few. Under the words lie real radio buttons or tick boxes.
+// options: [value, words, language of the words when it is not the language of the page].
+// quiet: the label is only for screen readers, where a heading above already says it.
+export function Choices({ label, quiet, options, value, onChange, several, hint, error, disabled, className }) {
+  const id = useId()
+  const pick = (one) => onChange(!several ? one : value.includes(one) ? value.filter((v) => v !== one) : [...value, one])
+  return (
+    <fieldset className={className} disabled={disabled} aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined}>
+      <legend className={quiet ? 'sr-only' : 'fl'}>{label}</legend>
+      <div className="choices">
+        {options.map(([one, text, lang]) => (
+          <label key={one} className="chip">
+            <input type={several ? 'checkbox' : 'radio'} name={id} checked={several ? value.includes(one) : value === one} onChange={() => pick(one)} />
+            <span lang={lang} data-text={text}>{text}</span>
+          </label>
+        ))}
+      </div>
+      {hint && <p id={`${id}-hint`} className="s mt-2">{hint}</p>}
+      {error && <p id={`${id}-error`} className="bad mt-2">{error}</p>}
+    </fieldset>
   )
 }
 

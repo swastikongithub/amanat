@@ -4,23 +4,26 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../lib/api.js'
 import { useMe } from '../lib/session.js'
+import { Button } from './Button.jsx'
 import { Field } from './Field.jsx'
 import { Icon, Star } from './Icon.jsx'
 import { Sheet } from './Sheet.jsx'
 
 const signInFor = (pg, part) => `/signin?next=${encodeURIComponent(`/pgs/${pg.id}#${part}`)}`
 
-function Report({ review, onClose }) {
+function Report({ review, open, onClose }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState('')
   const send = useMutation({ mutationFn: () => api(`/reviews/${review.id}/report`, { method: 'POST', body: { reason: reason.trim() } }) })
   return (
-    <Sheet title={t('reviews.report')} onClose={onClose}>
+    <Sheet title={t('reviews.report')} open={open} onClose={onClose}>
       {send.isSuccess ? <p className="note mt-5" role="status">{t('reviews.reported')}</p> : (
         <form className="mt-5 grid gap-4" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
           <Field label={t('reviews.why')} as="textarea" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} hint={t('reviews.whyHint')} />
-          {send.isError && <p role="alert" className="err">{t('reviews.reportFailed')}</p>}
-          <button className="btn" disabled={!reason.trim() || send.isPending}>{t('reviews.sendReport')}</button>
+          <div className="sheet-end">
+            {send.isError && <p role="alert" className="err">{t('reviews.reportFailed')}</p>}
+            <Button busy={send.isPending} notYet={!reason.trim() && t('reviews.whyFirst')}>{t('reviews.sendReport')}</Button>
+          </div>
         </form>
       )}
     </Sheet>
@@ -41,14 +44,14 @@ function Review({ review: r, pg }) {
         <p className="s">{r.left ? t('reviews.stayed', { count: r.months, year: r.left }) : t('reviews.livesThere')}</p>
       </div>
       <p className="mt-2 max-w-[40em] whitespace-pre-line wrap-anywhere">{r.text}</p>
-      <p className="s mt-3 flex gap-2"><Icon name="shield" className="mt-0.5 text-blue" /><span>{t('reviews.proofChecked', { proof: r.proof.map((p) => t(`reviews.proof.${p}`)).join(t('reviews.and')) })}</span></p>
-      {r.reply && <div className="msg mt-4"><p className="font-semibold">{t('reviews.reply')}</p><p className="whitespace-pre-line wrap-anywhere">{r.reply}</p></div>}
+      <p className="s mt-3 flex gap-2"><Icon name="check" className="mt-px text-act" /><span>{t('reviews.proofChecked', { proof: r.proof.map((p) => t(`reviews.proof.${p}`)).join(t('reviews.and')) })}</span></p>
+      {r.reply && <div className="note mt-4"><p className="font-semibold">{t('reviews.reply')}</p><p className="whitespace-pre-line wrap-anywhere">{r.reply}</p></div>}
       <div className="mt-1 flex gap-6">
-        <button className="lnk s" aria-pressed={r.voted} disabled={vote.isPending} onClick={() => (me?.user ? vote.mutate() : navigate(signInFor(pg, 'reviews')))}>{t('reviews.helpful', { count: r.helpful })}</button>
+        <Button className="lnk s" aria-pressed={r.voted} busy={vote.isPending} onClick={() => (me?.user ? vote.mutate() : navigate(signInFor(pg, 'reviews')))}>{t('reviews.helpful', { count: r.helpful })}</Button>
         <button className="lnk s" onClick={() => setReporting(true)}>{t('reviews.reportShort')}</button>
       </div>
       {vote.isError && <p role="alert" className="bad mt-1">{t(vote.error.code === 'own_review' ? 'reviews.own' : 'settings.failed')}</p>}
-      {reporting && <Report review={r} onClose={() => setReporting(false)} />}
+      <Report review={r} open={reporting} onClose={() => setReporting(false)} />
     </li>
   )
 }
@@ -86,7 +89,7 @@ export function PgQuestions({ pg }) {
       {me && !me.user ? <Link className="btn2 mt-6" to={signInFor(pg, 'questions')}>{t('ask.signIn')}</Link> : (
         <form className="mt-6 flex flex-wrap items-end gap-3" noValidate onSubmit={(e) => { e.preventDefault(); setAsked(true); if (!short) send.mutate() }}>
           <Field className="flex-[1_1_320px]" label={t('ask.yours')} maxLength={300} placeholder={t('ask.example')} value={text} onChange={(e) => setText(e.target.value)} />
-          <button className="btn2 tall" disabled={send.isPending}>{t('ask.send')}</button>
+          <Button className="btn2" busy={send.isPending}>{t('ask.send')}</Button>
         </form>
       )}
       {asked && short && <p role="alert" className="bad mt-3">{t('ask.short')}</p>}

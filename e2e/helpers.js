@@ -99,7 +99,7 @@ async function noSidewaysScroll(page) {
 // Text that is cut off, or pushed out of its box, at this width.
 async function nothingSpills(page) {
   const spills = await page.evaluate(() => [...document.querySelectorAll('main *, header *, footer *')].filter((el) => {
-    if (!el.childNodes.length || el.closest('.scroll-x, .wide-t, .tabs, .posters, .sky, [hidden], .sr-only')) return false
+    if (!el.childNodes.length || el.closest('.scroll-x, .wide-t, .tabs, .many, .sky, .drift, [hidden], .sr-only')) return false
     const box = el.getBoundingClientRect()
     return box.width > 0 && (box.right > window.innerWidth + 1 || box.left < -1)
   }).map((el) => `${el.tagName}.${el.className}: ${el.textContent.slice(0, 40)}`))

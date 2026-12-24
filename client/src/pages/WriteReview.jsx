@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
+import { Button } from '../components/Button.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Icon, Star } from '../components/Icon.jsx'
 import { Money } from '../components/Money.jsx'
@@ -10,7 +11,7 @@ import { Page } from '../components/Page.jsx'
 import { AskOwner } from '../components/ProofState.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
-import { LoadingPage } from '../components/Loading.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { api } from '../lib/api.js'
@@ -69,7 +70,7 @@ function StayForm({ pg }) {
   })
   const good = form.from && form.from <= today && (form.still || (form.to && form.to <= today && form.to >= form.from)) && isAmount(form.deposit)
   return (
-    <form className="max-w-192" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) save.mutate() }}>
+    <form className="max-w-190" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) save.mutate() }}>
       <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
       <section className="sec">
         <h2>{t('review.stay')}</h2>
@@ -80,7 +81,7 @@ function StayForm({ pg }) {
         <label className="tick mt-2"><input className="ck" type="checkbox" checked={form.still} onChange={(e) => set({ still: e.target.checked })} /><span>{t('review.still')}</span></label>
         <Field id="deposit" className="mt-3 max-w-90" as={Money} label={t('review.deposit')} hint={t('review.depositHint')} value={form.deposit} error={errors.deposit} onChange={(e) => set({ deposit: e.target.value })} />
         {save.isError && <p role="alert" className="err mt-4">{t('review.stayFailed')}</p>}
-        <button className="btn mt-6" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : 'review.next')}</button>
+        <Button className="btn mt-6" busy={save.isPending}>{t('review.next')}</Button>
       </section>
     </form>
   )
@@ -108,14 +109,14 @@ function Proof({ stay }) {
           {saved.length >= MONTHS_NEEDED ? <p className="font-semibold" role="status">{t('review.saved')}</p> : chosen && (
             <div className="flex flex-wrap items-end gap-3">
               <Field id="months" label={t('review.whichMonth')} as="select" className="min-w-44" value={chosen} onChange={(e) => setMonth(e.target.value)} options={open.map((m) => [m, showMonth(m)])} />
-              <button type="button" className="btn2 tall" onClick={() => setSheet(true)}>{t('review.addMonth')}</button>
+              <button type="button" className="btn2" onClick={() => setSheet(true)}>{t('review.addMonth')}</button>
             </div>
           )}
         </li>
       </ul>
       <UploadStatus upload={upload} label={t('review.paper')} />
       <AskOwner stay={stay} />
-      {sheet && <SaveRent stay={stay} month={chosen} onClose={() => setSheet(false)} />}
+      {chosen && <SaveRent key={chosen} stay={stay} month={chosen} open={sheet} onClose={() => setSheet(false)} />}
     </>
   )
 }
@@ -167,11 +168,11 @@ function Form({ pg, stay, old, onSent }) {
             ))}
           </div>
           {send.isError && <p role="alert" className="err mt-4">{t('review.failed')}</p>}
-          <button className="btn mt-5" disabled={send.isPending}>{t(send.isPending ? 'common.sending' : 'review.send')}</button>
+          <Button className="btn mt-5" busy={send.isPending}>{t('review.send')}</Button>
         </section>
       </div>
       <aside className="side">
-        <h2 className="h">{t('review.seen')}</h2>
+        <h2 className="text-part">{t('review.seen')}</h2>
         <p className={without.length ? 'fig no mt-3' : 'fig mt-3'}>{without.length ? t('review.yourScore') : <><Star />{averageOf(scores)}</>}</p>
         <p className="s">{left ? t('review.until', { year: left.slice(0, 4) }) : t('reviews.livesThere')}</p>
         <p className="mt-3 whitespace-pre-line wrap-anywhere">{text || t('review.yourWords')}</p>
@@ -188,10 +189,10 @@ function View({ id }) {
   const mine = useMyReviews()
   const [sent, setSent] = useState(null)
   const all = [page, stays, mine]
-  if (all.some((q) => q.isPending)) return <LoadingPage title={t('reviews.write')} />
+  if (useLoading(all.some((q) => q.isPending))) return <LoadingPage title={t('reviews.write')} />
   if (page.error?.status === 404) return <NotFound />
   const failed = all.find((q) => !q.data)
-  if (failed) return <Page title={t('reviews.write')}><Problem title={t('review.loadFailed')} error={failed.error} retry={() => all.forEach((q) => q.refetch())} /></Page>
+  if (failed) return <Page title={t('reviews.write')}><Problem as="h1" title={t('review.loadFailed')} error={failed.error} retry={() => all.forEach((q) => q.refetch())} /></Page>
   const { pg } = page.data
   const stay = stays.data.stays.find((s) => s.pg.id === pg.id)
   const old = stay && mine.data.reviews.find((r) => r.stay === stay.id)

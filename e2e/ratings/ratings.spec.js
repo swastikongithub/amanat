@@ -119,7 +119,7 @@ test('someone without a record writes a review from start to end', async ({ page
   await page.getByRole('link', { name: 'See my reviews' }).click()
   await expect(page.getByText('Waiting for a check')).toBeVisible()
   await page.getByRole('button', { name: 'Delete' }).click()
-  await expect(page.getByText('Your review of Test PG 5 is deleted.')).toBeVisible()
+  await expect(page.getByText('Your review of Test PG 5 is deleted')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByText('Waiting for a check')).toBeVisible()
 })

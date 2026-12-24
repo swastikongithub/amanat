@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
 import { isAmount, toPaise } from '../lib/stays.js'
+import { Button } from './Button.jsx'
 import { ErrorSummary, Field } from './Field.jsx'
 import { AREAS } from './Filters.jsx'
 import { Money } from './Money.jsx'
@@ -13,7 +14,6 @@ import { Sheet } from './Sheet.jsx'
 const FACTS = ['meals', 'gateCloses', 'rooms', 'wifi', 'powerBackup', 'visitors']
 const TEXTS = ['name', 'operator', 'address', 'googlePlaceId', 'rentDate', ...FACTS]
 const rupees = (paise) => (paise ? String(paise / 100) : '')
-
 
 const fromPg = (pg) => ({
   ...Object.fromEntries(TEXTS.map((k) => [k, pg[k] ?? ''])),
@@ -48,7 +48,7 @@ function toDetails(form) {
   }
 }
 
-export function EditPg({ pg, onClose }) {
+export function EditPg({ pg, open, onClose }) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const [form, setForm] = useState(() => fromPg(pg))
@@ -68,10 +68,9 @@ export function EditPg({ pg, onClose }) {
   }
   const numbers = { inputMode: 'numeric' }
   return (
-    <Sheet title={t('edit.title')} onClose={onClose} wide>
+    <Sheet title={t('edit.title')} open={open} onClose={onClose} wide>
       <form className="mt-5 grid gap-5" noValidate onSubmit={submit}>
         <ErrorSummary title={t('edit.problem')} errors={errors} attempt={attempt} />
-        {save.isError && <p role="alert" className="err">{t(save.error.code === 'already_listed' ? 'edit.already_listed' : 'edit.failed')}</p>}
         {field('name', t('find.name'), { maxLength: 120 })}
         <div className="g2">
           {field('area', t('find.area'), { as: 'select', options: AREAS.map((a) => [a, a]) })}
@@ -91,7 +90,10 @@ export function EditPg({ pg, onClose }) {
         {field('from', t('edit.source'), { hint: t('edit.sourceHint'), maxLength: 300 })}
         {field('checkedOn', t('edit.checked'), { type: 'date', max: todayInIndia() })}
         {pg.owners?.length > 0 && <div><p className="fl">{t('edit.owners')}</p><ul>{pg.owners.map((o) => <li key={o.id}><Link className="lnk" to={`/staff/claims/${o.id}`}>{o.name}, {t(`claim.roles.${o.role}`)}</Link></li>)}</ul></div>}
-        <button className="btn" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : 'edit.save')}</button>
+        <div className="sheet-end">
+          {save.isError && <p role="alert" className="err">{t(save.error.code === 'already_listed' ? 'edit.already_listed' : 'edit.failed')}</p>}
+          <Button busy={save.isPending}>{t('edit.save')}</Button>
+        </div>
       </form>
     </Sheet>
   )

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../components/Button.jsx'
 import { Page } from '../components/Page.jsx'
 import { Looks } from '../components/ProofState.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
@@ -97,8 +98,8 @@ function YourData({ user }) {
           <p className="font-semibold">{t('settings.sure')}</p>
           <p>{t('settings.sureText')}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <button className="btn danger" disabled={remove.isPending} onClick={() => remove.mutate()}>{t(remove.isPending ? 'settings.deleting' : 'settings.deleteAll')}</button>
-            <button className="btn2 tall" onClick={() => setAsking(false)}>{t('settings.keep')}</button>
+            <Button className="btn danger" busy={remove.isPending} onClick={() => remove.mutate()}>{t('settings.deleteAll')}</Button>
+            <button className="btn2" onClick={() => setAsking(false)}>{t('settings.keep')}</button>
           </div>
           {remove.isError && <p className="bad mt-3">{t('settings.deleteFailed')}</p>}
         </div>
@@ -115,7 +116,7 @@ export default function Settings() {
       {(user) => (
         <Page title={t('settings.title')}>
           <h1>{t('settings.title')}</h1>
-          <div className="mt-8 max-w-192">
+          <div className="mt-8 max-w-190">
             <section className="sec">
               <h2>{t('settings.language')}</h2>
               <div className="mt-4"><button className="btn2" aria-pressed>{t('settings.english')}</button></div>
@@ -125,7 +126,7 @@ export default function Settings() {
             <Reminders user={user} />
             <section className="sec"><h2>{t('settings.opened')}</h2><p className="mt-3">{t('settings.openedText')}</p><div className="mt-3"><Looks /></div></section>
             <YourData user={user} />
-            <section className="sec"><button className="btn2" disabled={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</button></section>
+            <section className="sec"><Button className="btn2" busy={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</Button></section>
           </div>
         </Page>
       )}

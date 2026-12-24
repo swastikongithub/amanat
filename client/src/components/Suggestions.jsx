@@ -3,10 +3,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api.js'
 import { showDay } from '../lib/format.js'
+import { Button } from './Button.jsx'
 import { Field } from './Field.jsx'
 import { AREAS } from './Filters.jsx'
+import { Lines, Shapes } from './Loading.jsx'
 import { Problem } from './Problem.jsx'
-import { Sheet } from './Sheet.jsx'
+import { Sheet, useLast } from './Sheet.jsx'
 
 function Suggestion({ item, act, busy }) {
   const { t } = useTranslation()
@@ -28,8 +30,8 @@ function Suggestion({ item, act, busy }) {
       <td>{showDay(item.createdAt)}</td>
       <td>
         <div className="-my-2 flex flex-wrap items-center gap-x-5">
-          <button className="btn2 short" disabled={!area || busy} aria-label={t('suggested.addLabel', { name: item.name })} onClick={() => act({ item, to: 'add', body: { area } })}>{t('suggested.add')}</button>
-          <button className="lnk" disabled={busy} aria-label={t('suggested.declineLabel', { name: item.name })} onClick={() => act({ item, to: 'ask' })}>{t('suggested.decline')}</button>
+          <Button className="btn2" busy={busy} notYet={!area && t('suggested.areaFirst')} aria-label={t('suggested.addLabel', { name: item.name })} onClick={() => act({ item, to: 'add', body: { area } })}>{t('suggested.add')}</Button>
+          <button type="button" className="lnk" aria-label={t('suggested.declineLabel', { name: item.name })} onClick={() => act({ item, to: 'ask' })}>{t('suggested.decline')}</button>
         </div>
       </td>
     </tr>
@@ -40,13 +42,19 @@ export function Suggestions() {
   const { t } = useTranslation()
   const client = useQueryClient()
   const [asking, setAsking] = useState(null)
+  const last = useLast(asking)
   const [reason, setReason] = useState('')
   const list = useQuery({ queryKey: ['staff', 'suggestions'], queryFn: () => api('/staff/suggestions') })
   const decide = useMutation({
     mutationFn: ({ item, to, body }) => api(`/staff/suggestions/${item.id}/${to}`, { method: 'POST', body }),
     onSuccess: () => { setAsking(null); setReason(''); return client.invalidateQueries({ queryKey: ['staff'] }) },
   })
-  const act = (step) => (step.to === 'ask' ? setAsking(step.item) : decide.mutate(step))
+  const act = (step) => {
+    if (step.to !== 'ask') return decide.mutate(step)
+    // A reason belongs to one PG only.
+    if (step.item.id !== last?.id) setReason('')
+    setAsking(step.item)
+  }
   const items = list.data?.suggestions
   return (
     <section className="mt-18">
@@ -56,22 +64,22 @@ export function Suggestions() {
         {decide.isSuccess && t(decide.variables.to === 'add' ? 'suggested.added' : 'suggested.declined', { name: decide.variables.item.name })}
       </p>
       {decide.isError && <p role="alert" className="err mt-5">{t(decide.error.code === 'already_listed' ? 'edit.already_listed' : 'suggested.failed')}</p>}
-      {list.isPending && <div role="status" aria-label={t('common.loading')} className="mt-6"><b className="sk" /><b className="sk" /></div>}
-      {list.isError && <Problem title={t('suggested.loadFailed')} error={list.error} retry={() => list.refetch()} />}
+      {list.isPending && <Shapes className="mt-6"><Lines n={2} /></Shapes>}
+      {list.isError && <Problem small title={t('suggested.loadFailed')} error={list.error} retry={() => list.refetch()} />}
       {items?.length === 0 && <p className="lead mt-6">{t('suggested.none')}</p>}
       {items?.length > 0 && (
         <div className="wide-t" role="region" aria-label={t('suggested.title')} tabIndex={0}>
           <table className="t mt-6">
             <thead><tr><th scope="col" className="w-3/10">{t('find.pg')}</th><th scope="col" className="w-1/5">{t('staff.area')}</th><th scope="col">{t('suggested.knows')}</th><th scope="col">{t('suggested.sent')}</th><th scope="col" className="w-1/5"><span className="sr-only">{t('suggested.add')}</span></th></tr></thead>
-            <tbody>{items.map((item) => <Suggestion key={item.id} item={item} act={act} busy={decide.isPending} />)}</tbody>
+            <tbody>{items.map((item) => <Suggestion key={item.id} item={item} act={act} busy={decide.isPending && decide.variables.item.id === item.id} />)}</tbody>
           </table>
         </div>
       )}
-      {asking && (
-        <Sheet title={t('suggested.why', { name: asking.name })} onClose={() => setAsking(null)}>
-          <form className="mt-5 grid gap-5" onSubmit={(e) => { e.preventDefault(); decide.mutate({ item: asking, to: 'decline', body: { reason } }) }}>
+      {last && (
+        <Sheet title={t('suggested.why', { name: last.name })} open={!!asking} onClose={() => setAsking(null)}>
+          <form className="mt-5 grid gap-5" onSubmit={(e) => { e.preventDefault(); decide.mutate({ item: last, to: 'decline', body: { reason } }) }}>
             <Field label={t('suggested.whyHint')} required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-            <button className="btn" disabled={!reason.trim() || decide.isPending}>{t('suggested.decline')}</button>
+            <Button busy={decide.isPending} notYet={!reason.trim() && t('suggested.reasonFirst')}>{t('suggested.decline')}</Button>
           </form>
         </Sheet>
       )}

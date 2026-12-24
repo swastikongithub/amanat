@@ -6,7 +6,7 @@ import { Page } from '../components/Page.jsx'
 import { hasCounts } from '../components/PgRecord.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { RecordBar, RecordLegend } from '../components/Record.jsx'
-import { LoadingPage } from '../components/Loading.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { api } from '../lib/api.js'
 import NotFound from './NotFound.jsx'
 
@@ -14,9 +14,9 @@ export default function Owner() {
   const { t } = useTranslation()
   const { id } = useParams()
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['owner', id], queryFn: () => api(`/operators/${id}`) })
-  if (isPending) return <LoadingPage title={t('owner.loading')} />
+  if (useLoading(isPending)) return <LoadingPage title={t('owner.loading')} />
   if (error?.status === 404) return <NotFound />
-  if (error) return <Page title={t('owner.failed')}><Problem title={t('owner.failed')} error={error} retry={refetch} /></Page>
+  if (error) return <Page title={t('owner.failed')}><Problem as="h1" title={t('owner.failed')} error={error} retry={refetch} /></Page>
   const { operator: o } = data
   const { record } = o
   const renamed = o.pgs.filter((p) => p.earlierNames.length)
@@ -41,10 +41,10 @@ export default function Owner() {
           </section>
           <section className="sec">
             <h2>{t('owner.pgs')}</h2>
-            <ul className="mt-4 border-b border-line">
+            <ul className="mt-4">
               {o.pgs.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-5">
-                  <div><h3 className="text-[21px] leading-7 wrap-anywhere">{p.name}</h3><p className="s">{t(`type.${p.type}`)}, {p.area}</p></div>
+                <li key={p.id} className="file">
+                  <div><h3 className="wrap-anywhere">{p.name}</h3><p className="s">{t(`type.${p.type}`)}, {p.area}</p></div>
                   <div className="flex items-center gap-6">
                     <span>{hasCounts(p.record) ? t('find.back', { full: p.record.full, count: p.record.cases }) : t(p.record.tier === 'few' ? 'find.few' : 'find.noRecords')}</span>
                     <Link className="btn2" to={`/pgs/${p.id}`} aria-label={t('owner.openLabel', { name: p.name })}>{t('owner.open')}</Link>
@@ -56,7 +56,7 @@ export default function Owner() {
         </div>
         <aside className="side">
           {o.replies?.told > 0 && <dl className="kv mb-6"><dt>{t('owner.replies')}</dt><dd>{t('compare.of', { full: o.replies.replied, count: o.replies.told })}</dd></dl>}
-          <h2 className="h">{t('owner.earlier')}</h2>
+          <h2 className="text-part">{t('owner.earlier')}</h2>
           {o.earlierNames.length > 0 && <p className="mt-1">{t('owner.wasCalled', { name: o.name, names: o.earlierNames.join(', ') })}</p>}
           {renamed.map((p) => <p key={p.id} className="mt-1">{t('owner.wasCalled', { name: p.name, names: p.earlierNames.join(', ') })}</p>)}
           <p className="mt-1">{t(o.earlierNames.length || renamed.length ? 'owner.oldCount' : 'owner.noEarlier')}</p>

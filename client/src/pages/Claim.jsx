@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Page } from '../components/Page.jsx'
 import { api } from '../lib/api.js'
@@ -27,7 +28,7 @@ function EnterCode({ claim }) {
       <p className="mt-3 max-w-[40em]">{t('claim.callText')}</p>
       <form noValidate className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submit}>
         <Field className="flex-[0_1_220px]" label={t('claim.code')} inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setAsked(false) }} />
-        <button className="btn" disabled={send.isPending}>{t('claim.confirm')}</button>
+        <Button className="btn" busy={send.isPending}>{t('claim.confirm')}</Button>
       </form>
       {problem && <p role="alert" className="bad mt-3">{problem}</p>}
     </section>
@@ -68,7 +69,7 @@ function ClaimForm({ me, taken }) {
         </div>
         {(send.isError || list.isError) && <p role="alert" className="err">{t(send.error?.code === 'lived_here' ? 'claim.livedHere' : 'claim.failed')}</p>}
         <div>
-          <button className="btn" disabled={send.isPending}>{t(send.isPending ? 'common.sending' : 'claim.send')}</button>
+          <Button className="btn" busy={send.isPending}>{t('claim.send')}</Button>
           {me && !me.user && <p className="s mt-3">{t('add.signInFirst')}</p>}
         </div>
       </form>

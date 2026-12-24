@@ -16,7 +16,7 @@ test('every page that needs data says when the server fails, and tries again', a
     await page.goto(path)
     await expect(page.getByRole('alert').first()).toBeVisible()
     await page.unroute(address)
-    const again = page.getByRole('button', { name: 'Try again' })
+    const again = page.getByRole('button', { name: 'Try now' })
     if (await again.count()) await again.first().click()
     await expect(page.getByText(works, { exact: false }).first()).toBeVisible()
   }
@@ -34,10 +34,10 @@ test('student and staff pages say when the server fails, and try again', async (
   for (const [path, address, works] of pages) {
     await page.route(address, (r) => r.fulfill(broken))
     await page.goto(path)
-    await expect(page.getByText('The problem is on our side.')).toBeVisible()
+    await expect(page.getByText('This is our fault, not yours.')).toBeVisible()
     await page.unroute(address)
-    await page.getByRole('button', { name: 'Try again' }).click()
-    await expect(page.getByText('The problem is on our side.')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Try now' }).click()
+    await expect(page.getByText('This is our fault, not yours.')).toHaveCount(0)
     await expect(page.getByText(works, { exact: false }).first()).toBeVisible()
   }
 })

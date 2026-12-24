@@ -19,6 +19,6 @@ export function UploadStatus({ upload, label }) {
   const name = { name: file.name }
   const [title, text] = error.status === 413 ? [t('upload.tooBig', name), t('upload.tooBigText', { size: (file.size / 1024 / 1024).toFixed(1) })]
     : error.status === 415 ? [t('upload.wrongType', name), t(onlyPhotos ? 'upload.wrongPhoto' : 'upload.wrongTypeText')]
-      : [t('upload.failed', name), t(error.status === 0 ? 'common.offlineText' : error.status === 429 ? 'upload.tooMany' : 'upload.failedText')]
+      : [t('upload.failed', name), t(error.status === 0 ? 'common.offlineSend' : error.status === 429 ? 'upload.tooMany' : 'upload.failedText')]
   return <div className="err mt-4" role="alert"><p className="font-semibold wrap-anywhere">{title}</p><p>{text}</p></div>
 }

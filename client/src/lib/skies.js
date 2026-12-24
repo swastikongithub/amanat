@@ -165,5 +165,5 @@ export const cssSky = ({ above, below }, ground = 1) => `linear-gradient(${[...a
 export const flatSky = once((sky) => readable({ ...sky, glow: undefined }, 1))
 export function skyVars(sky) {
   const flat = flatSky(sky)
-  return { '--sky': cssSky(flat), '--on': flat.on, '--off': flat.off }
+  return { '--sky': cssSky(flat), '--on': flat.on }
 }

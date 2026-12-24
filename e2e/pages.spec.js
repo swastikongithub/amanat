@@ -138,18 +138,16 @@ test('a keyboard alone can skip the header, search, and open a PG', async ({ pag
   await expect(page.locator('main')).toBeFocused()
 })
 
-test('the phone menu opens, closes with Escape, and closes on a new page', async ({ page }) => {
+test('on a phone, the header, the bar and the footer together lead to every page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/pgs')
-  const menu = page.locator('details.menu')
-  await menu.getByText('Menu').click()
-  await expect(menu.getByRole('link', { name: 'How it works' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(menu.getByRole('link', { name: 'How it works' })).toBeHidden()
-  await menu.getByText('Menu').click()
-  await menu.getByRole('link', { name: 'How it works' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Sign in'])
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Search' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Quick links' }).getByRole('link')).toHaveText(['Find a PG', 'My deposit', 'Help'])
+  const more = page.getByRole('navigation', { name: 'More pages' })
+  await expect(more.getByRole('link')).toHaveText(['All PGs', 'Compare', 'Add a missing PG', 'How it works', 'Claim your PG', 'Help', 'Privacy and terms'])
+  await more.getByRole('link', { name: 'How it works' }).click()
   await expect(page).toHaveURL('/how')
-  await expect(menu.getByRole('link', { name: 'Compare' })).toBeHidden()
 })
 
 test('the phone bar stays at the bottom of the screen, and hides where a page has its own button', async ({ page }) => {

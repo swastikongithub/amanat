@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Check, Decision, Facts, Files, flagWords, useCheck } from '../components/Check.jsx'
 import { Field } from '../components/Field.jsx'
 import { Replies } from '../components/Replies.jsx'
@@ -18,14 +19,15 @@ function TellOwner({ base, phone }) {
   const send = (reached) => () => tell.mutate({ path: '/notify', body: { how, reached, note: note.trim() } })
   return (
     <div>
-      <h2 className="h">{t('check.tell')}</h2>
+      <h2 className="text-part">{t('check.tell')}</h2>
       <p className="mt-1">{t('check.tellText')}</p>
       <p className="mt-3">{phone ? t('check.phone', { phone }) : t('check.noPhone')}</p>
       <Field className="mt-4" label={t('check.how')} as="select" value={how} onChange={(e) => setHow(e.target.value)} options={['phone', 'other'].map((k) => [k, t(`check.ways.${k}`)])} />
       <Field className="mt-4" label={t('check.said')} as="textarea" maxLength={500} hint={t('check.saidHint')} value={note} onChange={(e) => setNote(e.target.value)} />
-      <div className="mt-4 grid gap-3">
-        <button className="btn keep w-full" disabled={!note.trim() || tell.isPending} onClick={send(true)}>{t('check.reached')}</button>
-        <button className="btn2 tall w-full" disabled={!note.trim() || tell.isPending} onClick={send(false)}>{t('check.notReached')}</button>
+      {/* Both wait for the same words. The reason is shown once, under them, and read out at each. */}
+      <div className="mt-4 grid gap-3 [&>p:first-of-type]:sr-only">
+        <Button className="btn w-full" busy={tell.isPending && tell.variables.body.reached} notYet={!note.trim() && t('check.saidFirst')} onClick={send(true)}>{t('check.reached')}</Button>
+        <Button className="btn2 w-full" busy={tell.isPending && !tell.variables.body.reached} notYet={!note.trim() && t('check.saidFirst')} onClick={send(false)}>{t('check.notReached')}</Button>
       </div>
       {tell.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
     </div>
@@ -37,7 +39,7 @@ function OwnerReceipt({ base, file }) {
   const open = useMutation({ mutationFn: () => api(`/staff/check/${base}/owner-files/${file}/link`) })
   return (
     <>
-      {open.data ? <a className="lnk" href={open.data.url} target="_blank" rel="noreferrer">{t('check.showReceipt')}</a> : <button type="button" className="lnk" disabled={open.isPending} onClick={() => open.mutate()}>{t('check.openReceipt')}</button>}
+      {open.data ? <a className="lnk" href={open.data.url} target="_blank" rel="noreferrer">{t('check.showReceipt')}</a> : <Button type="button" className="lnk" busy={open.isPending} onClick={() => open.mutate()}>{t('check.openReceipt')}</Button>}
       {open.isError && <p role="alert" className="bad">{t('proof.linkFailed')}</p>}
     </>
   )
@@ -57,7 +59,7 @@ function Sharing({ base, files, shared }) {
         {list.map((f) => {
           const asked = shared.find((s) => s.file === f.id)
           const name = t(`proof.types.${f.type}`)
-          return <li key={f.id} className="file"><h3>{name}</h3>{asked ? <p className="s">{t(asked.agreed === undefined ? 'check.shareAsked' : asked.agreed ? 'check.shareYes' : 'check.shareNo')}</p> : <button type="button" className="btn2" disabled={ask.isPending} aria-label={`${t('check.shareAsk')}: ${name}`} onClick={() => ask.mutate({ path: '/share', body: { files: [f.id] } })}>{t('check.shareAsk')}</button>}</li>
+          return <li key={f.id} className="file"><h3>{name}</h3>{asked ? <p className="s">{t(asked.agreed === undefined ? 'check.shareAsked' : asked.agreed ? 'check.shareYes' : 'check.shareNo')}</p> : <Button type="button" className="btn2" busy={ask.isPending && ask.variables.body.files.includes(f.id)} aria-label={`${t('check.shareAsk')}: ${name}`} onClick={() => ask.mutate({ path: '/share', body: { files: [f.id] } })}>{t('check.shareAsk')}</Button>}</li>
         })}
       </ul>
       {ask.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
@@ -99,9 +101,9 @@ function CaseView({ base, data: c }) {
           {c.notices.length > 0 && <section className="mt-10"><h2>{t('check.notices')}</h2><ul className="mt-4">{c.notices.map((n, i) => <li key={i} className="li"><span className="font-semibold">{t(n.reached ? 'check.reachedOn' : 'check.notReachedOn', { date: showDate(n.on) })}</span><span className="s block wrap-anywhere">{n.note}</span></li>)}</ul></section>}
         </div>
         <aside className="side">
-          {!c.proven && c.state === 'submitted' ? <><h2 className="h">{t('check.stayFirst')}</h2><p className="mt-1">{t('check.stayFirstText')}</p><Link className="btn keep mt-4 w-full" to={`/staff/stays/${c.stay}`}>{t('check.toStay')}</Link></>
-            : c.state === 'submitted' ? (me?.staff?.role === 'admin' ? <TellOwner base={base} phone={c.phone} /> : <><h2 className="h">{t('check.tell')}</h2><p className="mt-1">{t('check.adminTells')}</p></>)
-              : c.state === 'owner_notified' ? <><h2 className="h">{t('check.waiting')}</h2><p className="mt-1">{t('check.waitingText', { date: showDate(c.replyBy) })}</p></>
+          {!c.proven && c.state === 'submitted' ? <><h2 className="text-part">{t('check.stayFirst')}</h2><p className="mt-1">{t('check.stayFirstText')}</p><Link className="btn mt-4 w-full" to={`/staff/stays/${c.stay}`}>{t('check.toStay')}</Link></>
+            : c.state === 'submitted' ? (me?.staff?.role === 'admin' ? <TellOwner base={base} phone={c.phone} /> : <><h2 className="text-part">{t('check.tell')}</h2><p className="mt-1">{t('check.adminTells')}</p></>)
+              : c.state === 'owner_notified' ? <><h2 className="text-part">{t('check.waiting')}</h2><p className="mt-1">{t('check.waitingText', { date: showDate(c.replyBy) })}</p></>
                 : c.state === 'in_review' || c.appealing ? (
                   <>
                     {c.appealing && <p className="note mb-5">{t('check.appeal')}</p>}
@@ -109,7 +111,7 @@ function CaseView({ base, data: c }) {
                     {c.myVote && <p className="note mb-5" role="status">{t('check.voted', { what: t(`check.kinds.${c.myVote}`) })}</p>}
                     <Decision name="case" save={save} choices={['counted', 'disputed', 'excluded'].map((k) => [k, t(`check.kinds.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} />
                   </>
-                ) : <><h2 className="h">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.kindsDone.${c.state}`)}</p></>}
+                ) : <><h2 className="text-part">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.kindsDone.${c.state}`)}</p></>}
         </aside>
       </div>
     </>

@@ -46,10 +46,10 @@ test('when the server fails, it says whose fault it is and keeps the filters', a
   await page.route(list, (r) => (broken ? r.fulfill({ status: 500, json: { error: { code: 'server' } } }) : r.continue()))
   await page.goto('/pgs?area=Law+Gate')
   await expect(page.getByRole('heading', { name: 'The list did not load' })).toBeVisible()
-  await expect(page.getByText('The problem is on our side. Your filters are still set.')).toBeVisible()
+  await expect(page.getByText('This is our fault, not yours. Your filters are kept.')).toBeVisible()
   await expect(page.getByLabel('Area')).toHaveValue('Law Gate')
   broken = false
-  await page.getByRole('button', { name: 'Try again' }).click()
+  await page.getByRole('button', { name: 'Try now' }).click()
   await expect(page.getByRole('heading', { name: '3 PGs near LPU' })).toBeVisible()
 })
 

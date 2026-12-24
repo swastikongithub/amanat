@@ -210,7 +210,7 @@ test('when the record does not load, it says so and tries again', async ({ page 
   await page.goto('/me')
   await expect(page.getByRole('heading', { name: 'Your record did not load' })).toBeVisible()
   broken = false
-  await page.getByRole('button', { name: 'Try again' }).click()
+  await page.getByRole('button', { name: 'Try now' }).click()
   await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
 })
 
@@ -313,7 +313,7 @@ test('what is saved without internet waits, says so, and is sent by itself after
   await expect(page.getByText('You are offline. What you just saved waits here, and is sent when you are back online.')).toBeVisible()
   await expect(page.getByLabel('Rent', { exact: true })).toHaveValue('7,350')
   await context.setOffline(false)
-  await expect(page.getByText(/is saved\.$/)).toBeVisible()
+  await expect(page.getByText(/is saved$/)).toBeVisible()
   await expect(page.getByText('You are offline.')).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('cell', { name: '₹7,350' })).toBeVisible()

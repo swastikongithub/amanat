@@ -16,7 +16,7 @@ function Row({ stay, area }) {
         {photo && <PrivateImage stay={stay.id} file={photo} alt="" className="pic h-16.5 w-22" />}
         <div><h3>{name}</h3><p className="s">{t(`rooms.${area}.hint`)}</p></div>
       </div>
-      <FileButton className="btn2" accept={PHOTOS} disabled={upload.isPending} label={`${text}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area })}>{text}</FileButton>
+      <FileButton className="btn2" accept={PHOTOS} busy={upload.isPending} label={`${text}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area })}>{text}</FileButton>
       {(upload.progress || upload.error) && <div className="w-full"><UploadStatus upload={upload} label={name} /></div>}
     </li>
   )

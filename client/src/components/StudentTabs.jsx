@@ -25,14 +25,14 @@ export function StudentTabs() {
   const { data: me } = useMe()
   const stays = useStays({ enabled: !!me?.user }).data?.stays
   const stay = useRecord(stays)
-  // On a phone the row scrolls sideways: bring the open page into view.
+  // On a phone the row scrolls sideways: bring the open page to the middle, with its neighbours beside it.
   useEffect(() => {
     const here = bar.current.querySelector('[aria-current=page]')
-    if (here) bar.current.scrollLeft = here.offsetLeft - bar.current.offsetLeft - 16
+    if (here) bar.current.scrollLeft = here.offsetLeft - bar.current.offsetLeft - (bar.current.clientWidth - here.offsetWidth) / 2
   }, [pathname, stays?.length])
   return (
-    <nav aria-label={t('tabs.label')} className="stu border-b border-line">
-      <div className="w flex items-center gap-4">
+    <nav aria-label={t('tabs.label')} className="stu">
+      <div className="bar">
         <div ref={bar} className="tabs min-w-0 flex-1">
           {pages.map(([to, key]) => <Link key={to} to={to} aria-current={(PARENT[pathname] ?? pathname) === to ? 'page' : undefined}>{t(`tabs.${key}`)}</Link>)}
         </div>

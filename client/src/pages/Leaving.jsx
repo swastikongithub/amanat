@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Field } from '../components/Field.jsx'
 import { Message } from '../components/Message.jsx'
 import { Page } from '../components/Page.jsx'
@@ -46,7 +47,7 @@ function Plan({ stay }) {
               {c.noticeOn ? (
                 <p className="note" role="status">
                   {t('leaving.given', { date: showDate(c.noticeOn) })}{' '}
-                  {!c.movedOutOn && <button className="lnk" disabled={change.isPending} onClick={() => change.mutate({ method: 'DELETE', path: 'notice' })}>{t('leaving.undo')}</button>}
+                  {!c.movedOutOn && <Button className="lnk" busy={change.isPending} onClick={() => change.mutate({ method: 'DELETE', path: 'notice' })}>{t('leaving.undo')}</Button>}
                 </p>
               ) : c.leaveOn && !c.movedOutOn ? <Message key={c.leaveOn} stay={stay} type="notice" /> : <p>{t('leaving.pickFirst')}</p>}
             </div>

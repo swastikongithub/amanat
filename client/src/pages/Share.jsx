@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
 import { AskOwner, ProofState } from '../components/ProofState.jsx'
@@ -30,14 +31,14 @@ function SharedFiles({ stay }) {
     <section className="mt-8">
       <h2>{t('shared.title')}</h2>
       <p className="mt-3">{t('shared.text')}</p>
-      <ul className="mt-4 border-b border-line">
+      <ul className="mt-4">
         {shared.map(({ file, type, agreed }) => {
           const name = t(`proof.types.${type}`)
           return (
             <li key={file} className="file">
               <div><h3>{name}</h3><p className="s" role="status">{t(agreed === undefined ? 'shared.open' : agreed ? 'shared.yes' : 'shared.no')}</p></div>
               <div className="flex gap-2" role="group" aria-label={name}>
-                {[true, false].map((yes) => <button key={String(yes)} className="btn2" aria-pressed={agreed === yes} disabled={say.isPending} onClick={() => say.mutate({ method: 'PUT', path: `shared/${file}`, body: { agreed: yes } })}>{t(yes ? 'shared.show' : 'shared.hide')}</button>)}
+                {[true, false].map((yes) => <Button key={String(yes)} className="btn2" aria-pressed={agreed === yes} busy={say.isPending && say.variables.path === `shared/${file}` && say.variables.body.agreed === yes} onClick={() => say.mutate({ method: 'PUT', path: `shared/${file}`, body: { agreed: yes } })}>{t(yes ? 'shared.show' : 'shared.hide')}</Button>)}
               </div>
             </li>
           )
@@ -57,7 +58,7 @@ function Sent({ stay }) {
   const at = decided ? 3 : { submitted: 0, owner_notified: 1, in_review: 2 }[c.state]
   const steps = ['proof', 'owner', 'both', 'counts']
   return (
-    <div className="mt-6 max-w-192">
+    <div className="mt-6 max-w-190">
       <p className="lead" role="status">{decided ? t(`share.decided.${c.state}`) : t('share.sentOn', { name: stay.pg.name })}</p>
       {decided && c.reason && <p className="note mt-4 wrap-anywhere"><span className="block font-semibold">{t('share.reason')}</span>{c.reason}</p>}
       {!decided && <ProofState stay={stay} />}
@@ -70,7 +71,7 @@ function Sent({ stay }) {
           {c.replies.some((r) => r.kind === 'returned' || r.kind === 'will_pay') && <p className="mt-4">{t('replies.didIt')} <Link className="lnk min-h-6.5" to="/me/refund#came">{t('replies.saveIt')}</Link></p>}
         </section>
       )}
-      <ol className="mt-8 border-b border-line">
+      <ol className="mt-8">
         {steps.map((key, i) => (
           <li key={key} className="step" aria-current={i === at ? 'step' : undefined}>
             <span className="when">{t(`share.steps.${key}.when`)}</span>
@@ -82,7 +83,7 @@ function Sent({ stay }) {
       {!me?.ratings && <p className="s mt-4">{t('share.notPublic')}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <Link className="btn2" to="/me">{t('share.toDeposit')}</Link>
-        {(!decided || c.state === 'excluded') && <button className="btn2" disabled={back.isPending} onClick={() => back.mutate({ method: 'DELETE', path: 'case' })}>{t(decided ? 'share.again' : 'share.takeBack')}</button>}
+        {(!decided || c.state === 'excluded') && <Button className="btn2" busy={back.isPending} onClick={() => back.mutate({ method: 'DELETE', path: 'case' })}>{t(decided ? 'share.again' : 'share.takeBack')}</Button>}
       </div>
       {back.isError && <p role="alert" className="bad mt-3">{t('share.takeBackFailed')}</p>}
     </div>
@@ -115,12 +116,12 @@ function Send({ stay }) {
             <label className="tick"><input className="ck" type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} aria-describedby={asked && !ok ? 'share-bad' : undefined} /><span>{t('share.true')}</span></label>
             {asked && !ok && <p id="share-bad" role="alert" className="bad mt-2">{t('share.tick')}</p>}
             {send.isError && <p role="alert" className="bad mt-2">{t('share.failed')}</p>}
-            <button className="btn mt-4" disabled={send.isPending}>{t(send.isPending ? 'common.sending' : 'share.send')}</button>
+            <Button className="btn mt-4" busy={send.isPending}>{t('share.send')}</Button>
           </form>
         </section>
       </div>
       <aside className="side">
-        <h2 className="h">{t('share.never')}</h2>
+        <h2 className="text-part">{t('share.never')}</h2>
         <ul className="mt-2">{t('share.neverList', { returnObjects: true }).map((line) => <li key={line} className="li">{line}</li>)}</ul>
         <p className="s mt-3">{t('share.canTakeBack')}</p>
       </aside>

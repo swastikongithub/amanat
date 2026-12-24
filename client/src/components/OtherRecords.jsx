@@ -14,7 +14,7 @@ export function OtherRecords({ stay }) {
   return (
     <section className="mb-14">
       <h2>{t('deposit.others')}</h2>
-      <ul className="mt-4 border-b border-line">
+      <ul className="mt-4">
         {others.map((s) => {
           const { at, list } = moments(s, todayInIndia(), t)
           return (

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { AREAS } from '../components/Filters.jsx'
 import { Page } from '../components/Page.jsx'
@@ -50,7 +51,7 @@ export default function AddPg() {
           <form className="mt-8 grid max-w-146 gap-5" noValidate onSubmit={submit}>
             <ErrorSummary title={t('add.problem')} errors={errors} attempt={attempt} />
             {send.isError && send.error.status !== 401 && (
-              <p role="alert" className="err">{send.error.status === 429 ? t('common.tooMany') : t('add.failed')} {send.error.status === 0 && t('common.offlineText')}</p>
+              <p role="alert" className="err">{send.error.status === 429 ? t('common.tooMany') : t('add.failed')} {send.error.status === 0 && t('common.offlineSend')}</p>
             )}
             <Field label={t('add.name')} maxLength={120} error={errors.name} {...field('name')} />
             <div className="g2">
@@ -60,7 +61,7 @@ export default function AddPg() {
             <Field label={t('add.landmark')} maxLength={200} {...field('landmark')} />
             <Field label={t('add.how')} as="select" options={choices(['lives_there', 'lived_there', 'visited', 'advert'])} {...field('howKnown')} />
             <div>
-              <button className="btn" disabled={send.isPending}>{t(send.isPending ? 'common.sending' : 'add.send')}</button>
+              <Button className="btn" busy={send.isPending}>{t('add.send')}</Button>
               {me && !me.user && <p className="s mt-3">{t('add.signInFirst')}</p>}
             </div>
           </form>

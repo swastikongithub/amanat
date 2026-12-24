@@ -70,7 +70,7 @@ export default function Compare() {
                   {columns.map((c, i) => (
                     <td key={c?.id ?? i}>
                       {c?.data && <span className={i === first ? 'font-semibold' : undefined}>{show(c.data.pg)}</span>}
-                      {i === first && <span className="s block text-blue">{word}</span>}
+                      {i === first && <span className="s block text-act">{word}</span>}
                     </td>
                   ))}
                 </tr>

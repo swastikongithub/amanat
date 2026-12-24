@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { api } from '../lib/api.js'
+import { Button } from './Button.jsx'
 
 // For a wrong PG, or a record that is not needed any more. It cannot come back, so it asks first.
 export function DeleteRecord({ stay }) {
@@ -20,8 +21,8 @@ export function DeleteRecord({ stay }) {
       <p className="font-semibold wrap-anywhere">{t('start.deleteSure', { name: stay.pg.name })}</p>
       <p>{t('start.deleteText')}</p>
       <div className="mt-4 grid gap-3">
-        <button type="button" className="btn keep danger" disabled={remove.isPending} onClick={() => remove.mutate()}>{t(remove.isPending ? 'settings.deleting' : 'start.deleteAll')}</button>
-        <button type="button" className="btn2 tall" onClick={() => setAsking(false)}>{t('start.keep')}</button>
+        <Button type="button" className="btn danger" busy={remove.isPending} onClick={() => remove.mutate()}>{t('start.deleteAll')}</Button>
+        <button type="button" className="btn2" onClick={() => setAsking(false)}>{t('start.keep')}</button>
       </div>
       {remove.isError && <p className="bad mt-3">{t(remove.error.code === 'locked' ? 'start.deleteLocked' : 'start.deleteFailed')}</p>}
     </div>

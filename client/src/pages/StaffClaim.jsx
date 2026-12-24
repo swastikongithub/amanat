@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Facts } from '../components/Check.jsx'
 import { Field } from '../components/Field.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
-import { LoadingPage } from '../components/Loading.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { api } from '../lib/api.js'
 import { showDay } from '../lib/format.js'
 import NotFound from './NotFound.jsx'
@@ -28,11 +29,11 @@ function Call({ claim: c }) {
   const field = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) })
   return (
     <form onSubmit={(e) => { e.preventDefault(); call.mutate({ path: 'call', body: { number: form.number.trim(), source: form.source.trim() } }) }}>
-      <h2 className="h">{t('staffClaim.call')}</h2>
+      <h2 className="text-part">{t('staffClaim.call')}</h2>
       <p className="mt-1">{t('staffClaim.callText', { name: c.name })}</p>
       <Field className="mt-4" label={t('staffClaim.number')} type="tel" maxLength={20} {...field('number')} />
       <Field className="mt-4" label={t('staffClaim.source')} maxLength={300} hint={t('staffClaim.sourceHint')} {...field('source')} />
-      <button className="btn keep mt-4 w-full" disabled={!form.number.trim() || !form.source.trim() || call.isPending}>{t(c.status === 'called' ? 'staffClaim.newCode' : 'staffClaim.getCode')}</button>
+      <Button className="btn mt-4 mb-2 w-full" busy={call.isPending} notYet={!(form.number.trim() && form.source.trim()) && t('staffClaim.numberFirst')}>{t(c.status === 'called' ? 'staffClaim.newCode' : 'staffClaim.getCode')}</Button>
       {call.isError && <p role="alert" className="bad mt-3">{t('staffClaim.callFailed')}</p>}
       {call.data && <div role="status" className="note mt-4"><p>{t('staffClaim.read')}</p><p className="sum mt-2">{call.data.code.slice(0, 3)} {call.data.code.slice(3)}</p><p className="s mt-2">{t('staffClaim.once')}</p></div>}
     </form>
@@ -46,9 +47,9 @@ function Close({ claim: c }) {
   const key = c.status === 'verified' ? 'end' : 'refuse'
   return (
     <form className="mt-10 border-t border-line pt-6" onSubmit={(e) => { e.preventDefault(); close.mutate({ path: 'close', body: { reason: reason.trim() } }) }}>
-      <h2 className="h">{t(`staffClaim.${key}`)}</h2>
+      <h2 className="text-part">{t(`staffClaim.${key}`)}</h2>
       <Field className="mt-3" label={t('check.reason')} as="textarea" maxLength={1000} hint={t('staffClaim.reasonHint')} value={reason} onChange={(e) => setReason(e.target.value)} />
-      <button className="btn2 tall mt-4 w-full" disabled={reason.trim().length < 10 || close.isPending}>{t(`staffClaim.${key}Button`)}</button>
+      <Button className="btn2 mt-4 mb-2 w-full" busy={close.isPending} notYet={reason.trim().length < 10 && t('check.reasonShort')}>{t(`staffClaim.${key}Button`)}</Button>
       {close.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
     </form>
   )
@@ -57,9 +58,9 @@ function Close({ claim: c }) {
 function ClaimView({ id }) {
   const { t } = useTranslation()
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['staff', 'claim', id], queryFn: () => api(`/staff/claims/${id}`), retry: false })
-  if (isPending) return <LoadingPage title={t('queue.items.claim')} />
+  if (useLoading(isPending)) return <LoadingPage title={t('queue.items.claim')} />
   if (error?.status === 404) return <NotFound />
-  if (!data) return <Page title={t('queue.items.claim')}><Problem title={t('check.failed')} error={error} retry={refetch} /></Page>
+  if (!data) return <Page title={t('queue.items.claim')}><Problem small as="h1" title={t('check.failed')} error={error} retry={refetch} /></Page>
   const c = data.claim
   const title = t('staffClaim.title', { pg: c.pg })
   const rows = [

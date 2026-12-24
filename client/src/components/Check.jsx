@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import NotFound from '../pages/NotFound.jsx'
-import { Field } from './Field.jsx'
+import { Button } from './Button.jsx'
+import { Choices, Field } from './Field.jsx'
 import { Icon } from './Icon.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
-import { LoadingPage } from './Loading.jsx'
+import { LoadingPage, useLoading } from './Loading.jsx'
 
 const REASON = 10
 
@@ -33,8 +34,8 @@ function Declare({ base, pg }) {
       <p className="lead">{t('check.link', { pg })}</p>
       <p className="mt-3">{t('check.linkWhy')}</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <button className="btn" disabled={say.isPending} onClick={answer(true)}>{t('check.noLink')}</button>
-        <button className="btn2 tall" disabled={say.isPending} onClick={answer(false)}>{t('check.haveLink')}</button>
+        <Button className="btn" busy={say.isPending && say.variables.body.free} onClick={answer(true)}>{t('check.noLink')}</Button>
+        <Button className="btn2" busy={say.isPending && !say.variables.body.free} onClick={answer(false)}>{t('check.haveLink')}</Button>
       </div>
       {say.isError && say.error.code !== 'conflict' && <p role="alert" className="bad mt-3">{t('settings.failed')}</p>}
     </div>
@@ -45,7 +46,7 @@ function Declare({ base, pg }) {
 export function Check({ base, title, children }) {
   const { t } = useTranslation()
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['check', base], queryFn: () => api(`/staff/check/${base}`), retry: false })
-  if (isPending) return <LoadingPage title={t('queue.title')} />
+  if (useLoading(isPending)) return <LoadingPage title={t('queue.title')} />
   if (error?.status === 404) return <NotFound />
   const pg = data?.pg ?? error?.details?.pg
   const name = title(pg ?? '')
@@ -55,7 +56,7 @@ export function Check({ base, title, children }) {
       <h1 className="mt-2 wrap-anywhere">{name}</h1>
       {error?.code === 'declare_first' ? <Declare base={base} pg={pg} />
         : error?.code === 'conflict' ? <><p className="lead mt-3">{t('check.conflict')}</p><Link className="btn2 mt-6" to="/staff">{t('check.toQueue')}</Link></>
-          : error ? <Problem title={t('check.failed')} error={error} retry={refetch} /> : children(data)}
+          : error ? <Problem small title={t('check.failed')} error={error} retry={refetch} /> : children(data)}
     </Page>
   )
 }
@@ -68,7 +69,7 @@ function StaffFile({ base, file }) {
   return (
     <li className="file">
       <div><h3>{file.area ? t(`rooms.${file.area}.name`) : name}</h3>{file.about && <p className="s">{file.about}</p>}{file.lastDay && <p className="s">{t('check.lastDay')}</p>}</div>
-      {!open.data ? <button type="button" className="btn2" disabled={open.isPending} aria-label={t('check.openLabel', { name: file.about ? `${name}, ${file.about}` : name })} onClick={() => open.mutate()}>{t('check.open')}</button>
+      {!open.data ? <Button type="button" className="btn2" busy={open.isPending} aria-label={t('check.openLabel', { name: file.about ? `${name}, ${file.about}` : name })} onClick={() => open.mutate()}>{t('check.open')}</Button>
         : file.kind === 'pdf' && <a className="btn2" href={open.data.url} target="_blank" rel="noreferrer">{t('proof.openPdf')}</a>}
       {open.data && file.kind === 'image' && <img className="full-pic" src={open.data.url} alt={name} />}
       {open.isError && <p role="alert" className="bad w-full">{t('proof.linkFailed')}</p>}
@@ -85,10 +86,8 @@ export function Files({ base, files }) {
   return (
     <>
       <h2 className="sr-only">{t('check.files')}</h2>
-      <div className="tabs border-b border-line" role="group" aria-label={t('check.files')}>
-        {types.map((k) => <button key={k} type="button" className="tab" aria-pressed={k === type} onClick={() => setPicked(k)}>{t(`proof.types.${k}`)}</button>)}
-      </div>
-      <ul className="[&>li:first-child]:border-t-0">{files.filter((f) => f.type === type).map((f) => <StaffFile key={f.id} base={base} file={f} />)}</ul>
+      <Choices quiet label={t('check.files')} options={types.map((k) => [k, t(`proof.types.${k}`)])} value={type} onChange={setPicked} />
+      <ul className="mt-3">{files.filter((f) => f.type === type).map((f) => <StaffFile key={f.id} base={base} file={f} />)}</ul>
       <p className="s mt-2">{t('check.opened')}</p>
     </>
   )
@@ -109,14 +108,14 @@ export function Decision({ title, name, choices, save, onSave, button, problem, 
   const send = (e) => { e.preventDefault(); setAsked(true); if (!bad) onSave(kind, reason.trim()) }
   return (
     <form noValidate onSubmit={send}>
-      <h2 className="h">{title ?? t('check.decision')}</h2>
+      <h2 className="text-part">{title ?? t('check.decision')}</h2>
       <div className="mt-2" role="radiogroup" aria-label={title ?? t('check.decision')}>
         {choices.map(([k, text]) => <label key={k} className="tick"><input className="ck" type="radio" name={name} checked={kind === k} onChange={() => setKind(k)} /><span>{text}</span></label>)}
       </div>
       <Field className="mt-3" label={t('check.reason')} as="textarea" maxLength={1000} hint={t('check.reasonHint')} value={reason} onChange={(e) => setReason(e.target.value)} />
       {asked && bad && <p role="alert" className="bad mt-3">{bad}</p>}
       {save.isError && !bad && <p role="alert" className="bad mt-3">{problem?.(save.error) ?? t(save.error.code === 'changed' ? 'check.changed' : 'check.saveFailed')}</p>}
-      <button className="btn keep mt-4 w-full" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : button ?? 'check.save')}</button>
+      <Button className="btn mt-4 w-full" busy={save.isPending}>{t(button ?? 'check.save')}</Button>
     </form>
   )
 }

@@ -16,7 +16,7 @@ test('picking a last day works out the notice date, and notice in own words is s
   // No lawyer has approved the words yet, so only the facts are shown.
   await expect(page.getByText('Awaiting legal review')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy the message' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'ਪੰਜਾਬੀ' }).click()
+  await page.getByRole('radio', { name: 'ਪੰਜਾਬੀ' }).click()
   await expect(page.getByText('Awaiting legal review')).toBeVisible()
   await page.getByRole('button', { name: 'I sent it in my own words' }).click()
   await expect(page.getByText(`You gave notice on ${long(daysAgo(0))}.`)).toBeVisible()
@@ -29,13 +29,13 @@ test('the last day: photos side by side, cuts, and the 30 days start', async ({ 
   await newStudent(page)
   const stay = await addStay(page, { movedIn: daysAgo(200), photos: true })
   await page.goto('/me/last-day')
-  await page.getByRole('button', { name: 'Wall by the bed', exact: true }).click()
+  await page.getByRole('radio', { name: 'Wall by the bed', exact: true }).click()
   await page.locator('input[type=file]').first().setInputFiles({ name: 'wall.png', mimeType: 'image/png', buffer: PIXEL })
   await expect(page.getByRole('img', { name: 'Wall by the bed, Last day' })).toBeVisible()
   await page.getByRole('button', { name: 'Something changed' }).click()
   await page.getByLabel('What changed, and why?').fill('Damp from outside')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save the note' }).click()
+  await expect(page.getByRole('button', { name: 'Save the note' })).toHaveAccessibleDescription('This note is saved.')
 
   await page.getByRole('button', { name: 'Add a cut' }).click()
   await page.getByRole('button', { name: 'Add it' }).click()
@@ -60,10 +60,9 @@ test('late: ask in writing from My deposit, then follow every step until the mon
   await newStudent(page)
   const stay = await addStay(page, { movedIn: daysAgo(300) })
   await leave(page, stay, 33)
-  // Late is Ember on every student page, also when My deposit was never opened.
-  await page.goto('/me/refund')
-  await expect.poll(() => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())).toMatch(/^linear-gradient\(#130D1D/i)
   await page.goto('/me')
+  // Late is always Ember, and the header lies on it.
+  await expect.poll(() => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())).toMatch(/^linear-gradient\(#130D1D/i)
   await expect(page.getByRole('heading', { name: '3 days late' })).toBeVisible()
   await page.getByRole('button', { name: 'Open the message' }).click()
   const sheet = page.getByRole('dialog')

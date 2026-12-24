@@ -21,8 +21,8 @@ for (const [name, [who, path, open]] of Object.entries(SHEETS)) {
       await open(page)
       const sheet = page.getByRole('dialog')
       await expect(sheet).toBeVisible()
-      const box = await sheet.boundingBox()
-      expect([box.x >= 0, box.x + box.width <= width, box.y + box.height <= 845]).toEqual([true, true, true])
+      // It slides in, so wait until it stands still.
+      await expect.poll(async () => { const box = await sheet.boundingBox(); return [box.x >= 0, box.x + box.width <= width, box.y + box.height <= 845] }).toEqual([true, true, true])
       expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
       await page.waitForLoadState('networkidle')
       await accessible(page, { resize: false })

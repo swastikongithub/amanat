@@ -19,7 +19,7 @@ async function paint(file, boxes) {
   return new File([blob], file.name, { type: 'image/jpeg' })
 }
 
-export function CoverSheet({ file, onDone, onClose }) {
+export function CoverSheet({ file, open, onDone, onClose }) {
   const { t } = useTranslation()
   const [url, setUrl] = useState()
   const [boxes, setBoxes] = useState([])
@@ -73,9 +73,8 @@ export function CoverSheet({ file, onDone, onClose }) {
   }
 
   return (
-    <Sheet title={t('cover.title')} onClose={onClose} wide>
-      <p className="mt-3">{t('cover.text')}</p>
-      {broken && <p role="alert" className="err mt-4">{t('cover.failed')}</p>}
+    <Sheet title={t('cover.title')} open={open} onClose={onClose} wide>
+      <p className="mt-2 text-soft">{t('cover.text')}</p>
       <div className="cover mt-4">
         <div ref={area} className="cover-in" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           {url && <img src={url} alt={t('cover.photo')} draggable={false} onError={() => setBroken(true)} />}
@@ -91,9 +90,10 @@ export function CoverSheet({ file, onDone, onClose }) {
         <button type="button" className="lnk" onClick={() => setBoxes((all) => [...all, START])}>{t('cover.addBox')}</button>
         {boxes.length > 0 && <button type="button" className="lnk" onClick={() => setBoxes((all) => all.slice(0, -1))}>{t('cover.undo')}</button>}
       </div>
-      <button type="button" className="btn mt-4" disabled={broken} onClick={save}>
-        {boxes.length === 0 ? t('cover.none') : boxes.length === 1 ? t('cover.saveOne') : t('cover.save', { count: boxes.length })}
-      </button>
+      <div className="sheet-end">
+        {broken ? <p role="alert" className="err">{t('cover.failed')}</p>
+          : <button type="button" className="btn" onClick={save}>{boxes.length === 0 ? t('cover.none') : boxes.length === 1 ? t('cover.saveOne') : t('cover.save', { count: boxes.length })}</button>}
+      </div>
     </Sheet>
   )
 }

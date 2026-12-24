@@ -75,14 +75,6 @@
   --color-cool-2: var(--cool-2);
   --color-cool-3: var(--cool-3);
 
-  /* Names of the first design, for pages that are not redesigned yet. Take each out with its last user. */
-  --color-blue: var(--blue);
-  --color-mist: var(--mist);
-  --color-blue-wash: var(--blue-wash);
-  --color-blue-pale: var(--blue-pale);
-  --color-rust: var(--rust);
-  --color-rust-pale: var(--rust-pale);
-  --color-line-2: var(--line-2);
 }
 
 :root {
@@ -96,23 +88,20 @@
 
   --s1: 0 0 0 1px rgb(18 22 29/.03), 0 2px 6px rgb(18 22 29/.05), 0 6px 14px rgb(18 22 29/.08);
   --s2: 0 0 0 1px rgb(18 22 29/.04), 0 12px 34px rgb(18 22 29/.12);
-  --shade: rgb(18 22 29/.36);
+  --shade: rgb(11 22 52/.42);
 
   /* The same lengths as in lib/motion.js. */
   --ease: cubic-bezier(.2, 0, 0, 1); --fast: .15s; --mid: .25s; --slow: .45s;
 
   /* The left and right edge of everything on a sky, and of everything on a white page. */
-  --side: 22px; --side-page: 22px;
+  --side: max(22px, env(safe-area-inset-left), env(safe-area-inset-right)); --side-page: var(--side);
   --tall: 1;
 
-  /* Names of the first design, see above. */
-  --ink-2: color-mix(in srgb, var(--ink) 88%, white); --hint: var(--soft);
-  --blue: var(--act); --blue-pale: var(--cool-3); --blue-wash: var(--wash); --mark: var(--cool-2);
-  --rust: var(--night); --rust-pale: var(--warm-3);
-  --paper: white; --mist: var(--fill); --fill-2: var(--line); --line-2: var(--line); --track: var(--line);
-  --error: var(--bad); --error-wash: var(--bad-wash);
+  /* Two small pictures inside native controls. A picture cannot read a token: white, and --ink. */
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 10.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E");
+  --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2312161D' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 7.5L10 13l5.5-5.5'/%3E%3C/svg%3E");
 }
-@media (min-width: 761px) { :root { --side: 32px; --side-page: 32px; } }
-@media (min-width: 1041px) { :root { --side: 56px; --side-page: 128px; } }
+@media (min-width: 761px) { :root { --side: max(32px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
+@media (min-width: 1041px) { :root { --side: 56px; --side-page: clamp(56px, 8.89vw, 128px); } }
 /* Hindi and Punjabi letters stand taller. */
 :root:is(:lang(hi), :lang(pa)) { --tall: 1.1; }

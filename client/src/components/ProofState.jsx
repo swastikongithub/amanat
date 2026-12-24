@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import { showDate, showDay } from '../lib/format.js'
 import { useCase } from '../lib/stays.js'
+import { Button } from './Button.jsx'
+import { Shapes } from './Loading.jsx'
 
 // After a student asked us to check their stay: where that is, and what to do when it was not enough.
 export function ProofState({ stay }) {
@@ -16,7 +18,7 @@ export function ProofState({ stay }) {
     <div className="err mt-4">
       <p className="font-semibold">{t('proofState.refused')}</p>
       <p className="mt-1 wrap-anywhere">{reason}</p>
-      <button className="btn2 mt-3" disabled={again.isPending} onClick={() => again.mutate({ method: 'POST', path: 'ask-again' })}>{t('proofState.again')}</button>
+      <Button className="btn2 mt-3" busy={again.isPending} onClick={() => again.mutate({ method: 'POST', path: 'ask-again' })}>{t('proofState.again')}</Button>
       {again.isError && <p role="alert" className="bad mt-2">{t('settings.failed')}</p>}
     </div>
   )
@@ -33,7 +35,7 @@ export function Looks({ most }) {
   const { t } = useTranslation()
   const { data, isError } = useQuery({ queryKey: ['looks'], queryFn: () => api('/me/looks') })
   if (isError) return <p className="mt-1">{t('looks.failed')}</p>
-  if (!data) return <b className="sk mt-3" />
+  if (!data) return <Shapes><b className="sk mt-3" /></Shapes>
   if (!data.looks.length) return <p className="mt-1">{t('looks.nobody')}</p>
   return (
     <>
@@ -54,7 +56,7 @@ export function AskOwner({ stay }) {
     <div className="box mt-4">
       <h3>{t('askOwner.title')}</h3>
       <p className="mt-1">{t(stay.room ? 'askOwner.textRoom' : 'askOwner.text', { date: showDate(stay.movedIn), room: stay.room })}</p>
-      <button type="button" className="btn2 mt-3" disabled={ask.isPending} onClick={() => ask.mutate({ method: 'POST', path: 'ask-owner' })}>{t('askOwner.ask')}</button>
+      <Button type="button" className="btn2 mt-3" busy={ask.isPending} onClick={() => ask.mutate({ method: 'POST', path: 'ask-owner' })}>{t('askOwner.ask')}</Button>
       {ask.isError && <p role="alert" className="bad mt-2">{t('settings.failed')}</p>}
     </div>
   )

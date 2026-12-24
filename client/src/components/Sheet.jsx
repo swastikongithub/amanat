@@ -1,29 +1,144 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Icon } from './Icon.jsx'
+import { useWaits } from './Toast.jsx'
+
+const phone = matchMedia('(max-width: 760px)')
+const OWN_TOUCH = 'textarea, input[type=range], .cover-in' // things in a sheet that a finger moves by itself
+const FAR = 0.35 // of its height: from here on, letting go closes it
+const FAST = 0.4 // px in a ms: a flick closes it from anywhere
+
+// The sheet under a finger. While it is down, the sheet is the finger. When it lifts, the sheet goes on at the same speed.
+function follow(box, close) {
+  let start, speed, last, held
+  const at = () => new DOMMatrix(getComputedStyle(box).transform).f
+  const put = (y) => {
+    held = true
+    box.style.transition = 'none'
+    box.style.transform = `translateY(${y}px)`
+    // The page gets lighter with the sheet. The first value is for the length: without it the light would come late.
+    box.style.setProperty('--dim', '0s')
+    box.style.setProperty('--shown', Math.min(1, 1 - y / box.offsetHeight))
+  }
+  const down = (e) => {
+    // A sheet can hold another sheet. A finger on the inner one moves only that one.
+    if (e.touches.length > 1 || !phone.matches || e.target.closest('dialog') !== box || e.target.closest(OWN_TOUCH)) return
+    const [{ clientX: x, clientY: y }] = e.touches
+    start = { x, y, from: at() }
+    // It can be caught while it is still opening.
+    if (start.from) put(start.from)
+    speed = 0
+    last = null
+  }
+  const move = (e) => {
+    if (!start) return
+    const [{ clientX: x, clientY: y }] = e.touches
+    const [dx, dy] = [x - start.x, y - start.y]
+    if (!last) {
+      if (!dx && !dy) return
+      const scrolls = box.scrollTop > 0 || (dy < 0 && box.scrollHeight > box.clientHeight)
+      // Sideways, or reading further down: that is not for us.
+      if (Math.abs(dx) > Math.abs(dy) || (scrolls && start.from < 1)) { start = null; return }
+      // A phone tells about the first few pixels all at once. Beginning here, the sheet does not jump.
+      start.y = y
+      last = { y, at: e.timeStamp }
+    }
+    e.preventDefault()
+    const gone = e.timeStamp - last.at
+    if (gone > 0) { speed = 0.6 * ((y - last.y) / gone) + 0.4 * speed; last = { y, at: e.timeStamp } }
+    const to = start.from + y - start.y
+    // Upwards there is nothing more: it gives way a little, less and less.
+    put(to < 0 ? -40 * (1 - 1 / (1 - to / 80)) : to)
+  }
+  const up = (e) => {
+    if (!held) return
+    // A finger that stopped before it lifted has no speed.
+    if (!start || !last || e.timeStamp - last.at > 80) speed = 0
+    const [height, y] = [box.offsetHeight, at()]
+    const closes = start && last && e.type === 'touchend' && speed > -0.1 && y > 0 && (speed > FAST || y > height * FAR)
+    if (closes) {
+      box.style.setProperty('--leave', `${Math.min(250, Math.max(80, (height - y) / Math.max(speed, 1.6)))}ms`)
+      box.style.setProperty('--curve', 'linear')
+    }
+    start = held = null
+    box.style.transition = box.style.transform = ''
+    for (const name of ['--dim', '--shown']) box.style.removeProperty(name)
+    if (closes) close()
+  }
+  // Not through React, which listens in a way that cannot keep the page from scrolling.
+  const all = { touchstart: down, touchmove: move, touchend: up, touchcancel: up }
+  for (const [name, run] of Object.entries(all)) box.addEventListener(name, run, { passive: name !== 'touchmove' })
+  return () => { for (const [name, run] of Object.entries(all)) box.removeEventListener(name, run) }
+}
 
 // A short job that opens over the page. The browser's own dialog handles Escape, focus and the backdrop.
-export function Sheet({ title, onClose, wide, children }) {
+// Keep it on the page and change `open`: then what was typed is still there when it opens again.
+export function Sheet({ title, open, onClose, wide, children }) {
   const { t } = useTranslation()
   const box = useRef(null)
-  // A layout effect closes the dialog before it leaves the page, so the browser can give the focus back.
+  const waits = useWaits()
+  const [used, setUsed] = useState(open)
+  if (open && !used) setUsed(true)
+  const close = useRef(onClose)
+  useLayoutEffect(() => { close.current = onClose })
+
+  // A layout effect opens it inside the tap, so a phone may show the keyboard, and closes it before it leaves the page, so the focus can go back.
   useLayoutEffect(() => {
     const dialog = box.current
+    if (!open) return
+    const pressed = document.activeElement
+    const { left, width, top, height } = pressed.getBoundingClientRect()
+    for (const name of ['--leave', '--curve']) dialog.style.removeProperty(name)
     dialog.showModal()
+    // In the middle of a computer it grows from what was pressed.
+    dialog.style.transformOrigin = pressed === document.body ? '' : `${left + width / 2 - dialog.offsetLeft}px ${top + height / 2 - dialog.offsetTop}px`
+    ;(dialog.querySelector('[data-first]') ?? dialog).focus()
     return () => dialog.close()
-  }, [])
+  }, [open])
+
+  useEffect(() => follow(box.current, () => close.current()), [])
+
+  // The keyboard of a phone lies over the page. The sheet stands on it.
+  useEffect(() => {
+    const view = window.visualViewport
+    if (!open || !view) return
+    const fit = () => box.current.style.setProperty('--covered', `${view.scale > 1 ? 0 : Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop))}px`)
+    fit()
+    view.addEventListener('resize', fit)
+    view.addEventListener('scroll', fit)
+    return () => { view.removeEventListener('resize', fit); view.removeEventListener('scroll', fit) }
+  }, [open])
+
+  // The bar for scrolling belongs to the dialog too, so look at the place, not only at what was pressed.
+  const outside = (e) => {
+    const { left, right, top, bottom } = box.current.getBoundingClientRect()
+    return e.target === box.current && (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom)
+  }
   return (
     <dialog
-      ref={box} className={wide ? 'sheet wide' : 'sheet'} aria-label={title} tabIndex={-1}
+      ref={box} className={wide ? 'sheet wide' : 'sheet'} aria-label={title} tabIndex={-1} inert={!open}
       onCancel={(e) => { if (e.target === box.current) { e.preventDefault(); onClose() } }}
-      onMouseDown={(e) => e.target === box.current && onClose()}
+      onClose={(e) => e.target === box.current && open && !box.current.open && onClose()}
+      onMouseDown={(e) => outside(e) && onClose()}
     >
-      <div className="sheet-in">
-        <div className="flex items-start justify-between gap-4">
-          <h2>{title}</h2>
-          <button className="lnk -mt-1" onClick={onClose}>{t('common.close')}</button>
+      {used && (
+        <div className="sheet-in">
+          <div className="sheet-top">
+            <h2>{title}</h2>
+            <button type="button" aria-label={t('common.close')} onClick={onClose}><Icon name="close" /></button>
+          </div>
+          {/* The message of the page lies under the sheet. */}
+          {waits && <p role="status" className="note mt-4">{t('common.waits')}</p>}
+          {children}
         </div>
-        {children}
-      </div>
+      )}
     </dialog>
   )
+}
+
+// What a sheet is about, also while it closes and the page has already forgotten it.
+export function useLast(value) {
+  const [last, setLast] = useState(value)
+  if (value && value !== last) setLast(value)
+  return value ?? last
 }

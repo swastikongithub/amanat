@@ -1,5 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../components/Button.jsx'
+import { Lines, Shapes } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
@@ -21,8 +23,8 @@ function Log() {
     <Page title={t('log.title')}>
       <h1>{t('log.title')}</h1>
       <p className="lead mt-3">{t('log.lead')}</p>
-      {isPending && <div role="status" aria-label={t('common.loading')} className="mt-8"><b className="sk h-5" /><b className="sk h-5" /><b className="sk h-5" /></div>}
-      {error && !data && <Problem title={t('log.failed')} error={error} retry={refetch} />}
+      {isPending && <Shapes className="mt-8"><Lines /></Shapes>}
+      {error && !data && <Problem small title={t('log.failed')} error={error} retry={refetch} />}
       {data?.pages[0].lines.length === 0 && <p className="mt-8">{t('log.empty')}</p>}
       {data?.pages[0].lines.length > 0 && (
         <div className="wide-t" role="region" aria-label={t('log.title')} tabIndex={0}>
@@ -32,7 +34,7 @@ function Log() {
           </table>
         </div>
       )}
-      {hasNextPage && <button className="btn2 mt-6" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{t('log.older')}</button>}
+      {hasNextPage && <Button className="btn2 mt-6" busy={isFetchingNextPage} onClick={() => fetchNextPage()}>{t('log.older')}</Button>}
     </Page>
   )
 }

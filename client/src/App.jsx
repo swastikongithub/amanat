@@ -1,20 +1,19 @@
-import { useMutationState } from '@tanstack/react-query'
 import { Suspense, lazy, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation, useNavigate } from 'react-router'
 import { Footer } from './components/Footer.jsx'
 import { Header } from './components/Header.jsx'
-import { LoadingDeposit } from './components/Loading.jsx'
+import { LoadingDeposit, Shapes } from './components/Loading.jsx'
 import { Page } from './components/Page.jsx'
 import { PhoneBar } from './components/PhoneBar.jsx'
+import { State } from './components/State.jsx'
 import { StudentTabs } from './components/StudentTabs.jsx'
-import { todayInIndia } from './lib/days.js'
-import { placeOf } from './lib/place.js'
-import { chooseRecord, useRecord } from './lib/record.js'
+import { Toast } from './components/Toast.jsx'
+import { chooseRecord } from './lib/record.js'
 import { useMe } from './lib/session.js'
-import { SKIES, skyVars } from './lib/skies.js'
-import { BY_DATE, looking, pickSky } from './lib/sky.js'
+import { cssSky } from './lib/skies.js'
 import { useStays } from './lib/stays.js'
+import { useSkyOnTop } from './lib/top.js'
 import FindPg from './pages/FindPg.jsx'
 
 // Which parts of the frame a page has. The rules come from the design.
@@ -37,7 +36,7 @@ function Loading() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   if (pathname === '/me') return <LoadingDeposit />
-  return <Page title={t('common.loading')} className="w page min-h-svh"><div role="status" aria-label={t('common.loading')}><b className="sk h-10 w-60" /><b className="sk w-80 max-w-full" /></div></Page>
+  return <Page title={t('common.loading')} className="w page min-h-svh"><Shapes><b className="sk h-10 w-60" /><b className="sk w-80 max-w-full" /></Shapes></Page>
 }
 
 function Frame({ children }) {
@@ -45,49 +44,36 @@ function Frame({ children }) {
   const { pathname, search } = useLocation()
   const { data: me } = useMe()
   // Asked for together with the account, not after it. That saves a slow phone one round trip.
-  const { data: stays, isError } = useStays({ enabled: pathname.startsWith('/me') && (!me || !!me.user) })
+  const { data: stays } = useStays({ enabled: pathname.startsWith('/me') && (!me || !!me.user) })
   const { signin, staff, student, owner, tabs, dock } = frame(pathname, me)
-  // My deposit fills the first screen with its own sky. Other student pages have a strip behind the header.
-  const stay = useRecord(stays?.stays)
   // An email leads to one record. Keep it open on the next pages, and let the student choose another one.
   const navigate = useNavigate()
   const asked = student && stays && new URLSearchParams(search).get('stay')
   useEffect(() => { if (asked) { chooseRecord(asked); navigate(pathname, { replace: true, preventScrollReset: true }) } }, [asked])
-  const big = student && pathname === '/me' && (stays ? !!stay?.deposit : !isError)
-  const strip = student && !big
-  const looked = looking.use()
-  const sky = (big && looked) || (stay ? BY_DATE[placeOf(stay, todayInIndia())] : 'Soft morning')
-  const look = ['am', (signin || student) && 'airy', signin && 'join-on', strip && 'slimmed', big && 'on-page', dock && 'docked'].filter(Boolean).join(' ')
-  const vars = signin ? skyVars(SKIES['Soft morning']) : student ? { ...skyVars(pickSky(me?.user.background ?? { name: 'By date' }, sky)), '--slim': tabs ? '125px' : '72px' } : undefined
+  const sky = useSkyOnTop()
+  const top = sky?.above[0][1] ?? '#FFFFFF'
+  useEffect(() => { document.querySelector('meta[name=theme-color]').content = top }, [top])
   return (
-    <div className={look} style={vars}>
-      {strip && <div className="sky slim" aria-hidden="true" />}
+    <div className={['am', sky && 'airy', dock && 'docked'].filter(Boolean).join(' ')} style={sky ? { '--on': sky.on, '--sky': cssSky(sky) } : undefined}>
       <a className="btn skip" href="#main">{t('nav.skip')}</a>
       <Header staff={staff} owner={owner} />
       {tabs && <StudentTabs />}
       <Suspense fallback={<Loading />}>{children}</Suspense>
       {!signin && !staff && <Footer />}
-      <Waiting />
+      <Toast />
       {dock && <PhoneBar />}
     </div>
   )
 }
 
-// Without internet, what someone saves waits here and is sent by itself later. Say so, or it looks stuck.
-function Waiting() {
-  const { t } = useTranslation()
-  const waiting = useMutationState({ filters: { predicate: (m) => m.state.isPaused } })
-  return <div role="status">{waiting.length > 0 && <div className="tray"><p className="w py-4">{t('common.waits')}</p></div>}</div>
-}
-
 function Crash() {
   const { t } = useTranslation()
+  // Without internet, a page that was never opened cannot load its code. That is nobody's fault.
+  const [title, text] = navigator.onLine ? ['common.crash', 'common.crashText'] : ['common.offline', 'common.offlineSend']
   return (
     <Frame>
-      <Page title={t('common.crash')} className="w pt-18 pb-18">
-        <h1>{t('common.crash')}</h1>
-        <p className="lead mt-3">{t('common.crashText')}</p>
-        <button className="btn mt-8" onClick={() => window.location.reload()}>{t('common.reload')}</button>
+      <Page title={t(title)}>
+        <State as="h1" sky="Slate" title={t(title)} text={t(text)}><button className="btn" onClick={() => window.location.reload()}>{t('common.reload')}</button></State>
       </Page>
     </Frame>
   )

@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
+import { Button } from '../components/Button.jsx'
 import { DeleteRecord } from '../components/DeleteRecord.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
+import { Progress } from '../components/Progress.jsx'
 import { RoomPhotoList } from '../components/RoomPhotoList.jsx'
-import { LoadingPage } from '../components/Loading.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { api } from '../lib/api.js'
@@ -120,19 +122,16 @@ function Steps({ stay, before, editing }) {
       <h1 className="wrap-anywhere">{title}</h1>
       {!stay && before && <p className="note mt-6">{t('start.another', { name: before.pg.name })}</p>}
       <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="font-semibold" role="status">{t('start.where', { n: step, of: last, name: names[step - 1] })}</p>
-        <button className="lnk" disabled={save.isPending} onClick={later}>{t(editing ? 'start.saveLeave' : 'start.later')}</button>
+        <Progress step={step} of={last}>{t('start.where', { n: step, of: last, name: names[step - 1] })}</Progress>
+        <Button className="lnk shrink-0" busy={save.isPending} onClick={later}>{t(editing ? 'start.saveLeave' : 'start.later')}</Button>
       </div>
-      <div className="prog" role="progressbar" aria-label={t('start.done')} aria-valuemin={1} aria-valuemax={last} aria-valuenow={step}>
-        {names.map((name, i) => <i key={name} className={i < step ? 'on' : undefined} />)}
-      </div>
-      <div className="two mt-10">
+      <div className="two mt-8">
         <form noValidate onSubmit={next}>
           <h2>{t(`start.h${step}`)}</h2>
           {(attempt > 0 || save.isError) && (
             <div className="mt-5 grid gap-3">
               <ErrorSummary title={t('start.problem')} errors={errors} attempt={attempt} />
-              {save.isError && <p role="alert" className="err">{t(save.error.code === 'you_run_it' ? 'start.youRunIt' : save.error.code === 'locked' ? 'start.locked' : 'start.failed')} {save.error.status === 0 && t('common.offlineText')}</p>}
+              {save.isError && <p role="alert" className="err">{t(save.error.code === 'you_run_it' ? 'start.youRunIt' : save.error.code === 'locked' ? 'start.locked' : 'start.failed')} {save.error.status === 0 && t('common.offlineSend')}</p>}
             </div>
           )}
           {step === 1 && (
@@ -190,8 +189,8 @@ function Steps({ stay, before, editing }) {
           )}
           {step === 5 && <><p className="mt-3">{t('start.photoText')}</p><RoomPhotoList stay={stay} areas={ROOM_AREAS} /></>}
           <div className="mt-8 flex flex-wrap gap-3">
-            <button className="btn" disabled={save.isPending}>{t(save.isPending ? 'common.saving' : editing && step === last ? 'start.saveAll' : step === 5 ? 'start.finish' : step === 4 && !files ? 'start.proofLater' : 'start.next')}</button>
-            {step > 1 && <button type="button" className="btn2 tall" onClick={() => goTo(step - 1)}>{t('start.back')}</button>}
+            <Button className="btn" busy={save.isPending}>{t(editing && step === last ? 'start.saveAll' : step === 5 ? 'start.finish' : step === 4 && !files ? 'start.proofLater' : 'start.next')}</Button>
+            {step > 1 && <button type="button" className="btn2" onClick={() => goTo(step - 1)}>{t('start.back')}</button>}
           </div>
         </form>
         <aside className="side">
@@ -209,7 +208,7 @@ function Start() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const { data, isPending, error, refetch } = useStays()
-  if (isPending) return <LoadingPage title={t('start.title')} />
+  if (useLoading(isPending)) return <LoadingPage title={t('start.title')} />
   if (!data) return <Page title={t('start.title')}><h1>{t('start.title')}</h1><Problem title={t('deposit.failed')} error={error} retry={refetch} /></Page>
   // Changing one comes first, then a half-done record. Choosing a PG on its page starts with that PG.
   const editing = data.stays.find((s) => s.id === params.get('edit'))

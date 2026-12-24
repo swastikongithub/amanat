@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Field } from '../components/Field.jsx'
 import { Message } from '../components/Message.jsx'
 import { Money } from '../components/Money.jsx'
@@ -15,8 +16,8 @@ const REPLY_DAYS = 7
 
 function Step({ when, title, status, open, onFlip, children }) {
   return (
-    <li className="border-t border-line">
-      <button className="fold" aria-expanded={open} onClick={onFlip}><span className="when">{when}</span><span className="lead-3">{title}</span><span className="s">{status}</span></button>
+    <li className="border-b border-line">
+      <button className="fold" aria-expanded={open} onClick={onFlip}><span className="when">{when}</span><span className="text-part">{title}</span><span className="s">{status}</span></button>
       {open && <div className="inner">{children}</div>}
     </li>
   )
@@ -27,7 +28,7 @@ function SentText({ sent }) {
   return (
     <>
       <p>{t('refund.sentOn', { date: showDate(sent.on) })} {t(sent.own ? 'refund.ownWords' : 'refund.sentText')}</p>
-      {sent.text && <p className="msg mt-4 whitespace-pre-wrap" lang={sent.language}>{sent.text}</p>}
+      {sent.text && <p className="note mt-4 whitespace-pre-wrap" lang={sent.language}>{sent.text}</p>}
     </>
   )
 }
@@ -50,7 +51,7 @@ function Steps({ stay, today }) {
   const [open, setOpen] = useState(now ?? 'outside')
   const flip = (key) => () => setOpen(open === key ? null : key)
   return (
-    <ol className="border-b border-line">
+    <ol>
       {Object.entries(steps).map(([key, s]) => (
         <Step key={key} when={s.when} title={t(`refund.steps.${key}`)} status={s.sent ? t('refund.sent') : key === now ? t('refund.now') : s.ready ? '' : t('refund.notYetStep')} open={open === key} onFlip={flip(key)}>
           {s.sent ? <SentText sent={s.sent} /> : s.ready ? <>{s.why && <p className="mb-4">{s.why}</p>}<Message stay={stay} type={key} /></> : <p>{s.later}</p>}
@@ -92,7 +93,7 @@ function CameBack({ stay, today }) {
           <ul className="mt-4">
             {c.refunds.map((r) => {
               const line = t('refund.line', { amount: inr(r.amount), date: showDate(r.on) })
-              return <li key={r.id} className="li flex items-center justify-between gap-4"><span>{line}</span><button className="lnk -my-2.25" aria-label={t('refund.removeLabel', { line })} disabled={save.isPending} onClick={() => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` })}>{t('refund.remove')}</button></li>
+              return <li key={r.id} className="li flex items-center justify-between gap-4"><span>{line}</span><Button className="lnk -my-2.25" aria-label={t('refund.removeLabel', { line })} busy={save.isPending && save.variables.path === `refunds/${r.id}`} onClick={() => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` })}>{t('refund.remove')}</Button></li>
             })}
           </ul>
         </>
@@ -101,7 +102,7 @@ function CameBack({ stay, today }) {
         <form noValidate className="mt-4 flex flex-wrap items-end gap-3" onSubmit={send}>
           <Field className="flex-[1_1_160px]" label={t('refund.amount')} as={Money} value={amount} onChange={(e) => setAmount(e.target.value)} />
           <Field className="flex-[1_1_160px]" label={t('refund.date')} type="date" min={stay.movedIn} max={today} value={on} onChange={(e) => setOn(e.target.value)} />
-          <button className="btn2 tall" disabled={save.isPending}>{t('refund.save')}</button>
+          <Button className="btn2" busy={save.isPending}>{t('refund.save')}</Button>
         </form>
       )}
       {asked && !good && <p role="alert" className="bad mt-3">{t('refund.bad')}</p>}

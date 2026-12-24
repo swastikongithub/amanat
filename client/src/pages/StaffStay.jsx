@@ -71,7 +71,7 @@ function StayView({ base, data: s }) {
         </div>
         <aside className="side">
           {s.status === 'asked' ? <Decision name="stay" save={save} free={['proven']} problem={problem} choices={[['proven', t('check.proven')], ['refused', t('check.refused')]]} onSave={decide} />
-            : <><h2 className="h">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.stayDone.${s.status}`)}</p></>}
+            : <><h2 className="text-part">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.stayDone.${s.status}`)}</p></>}
         </aside>
       </div>
     </>

@@ -15,7 +15,7 @@ function WordsView({ base, data: w }) {
       </div>
       <aside className="side">
         {w.status === 'waiting' ? <><Decision name="words" save={save} choices={['passed', 'refused'].map((k) => [k, t(`check.review.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} /><p className="s mt-4">{t(w.question ? 'check.answerRule' : 'check.wordsRule')}</p></>
-          : <><h2 className="h">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.wordsDone.${w.status}`)}</p></>}
+          : <><h2 className="text-part">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.wordsDone.${w.status}`)}</p></>}
       </aside>
     </div>
   )

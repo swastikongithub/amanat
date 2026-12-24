@@ -3,8 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditPg } from '../components/EditPg.jsx'
 import { ImportButton, ImportResult, useImport } from '../components/ImportCsv.jsx'
+import { Lines, Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
+import { useLast } from '../components/Sheet.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
 import { Suggestions } from '../components/Suggestions.jsx'
 import { api } from '../lib/api.js'
@@ -51,7 +53,9 @@ function List({ pgs, onEdit }) {
 function StaffList() {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(null)
+  const shown = useLast(editing)
   const list = useQuery({ queryKey: ['staff', 'pgs'], queryFn: () => api('/staff/pgs') })
+  const pending = useLoading(list.isPending)
   const { file, run, start } = useImport()
   return (
     <Page title={t('staff.title')}>
@@ -60,12 +64,13 @@ function StaffList() {
         <ImportButton start={start} busy={run.isPending} />
       </div>
       <ImportResult file={file} run={run} />
-      {list.isPending && <div role="status" aria-label={t('common.loading')} className="mt-8">{[1, 2, 3, 4, 5].map((n) => <b key={n} className="sk h-5" />)}</div>}
-      {list.isError && <Problem title={t('staff.failed')} error={list.error} retry={() => list.refetch()} />}
+      {pending && <Shapes className="mt-8"><Lines n={5} /></Shapes>}
+      {list.isError && <Problem small title={t('staff.failed')} error={list.error} retry={() => list.refetch()} />}
       {list.data?.pgs.length === 0 && <p className="lead mt-8">{t('staff.empty')}</p>}
-      {list.data?.pgs.length > 0 && <List pgs={list.data.pgs} onEdit={setEditing} />}
+      {!pending && list.data?.pgs.length > 0 && <List pgs={list.data.pgs} onEdit={setEditing} />}
       <Suggestions />
-      {editing && <EditPg pg={editing} onClose={() => setEditing(null)} />}
+      {/* As long as the PG is the same, what was typed stays. Once it has changed, the form begins with the new facts. */}
+      {shown && <EditPg key={JSON.stringify(shown)} pg={shown} open={!!editing} onClose={() => setEditing(null)} />}
     </Page>
   )
 }

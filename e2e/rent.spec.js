@@ -36,7 +36,7 @@ test('the rent page warns about a missing screenshot, then saves, changes and de
   await page.getByRole('button', { name: `Save ${name}` }).click()
   await expect(page.getByRole('alert')).toContainText('Without it, this month can’t count as proof.')
   await page.getByRole('button', { name: 'Save without it' }).click()
-  await expect(page.getByText(`${name} is saved.`)).toBeVisible()
+  await expect(page.getByText(`${name} is saved`)).toBeVisible()
   await expect(page.getByRole('row', { name: new RegExp(name) })).toContainText('₹7,620No proof yet')
 
   await page.getByRole('button', { name: new RegExp(`^Change ${name}`) }).click()
@@ -61,7 +61,7 @@ test('the rent page warns about a missing screenshot, then saves, changes and de
 
   await page.getByRole('button', { name: new RegExp(`^Change ${name}`) }).click()
   await page.getByRole('button', { name: 'Delete this month' }).click()
-  await expect(page.getByText(`${name} is deleted.`)).toBeVisible()
+  await expect(page.getByText(`${name} is deleted`)).toBeVisible()
   await expect(page.getByRole('row', { name: new RegExp(name) })).toContainText('Not saved yet')
 })
 

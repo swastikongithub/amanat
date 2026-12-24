@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Field } from '../components/Field.jsx'
+import { Button } from '../components/Button.jsx'
+import { Choices, Field } from '../components/Field.jsx'
 import { FileButton, PHOTOS } from '../components/FileButton.jsx'
 import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
@@ -40,7 +41,7 @@ function ComparePhoto({ stay, area }) {
   const after = photos.find((f) => f.lastDay)
   const put = (changed, text) => save.mutate({ method: 'PUT', path: `checks/${area}`, body: { changed, ...(text && { note: text }) } })
   const add = (className) => (
-    <FileButton className={className} accept={PHOTOS} disabled={upload.isPending} label={`${t(after ? 'lastDay.again' : 'lastDay.addLast')}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area, lastDay: true })}>
+    <FileButton className={className} accept={PHOTOS} busy={upload.isPending} label={`${t(after ? 'lastDay.again' : 'lastDay.addLast')}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area, lastDay: true })}>
       {t(after ? 'lastDay.again' : 'lastDay.addLast')}
     </FileButton>
   )
@@ -52,14 +53,14 @@ function ComparePhoto({ stay, area }) {
       </div>
       <UploadStatus upload={upload} label={name} />
       <div role="group" aria-label={t('lastDay.changed')} className="mt-5 flex flex-wrap items-center gap-3">
-        <button className="btn2" aria-pressed={check?.changed === false} disabled={save.isPending} onClick={() => put(false)}>{t('lastDay.same')}</button>
-        <button className="btn2" aria-pressed={check?.changed === true} disabled={save.isPending} onClick={() => put(true, note.trim())}>{t('lastDay.diff')}</button>
+        <Button className="btn2" aria-pressed={check?.changed === false} busy={save.isPending && !save.variables.body.changed} onClick={() => put(false)}>{t('lastDay.same')}</Button>
+        <Button className="btn2" aria-pressed={check?.changed === true} busy={save.isPending && save.variables.body.changed} onClick={() => put(true, note.trim())}>{t('lastDay.diff')}</Button>
         {after && add('lnk')}
       </div>
       {check?.changed && (
         <form className="mt-5 flex max-w-146 flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); put(true, note.trim()) }}>
           <Field className="flex-[1_1_260px]" label={t('lastDay.what')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
-          <button className="btn2 tall" disabled={save.isPending || note.trim() === (check.note ?? '')}>{t(note.trim() && note.trim() === check.note ? 'lastDay.saved' : 'lastDay.saveNote')}</button>
+          <Button className="btn2" busy={save.isPending} notYet={note.trim() === (check.note ?? '') && t(check.note ? 'lastDay.noteSaved' : 'lastDay.noteFirst')}>{t('lastDay.saveNote')}</Button>
         </form>
       )}
       {save.isError && <p role="alert" className="bad mt-3">{t('lastDay.notSaved')}</p>}
@@ -86,14 +87,14 @@ function Cuts({ cuts, onChange, busy }) {
       <h2>{t('lastDay.cuts')}</h2>
       <p className="mt-3">{t('lastDay.cutsText')}</p>
       {cuts.length ? (
-        <ul className="mt-5 border-b border-line">
+        <ul className="mt-5">
           {cuts.map((c, i) => (
             <li key={i} className="file">
               <div><h3 className="wrap-anywhere">{c.reason}</h3><p className="s">{inr(c.amount)}</p></div>
               <div role="group" aria-label={c.reason} className="flex flex-wrap items-center gap-2">
-                <button className="btn2" aria-pressed={c.response === 'accepted'} disabled={busy} onClick={() => answer(i, 'accepted')}>{t('lastDay.fair')}</button>
-                <button className="btn2" aria-pressed={c.response === 'refused'} disabled={busy} onClick={() => answer(i, 'refused')}>{t('lastDay.unfair')}</button>
-                <button className="lnk ml-2" aria-label={t('lastDay.removeLabel', { reason: c.reason })} disabled={busy} onClick={() => onChange(cuts.filter((_, j) => j !== i))}>{t('lastDay.remove')}</button>
+                <Button className="btn2" aria-pressed={c.response === 'accepted'} busy={busy} onClick={() => answer(i, 'accepted')}>{t('lastDay.fair')}</Button>
+                <Button className="btn2" aria-pressed={c.response === 'refused'} busy={busy} onClick={() => answer(i, 'refused')}>{t('lastDay.unfair')}</Button>
+                <Button className="lnk ml-2" aria-label={t('lastDay.removeLabel', { reason: c.reason })} busy={busy} onClick={() => onChange(cuts.filter((_, j) => j !== i))}>{t('lastDay.remove')}</Button>
               </div>
             </li>
           ))}
@@ -104,7 +105,7 @@ function Cuts({ cuts, onChange, busy }) {
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <Field className="flex-[2_1_220px]" label={t('lastDay.whatFor')} maxLength={120} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
             <Field className="flex-[1_1_120px]" label={t('lastDay.amount')} as={Money} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
-            <button className="btn2 tall">{t('lastDay.addIt')}</button>
+            <button className="btn2">{t('lastDay.addIt')}</button>
           </div>
           {asked && !good && <p role="alert" className="bad mt-2">{t('lastDay.badCut')}</p>}
         </form>
@@ -137,9 +138,7 @@ function LastDayView({ stay }) {
       <section className="mt-8">
         <h2>{t('lastDay.compare')}</h2>
         {!areas.length && <p className="mt-3">{t('lastDay.noAreas')}</p>}
-        <div className="tabs mt-3 border-b border-line" role="group" aria-label={t('lastDay.photo')}>
-          {list.map((a) => <button key={a} className="tab" aria-pressed={a === area} onClick={() => setArea(a)}>{t(`rooms.${a}.name`)}</button>)}
-        </div>
+        <Choices className="mt-4" quiet label={t('lastDay.photo')} options={list.map((a) => [a, t(`rooms.${a}.name`)])} value={area} onChange={setArea} />
         <ComparePhoto key={area} stay={stay} area={area} />
       </section>
       <div className="two mt-14">
@@ -156,13 +155,13 @@ function LastDayView({ stay }) {
           {c.movedOutOn ? (
             <>
               <p className="note mt-5" role="status">{t('lastDay.done', { date: showDate(c.movedOutOn) })}</p>
-              <Link className="btn keep mt-4 w-full" to="/me/refund">{t('lastDay.next')}</Link>
-              {['moved_out', 'refund_due'].includes(c.state) && <button className="lnk mt-2" disabled={save.isPending} onClick={() => save.mutate({ method: 'DELETE', path: 'moved-out' })}>{t('lastDay.undo')}</button>}
+              <Link className="btn mt-4 w-full" to="/me/refund">{t('lastDay.next')}</Link>
+              {['moved_out', 'refund_due'].includes(c.state) && <Button className="lnk mt-2" busy={save.isPending} onClick={() => save.mutate({ method: 'DELETE', path: 'moved-out' })}>{t('lastDay.undo')}</Button>}
             </>
           ) : (
             <>
               <Field className="mt-5" label={t('lastDay.on')} type="date" min={stay.movedIn} max={today} value={on} onChange={(e) => setOn(e.target.value)} error={wrong ? t('lastDay.badDate') : undefined} />
-              <button className="btn keep mt-4 w-full" disabled={wrong || save.isPending} onClick={leave}>{save.isPending ? t('common.saving') : refundDays ? t('lastDay.save', { count: refundDays }) : t('lastDay.sameDay')}</button>
+              <Button className="btn mt-4 mb-2 w-full" busy={save.isPending} notYet={wrong && t('lastDay.dayFirst')} onClick={leave}>{refundDays ? t('lastDay.save', { count: refundDays }) : t('lastDay.sameDay')}</Button>
             </>
           )}
         </aside>
