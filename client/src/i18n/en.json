@@ -365,7 +365,7 @@
     "yes": "Yes, I am",
     "no": "No, I am younger",
     "young": "You can look at every PG, but not keep a record yet",
-    "youngText": "Nothing was saved. A parent or guardian can keep a record of a deposit they paid.",
+    "youngText": "Nothing was saved. An adult who paid the deposit can keep a record of it.",
     "keep": "This is what Amanat keeps",
     "facts": [
       [
