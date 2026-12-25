@@ -3,10 +3,15 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { useMe } from '../lib/session.js'
 import { useRecord } from '../lib/record.js'
 import { useStays } from '../lib/stays.js'
-import { LoadingPage, useLoading } from './Loading.jsx'
+import { Lines, LoadingPage, Shapes, useLoading } from './Loading.jsx'
 import { OtherRecords } from './OtherRecords.jsx'
 import { Page } from './Page.jsx'
 import { Problem } from './Problem.jsx'
+
+// While a page of one column loads, its title already stands where it will stand. unseen: only for screen readers, where the page has another one.
+export const LoadingColumn = ({ title, unseen }) => (
+  <Page title={title} className="w col page min-h-svh"><h1 className={unseen ? 'sr-only' : undefined}>{title}</h1><Shapes className="mt-8"><Lines /></Shapes></Page>
+)
 
 // Sends a visitor to sign in, and back here afterwards. The server checks every request itself.
 export function StudentOnly({ title, loading = <LoadingPage title={title} />, children }) {

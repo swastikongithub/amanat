@@ -110,6 +110,8 @@ function soften(stops, { now, from, ...where }) {
     const found = tries(from[0]) || (tries(from.at(-1)) && from.reduce((one, was) => one || tries(was), false))
     if (found) return found
   }
+  // Nothing reads everywhere, for example text at 200% that runs down into the light. The deepest colours are the best there is.
+  return { stops: stops.map(([p, c]) => [p, blend(c, where.text === WHITE ? '#000000' : WHITE, 0.7)]), changed: 3 }
 }
 
 // Where text stands: on the sky from the top down to here, and in the water from here on.
@@ -171,9 +173,5 @@ export function ownSky([top, middle, horizon]) {
 // A sky as a CSS gradient, with the waterline at this height (0 to 1). It stands in until the real one is drawn.
 export const cssSky = ({ above, below }, ground = 1) => `linear-gradient(${[...above.map(([p, c]) => [p * ground, c]), ...(ground < 1 ? below.map(([p, c]) => [ground + p * (1 - ground), c]) : [])].map(([p, c]) => `${c} ${Math.round(p * 1000) / 10}%`).join()})`
 
-// For pages that are not redesigned yet: the sky without water and glow, readable all the way down, also as a CSS gradient.
+// For pages that are not redesigned yet: the sky without water and glow, readable all the way down.
 export const flatSky = once((sky) => readable({ ...sky, glow: undefined }, 1))
-export function skyVars(sky) {
-  const flat = flatSky(sky)
-  return { '--sky': cssSky(flat), '--on': flat.on }
-}

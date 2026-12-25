@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../components/Button.jsx'
-import { ErrorSummary, Field } from '../components/Field.jsx'
+import { Choices, ErrorSummary, Field } from '../components/Field.jsx'
+import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { api } from '../lib/api.js'
 import { useClaims, useOwnerSend } from '../lib/owner.js'
 import { useMe } from '../lib/session.js'
@@ -63,10 +65,8 @@ function ClaimForm({ me, taken }) {
       <form noValidate className="mt-5 grid max-w-146 gap-5" onSubmit={submit}>
         <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
         <Field label={t('claim.pg')} as="select" options={[['', t('compare.choose')], ...pgs.map((p) => [p.id, `${p.name}, ${p.area}`])]} {...field('building')} />
-        <div className="g2">
-          <Field label={t('claim.name')} maxLength={80} autoComplete="name" {...field('name')} />
-          <Field label={t('claim.role')} as="select" options={ROLES.map((r) => [r, t(`claim.roles.${r}`)])} {...field('role')} />
-        </div>
+        <Field label={t('claim.name')} maxLength={80} autoComplete="name" {...field('name')} />
+        <Choices label={t('claim.role')} options={ROLES.map((r) => [r, t(`claim.roles.${r}`)])} value={form.role} onChange={(role) => draft.set({ ...form, role })} />
         {(send.isError || list.isError) && <p role="alert" className="err">{t(send.error?.code === 'lived_here' ? 'claim.livedHere' : 'claim.failed')}</p>}
         <div>
           <Button className="btn" busy={send.isPending}>{t('claim.send')}</Button>
@@ -90,17 +90,17 @@ export default function Claim() {
       <p className="lead mt-3">{t('claim.lead')}</p>
       <div className="two mt-10">
         <div>
-          {me?.owner && <p className="note mb-8" role="status">{t('claim.verified')} <Link className="lnk min-h-6.5" to="/owner">{t('claim.open')}</Link></p>}
+          {me?.owner && <div className="mb-10"><p role="status">{t('claim.verified')}</p><Pane className="mt-3" arrow="next" to="/owner">{t('claim.open')}</Pane></div>}
           {closed.map((c) => <p key={c.id} className="err mb-8 wrap-anywhere">{t(`claim.${c.status}`, { name: c.pg.name })} {t('myReviews.reason', { reason: c.reason })}</p>)}
           {open.map((c) => <EnterCode key={c.id} claim={c} />)}
           {(!me?.user || data) && <ClaimForm me={me} taken={claims.filter((c) => !closed.includes(c)).map((c) => c.pg.id)} />}
         </div>
-        <aside>
-          <h2>{t('claim.can')}</h2>
-          <ul className="mt-4">{t('claim.canList', { returnObjects: true }).map((x) => <li key={x} className="li">{x}</li>)}</ul>
-          <h2 className="mt-8">{t('claim.cannot')}</h2>
-          <ul className="mt-4">{t('claim.cannotList', { returnObjects: true }).map((x) => <li key={x} className="li">{x}</li>)}</ul>
-        </aside>
+        <Night label={t('claim.can')}>
+          <h2 className="text-part">{t('claim.can')}</h2>
+          <ul className="mt-2">{t('claim.canList', { returnObjects: true }).map((x) => <li key={x} className="li">{x}</li>)}</ul>
+          <h2 className="text-part mt-7">{t('claim.cannot')}</h2>
+          <ul className="mt-2">{t('claim.cannotList', { returnObjects: true }).map((x) => <li key={x} className="li">{x}</li>)}</ul>
+        </Night>
       </div>
     </Page>
   )

@@ -8,7 +8,11 @@
 @import '@fontsource/mukta-mahee/gurmukhi-600.css';
 @import './tokens.css';
 @import './app.css';
+@import './find.css';
+@import './staff.css';
 @import './signin.css';
+@import './student.css';
+@import './pg.css';
 
 /* Shown until Host Grotesk arrives. Its letters are as wide as those of Host Grotesk, measured over every word of the site, so that nothing moves. */
 @font-face {

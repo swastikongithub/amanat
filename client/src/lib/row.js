@@ -1,6 +1,5 @@
-// The row of PGs on Find a PG: their order, where each one stands, and how a finger moves them. All sizes are css pixels.
+// The row of PGs on the first screen of Find a PG, on a computer: their order, where each one stands, and how a finger moves them. All sizes are css pixels.
 // A place in the row is a number: 2 is the third PG, and 2.5 is halfway from the third to the fourth.
-import { PHONE_WIDTH } from './phone.js'
 
 // By real walking time. PGs with an unknown walk come last.
 export const byWalk = (pgs) => pgs.toSorted((a, b) => (a.walkMinutes ?? Infinity) - (b.walkMinutes ?? Infinity) || a.name.localeCompare(b.name))
@@ -12,7 +11,7 @@ export function startOf(pgs, id) {
   return last >= 0 ? last : Math.max(0, Math.min(OPENS_WITH, pgs.length - 1))
 }
 
-// The numbers come from design/light: find-computer, find-computer-no-records and find-phone.
+// The numbers come from design/light: find-computer and find-computer-no-records.
 const INNER = 1440
 const ARROW = { size: 48, gap: 23, above: 84 }
 const LEAST_TALL = 88
@@ -23,13 +22,6 @@ const LEAST_TALL = 88
 export function stageOf({ width, height, top, under, sheets }) {
   const ground = (share) => Math.round(Math.min(height * share, height - under))
   const tall = (share, line, air) => Math.round(Math.max(LEAST_TALL, Math.min(height * share, line - top - air)))
-  if (width <= PHONE_WIDTH) {
-    const line = ground(0.616)
-    return {
-      phone: true, width, height, ground: line, left: 22, step: width - 46,
-      big: { room: width - 72, tall: tall(0.362, line, 16), most: Math.round(width * 0.0513), gap: 0.25, broad: 1.25 },
-    }
-  }
   const line = ground(0.7044)
   const high = tall(0.4138, line, 32)
   const inner = Math.min(width, INNER)
@@ -41,7 +33,7 @@ export function stageOf({ width, height, top, under, sheets }) {
   const margin = Math.round((76 * inner) / INNER)
   const beside = ARROW.gap + ARROW.size + 25
   return {
-    phone: false, width, height, ground: line,
+    width, height, ground: line,
     // The names stand just below the brightest part of the reflection, so that they can be read.
     words: line + Math.max(20, Math.round((height - line) * 0.1) - 4),
     centre, room, from: edge + margin, to: edge + inner - margin,
@@ -55,7 +47,7 @@ export function stageOf({ width, height, top, under, sheets }) {
 const FAR = 8 // more never fit beside the large one
 const BETWEEN = 24
 
-// Computer: the chosen PG stands large at the centre, the others small beside it, with their names under them.
+// The chosen PG stands large at the centre, the others small beside it, with their names under them.
 // If all PGs of one side fit, they spread out, so that the row begins and ends at the edge of the page.
 function around(sizes, chosen, { centre, room, before, after, from, to }) {
   const places = new Map([[chosen, centre]])
@@ -76,18 +68,12 @@ function around(sizes, chosen, { centre, room, before, after, from, to }) {
   return places
 }
 
-// Phone: one large PG after the other. The chosen one begins at the left edge, and the next one looks in at the right.
-function oneByOne(sizes, chosen, { left, step }) {
-  const near = sizes.map((_, i) => i).filter((i) => Math.abs(i - chosen) <= 2)
-  return new Map(near.map((i) => [i, left + sizes[i].wide / 2 + (i - chosen) * step]))
-}
-
 // sizes: for each PG `wide`, its width when it is large, and `slot`, the room it needs when it is small.
 // x(i, at) is the middle of a PG while the row stands at `at`, or undefined when it is out of sight.
 export function rowOf(sizes, stage) {
   const known = new Map()
   const placesAt = (k) => {
-    if (!known.has(k)) known.set(k, (stage.phone ? oneByOne : around)(sizes, k, stage))
+    if (!known.has(k)) known.set(k, around(sizes, k, stage))
     return known.get(k)
   }
   const x = (i, at) => {
@@ -124,15 +110,13 @@ export function slide(row, held, from, dx) {
 export const resist = (over) => Math.sign(over) * 48 * (1 - 1 / (1 + Math.abs(over) / 96))
 
 // The PG on which the row comes to rest after the finger let go. `speed` is in PGs per second. A flick always goes on to the next one.
-// from: only on a phone, where one swipe is one PG: the PG where the row was going when the finger came down.
 const FLICK = 1.2
 const FARTHEST = 2 // PGs. However hard someone throws the row, they still see where it went
-export function landing(at, speed, last, from) {
+export function landing(at, speed, last) {
   const aim = Math.round(at + Math.max(-FARTHEST, Math.min(FARTHEST, speed * 0.12)))
   const flicked = Math.abs(speed) > FLICK && (aim - at) * speed <= 0
   const to = flicked ? (speed > 0 ? Math.ceil(at) : Math.floor(at)) : aim
-  const [least, most] = from === undefined ? [0, last] : [Math.max(0, from - 1), Math.min(last, from + 1)]
-  return Math.max(least, Math.min(most, to))
+  return Math.max(0, Math.min(last, to))
 }
 
 // The way to rest. It starts at the speed that the row already has, slows down, and never goes too far.

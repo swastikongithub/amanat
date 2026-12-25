@@ -174,6 +174,33 @@ test.describe('the shared parts', () => {
     expect(await look(chosen.locator('xpath=..'))).toMatchObject({ back: INK, words: WARM, around: `${INK} 0px 0px 0px 4px` })
   })
 
+  test('a picture that opens something keeps its colours and gets a dark edge without a gap', async ({ page }) => {
+    await open(page)
+    const pictures = page.getByRole('region', { name: 'Pictures that open something' })
+    for (const [name, edge] of [['Test PG on Dawn', INK], ['Test PG on Night', INK], ['Test PG on Plum', WARM]]) {
+      const picture = pictures.getByRole('button', { name })
+      const words = picture.getByText(name)
+      const before = (await look(words)).words
+      await tabTo(page, picture)
+      expect([name, await look(picture)]).toMatchObject([name, { back: 'rgba(0, 0, 0, 0)', around: `${edge} 0px 0px 0px 4px` }])
+      expect([before, (await look(words)).words]).toEqual(['rgb(255, 255, 255)', 'rgb(255, 255, 255)'])
+    }
+  })
+
+  test('the four counts are read as sentences, and a kind with nothing says 0', async ({ page }) => {
+    await open(page)
+    const counts = page.getByRole('list').filter({ hasText: 'in part' })
+    await expect(counts.getByRole('listitem')).toHaveText(['7 on time', '2 late', '1 in part', '0 nothing'])
+  })
+
+  test('in a piece of the night a field stays white, and everything in it can be read', async ({ page }) => {
+    await open(page)
+    const field = page.getByRole('region', { name: 'On a piece of the night' }).getByLabel('Name of the PG')
+    expect(await look(field)).toMatchObject({ back: 'rgb(255, 255, 255)', words: INK })
+    const sign = page.locator('.night .pre>:first-child').first()
+    expect((await look(sign)).words).toBe(INK)
+  })
+
   test('a mouse and a finger never show the look of the keyboard', async ({ page }) => {
     await open(page)
     const white = place(page, 'On white')
@@ -201,7 +228,7 @@ test.describe('the shared parts', () => {
 
   test('two answers work with the arrow keys, and the dark half stands under the chosen one', async ({ page }) => {
     await open(page)
-    const both = page.getByRole('radiogroup', { name: 'Remind me about rent' }).first()
+    const both = place(page, 'On white').getByRole('radiogroup', { name: 'Remind me about rent' })
     const [on, never] = [both.getByRole('radio', { name: 'On the 5th' }), both.getByRole('radio', { name: 'Never' })]
     const half = (answer) => answer.evaluate((el) => new DOMMatrix(getComputedStyle(el.parentElement, '::after').transform).e)
     await expect(on).toBeChecked()
@@ -220,7 +247,7 @@ test.describe('the shared parts', () => {
   test('on a phone both answers are equally wide, under their question', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 })
     await open(page)
-    const both = page.getByRole('radiogroup', { name: 'Keep my files longer' }).first()
+    const both = place(page, 'On white').getByRole('radiogroup', { name: 'Keep my files longer' })
     const [question, first, second] = await Promise.all([both.getByText('Keep my files longer'), both.locator('label').first(), both.locator('label').last()].map((x) => x.boundingBox()))
     expect(Math.abs(first.width - second.width)).toBeLessThan(1)
     expect(Math.min(first.height, second.height)).toBeGreaterThanOrEqual(44)

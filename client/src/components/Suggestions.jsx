@@ -7,6 +7,7 @@ import { showDay } from '../lib/format.js'
 import { Button } from './Button.jsx'
 import { Field } from './Field.jsx'
 import { Lines, Shapes } from './Loading.jsx'
+import { Pane } from './Pane.jsx'
 import { Problem } from './Problem.jsx'
 import { Sheet, useLast } from './Sheet.jsx'
 
@@ -17,11 +18,11 @@ function Suggestion({ item, act, busy }) {
     <tr>
       <th scope="row" className="wrap-anywhere">
         {item.name}
-        <span className="s block font-normal">{[t(`type.${item.type}`), item.landmark && t('suggested.near', { landmark: item.landmark })].filter(Boolean).join(', ')}</span>
+        <span className="s block font-normal">{[t(`type.${item.type}`), item.landmark && t('suggested.near', { landmark: item.landmark })].filter(Boolean).join('. ')}</span>
         {item.similar.map((p) => <span key={`${p.name}${p.address}`} className="s block font-normal">{t('suggested.like', { like: `${p.name}, ${p.address || t('staff.noAddress')}` })}</span>)}
       </th>
       <td>
-        <select className="in short -my-2" aria-label={t('suggested.areaFor', { name: item.name })} value={area} onChange={(e) => setArea(e.target.value)}>
+        <select className="in short" aria-label={t('suggested.areaFor', { name: item.name })} value={area} onChange={(e) => setArea(e.target.value)}>
           {!area && <option value="">{t('suggested.chooseArea')}</option>}
           {AREAS.map((a) => <option key={a}>{a}</option>)}
         </select>
@@ -29,9 +30,9 @@ function Suggestion({ item, act, busy }) {
       <td>{t(`add.${item.howKnown}`)}</td>
       <td>{showDay(item.createdAt)}</td>
       <td>
-        <div className="-my-2 flex flex-wrap items-center gap-x-5">
-          <Button className="btn2" busy={busy} notYet={!area && t('suggested.areaFirst')} aria-label={t('suggested.addLabel', { name: item.name })} onClick={() => act({ item, to: 'add', body: { area } })}>{t('suggested.add')}</Button>
-          <button type="button" className="lnk" aria-label={t('suggested.declineLabel', { name: item.name })} onClick={() => act({ item, to: 'ask' })}>{t('suggested.decline')}</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Pane busy={busy} notYet={!area && t('suggested.areaFirst')} aria-label={t('suggested.addLabel', { name: item.name })} onClick={() => act({ item, to: 'add', body: { area } })}>{t('suggested.add')}</Pane>
+          <Pane arrow="next" aria-haspopup="dialog" aria-label={t('suggested.declineLabel', { name: item.name })} onClick={() => act({ item, to: 'ask' })}>{t('suggested.decline')}</Pane>
         </div>
       </td>
     </tr>
@@ -60,7 +61,7 @@ export function Suggestions() {
     <section className="mt-18">
       <h2>{t('suggested.title')}</h2>
       <p className="mt-2">{t('suggested.text')}</p>
-      <p role="status" className={decide.isSuccess ? 'note mt-5' : undefined}>
+      <p role="status" className={decide.isSuccess ? 'mt-5 font-semibold' : undefined}>
         {decide.isSuccess && t(decide.variables.to === 'add' ? 'suggested.added' : 'suggested.declined', { name: decide.variables.item.name })}
       </p>
       {decide.isError && <p role="alert" className="err mt-5">{t(decide.error.code === 'already_listed' ? 'edit.already_listed' : 'suggested.failed')}</p>}
@@ -69,7 +70,7 @@ export function Suggestions() {
       {items?.length === 0 && <p className="lead mt-6">{t('suggested.none')}</p>}
       {items?.length > 0 && (
         <div className="wide-t" role="region" aria-label={t('suggested.title')} tabIndex={0}>
-          <table className="t mt-6">
+          <table className="t with-controls mt-6">
             <thead><tr><th scope="col" className="w-3/10">{t('find.pg')}</th><th scope="col" className="w-1/5">{t('staff.area')}</th><th scope="col">{t('suggested.knows')}</th><th scope="col">{t('suggested.sent')}</th><th scope="col" className="w-1/5"><span className="sr-only">{t('suggested.add')}</span></th></tr></thead>
             <tbody>{items.map((item) => <Suggestion key={item.id} item={item} act={act} busy={decide.isPending && decide.variables.item.id === item.id} />)}</tbody>
           </table>

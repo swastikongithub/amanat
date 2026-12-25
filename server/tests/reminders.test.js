@@ -1,5 +1,10 @@
+import request from 'supertest'
 import { describe, expect, it } from 'vitest'
+import { RULES } from '../src/config/rules.js'
 import { remindersOn } from '../src/domain/reminders.js'
+import { signIn, testApp, useDb } from './helpers.js'
+
+useDb()
 
 const all = { rent: true, notice: true, refund: true }
 const stay = { id: 's1', movedIn: '2026-08-20', noticeDays: 30, finished: true, months: ['2026-08', '2026-09'] }
@@ -54,4 +59,12 @@ describe('the refund', () => {
 it('sends only what the student asked for', () => {
   expect(on('2026-10-05', {}, { ...all, rent: false })).toEqual([])
   expect(on('2027-07-01', { movedOutOn: '2027-05-31', dueOn: '2027-06-30', open: true }, { ...all, refund: false })).toEqual([])
+})
+
+it('tells the page of settings the same days, so that nobody types them twice', async () => {
+  const app = testApp()
+  const rules = { rentDay: 5, daysBefore: 7, keepMonths: 24 }
+  expect([Number(RULES.rentReminderDay), RULES.remindDaysBefore, RULES.keepProofMonths]).toEqual(Object.values(rules))
+  expect((await request(app).get('/api/me')).body.rules).toEqual(rules)
+  expect((await (await signIn(app, 'student1')).get('/api/me')).body.rules).toEqual(rules)
 })

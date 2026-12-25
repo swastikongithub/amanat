@@ -59,31 +59,30 @@ test('the row says what the lights mean, or that there is no record yet', async 
   await expect(page.getByText('Not enough records yet. Details not checked')).toBeVisible()
 })
 
-for (const [width, height] of [[390, 844], [360, 640], [320, 700]]) {
-  test(`the waterline, the arrows and the buttons stay in place whichever PG is chosen, at ${width} x ${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.goto('/pgs')
-    const row = page.getByRole('slider', { name: 'PGs by walking time' })
-    const places = () => page.evaluate(() => ['.stands', '.round', '.first-act'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
-    await row.press('Home')
-    await expect(page.getByRole('heading', { level: 2, name: 'Test PG 3' })).toBeVisible()
-    const first = await places()
-    // With lights, with too few records, and without any: the words differ, the places do not.
-    for (const name of ['Test PG 1', 'Test PG 5', 'Test PG 2', 'Test PG 4']) {
-      await row.press('ArrowRight')
-      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
-      expect([name, ...await places()]).toEqual([name, ...first])
-    }
-    await expect(page.getByRole('link', { name: 'Lived here? Add yours' })).toBeVisible()
-  })
-}
+test('on a phone each card says how many got it back, and which rent is only advertised', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/pgs')
+  await expect(page.getByText('Each light is one student')).toBeVisible()
+  const cards = page.locator('main li.big-card')
+  await expect(cards.nth(0)).toContainText('5 of 5 got all of it back')
+  await expect(cards.nth(1)).toContainText('₹7,850 a month, 7 min walk')
+  await expect(cards.nth(3)).toContainText('Not enough records yet')
+  await expect(cards.nth(3)).toContainText('₹6,500 advertised')
+  await expect(cards.nth(4)).toContainText('No records yet')
+  await expect(cards.nth(1).getByRole('img', { name: '7 on time, 2 late, 1 in part, 2 nothing' })).toBeVisible()
+  await page.getByRole('button', { name: 'Anyone, both areas, any cost' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Find a PG that fits' })
+  await sheet.getByRole('radio', { name: 'Shortest walk' }).check()
+  await sheet.getByRole('button', { name: 'Show 5 PGs' }).click()
+  await expect(cards.nth(0)).toContainText('Test PG 3')
+})
 
 test('a PG page explains its rating, and shows single cases on request', async ({ page }) => {
   await openPg(page, 'Test PG 1')
   await expect(page.getByRole('heading', { level: 2, name: '9 of 12 got all of it back' })).toBeVisible()
   await expect(page.getByText('Deposit rating 3.6 out of 5')).toBeVisible()
   await expect(page.getByText('Advertised as ₹7,000. This is the average that 5 students really paid.')).toBeVisible()
-  await page.getByRole('button', { name: 'See all 12 cases' }).click()
+  await page.getByRole('button', { name: 'See all 12 deposits' }).click()
   const sheet = page.getByRole('dialog', { name: 'What happened to the deposits' })
   await expect(sheet.locator('tbody tr')).toHaveCount(12)
   // Everything that has to stand beside a rating.
@@ -128,15 +127,15 @@ test('someone without a record writes a review from start to end', async ({ page
   await page.getByRole('button', { name: 'Save and go on' }).click()
   await expect(page.getByRole('alert')).toContainText('Choose the day you moved in')
   await page.getByLabel('Moved in').fill(daysAgo(200))
-  await page.getByLabel('I still live here').check()
+  await page.getByRole('radio', { name: 'I still live there' }).check()
   await page.getByLabel('Deposit you paid, in rupees').fill('14000')
   await page.getByRole('button', { name: 'Save and go on' }).click()
 
   await page.getByRole('button', { name: 'Send for checking' }).click()
   const needed = page.getByRole('alert')
   await expect(needed).toContainText('A paper with your name and the PG’s name')
-  await expect(needed).toContainText('Stars for Food, Cleanliness, Wi-Fi and power, Owner and staff, Safety')
-  await needed.getByRole('link', { name: /^Stars for/ }).click()
+  await expect(needed).toContainText('A score for Food, Cleanliness, Wi-Fi and power, Owner and staff, Safety')
+  await needed.getByRole('link', { name: /^A score for/ }).click()
   await expect(page.getByRole('radiogroup', { name: 'Food' }).getByRole('radio', { name: '1 out of 5' })).toBeFocused()
 
   // The files, through the API: the upload itself has its own tests.
@@ -147,7 +146,7 @@ test('someone without a record writes a review from start to end', async ({ page
     await request(page, 'PUT', `/stays/${stay.id}/rent/${month.slice(0, 7)}`, { rent: 700000, method: 'upi', file: file.id })
   }
   for (const [i, name] of ['Food', 'Cleanliness', 'Wi-Fi and power', 'Owner and staff', 'Safety'].entries()) {
-    await page.getByRole('radiogroup', { name }).getByRole('radio', { name: `${[3, 4, 4, 4, 5][i]} out of 5` }).check({ force: true })
+    await page.getByRole('radiogroup', { name }).getByRole('radio', { name: `${[3, 4, 4, 4, 5][i]} out of 5` }).check()
   }
   await page.getByLabel('What should the next student know?').fill(words.text)
   // What they typed survives a reload.
@@ -174,7 +173,7 @@ test('a checker publishes a review, and a student with a proven stay answers a q
   const { files, payments } = await request(admin, 'GET', api)
   await request(admin, 'PUT', api, { decision: 'proven', papers: [files.find((f) => f.type === 'agreement').id], months: payments.map((p) => p.month), receipts: [], payees: [{ name: payments[0].payee, onDocument: true }], reason: '' })
   await admin.goto('/staff')
-  await admin.getByRole('link', { name: 'Check: Review, 4.0 out of 5, Test PG 3' }).click()
+  await admin.getByRole('link', { name: /^Review, 4.0 out of 5.*Test PG 3,/ }).click()
   await admin.getByRole('radio', { name: 'Publish it', exact: true }).check()
   await admin.getByLabel('Reason').fill('The proof is right and it names nobody.')
   await admin.getByRole('button', { name: 'Save decision' }).click()
@@ -197,14 +196,14 @@ test('a checker publishes a review, and a student with a proven stay answers a q
   await expect(admin.getByText('Test answer: only on Sundays.')).toHaveCount(0)
   await signIn(admin, 'admin', { staff: true })
   await admin.goto('/staff')
-  await admin.getByRole('link', { name: 'Check: Student’s answer to a question, Test PG 3' }).click()
+  await admin.getByRole('link', { name: /^Student’s answer to a question.*Test PG 3,/ }).click()
   await admin.getByRole('radio', { name: 'Publish it', exact: true }).check()
   await admin.getByLabel('Reason').fill('It names nobody at all.')
   await admin.getByRole('button', { name: 'Save decision' }).click()
   await expect(admin.getByText('These words are public.')).toBeVisible()
   await openPg(admin, 'Test PG 3')
   await expect(admin.getByText('One student who lived there has answered.')).toBeVisible()
-  await admin.getByRole('button', { name: 'Read it: Test question: is the food spicy?' }).click()
+  await admin.getByRole('button', { name: 'Read the answer: Test question: is the food spicy?' }).click()
   await expect(admin.getByText('Test answer: only on Sundays.')).toBeVisible()
   await admin.context().close()
 })
@@ -223,7 +222,7 @@ test('an owner replies to a review, and everyone reads it once a checker has', a
   await expect(reader.getByText('Test reply: we fixed the Wi-Fi.')).toHaveCount(0)
   await signIn(reader, 'reviewer2', { staff: true })
   await reader.goto('/staff')
-  await reader.getByRole('link', { name: 'Check: Owner’s reply to a review, Test PG 2' }).click()
+  await reader.getByRole('link', { name: /^Owner’s reply to a review.*Test PG 2,/ }).click()
   await reader.getByRole('button', { name: 'No, I have no link to it' }).click()
   await reader.getByRole('radio', { name: 'Publish it', exact: true }).check()
   await reader.getByLabel('Reason').fill('It names nobody at all.')
@@ -261,7 +260,7 @@ test('a review can be written, and checked, with a keyboard alone', async ({ pag
   const checker = await (await browser.newContext()).newPage()
   await signIn(checker, 'reviewer', { staff: true })
   await checker.goto('/staff')
-  await tabTo(checker, 'Check: Review, 3.8 out of 5, Test PG 5')
+  await tabTo(checker, 'Review, 3.8 out of 5Test PG 5')
   await press(checker, 'Enter')
   await tabTo(checker, 'No, I have no link to it')
   await press(checker, 'Enter')

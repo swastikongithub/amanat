@@ -27,7 +27,7 @@
   .am>main{flex:1 0 auto}
   main:focus{outline:0}
   .skip{position:absolute!important;left:var(--side);top:12px;z-index:9;transform:translateY(-200%)!important}
-  .skip:focus{transform:none!important}
+  .skip:focus-visible{transform:none!important}
   .bar{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 32px;width:100%;max-width:1440px;min-height:84px;margin-inline:auto;padding:12px var(--side) 0}
   .logo{margin-right:auto;margin-left:-10px;padding-inline:10px;font-size:1.4375rem;line-height:44px;font-weight:550;letter-spacing:-.02em}
   .nav{display:flex;gap:32px}
@@ -67,7 +67,7 @@
   .back span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 
   /* Buttons. Not yet: grey, with the reason beside it. */
-  .btn,.btn2{@apply text-body;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 28px;border:0;border-radius:var(--radius-btn);font-weight:550;text-align:center;text-wrap:balance;transition:transform var(--fast) var(--ease)}
+  .btn,.btn2{@apply text-body;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 28px;border:0;border-radius:var(--radius-btn);font-weight:550;text-align:center;text-wrap:balance;transition:var(--turn),transform var(--fast) var(--ease)}
   .btn{background-color:var(--main);color:var(--main-on)}
   .danger{--main:var(--bad);--main-over:color-mix(in srgb,var(--bad) 94%,black);--main-down:color-mix(in srgb,var(--bad) 82%,black);--main-on:var(--color-white)}
   .btn2,.pane{background-color:var(--pane);box-shadow:var(--pane-edge);color:var(--pane-on)}
@@ -75,7 +75,7 @@
   .short,:is(.file,.t) .btn2{@apply text-menu;min-height:44px;padding:10px 18px;border-radius:var(--radius-pane);font-weight:550}
 
   /* Pane, components/Pane.jsx: everything small that can be pressed. Its quiet form is only words with an arrow. */
-  .pane{@apply text-menu;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:0;border-radius:var(--radius-pane);font-weight:550;text-align:center;transition:transform var(--fast) var(--ease)}
+  .pane{@apply text-menu;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:0;border-radius:var(--radius-pane);font-weight:550;text-align:center;transition:var(--turn),transform var(--fast) var(--ease)}
   .pane:has(>.arrow){padding-right:12px}
   .pane:has(>.before){padding-inline:12px 16px}
   /* Where you are looks 40 high, and can still be pressed over 44. Other places beside it have no pane. */
@@ -91,7 +91,7 @@
 
   /* Light rises in the glass from its bottom edge, and goes down again. One layer behind the words, so that it can turn round at any moment. */
   :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)){--up:0;position:relative;isolation:isolate;overflow:hidden}
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button))::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--light);transform:scaleY(var(--up));transform-origin:50% 100%;transition:transform var(--mid) var(--ease);pointer-events:none}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button))::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--light);transform:scaleY(var(--up));transform-origin:50% 100%;transition:transform var(--mid) var(--ease);pointer-events:none}
   @media (hover:hover) and (pointer:fine){
     .btn:hover{background-color:var(--main-over)}
     :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):hover:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
@@ -105,9 +105,9 @@
   .quiet:active .arrow{transform:translateX(3px)}
   .quiet:active .arrow.before{transform:translateX(-3px)}
   .btn:active{background-color:var(--main-down)}
-  :is(.btn,.btn2,.pane,.chip):active{transform:scale(.98);transition-duration:0s}
+  :is(.btn,.btn2,.pane,.quiet,.chip):active{transform:scale(.98);transition-duration:0s}
   /* Chosen: dark glass, and white glass on a sky, where dark glass could not be seen. No light rises in it. */
-  :is(.pane,.btn2)[aria-pressed=true],.chip:is([aria-pressed=true],:has(>input:checked),.on){background-color:var(--chosen);box-shadow:none;color:var(--chosen-on);font-weight:550}
+  :is(.pane,.btn2)[aria-pressed=true],.chip:is([aria-pressed=true],:has(>input:checked),.on){background-color:var(--chosen);box-shadow:none;color:var(--chosen-on);font-weight:550;--turn:color 0s}
   :is(.pane,.btn2)[aria-pressed=true]::before,.chip:is([aria-pressed=true],:has(>input:checked),.on)::before{transition:none}
   /* A small tick for what can be chosen beside others. Its place is always there, so nothing gets wider: the words only move over. */
   .has-mark{padding-inline:22px}
@@ -145,7 +145,7 @@
   .fl~.bad,.fl~.s{margin-top:8px}
   /* Something in front of what is typed: ₹, or the sign for search. */
   .pre{position:relative;display:block}
-  .pre>:first-child{position:absolute;z-index:1;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
+  .pre>:first-child{color:var(--ink);position:absolute;z-index:1;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
   .pre>.ic~.in{padding-left:48px}
   .rupee>.in{padding-left:calc(16px + .62em)}
   .rupee.question,.rupee.question>.in{font-size:2.125rem;line-height:1.3;font-weight:500;letter-spacing:-.02em}
@@ -154,7 +154,7 @@
   .rupee.huge>.in{min-height:92px;padding-block:11px}
   .choices{display:flex;flex-wrap:wrap;gap:8px}
   .choices.equal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-  .chip{@apply text-menu;display:inline-grid;align-items:center;justify-items:center;min-height:48px;padding:12px 18px;border:0;border-radius:var(--radius-pane);background-color:var(--pane);box-shadow:var(--pane-edge);color:var(--pane-on);text-align:center;cursor:pointer;transition:transform var(--fast) var(--ease)}
+  .chip{@apply text-menu;display:inline-grid;align-items:center;justify-items:center;min-height:48px;padding:12px 18px;border:0;border-radius:var(--radius-pane);background-color:var(--pane);box-shadow:var(--pane-edge);color:var(--pane-on);text-align:center;cursor:pointer;transition:var(--turn),transform var(--fast) var(--ease)}
   .chip.has-mark{padding-inline:22px}
   .equal>.chip{min-height:54px;border-radius:var(--radius-btn);font-weight:550}
   :is(.chip,.half)>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -162,7 +162,7 @@
   :is(.chip,.half)>span{display:grid;text-wrap:balance}
   :is(.chip,.half)>span::after{content:attr(data-text);height:0;overflow:hidden;visibility:hidden;font-weight:550;speak:none}
   .chip:has(>input:disabled){color:var(--not-yet);cursor:default}
-  .chip:has(>input:disabled:checked){background-color:var(--line)}
+  .chip:has(>input:disabled:checked){background-color:color-mix(in srgb,currentColor 16%,transparent)}
 
   /* Two answers in one pane, components/TwoAnswers.jsx. Each half holds a dark layer of its own size that leaves to the other half while the
      other one comes in. Together they look like one piece that glides, and nothing has to be measured, in any language and at any size of text. */
@@ -170,13 +170,15 @@
   .either.alone{display:inline-grid;grid-template-columns:auto}
   .pair{display:inline-grid;grid-template-columns:auto auto;border-radius:var(--radius-pane);background:var(--pane);box-shadow:var(--pane-edge)}
   .half{@apply text-menu;display:grid;place-items:center;min-height:44px;padding:9px 16px;color:var(--half-on);text-align:center;cursor:pointer;transition:color var(--fast)}
-  .half::before{border-radius:var(--radius-pane)}
+  /* Round only at the ends of the pane: the piece that glides crosses the middle. */
+  .half:first-child{border-radius:var(--radius-pane) 0 0 var(--radius-pane)}
+  .half:last-child{border-radius:0 var(--radius-pane) var(--radius-pane) 0}
   .half::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:var(--radius-pane);background:var(--chosen);transform:translateX(101%);transition:transform var(--mid) var(--ease);pointer-events:none}
   .half+.half::after{transform:translateX(-101%)}
   .half:has(>input:checked){color:var(--chosen-on);font-weight:550}
   .half:has(>input:checked)::after{transform:none}
   .half:has(>input:disabled){color:var(--not-yet);cursor:default}
-  .half:has(>input:disabled:checked)::after{background:var(--line)}
+  .half:has(>input:disabled:checked)::after{background:color-mix(in srgb,currentColor 16%,transparent)}
   .either>.bad{grid-column:1/-1}
   /* Someone who types a date sees the browser's own field, someone who taps sees only the words. */
   .day>input:focus-visible{opacity:1;padding:0 14px;border:0;outline:4px solid transparent;border-radius:inherit;background:var(--warm-1);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
@@ -189,10 +191,10 @@
   .ck:disabled{border-color:var(--line);background-color:var(--fill)}
   .tick{display:flex;gap:12px;min-height:44px;padding:9px 0}
   .tick .ck{margin-top:1px}
-  .ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
   .err{padding:14px 16px;border-radius:var(--radius-btn);background:var(--bad-wash)}
-  .meter{height:6px;margin-top:8px;border-radius:3px;background:var(--line);overflow:hidden}
-  .meter i{display:block;height:100%;background:var(--act);transform-origin:0 50%;transition:transform var(--mid) linear}
+  /* A link or button that is a picture. It is exactly as large as the picture, so its edge can show where the keyboard is. */
+  .picture{display:block;align-self:start;padding:0;border:0;background:none}
+
   /* The small light, components/Light.jsx: for a date, a score, a step, and one kind of record. It fills from below. */
   .light{position:relative;display:inline-block;flex:none;width:10px;height:34px;border-radius:2px;background:var(--unlit);overflow:hidden}
   .light::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--warm-2),var(--warm-3));transform:translateY(calc(100% - 100%*var(--part)));transition:transform var(--slow) var(--ease)}
@@ -282,7 +284,7 @@
   .sheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
   .shut{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-7px -12px -7px 0;border:0;border-radius:var(--radius-pane);background:none}
   /* The main button of a long sheet stays in reach. */
-  .sheet-end{position:sticky;bottom:0;z-index:1;display:grid;gap:8px;margin:20px calc(-1*var(--pad)) calc(-1*var(--pad));padding:8px var(--pad) var(--pad);background:linear-gradient(transparent,var(--color-white) 8px)}
+  .sheet-end{position:sticky;bottom:0;z-index:1;display:grid;gap:8px;margin:20px calc(-1*var(--pad)) calc(-1*var(--pad));padding:8px var(--pad) var(--pad);background:var(--color-white)}
   .sheet :is(.btn,.btn2):not(.short){width:100%}
 
   /* A piece of the night, components/Night.jsx, for the one thing beside the page. At most one on a page. */
@@ -293,12 +295,6 @@
   .two>.night{position:sticky;top:24px}
 
   /* Bars at the bottom of a page */
-  .tray{position:sticky;bottom:24px;z-index:3;display:flex;align-items:center;gap:8px 20px;width:min(640px,100%);min-height:68px;margin:32px auto 0;padding:12px 12px 12px 20px;border-radius:var(--radius-pic);background:var(--color-white);box-shadow:var(--s2)}
-  .tray[hidden]{display:none}
-  .tray>p{@apply text-menu;flex:1;min-width:0;overflow-wrap:anywhere}
-  .tray>p>*{display:block}
-  .tray span{@apply text-note;color:var(--soft)}
-  .stick{display:none}
 
   /* The picture of a PG: components/Lights.jsx. */
   .lights{position:relative;overflow:hidden;transition:color var(--slow)}
@@ -318,70 +314,10 @@
   .panes .one{position:absolute;inset:0 auto 0 0;border-radius:3px;background:rgb(255 255 255/.28);box-shadow:0 0 0 1px white,0 0 18px rgb(255 255 255/.5);opacity:0;pointer-events:none;transition:opacity var(--fast)}
   .panes .one.on{opacity:1}
 
-  /* Find a PG, components/FirstScreen.jsx and Horizon.jsx. The sky leaves room for the next heading, so everyone sees that a list follows. */
-  .first{display:flex;flex-direction:column;gap:216px;min-height:min(100svh - 88px,1100px);touch-action:pan-y}
-  .first-top,.first-end{position:relative;z-index:2;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
-  .first-top{padding-top:6.5rem}
-  .say{@apply text-filter;text-wrap:wrap}
-  .say b{font-weight:500}
-  .say span{opacity:.76}
-  .say button,.choice{position:relative;padding:0;border:0;background:none;white-space:nowrap}
-  .say button{font-weight:500}
-  .say u,.choice u{text-decoration-thickness:1px;text-underline-offset:.26em;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}
-  .say .ic,.choice .ic{display:inline-block;width:17px;height:17px;margin-left:4px;vertical-align:-2px}
-  .say button::after,.choice::after{content:'';position:absolute;inset:50% -4px auto;height:44px;transform:translateY(-50%)}
-  .say button:active,.choice:active{opacity:.6}
-  .saved{@apply text-menu;margin-top:8px}
-  .first-end{display:flex;align-items:flex-end;margin-top:auto;padding-bottom:48px}
-  .first-name{display:flex;flex:1 1 0;align-items:flex-end;min-width:0;min-height:var(--text-name--line-height);margin-right:32px}
-  .first-name h2{width:100%;margin-left:-.04em;overflow-wrap:anywhere;text-wrap:balance}
-  .facts{display:flex;margin-bottom:8px}
-  .known{min-width:clamp(140px,13.75vw,198px);padding-right:12px;white-space:nowrap}
-  .known.cost{min-width:clamp(150px,14.72vw,212px)}
-  .known.walk{min-width:clamp(134px,12.85vw,185px)}
+  .known{white-space:nowrap}
   .known b,.known span{display:block}
   .known b{font-size:1.875rem;line-height:1.2;font-weight:450;letter-spacing:-.02em}
   .known span{font-size:.9375rem;line-height:1.2;opacity:.8}
-  .first-act{display:flex;flex:none;gap:12px;margin-bottom:8px}
-  .meaning{font-weight:500}
-  .add-light{position:relative;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:4px}
-  .add-light::after{content:'';position:absolute;inset:50% -8px auto;height:44px;transform:translateY(-50%)}
-  .meaning.under{@apply text-menu;position:absolute;z-index:2;width:max-content;max-width:30rem;transform:translateX(-50%);text-align:center;color:white}
-  .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgb(11 22 52/.58);color:white;transition:background-color var(--fast),opacity var(--fast),transform var(--fast) var(--ease)}
-  .round .ic{width:22px;height:22px}
-  .round:active{transform:scale(.94);transition-duration:0s}
-  .round[aria-disabled]{opacity:.45;cursor:default;transform:none}
-  .beside{display:contents}
-  .beside .round{position:absolute;z-index:2}
-  .arrows{display:flex;gap:8px}
-  .instead{display:flex;flex:1;align-items:flex-end;justify-content:space-between;gap:24px 40px}
-  .instead h2{@apply text-answer;text-wrap:balance}
-  .instead p{max-width:34em;margin-top:8px}
-  .coming{display:flex;flex:1;align-items:flex-end}
-  .coming .sk{margin:0}
-  .coming .first-name .sk{width:min(400px,80%);height:72px}
-  .coming .facts .sk{width:120px;height:44px;margin-right:56px}
-  .coming .first-act .sk{width:150px;height:54px;border-radius:var(--radius-btn)}
-
-  .horizon{position:absolute;inset:0 0 auto;overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none}
-  .horizon.moves{cursor:grabbing}
-  .horizon.still{cursor:auto}
-  .horizon.still .one-pg{opacity:.7}
-  .one-pg{position:absolute;left:0;top:0;width:0}
-  .stands{position:absolute;left:0;width:0;height:0;transform-origin:0 0}
-  .moves :is(.one-pg,.stands){will-change:transform}
-  .one-pg>p{@apply text-note;position:absolute;left:0;width:max-content;max-width:15.6rem;line-height:1.25rem;text-align:center;text-wrap:balance;color:white;transform:translateX(-50%)}
-  .one-pg>p>*{display:block}
-  .one-pg>p>b{font-weight:500;overflow-wrap:anywhere}
-  .one-pg>p>span{opacity:.8}
-  .horizon>input{position:absolute;inset:40% 0 auto;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}
-  .horizon>i{position:absolute;border-radius:6px;pointer-events:none}
-
-  /* The white list below it */
-  .list{max-width:1440px;margin-inline:auto;padding:28px var(--side) 56px;scroll-margin-top:0}
-  .list:focus{outline:0}
-  .list-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
-  .choice{@apply text-menu;min-height:32px;color:var(--soft)}
   .key{@apply text-note;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;margin-top:20px;color:var(--soft)}
   .key ul{display:flex;flex-wrap:wrap;gap:4px 24px}
   .key li{display:flex;align-items:center;gap:8px}
@@ -390,188 +326,16 @@
   .key .late{background:linear-gradient(var(--cool-2),var(--cool-3))}
   .key .part{background:linear-gradient(var(--glass) 55%,var(--warm-3) 55%)}
   .key .none{background:var(--glass)}
-  .cards{display:grid;gap:40px 24px;margin-top:24px}
-  .card{@apply text-menu;position:relative;min-width:0}
-  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px}
-  .card h3{@apply text-body;min-width:0;line-height:1.375rem;font-weight:550;letter-spacing:0;overflow-wrap:anywhere}
-  .card h3 a::after{content:'';position:absolute;inset:0;border-radius:var(--radius-pic)}
-  .card .lights{transition:transform var(--mid) var(--ease)}
-  .card:has(h3 a:active) .lights{transform:scale(.985)}
-  .pick{@apply text-note;position:relative;z-index:1;display:flex;flex:none;align-items:center;gap:8px;min-height:44px;margin:-11px 0;color:var(--soft)}
-  .pick:has(:checked){color:var(--ink)}
-  .missing{margin-top:56px}
-
-  /* The sheets of the sentence, and Search */
-  .sheet-two{display:flex;gap:12px;margin-top:28px}
-  .sheet .sheet-two .btn{flex:1;width:auto}
-  .sheet .sheet-two .btn2{flex:none;width:auto}
-  .one-each{display:block}
-  .one-each .choices{display:grid}
-  .one-each .chip{justify-items:start}
-  .cost-bars{display:flex;align-items:flex-end;gap:5px;height:96px;margin-top:24px}
-  .cost-bars i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--edge) 38%,white);transition:background-color var(--fast)}
-  .cost-bars .on{background:var(--act)}
-  .cost-slide{appearance:none;display:block;width:calc(100% + 28px);height:44px;margin:-7px -14px 0;background:transparent;cursor:pointer}
-  .cost-slide::-webkit-slider-runnable-track{height:3px;margin-inline:14px;border-radius:2px;background:linear-gradient(var(--act),var(--act)) 0/var(--at) 100% no-repeat var(--line)}
-  .cost-slide::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-12.5px;border:2px solid var(--act);border-radius:50%;background:var(--color-white);box-shadow:var(--s1)}
-  .cost-slide::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(var(--act),var(--act)) 0/var(--at) 100% no-repeat var(--line)}
-  .cost-slide::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border:2px solid var(--act);border-radius:50%;background:var(--color-white);box-shadow:var(--s1)}
-  .cost-slide:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--ink)}
-  .cost-slide:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px var(--ink)}
-  .cost-ends{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--soft)}
-  .cost-ends b{font-size:1.375rem;line-height:1.75rem;color:var(--ink)}
   .found{display:flex;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
   .found>span{min-width:0}
-
-  /* One PG, components/PgFirst.jsx: its own sky, the answer beside the panes, and the facts in the water. The sky ends early,
-     so that the next heading is always in view. --at: the left and right edge, also on very wide windows. */
-  .pg{--at:calc(max(0px,50% - 720px) + var(--side))}
-  .pg-first{display:flex;flex-direction:column;min-height:min(100svh - 88px,1100px)}
-  .pg-first:focus,.pg .sec:focus,.voices li:focus{outline:0}
-  .pg-top,.pg-end{position:relative;z-index:2;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
-  .pg-top{padding-top:104px;pointer-events:none}
-  .pg-top>*{pointer-events:auto}
-  /* The arrow back stands in the margin, so that the name keeps its edge. */
-  .pg-back{position:absolute;z-index:3;left:calc(var(--at) - var(--side));top:104px;display:grid;place-items:center;width:var(--side);height:44px}
-  .pg-back .ic{width:24px;height:24px}
-  .pg-tools{position:absolute;z-index:3;right:var(--at);top:104px;gap:28px}
-  .pg-tools .ic{margin-right:2px}
-  .pg-name{font-size:2.5rem;line-height:2.75rem;font-weight:450;letter-spacing:-.03em;overflow-wrap:anywhere}
-  .pg-name.long{font-size:1.75rem;line-height:2.125rem}
-  .pg-who{max-width:30rem}
-  .pg-about{margin-top:8px;line-height:1.375rem}
-  .pg-about,.pg-names a{color:color-mix(in srgb,currentColor 84%,transparent)}
-  .pg-about b{color:var(--on)}
-  .pg-answer{@apply text-answer;max-width:6.32em;margin:28px 0 0 -.04em;text-wrap:pretty}
-  .sheet-of-glass .pg-answer{max-width:7.2em}
-  .pg-sub{max-width:min(27rem,36vw);margin-top:20px;font-size:1.25rem;line-height:1.8125rem}
-  .pg-names{position:absolute;z-index:3;right:var(--at);top:198px;display:grid;justify-items:end}
-  .pg-names a{@apply text-note;display:flex;align-items:center;min-width:44px;min-height:44px;justify-content:flex-end}
-  .pg-names [aria-current]{color:inherit;font-weight:550}
-  .pg-one{@apply text-menu;position:absolute;z-index:2;padding-left:12px;white-space:nowrap;pointer-events:none}
-  .pg-one::before{content:'';position:absolute;left:0;top:.75rem;width:1px;height:2.375rem;background:currentColor;opacity:.8}
-  .pg-one>*{display:block}
-  .pg-one span{opacity:.84}
-  .pg-one.left{padding:0 12px 0 0;transform:translateX(-100%);text-align:right}
-  .pg-one.left::before{left:auto;right:0}
-  .pg-counts{position:absolute;z-index:2;inset-inline:0;pointer-events:none}
-  .pg-counts p{@apply text-menu;position:absolute;top:20px;text-align:center;white-space:nowrap}
-  .pg-counts b{display:block;font-size:1.5rem;line-height:1.875rem;font-weight:500}
-  .pg-proof{@apply text-menu;position:absolute;z-index:2;left:var(--at);padding-top:20px}
-  .pg-proof .add-light{margin-top:8px}
-  .pg-add{@apply text-menu;position:absolute;z-index:2;padding-top:24px;transform:translateX(-50%);white-space:nowrap}
-  .coming-pg .sk{margin-bottom:0}
-  .coming-pg .sk:first-child{width:220px;height:2.5rem;margin-top:0}
-  .coming-pg .sk:nth-child(2){width:140px;height:1.125rem;margin-top:16px}
-  .coming-pg .pg-answer{height:2em;margin-left:0}
-  .coming-pg .pg-sub{height:2.75rem}
-  button.add-light{padding:0;border:0;background:none;text-align:left}
-  .pg-end{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-top:auto;padding-bottom:48px}
-  .pg-facts{display:flex;gap:16px clamp(28px,5vw,72px);min-height:3.5rem}
-  .pg-facts .known{min-width:0;padding:0}
-  .pg-facts .known.deposit{order:1}
-  .pg-facts .known.walk{order:2}
-  .pg-facts .known.gate{order:3}
-  .pg-end .btn{flex:none}
-
-  /* Its bar, once the first screen has gone */
-  .pg-bar{position:fixed;inset:0 0 auto;z-index:5;border-bottom:1px solid var(--line);background:var(--color-white);transform:translateY(-101%);visibility:hidden;transition:transform var(--mid) var(--ease),visibility 0s var(--mid)}
-  .pg-bar.on{transform:none;visibility:visible;transition-delay:0s}
-  .pg-bar-in{@apply text-menu;display:flex;align-items:center;gap:40px;min-height:76px}
-  .pg-bar b{max-width:18rem;line-height:1.25rem;text-wrap:balance;overflow-wrap:anywhere}
-  .pg-bar nav{display:flex;gap:32px;margin-right:auto}
-  .pg-bar nav a{min-width:44px;min-height:44px;padding:11px 0;color:var(--soft);text-align:center;white-space:nowrap}
-  .pg-bar [aria-current]{color:var(--ink);font-weight:550;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:8px}
-  .pg-bar .btn{flex:none;padding-inline:22px}
-
-  /* Its white page: what it costs, what to do before paying, then the other sections */
-  .pg-white{padding-block:32px 72px}
-  .pg-white>.sec{padding-top:0;border:0}
-  /* A section that was asked for stands so that its line falls together with the line of the bar. */
-  .pg .sec{scroll-margin-top:calc(75px - 96px)}
-  .pg-rest .sec:first-child{padding-top:40px;border-top:1px solid var(--line)}
-  .pg-rest .sec:last-child{padding-bottom:0}
-  .pg-before{grid-area:1/2/3/3;top:116px}
-  .pg-before li{@apply text-menu;display:flex;gap:12px;padding:8px 0}
-  .pg-before .ic{margin-top:1px;color:var(--act)}
-  .pg-act{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--mid) var(--ease),opacity var(--fast),visibility 0s}
-  .pg-act>div{min-height:0;overflow:hidden}
-  .pg-act .btn{width:100%;margin-top:16px}
-  .pg-act .s{margin-top:12px;text-align:center}
-  .pg-before.done .pg-act:not(:focus-within){grid-template-rows:0fr;opacity:0;visibility:hidden;transition-delay:0s,0s,var(--mid)}
-  .pg-number{margin:12px 0 0 -.03em}
-  .pg-about-it{font-size:1.125rem;line-height:1.6875rem;color:var(--soft)}
-  .lines{@apply text-menu;max-width:440px;margin-top:16px}
-  .lines+.lines{padding-top:12px;border-top:1px solid var(--line)}
-  .lines>div,.pg-rules>div{display:flex;justify-content:space-between;gap:20px;padding:8px 0}
-  .lines dd,.pg-rules dd{text-align:right}
-  .pg-rules dd{min-width:0;overflow-wrap:anywhere}
-  .pg-score{display:flex;align-items:center;gap:26px;margin-top:12px}
-  .pg-score .text-number{flex:none;margin-left:-.03em;font-weight:500}
-  .pg-score .pg-about-it{max-width:17rem;color:var(--ink)}
-  .cat{margin-top:16px}
-  .cat li{display:grid;grid-template-columns:150px minmax(60px,220px) auto;align-items:center;justify-content:start;gap:16px;padding:7px 0}
-  .cat i{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--part),var(--line) var(--part))}
-  .voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:32px}
-  .voices .st{width:16px;height:16px}
-  .voices .proof{width:16px;height:16px;margin-top:3px;stroke-width:2.4}
-  .pg-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:12px}
-  .pg-rules>div{padding:12px 0;border-bottom:1px solid var(--line)}
-  .pg-rules dt{flex:none;color:var(--soft)}
-  .pg-rules .lnk,.pg-read{min-height:0}
-  .pg-rules .lnk::after,.pg-read::after{content:'';position:absolute;inset:50% -4px auto;height:44px;transform:translateY(-50%)}
-  .kinds{display:block;color:var(--soft)}
-  .kinds ul,.kinds li{align-items:flex-start}
-  .kinds.key li{padding:4px 0}
-  .kinds.key i{margin-top:2px}
-  .kinds b{color:var(--ink)}
-  .kinds p>*{display:inline-block;min-width:7.5rem}
 
   /* Pages that are not redesigned yet. Take each group out with its page. */
   .sky{position:absolute;inset:0;background:var(--sky)}
   /* One PG, one owner */
-  .fig{@apply text-part;display:flex;align-items:center;gap:8px}
-  .seg{display:flex;gap:2px;height:44px}
-  .seg i{display:block;flex:1;min-width:0}
-  .leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin-top:16px}
-  .leg li{display:flex;gap:8px}
-  .leg i{width:16px;height:16px;margin-top:4px;border-radius:4px;flex:none}
-  /* Compare */
-  .sides{min-width:720px;table-layout:fixed}
-  .sides thead td{width:22%}
-  .side-name{@apply text-part;color:var(--ink)}
   /* Forms and records */
   .g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:4px 0}
-  .rate span+span{display:flex}
-  .star{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
-  .star svg{width:26px;height:26px;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
-  .rate .star:last-child{margin-right:-9px}
-  .box{padding:26px;border-radius:var(--radius-pic);background:var(--color-white);box-shadow:var(--s2)}
-  .panel{padding:28px;border-radius:var(--radius-pic)}
-  .sum{font-size:2.5rem;line-height:2.75rem;font-weight:500;letter-spacing:-.03em}
-  .cover{display:grid;place-items:center;padding:8px;border-radius:var(--radius-btn);background:var(--fill)}
-  .cover-in{position:relative;touch-action:none;cursor:crosshair;user-select:none}
-  .cover img{display:block;max-width:100%;max-height:46vh;border-radius:6px;pointer-events:none}
-  .cover button{position:absolute;min-width:4px;min-height:4px;padding:0;border:0;border-radius:2px;background:var(--ink);cursor:default}
-  .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-  .shots .pic{aspect-ratio:4/3}
-  .shots p{@apply text-menu;margin-top:8px}
-  .shots .wide{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
-  .shots .wide .pic{flex:1;height:0;aspect-ratio:auto}
-  .fold{display:grid;grid-template-columns:150px minmax(0,1fr) auto;column-gap:24px;align-items:baseline;width:100%;padding:20px 0;border:0;background:none;text-align:left}
-  .inner{padding:0 0 28px 174px}
-  .paper{padding:40px;border-radius:var(--radius-pic);box-shadow:var(--s2)}
-  .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
-  .swatch{@apply text-menu;padding:0;border:0;background:none;text-align:left}
-  .swatch>span{position:relative;display:flex;height:104px;border-radius:var(--radius-btn);overflow:hidden}
-  .swatch>span>i{position:relative;flex:1}
-  .swatch b{display:block;margin-top:8px;font-weight:400}
-  .swatch[aria-pressed=true]>span{outline:2px solid var(--act);outline-offset:3px}
-  .swatch[aria-pressed=true] b{font-weight:550}
-  .mix{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
-  .mix input{display:block;width:96px;height:54px;margin-top:8px;padding:4px;border:1px solid var(--edge);border-radius:var(--radius-btn);background:var(--color-white)}
+  .sum{font-size:min(2.5rem,10vw);line-height:1.1;font-weight:500;letter-spacing:-.03em}
   /* My deposit */
   .now{background:var(--sky)}
   .now-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr auto auto;column-gap:72px;min-height:min(100svh,780px);padding:168px var(--side) 28px}
@@ -594,39 +358,9 @@
   .rail::-webkit-slider-runnable-track{height:60px;background:transparent}
   .rail::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
   .rail::-moz-range-thumb{width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
-  :is(.only-phone,.nav a.only-phone),.tight{display:none}
+  .only-phone,.nav a.only-phone,.tight{display:none}
 
-  @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media (min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  @media (max-height:799px) and (min-width:761px){
-    .first-end,.pg-end{padding-bottom:32px}
-    .pg-top{padding-top:92px}
-    .pg-back,.pg-tools{top:92px}
-    .pg-answer{margin-top:20px}
-    .pg-sub{margin-top:16px}
-    .pg-names{top:164px}
-  }
   @media (max-width:1040px){
-    .first-end:has(.first-name){flex-wrap:wrap;row-gap:16px}
-    .first-name{flex-basis:100%;margin-right:0}
-    .first-act{margin-left:auto}
-    .coming{flex-wrap:wrap;row-gap:16px}
-    /* One PG: the text stands above the panes. */
-    .pg-names{display:none}
-    .pg-who{max-width:none}
-    .pg-top{padding-top:96px}
-    .pg-rated{margin-top:8px}
-    .pg-answer,.sheet-of-glass .pg-answer{max-width:none;margin-top:20px}
-    .pg-sub{max-width:38em;margin-top:12px}
-    .pg-slot{position:relative}
-    .pg-says{position:absolute;inset:0 0 auto}
-    .pg-small{@apply text-menu;min-height:1.375rem;opacity:.9}
-    .pg-small:has(a){margin-top:4px;opacity:1}
-    .pg-before{grid-area:auto}
-    .pg-act{display:none}
-    .pg-gate{position:absolute;z-index:2;left:var(--at);padding-top:20px}
-    .pg-end{flex-wrap:wrap;column-gap:16px}
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
     .side,.two>.night{position:static}
     .now-in{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;min-height:min(100svh,820px)}
@@ -653,91 +387,24 @@
     .dock a{display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;transition:color var(--fast)}
     .dock .ic{width:24px;height:24px;stroke-width:1.42}
     .dock a[aria-current=page]{color:var(--ink);font-weight:550}
-    .docked .tray{bottom:calc(var(--dock) + 12px + env(safe-area-inset-bottom))}
     .toast-box{bottom:calc(22px + env(safe-area-inset-bottom))}
     .docked .toast-box{bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}
-    .docked:has(.tray:not([hidden])) .toast-box{bottom:calc(var(--dock) + 104px + env(safe-area-inset-bottom))}
     .toast{width:100%}
     /* The question, and under it two answers that are equally wide. */
     .either,.either.alone{display:grid;grid-template-columns:minmax(0,1fr)}
     .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .first{gap:114px;min-height:calc(100svh - var(--dock) - env(safe-area-inset-bottom) - 58px)}
-    .first-top{padding-top:4.625rem}
-    .first-end,.coming{display:flex;flex-flow:column;align-items:stretch;gap:0!important}
-    .first-end{min-height:268px;padding-bottom:20px}
-    .first-end.launch{min-height:288px}
-    .coming{flex:1}
-    .meaning.over{@apply text-note;line-height:1.25rem;margin-bottom:4px}
-    .meaning.over .add-light{display:inline-block}
-    .first-name{flex:none}
-    /* The facts and the arrows stand on the buttons, so that a thumb finds the arrows in the same place for every PG. */
-    .facts{display:grid;grid-template-columns:minmax(auto,158px) auto 1fr;gap:12px;margin:auto 0 20px;padding-top:8px}
-    .known{min-width:0!important;padding:0;white-space:normal}
-    .known b{white-space:nowrap}
-    .known b{font-size:1.375rem;line-height:1.25;letter-spacing:-.015em}
-    .known span{line-height:1.25}
-    .known:is(.answer,.gate){grid-column:1/-1;font-size:1.1875rem;line-height:1.5rem}
-    .known.answer>*{display:inline;font:inherit;letter-spacing:0;opacity:1}
-    /* 18.4 em is the longest of these links, so it always takes one line. */
-    .known.answer:has(.add-light){font-size:min(1.1875rem,calc((100vw - 2*var(--side))/18.4))}
-    .facts:not(.launch) .gate{display:none}
-    .arrows{grid-column:3;align-self:end;justify-self:end}
-    .round{width:44px;height:44px;background:rgb(255 255 255/.16)}
-    .first-act{margin:0}
-    .first .first-act .btn{flex:1;width:auto}
-    .first .first-act .first-pick{flex:none;width:112px;padding-inline:8px}
-    .instead{flex-direction:column;align-items:stretch;justify-content:flex-end}
-    .coming .facts .sk{width:88px;margin:0}
-    .coming .first-act .sk{width:100%}
-    .pg{--foot-air:16px;--foot:86px}
-    /* The page has its own row at the top of a phone: back, share, compare. */
-    .am:has(.pg-first) .head{display:none}
-    .pg-first{min-height:calc(100svh - var(--foot) - 60px - env(safe-area-inset-bottom))}
-    .pg-back,.pg-tools{top:16px}
-    .pg-back{left:calc(var(--at) - 14px);width:44px}
-    .pg-tools{gap:22px}
-    .pg-top{padding-top:76px}
-    .pg-who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px}
-    .pg-name,.pg-name.long{flex:1 0 100%;font-size:1.1875rem;line-height:1.5625rem;font-weight:550;letter-spacing:-.008em}
-    .pg-about{margin-top:0;font-size:1rem;line-height:1.5625rem}
-    .pg-rated{@apply text-menu;margin-top:0}
-    .pg-answer,.sheet-of-glass .pg-answer{margin-top:16px}
-    .pg-sub{font-size:1.0625rem;line-height:1.5625rem}
-    .pg-small{@apply text-note}
-    .pg-counts p{top:14px;font-size:.9375rem;line-height:1.1875rem}
-    .pg-counts b{font-size:1.25rem;line-height:1.5625rem}
-    .coming-pg .sk:first-child{width:120px;height:1.25rem}
-    .coming-pg .sk:nth-child(2){height:1.125rem;margin-top:12px}
-    .pg-end{padding-bottom:36px}
-    .pg-facts{gap:12px clamp(12px,26.667vw - 76px,28px);min-height:2.8125rem}
-    .pg-facts .known b{font-size:1.3125rem;line-height:1.625rem}
-    .pg-facts .known span{line-height:1.1875rem}
-    .pg-facts .known:not(.cost){flex:none}
-    .pg-bar-in{min-height:52px;justify-content:space-between}
-    .pg-bar nav{flex:1;gap:0;justify-content:space-between;margin:0;overflow-x:auto;scrollbar-width:none}
-    .pg-bar nav a{font-size:.9375rem}
-    .pg .sec{scroll-margin-top:calc(51px - 96px)}
-    .pg-white{padding-block:20px 56px;row-gap:0}
-    .cat li{grid-template-columns:minmax(0,1fr) 112px 1.75rem}
-    .voices,.pg-rules{grid-template-columns:minmax(0,1fr)}
-    .pg-score{gap:20px}
     .sheet .t :is(th,td){padding-right:12px}
-    .list{padding:12px var(--side) 40px}
-    .list-top{column-gap:8px}
     .key ul{display:grid;grid-template-columns:auto auto}
-    .choice{font-size:.9375rem}
-    .tray{padding-left:16px}
     .sec{padding:32px 0}
     /* A button on its own takes the whole width. Give it w-auto or flex-1 to put two side by side. */
     :where(main) :is(.btn,.btn2):not(.short){width:100%}
-    :is(.file,.t,.tray) :is(.btn,.btn2){width:auto}
-    .ticks,.g2,.g3{grid-template-columns:minmax(0,1fr)}
+    :is(.file,.t) :is(.btn,.btn2){width:auto}
+    .g2,.g3{grid-template-columns:minmax(0,1fr)}
     .step{grid-template-columns:minmax(0,1fr) auto}
     .step>:first-child{grid-column:1/-1}
     .wide-t .t{min-width:760px}
-    .stick{display:block;position:sticky;bottom:0;z-index:3;padding:var(--foot-air) var(--side) calc(var(--foot-air) + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--color-white)}
     .only-phone{display:block}
-    :is(.nav a,.lnk).only-phone{display:inline-flex}
+    :is(.nav a,.pane).only-phone{display:inline-flex}
     .nav .ic{display:none}
 
     .sheet,.sheet.wide{width:100%;max-height:calc(92dvh - var(--covered,0px));margin:auto 0 var(--covered,0px);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:0 80px 0 var(--color-white);opacity:1;transform:translateY(100%);transition-duration:var(--leave,.2s);transition-timing-function:var(--curve,var(--ease))}
@@ -749,17 +416,6 @@
     .sheet.search{height:calc(100dvh - var(--covered,0px));max-height:none;border-radius:0}
     .sheet-end{margin-bottom:calc(-24px - env(safe-area-inset-bottom))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
-    .leg{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .rate{grid-template-columns:minmax(0,1fr);gap:0}
-    .rate .star:first-child{margin-left:-9px}
-    .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .shots .wide{grid-row:auto}
-    .shots .wide .pic{flex:none;height:auto;aspect-ratio:4/3}
-    .panel,.paper{padding:20px 16px}
-    .fold{grid-template-columns:minmax(0,1fr) auto}
-    .fold .when{grid-column:1/-1}
-    .inner{padding-left:0}
-    .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
     .now-in{display:flex;flex-direction:column;min-height:calc(min(100svh,844px) - var(--dock));padding:86px var(--side) 24px}
     .now-top{min-height:44px}
     .cash{align-self:flex-start;margin-top:32px;font-size:min(96px,calc((100vw - 44px) / (var(--n) * .56)))}
@@ -767,42 +423,13 @@
     .now-say h2{font-size:2rem;line-height:2.25rem}
     .now-rail{order:1;margin-top:auto;padding-top:32px}
     .now-act{order:2;margin-top:12px;align-items:stretch}
-    .now-act .lnk{justify-content:center}
   }
   @media (max-width:760px) and (max-height:740px){
-    .first-top{padding-top:4.125rem}
-    .first-end{min-height:244px;padding-bottom:12px}
-    .first-end.launch{min-height:264px}
-    .facts{row-gap:8px;margin-bottom:12px;padding-top:4px}
-    .pg{--foot-air:8px;--foot:70px}
-    .pg-back,.pg-tools{top:2px}
-    .pg-top{padding-top:48px}
-    .pg-name,.pg-name.long{flex:0 1 auto}
-    .pg-about{margin-right:auto}
-    .pg-answer,.sheet-of-glass .pg-answer{margin-top:8px}
-    .pg-sub{margin-top:8px}
-    .pg-end{padding-bottom:16px}
   }
-  /* Here "a month, advertised" takes two lines, and so does the longest note above the name. */
-  @media (max-width:344px){
-    .first-end,.first-end.launch{min-height:284px}
-  }
-  /* On a phone with normal text, this heading takes one line (it is 15.9 em long), so it is always whole above the button. */
-  @media (min-width:20em) and (max-width:760px){.pg-white #cost h2{font-size:min(1.4375rem,calc((100vw - 2*var(--side))/15.9))}}
-  @media (min-width:20em) and (max-width:344px){.sheet-of-glass .pg-answer{font-size:calc((100vw - 2*var(--side))/6.8);line-height:1.02}}
   /* Very large text on a phone: things go below each other instead of side by side. These em grow with the text that someone chose in the browser. */
   @media (max-width:19em){
-    .facts{display:flex;flex-wrap:wrap}
-    .known.answer:has(.add-light){font-size:1.1875rem}
-    .first .first-act{flex-wrap:wrap}
-    .first .first-act>:is(.btn,.btn2){flex:1 1 100%;width:100%}
-    .choice{white-space:normal;text-align:left}
-    .pg-answer,.sheet-of-glass .pg-answer{font-size:calc((100vw - 2*var(--side))/4.9);line-height:1.04;text-wrap:balance}
-    .pg-facts{flex-wrap:wrap}
-    .lines>div,.pg-rules>div{flex-wrap:wrap}
-    .lines dd,.pg-rules dd{margin-left:auto}
   }
-  @media (max-width:374px){.facts{column-gap:6px}.known.cost span{letter-spacing:-.015em}}
+  @media (max-width:374px){.known.cost span{letter-spacing:-.015em}}
   @media (max-width:400px){
     .roomy{display:none}
     .tight{display:inline}
@@ -812,19 +439,18 @@
 
 /* Reached with the Tab key (CRAFT.md, part 5): the control itself turns to dark glass, on a sky to light, at once. Not in a layer,
    so that it wins over every part. The colours of each place are in tokens.css. */
-:is(a, button, summary):focus-visible { background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
-:is(a, button, summary):focus-visible :not(.lit, .lit *) { color: inherit; }
+/* A picture that opens something is left out: it keeps its colours and the words on it, and only gets the edge below. :where adds no weight. */
+:is(a, button, summary):where(:not(.picture, .swatch, .card h3 a)):focus-visible { background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
+:is(a, button, summary):where(:not(.picture, .swatch, .card h3 a)):focus-visible :not(.lit, .lit *) { color: inherit; }
 .quiet:focus-visible { border-radius: 4px; box-shadow: 0 0 0 8px var(--focus); }
 :is(.go>:is(a, button), .faq summary):focus-visible { box-shadow: none; }
 /* No light behind dark glass. */
 :is(a, button, summary, .chip, .half):is(:focus-visible, :has(>input:focus-visible))::before { visibility: hidden; transition: none; }
 /* The real control lies unseen under these. A day shows the browser's own field instead. */
-:is(.chip:not(.day), .half, .star):has(>input:focus-visible) { z-index: 1; border-radius: var(--radius-pane); outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
+:is(.chip:not(.day), .half, .lamp):has(>input:focus-visible) { z-index: 1; border-radius: var(--radius-pane); outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
 .pair:has(:focus-visible) .half::after { transition: none; }
 .half:has(>input:focus-visible)::after { background: none; }
-.star:has(:focus-visible) svg { stroke: var(--focus-on); }
-/* A picture that opens something keeps its colours and gets a dark edge, without a gap. .picture is the link or button itself. */
-:is(.picture, .swatch, .card h3 a):focus-visible { background: none; color: inherit; box-shadow: none; }
+/* The edge of a picture that opens something, without a gap. .picture is the link or button itself. */
 .picture:focus-visible, .swatch:focus-visible > span, .card:has(h3 a:focus-visible) .lights, .panes input:focus-visible ~ .one, .horizon > input:focus-visible ~ i { outline: 4px solid transparent; outline-offset: 0; box-shadow: 0 0 0 4px var(--focus); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

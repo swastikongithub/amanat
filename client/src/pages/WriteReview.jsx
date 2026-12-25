@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
 import { Button } from '../components/Button.jsx'
-import { ErrorSummary, Field } from '../components/Field.jsx'
-import { Icon, Star } from '../components/Icon.jsx'
+import { Choices, ErrorSummary, Field } from '../components/Field.jsx'
+import { Light } from '../components/Light.jsx'
 import { Money } from '../components/Money.jsx'
+import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { AskOwner } from '../components/ProofState.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
@@ -29,20 +31,22 @@ const EMPTY = { scores: [0, 0, 0, 0, 0], text: '' }
 // Kept in this tab, one for each PG, so that a reload does not lose what they wrote.
 const drafts = stored('amanat.review', {}, 'sessionStorage')
 
-function Stars({ name, value, onChange, id }) {
+// Five small lights and a word. Real radio buttons lie unseen over the lights.
+function Score({ name, value, onChange, id }) {
   const { t } = useTranslation()
   const group = useId()
   return (
-    <div className="rate" role="radiogroup" aria-label={name}>
+    <div className="score" role="radiogroup" aria-label={name}>
       <span>{name}</span>
       <span>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="star">
-            <input id={n === 1 ? id : undefined} className="sr-only" type="radio" name={group} checked={value === n} onChange={() => onChange(n)} aria-label={t('review.outOf', { n })} />
-            <Star className="" fill={value >= n ? 'var(--ink)' : 'none'} />
+          <label key={n} className="lamp">
+            <input id={n === 1 ? id : undefined} type="radio" name={group} checked={value === n} onChange={() => onChange(n)} aria-label={t('review.outOf', { n })} />
+            <Light size="score" fill={value >= n ? 1 : 0} />
           </label>
         ))}
       </span>
+      <span className="s">{value > 0 && t('review.words', { returnObjects: true })[value - 1]}</span>
     </div>
   )
 }
@@ -68,18 +72,17 @@ function StayForm({ pg }) {
     },
     onSettled: () => client.invalidateQueries({ queryKey: ['stays'] }),
   })
+  const field = (id, label, more) => <Field className="mt-6" id={id} label={label} error={errors[id]} value={form[id]} onChange={(e) => set({ [id]: e.target.value })} {...more} />
   const good = form.from && form.from <= today && (form.still || (form.to && form.to <= today && form.to >= form.from)) && isAmount(form.deposit)
   return (
-    <form className="max-w-190" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) save.mutate() }}>
+    <form className="max-w-180" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) save.mutate() }}>
       <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
-      <section className="sec">
+      <section className="mt-6 first:mt-0">
         <h2>{t('review.stay')}</h2>
-        <div className="g2 mt-5">
-          <Field id="from" type="date" max={today} label={t('review.from')} value={form.from} error={errors.from} onChange={(e) => set({ from: e.target.value })} />
-          <Field id="to" type="date" min={form.from} max={today} disabled={form.still} label={t('review.to')} value={form.still ? '' : form.to} error={errors.to} onChange={(e) => set({ to: e.target.value })} />
-        </div>
-        <label className="tick mt-2"><input className="ck" type="checkbox" checked={form.still} onChange={(e) => set({ still: e.target.checked })} /><span>{t('review.still')}</span></label>
-        <Field id="deposit" className="mt-3 max-w-90" as={Money} label={t('review.deposit')} hint={t('review.depositHint')} value={form.deposit} error={errors.deposit} onChange={(e) => set({ deposit: e.target.value })} />
+        {field('from', t('review.from'), { className: 'mt-5', type: 'date', max: today })}
+        <Choices className="mt-6" equal label={t('review.stillAsk')} options={[[true, t('review.still')], [false, t('review.left')]]} value={form.still} onChange={(still) => set({ still })} />
+        {!form.still && field('to', t('review.to'), { type: 'date', min: form.from, max: today })}
+        {field('deposit', t('review.deposit'), { as: Money, hint: t('review.depositHint') })}
         {save.isError && <p role="alert" className="err mt-4">{t('review.stayFailed')}</p>}
         <Button className="btn mt-6" busy={save.isPending}>{t('review.next')}</Button>
       </section>
@@ -95,21 +98,21 @@ function Proof({ stay }) {
   const [month, setMonth] = useState('')
   const [sheet, setSheet] = useState(false)
   const chosen = open.includes(month) ? month : open[0]
-  if (stay.verification.status === 'proven') return <p className="note mt-5">{t('review.proven')}</p>
+  if (stay.verification.status === 'proven') return <p className="lead">{t('review.proven')}</p>
   return (
     <>
-      <p className="mt-3">{t('review.proofText')}</p>
-      <ul className="mt-5">
+      <p className="lead">{t('review.proofText')}</p>
+      <ul className="mt-3">
         <li className="file">
           <div><h3>{t('review.paper')}</h3><p className="s">{t('review.paperText')}</p></div>
-          {hasPaper(stay) ? <p className="font-semibold" role="status">{t('review.saved')}</p> : <AddProof id="paper" type="agreement" upload={upload} className="btn2">{t('review.addFile')}</AddProof>}
+          {hasPaper(stay) ? <p className="s" role="status">{t('review.saved')}</p> : <AddProof id="paper" type="agreement" upload={upload}>{t('review.addFile')}</AddProof>}
         </li>
         <li className="file">
           <div><h3>{t('review.months')}</h3><p className="s">{saved.length ? t('review.monthsSaved', { list: saved.map((p) => showMonth(p.month)).join(', ') }) : t('review.monthsText')}</p></div>
-          {saved.length >= MONTHS_NEEDED ? <p className="font-semibold" role="status">{t('review.saved')}</p> : chosen && (
+          {saved.length >= MONTHS_NEEDED ? <p className="s" role="status">{t('review.saved')}</p> : chosen && (
             <div className="flex flex-wrap items-end gap-3">
               <Field id="months" label={t('review.whichMonth')} as="select" className="min-w-44" value={chosen} onChange={(e) => setMonth(e.target.value)} options={open.map((m) => [m, showMonth(m)])} />
-              <button type="button" className="btn2" onClick={() => setSheet(true)}>{t('review.addMonth')}</button>
+              <Pane className="min-h-13.5" arrow="next" onClick={() => setSheet(true)}>{t('review.addMonth')}</Pane>
             </div>
           )}
         </li>
@@ -136,7 +139,7 @@ function Form({ pg, stay, old, onSent }) {
   const missing = {
     ...(!proven && !hasPaper(stay) && { paper: t('review.needPaper') }),
     ...(!proven && withProof(stay).length < MONTHS_NEEDED && { months: t('review.needMonths') }),
-    ...(without.length && { [`stars-${scores.indexOf(0)}`]: t('review.needScores', { list: without.join(', ') }) }),
+    ...(without.length && { [`score-${scores.indexOf(0)}`]: t('review.needScores', { list: without.join(', ') }) }),
     ...(text.trim().length < 20 && { words: t('review.needText') }),
   }
   const submit = (e) => {
@@ -146,38 +149,46 @@ function Form({ pg, stay, old, onSent }) {
     send.mutate({ path: `/stays/${stay.id}/review`, method: old ? 'PUT' : 'POST', body: { scores, text: text.trim(), when } }, { onSuccess: () => { drafts.set(({ [pg.id]: _, ...rest }) => rest); onSent(when) } })
   }
   return (
-    <form className="two mt-10" noValidate onSubmit={submit}>
+    <form className="two split mt-8" noValidate onSubmit={submit}>
       <div>
-        {attempt > 0 && <div className="mb-8"><ErrorSummary title={t('review.missing')} errors={missing} attempt={attempt} /></div>}
-        <section className="sec">
+        {attempt > 0 && <div className="mb-8 empty:hidden"><ErrorSummary title={t('review.missing')} errors={missing} attempt={attempt} /></div>}
+        <section>
           <h2>{t('review.stay')}</h2>
-          <dl className="kv mt-4 max-w-110"><dt>{t('review.from')}</dt><dd>{showDate(stay.movedIn)}</dd><dt>{t('review.to')}</dt><dd>{left ? showDate(left) : t('review.still')}</dd></dl>
-          {!left && <Link className="lnk mt-2" to="/me/last-day" onClick={() => chooseRecord(stay.id)}>{t('review.movedOut')}</Link>}
+          <dl className="facts-of mt-2">
+            <div><dt>{t('review.from')}</dt><dd>{showDate(stay.movedIn)}</dd></div>
+            <div><dt>{t('review.to')}</dt><dd>{left ? showDate(left) : t('review.still')}</dd></div>
+          </dl>
+          {!left && <Pane className="mt-4" arrow="next" to="/me/last-day" onClick={() => chooseRecord(stay.id)}>{t('review.movedOut')}</Pane>}
         </section>
-        <section className="sec"><h2>{t('review.proof')}</h2><Proof stay={stay} /></section>
-        <section className="sec">
+        <section className="part"><h2>{t('review.proof')}</h2><Proof stay={stay} /></section>
+        <section className="part">
           <h2>{t('review.yours')}</h2>
-          <div className="mt-3">{names.map((name, i) => <Stars key={name} id={`stars-${i}`} name={name} value={scores[i]} onChange={(n) => set({ scores: scores.map((x, j) => (j === i ? n : x)) })} />)}</div>
-          <Field id="words" className="mt-5" label={t('review.text')} as="textarea" maxLength={600} placeholder={t('review.example')} hint={`${t('review.textHint')} ${t('review.letters', { count: 600 - text.length })}`} value={text} onChange={(e) => set({ text: e.target.value })} />
+          <div>{names.map((name, i) => <Score key={name} id={`score-${i}`} name={name} value={scores[i]} onChange={(n) => set({ scores: scores.map((x, j) => (j === i ? n : x)) })} />)}</div>
+          <Field
+            id="words" className="mt-6" label={t('review.text')} as="textarea" maxLength={600} placeholder={t('review.example')}
+            hint={`${t('review.textHint')} ${t('review.letters', { count: 600 - text.length })}`} value={text} onChange={(e) => set({ text: e.target.value })}
+          />
         </section>
-        <section className="sec">
+        <section className="part">
           <h2>{t('review.whenTitle')}</h2>
-          <div className="mt-3" role="radiogroup" aria-label={t('review.whenTitle')}>
-            {(left ? ['now'] : ['after', 'now']).map((k) => (
-              <label key={k} className="tick"><input className="ck" type="radio" name="when" checked={when === k || !!left} onChange={() => set({ when: k })} /><span>{t(`review.when.${k}`)}{k === 'after' && <span className="s block">{t('review.safer')}</span>}</span></label>
-            ))}
-          </div>
+          {left ? <p className="lead">{t('review.nowOnly')}</p> : (
+            <Choices
+              className="mt-4" quiet equal label={t('review.whenTitle')} hint={t('review.safer')}
+              options={['after', 'now'].map((k) => [k, t(`review.when.${k}`)])} value={when} onChange={(k) => set({ when: k })}
+            />
+          )}
           {send.isError && <p role="alert" className="err mt-4">{t('review.failed')}</p>}
-          <Button className="btn mt-5" busy={send.isPending}>{t('review.send')}</Button>
+          <Button className="btn mt-6" busy={send.isPending}>{t('review.send')}</Button>
         </section>
       </div>
-      <aside className="side">
+      <Night label={t('review.seen')}>
         <h2 className="text-part">{t('review.seen')}</h2>
-        <p className={without.length ? 'fig no mt-3' : 'fig mt-3'}>{without.length ? t('review.yourScore') : <><Star />{averageOf(scores)}</>}</p>
+        <p className={without.length ? 's mt-3' : 'mt-3 font-semibold'}>{without.length ? t('review.yourScore') : t('review.score', { score: averageOf(scores) })}</p>
         <p className="s">{left ? t('review.until', { year: left.slice(0, 4) }) : t('reviews.livesThere')}</p>
         <p className="mt-3 whitespace-pre-line wrap-anywhere">{text || t('review.yourWords')}</p>
-        <p className="s mt-3">{t('review.filesNever')}</p>
-      </aside>
+        <hr className="night-line" />
+        <p className="s">{t('review.filesNever')}</p>
+      </Night>
     </form>
   )
 }
@@ -198,19 +209,19 @@ function View({ id }) {
   const old = stay && mine.data.reviews.find((r) => r.stay === stay.id)
   const title = t(old ? 'review.editTitle' : 'review.title', { name: pg.name })
   return (
-    <Page title={title} className="w pt-4 pb-18">
-      <Link className="lnk back" to={`/pgs/${pg.id}`}><Icon name="back" /><span>{pg.name}</span></Link>
-      <h1 className="mt-2 wrap-anywhere">{title}</h1>
+    <Page title={title}>
+      <Pane quiet arrow="back" to={`/pgs/${pg.id}`}>{pg.name}</Pane>
+      <h1 className="mt-4 wrap-anywhere">{title}</h1>
       {sent ? (
-        <div role="status" className="mt-6 max-w-180">
-          <p className="lead">{t('review.sent')}</p>
-          <h2 className="mt-10">{t('review.after')}</h2>
-          <ol className="mt-3"><li className="li">1. {t('review.after1')}</li><li className="li">2. {t(sent === 'after' && !stay.case.movedOutOn ? 'review.afterHold' : 'review.afterNow')}</li><li className="li">3. {t('review.after3')}</li></ol>
-          <Link className="btn2 mt-6" to="/me/reviews">{t('review.seeMine')}</Link>
+        <div role="status" className="max-w-180">
+          <p className="lead mt-2">{t('review.sent')}</p>
+          <h2 className="mt-12">{t('review.after')}</h2>
+          <ol className="sayings mt-2"><li>{t('review.after1')}</li><li>{t(sent === 'after' && !stay.case.movedOutOn ? 'review.afterHold' : 'review.afterNow')}</li><li>{t('review.after3')}</li></ol>
+          <Pane className="mt-6" arrow="next" to="/me/reviews">{t('review.seeMine')}</Pane>
         </div>
-      ) : old?.status === 'removed' ? <p className="lead mt-3">{t('myReviews.note.removed')} {t('myReviews.reason', { reason: old.reason })}</p> : (
+      ) : old?.status === 'removed' ? <p className="lead mt-2">{t('myReviews.note.removed')} {t('myReviews.reason', { reason: old.reason })}</p> : (
         <>
-          <p className="lead mt-3">{t(old ? 'review.editLead' : 'review.lead')}</p>
+          <p className="lead mt-2">{t(old ? 'review.editLead' : 'review.lead')}</p>
           {stay ? <Form pg={pg} stay={stay} old={old} onSent={setSent} /> : <div className="mt-10"><StayForm pg={pg} /></div>}
         </>
       )}

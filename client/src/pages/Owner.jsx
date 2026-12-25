@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
-import { Icon } from '../components/Icon.jsx'
+import { useParams } from 'react-router'
+import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
-import { RecordBar, RecordLegend, hasCounts } from '../components/Record.jsx'
+import { RecordCounts, hasCounts } from '../components/Record.jsx'
+import { Row } from '../components/Row.jsx'
 import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { api } from '../lib/api.js'
 import NotFound from './NotFound.jsx'
@@ -18,10 +20,10 @@ export default function Owner() {
   if (error) return <Page title={t('owner.failed')}><Problem as="h1" title={t('owner.failed')} error={error} retry={refetch} /></Page>
   const { operator: o } = data
   const { record } = o
-  const renamed = o.pgs.filter((p) => p.earlierNames.length)
+  const renamed = [o, ...o.pgs].filter((one) => one.earlierNames.length)
   return (
     <Page title={o.name} className="w pt-4 pb-18">
-      <Link className="lnk back" to="/pgs"><Icon name="back" /><span>{t('pg.back')}</span></Link>
+      <Pane quiet arrow="back" to="/pgs">{t('pg.back')}</Pane>
       <h1 className="mt-2 wrap-anywhere">{o.name}</h1>
       <p className="mt-2">{t('owner.runs', { count: o.pgs.length })}</p>
       <div className="two mt-10">
@@ -31,35 +33,33 @@ export default function Owner() {
             {hasCounts(record) ? (
               <>
                 <p className="lead mt-3">{t('owner.lead', { full: record.full, cases: record.cases, count: o.pgs.length })}</p>
-                <div className="mt-6"><RecordBar record={record} /></div>
-                <RecordLegend record={record} />
+                <RecordCounts className="mt-6 max-w-110" record={record} />
                 <p className="mt-6">{record.rating != null ? t(record.tier === 'early' ? 'owner.early' : 'owner.rating', { rating: record.rating.toFixed(1) }) : t('record.noRating')}</p>
               </>
             ) : <p className="lead mt-3">{t(record.tier === 'few' ? 'record.few' : 'owner.none')}</p>}
-            <Link className="lnk mt-3" to="/how">{t('pg.method')}</Link>
+            {o.replies?.told > 0 && <p className="mt-3">{t('owner.replies', { full: o.replies.replied, count: o.replies.told })}</p>}
+            <Pane className="mt-5" arrow="next" to="/how">{t('pg.method')}</Pane>
           </section>
           <section className="sec">
             <h2>{t('owner.pgs')}</h2>
-            <ul className="mt-4">
+            <ul className="long-end mt-2">
               {o.pgs.map((p) => (
-                <li key={p.id} className="file">
-                  <div><h3 className="wrap-anywhere">{p.name}</h3><p className="s">{t(`type.${p.type}`)}, {p.area}</p></div>
-                  <div className="flex items-center gap-6">
-                    <span>{hasCounts(p.record) ? t('find.back', { full: p.record.full, count: p.record.cases }) : t(p.record.tier === 'few' ? 'find.few' : 'find.noRecords')}</span>
-                    <Link className="btn2" to={`/pgs/${p.id}`} aria-label={t('owner.openLabel', { name: p.name })}>{t('owner.open')}</Link>
-                  </div>
-                </li>
+                <Row
+                  key={p.id} to={`/pgs/${p.id}`} title={p.name} text={`${t(`type.${p.type}`)}, ${p.area}`}
+                  end={<span>{hasCounts(p.record) ? t('find.back', { full: p.record.full, count: p.record.cases }) : t(p.record.tier === 'few' ? 'find.few' : 'find.noRecords')}</span>}
+                />
               ))}
             </ul>
+            {!renamed.length && <p className="s mt-4">{t('owner.noEarlier')}</p>}
           </section>
         </div>
-        <aside className="side">
-          {o.replies?.told > 0 && <dl className="kv mb-6"><dt>{t('owner.replies')}</dt><dd>{t('compare.of', { full: o.replies.replied, count: o.replies.told })}</dd></dl>}
-          <h2 className="text-part">{t('owner.earlier')}</h2>
-          {o.earlierNames.length > 0 && <p className="mt-1">{t('owner.wasCalled', { name: o.name, names: o.earlierNames.join(', ') })}</p>}
-          {renamed.map((p) => <p key={p.id} className="mt-1">{t('owner.wasCalled', { name: p.name, names: p.earlierNames.join(', ') })}</p>)}
-          <p className="mt-1">{t(o.earlierNames.length || renamed.length ? 'owner.oldCount' : 'owner.noEarlier')}</p>
-        </aside>
+        {renamed.length > 0 && (
+          <Night label={t('owner.earlier')}>
+            <h2 className="text-part">{t('owner.earlier')}</h2>
+            {renamed.map((one) => <p key={one.id} className="mt-2 wrap-anywhere">{t('owner.wasCalled', { name: one.name, names: one.earlierNames.join(', ') })}</p>)}
+            <p className="s mt-4">{t('owner.oldCount')}</p>
+          </Night>
+        )}
       </div>
     </Page>
   )

@@ -5,8 +5,6 @@ import { api } from '../lib/api.js'
 import { Button } from './Button.jsx'
 import { Sheet, useLast } from './Sheet.jsx'
 
-const capital = (text) => text[0].toUpperCase() + text.slice(1)
-
 export function useImport() {
   const client = useQueryClient()
   const [file, setFile] = useState(null)
@@ -58,7 +56,7 @@ export const ImportResult = (props) => <><Similar {...props} /><Result {...props
 
 function Result({ file, run }) {
   const { t } = useTranslation()
-  if (run.isSuccess) return <p role="status" className="note mt-6">{t('staff.imported', { count: run.data.added })}</p>
+  if (run.isSuccess) return <p role="status" className="mt-5 font-semibold">{t('staff.imported', { count: run.data.added })}</p>
   if (!run.isError) return null
 
   const { code, status, details } = run.error
@@ -72,7 +70,7 @@ function Result({ file, run }) {
         {code === 'csv_invalid' ? t('staff.nothing', { count: details.rows.length, file: file.name })
           : status === 0 ? t('common.offlineSend') : status === 413 || status === 415 ? t('staff.notCsv') : t('staff.importFailed')}
       </p>
-      {code === 'csv_invalid' && <ul className="mt-1">{details.rows.map((e, i) => <li key={i} className="wrap-anywhere">{capital(problem(e))}</li>)}</ul>}
+      {code === 'csv_invalid' && <ul className="mt-1">{details.rows.map((e, i) => <li key={i} className="wrap-anywhere">{problem(e)}</li>)}</ul>}
     </div>
   )
 }

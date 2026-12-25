@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { BY_DATE, pickSky } from './sky.js'
-import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, lit, ownSky, ramp, readable, shownSky, skiesOf, skyOf, skyVars } from './skies.js'
+import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, isLight, lit, ownSky, ramp, readable, shownSky, skiesOf, skyClass, skyOf, cssSky, flatSky } from './skies.js'
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
@@ -23,13 +23,27 @@ it('keeps text readable on every sky of the site, wherever a screen ends its tex
   for (const [name, sky] of Object.entries(SKIES)) for (const until of [0.25, 0.5, TEXT_UNTIL]) expect(lowest(sky, until), `${name} ${until}`).toBeGreaterThanOrEqual(4.49)
 })
 
+it('knows the light skies, where a control looks as it does on white', () => {
+  expect(Object.keys(SKIES).filter((name) => isLight(readable(SKIES[name], TEXT_UNTIL)))).toEqual(['Dawn', 'Soft morning', 'Morning'])
+  expect([SKIES.Dusk, SKIES.Morning].map((sky) => skyClass(readable(sky, TEXT_UNTIL)))).toEqual(['on-sky', 'on-sky light-sky'])
+})
+
 it('keeps text readable on 300 random skies', () => {
   for (let i = 0; i < 300; i++) {
     const picked = [colour(), colour(), colour()]
     expect(lowest(ownSky(picked)), picked.join()).toBeGreaterThanOrEqual(4.49)
     // Pages that are not redesigned have text all the way down.
-    const { '--sky': css, '--on': on } = skyVars(ownSky(picked))
-    for (const shade of css.match(/#\w{6}/g)) expect(contrast(rgb(shade), rgb(on)), picked.join()).toBeGreaterThanOrEqual(4.49)
+    const flat = flatSky(ownSky(picked))
+    for (const shade of cssSky(flat).match(/#\w{6}/g)) expect(contrast(rgb(shade), rgb(flat.on)), picked.join()).toBeGreaterThanOrEqual(4.49)
+  }
+})
+
+it('always gives a sky, also where no change makes the text read everywhere', () => {
+  for (const name of PG_SKIES) {
+    for (const until of [0, 0.5, 0.9, 1]) for (const near of [0, 0.3, 1]) {
+      const { above, below, on } = readable(SKIES[name], until, near)
+      expect([above.length > 1, below.length > 1, on.length], `${name} ${until} ${near}`).toEqual([true, true, 7])
+    }
   }
 })
 

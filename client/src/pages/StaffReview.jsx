@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { Check, Decision, Facts, useCheck } from '../components/Check.jsx'
+import { Check, Decision, Facts, Told, useCheck } from '../components/Check.jsx'
+import { Night } from '../components/Night.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
 import { showDay } from '../lib/format.js'
 
@@ -9,6 +10,9 @@ function ReviewView({ base, data: r }) {
   const save = useCheck(base)
   const names = t('reviews.parts', { returnObjects: true })
   const reported = r.status === 'passed' && r.reports.length > 0
+  const choices = (about, kinds) => kinds.map((k) => [k, t(`check.${about}.${k}`)])
+  const send = (path) => (decision, reason) => save.mutate({ path, body: { decision, reason } })
+  const title = t(reported ? 'check.aboutReport' : r.status !== 'waiting' ? 'check.decided' : r.proven ? 'check.decision' : 'check.stayFirst')
   return (
     <div className="two mt-8">
       <div>
@@ -16,12 +20,12 @@ function ReviewView({ base, data: r }) {
         <Facts rows={[...names.map((name, i) => [name, t('review.outOf', { n: r.scores[i] })]), [t('check.goesLive'), t(`review.when.${r.when}`)], [t('check.rules.proven'), t(r.proven ? 'check.yes' : 'check.notYet')]]} />
         {r.reports.length > 0 && <section className="mt-10"><h2>{t('check.reports')}</h2><ul className="mt-4">{r.reports.map((x, i) => <li key={i} className="li wrap-anywhere">{x.reason}<span className="s block">{showDay(x.at)}</span></li>)}</ul></section>}
       </div>
-      <aside className="side">
-        {reported ? <Decision name="report" title={t('check.aboutReport')} save={save} choices={['keep', 'remove'].map((k) => [k, t(`check.report.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/report', body: { decision, reason } })} />
-          : r.status !== 'waiting' ? <><h2 className="text-part">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.reviewDone.${r.status}`)}</p></>
-            : !r.proven ? <><h2 className="text-part">{t('check.stayFirst')}</h2><p className="mt-1">{t('check.reviewStayFirst')}</p><Link className="btn mt-4 w-full" to={`/staff/stays/${r.stay}`}>{t('check.toStay')}</Link></>
-              : <><Decision name="review" save={save} choices={['passed', 'refused'].map((k) => [k, t(`check.review.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} /><p className="s mt-4">{t('check.badStays')}</p></>}
-      </aside>
+      <Night label={title}>
+        {reported ? <Decision title={title} save={save} choices={choices('report', ['keep', 'remove'])} onSave={send('/report')} />
+          : r.status !== 'waiting' ? <Told now title={title} text={t(`check.reviewDone.${r.status}`)} />
+            : !r.proven ? <Told title={title} text={t('check.reviewStayFirst')}><Link className="btn mt-5 w-full" to={`/staff/stays/${r.stay}`}>{t('check.toStay')}</Link></Told>
+              : <><Decision save={save} choices={choices('review', ['passed', 'refused'])} onSave={send('/decide')} /><p className="s mt-4">{t('check.badStays')}</p></>}
+      </Night>
     </div>
   )
 }

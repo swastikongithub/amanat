@@ -4,7 +4,7 @@ import { FileButton, PHOTOS } from './FileButton.jsx'
 import { PrivateImage } from './PrivateImage.jsx'
 import { UploadStatus } from './UploadStatus.jsx'
 
-function Row({ stay, area }) {
+function Row({ stay, area, heading: Name }) {
   const { t } = useTranslation()
   const upload = useUpload(stay.id)
   const photo = stay.files.find((f) => f.area === area)
@@ -13,13 +13,13 @@ function Row({ stay, area }) {
   return (
     <li className="file">
       <div className="flex items-center gap-4">
-        {photo && <PrivateImage stay={stay.id} file={photo} alt="" className="pic h-16.5 w-22" />}
-        <div><h3>{name}</h3><p className="s">{t(`rooms.${area}.hint`)}</p></div>
+        {photo && <PrivateImage stay={stay.id} file={photo} alt="" className="pic h-16.5 w-22 shrink-0" />}
+        <div><Name>{name}</Name><p className="s">{t(`rooms.${area}.hint`)}</p></div>
       </div>
-      <FileButton className="btn2" accept={PHOTOS} busy={upload.isPending} label={`${text}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area })}>{text}</FileButton>
+      <FileButton accept={PHOTOS} busy={upload.isPending} label={`${text}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area })}>{text}</FileButton>
       {(upload.progress || upload.error) && <div className="w-full"><UploadStatus upload={upload} label={name} /></div>}
     </li>
   )
 }
 
-export const RoomPhotoList = ({ stay, areas }) => <ul className="mt-5">{areas.map((area) => <Row key={area} stay={stay} area={area} />)}</ul>
+export const RoomPhotoList = ({ stay, areas, heading = 'h3' }) => <ul className="mt-5">{areas.map((area) => <Row key={area} stay={stay} area={area} heading={heading} />)}</ul>

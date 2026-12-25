@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { BACKGROUNDS } from '../config/rules.js'
+import { BACKGROUNDS, RULES } from '../config/rules.js'
 import { todayInIndia } from '../domain/dates.js'
 import { requireUser } from '../middleware/access.js'
 import { COOKIE } from '../middleware/session.js'
@@ -31,6 +31,9 @@ const settings = z.strictObject({
 
 const showUser = (user) => ({ name: user.name, email: user.email, language: user.language, background: { name: user.background.name, colours: user.background.colours }, reminders: { rent: user.reminders.rent, notice: user.reminders.notice, refund: user.reminders.refund }, keepProof: user.keepProof })
 
+// The days that the page of settings says in words. They are decided in one place only, in rules.js.
+const rules = { rentDay: Number(RULES.rentReminderDay), daysBefore: RULES.remindDaysBefore, keepMonths: RULES.keepProofMonths }
+
 export function meRoutes({ env, files, now }) {
   const router = Router()
   router.get('/', async ({ user, staff }, res) => res.json({
@@ -38,6 +41,7 @@ export function meRoutes({ env, files, now }) {
     staff: staff && { name: staff.user.name, role: staff.role },
     devSignIn: env.ALLOW_DEV_SIGNIN,
     ratings: env.PUBLIC_RATINGS,
+    rules,
     owner: !!user?.consentAt && !!await OwnerClaim.exists({ user: user._id, status: 'verified' }),
   }))
   router.use(requireUser)

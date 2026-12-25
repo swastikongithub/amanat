@@ -302,14 +302,14 @@ export function drawSky(c, { width, height, ground, middle = width / 2, scale },
   c.restore()
 }
 
-// The small picture of a list: everything in one canvas.
-export const CARD_GROUND = 0.79
-export function drawCard(target, { width, height, scale }, panes, sky) {
+// The small picture of a list: everything in one canvas. `room` says where the panes stand, as for fit().
+export const cardRoom = (width, height) => ({ ground: height * 0.79, left: width * 0.16, width: width * 0.68, tall: height * 0.55, most: 16, gap: 0.26 })
+export function drawCard(target, { width, height, scale }, panes, sky, { ground: line, ...room } = cardRoom(width, height)) {
   const c = Object.assign(target, { width: Math.round(width * scale), height: Math.round(height * scale) }).getContext('2d')
-  const ground = Math.round(height * CARD_GROUND * scale) / scale
+  const ground = Math.round(line * scale) / scale
   const deep = height - ground
   drawSky(c, { width, height, ground, scale }, sky)
-  const place = { ...fit(panes, { left: width * 0.16, width: width * 0.68, ground, tall: height * 0.55, most: 16, gap: 0.26 }, scale), scale, corner: 2 }
+  const place = { ...fit(panes, { ...room, ground }, scale), scale, corner: 2 }
   const glass = canvas(Math.round(place.width * scale), Math.round(place.tall * scale))
   c.scale(scale, scale)
   if (panes) {
