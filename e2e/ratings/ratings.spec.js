@@ -82,7 +82,7 @@ test('a PG page explains its rating, and shows single cases on request', async (
   await expect(page.getByRole('heading', { level: 2, name: '9 of 12 got all of it back' })).toBeVisible()
   await expect(page.getByText('Deposit rating 3.6 out of 5')).toBeVisible()
   await expect(page.getByText('Advertised as ₹7,000. This is the average that 5 students really paid.')).toBeVisible()
-  await page.getByRole('button', { name: 'See all 12 cases' }).click()
+  await page.getByRole('button', { name: 'See all 12 deposits' }).click()
   const sheet = page.getByRole('dialog', { name: 'What happened to the deposits' })
   await expect(sheet.locator('tbody tr')).toHaveCount(12)
   // Everything that has to stand beside a rating.
@@ -203,7 +203,7 @@ test('a checker publishes a review, and a student with a proven stay answers a q
   await expect(admin.getByText('These words are public.')).toBeVisible()
   await openPg(admin, 'Test PG 3')
   await expect(admin.getByText('One student who lived there has answered.')).toBeVisible()
-  await admin.getByRole('button', { name: 'Read it: Test question: is the food spicy?' }).click()
+  await admin.getByRole('button', { name: 'Read the answer: Test question: is the food spicy?' }).click()
   await expect(admin.getByText('Test answer: only on Sundays.')).toBeVisible()
   await admin.context().close()
 })

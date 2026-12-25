@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { pgNamed } from './helpers.js'
 
 // The page of one PG as the site launches: with ratings switched off.
-const phone = { width: 390, height: 844 }
+const phone = { width: 390, height: 700 }
 const open = async (page, name = 'Test PG 1') => { await page.goto(`/pgs/${await pgNamed(page, name)}`); await expect(page.getByRole('heading', { level: 1, name })).toBeVisible() }
 const answer = (page) => page.locator('#deposit').getByRole('heading', { level: 2 })
 
@@ -105,21 +105,97 @@ test('without internet it shows what the last list said, and since when', async 
   await expect(page.getByText('You are offline')).toHaveCount(0)
 })
 
-test('on a phone it has its own row at the top: back, share and compare', async ({ page }) => {
+test('on a phone it has its own row at the top, and Compare picks this PG and leads on', async ({ page }) => {
   await page.setViewportSize(phone)
   await open(page)
   await expect(page.getByRole('link', { name: 'Amanat', exact: true })).toBeHidden()
-  const compare = page.locator('.pg-tools').getByRole('button', { name: 'Compare Test PG 1' })
-  const share = page.getByRole('button', { name: 'Share' })
-  const before = await share.boundingBox()
-  await compare.click()
-  await expect(compare).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('Test PG 1 is picked. Now pick one or two more.')).toBeVisible()
-  expect(await share.boundingBox()).toEqual(before)
-  await open(page, 'Test PG 2')
-  await page.locator('.pg-tools').getByRole('button', { name: 'Compare Test PG 2' }).click()
-  await page.locator('.pg-tools').getByRole('link', { name: 'Compare 2' }).click()
+  await expect(page.locator('main').getByRole('link', { name: 'All PGs' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
+  const picked = () => page.evaluate(() => JSON.parse(localStorage.getItem('amanat.compare') ?? '[]').map((p) => p.name))
+  await page.getByRole('link', { name: 'Compare with another PG' }).click()
   await expect(page).toHaveURL('/compare')
+  expect(await picked()).toEqual(['Test PG 1'])
+  // A second press never takes it out again.
+  await open(page)
+  await page.getByRole('link', { name: 'Compare with another PG' }).click()
+  await expect(page).toHaveURL('/compare')
+  expect(await picked()).toEqual(['Test PG 1'])
+})
+
+test('on a phone without ratings: four facts, the first light, every section with one control, and no trace of ratings', async ({ page }) => {
+  await page.setViewportSize(phone)
+  await open(page)
+  await expect(answer(page)).toHaveText('No records yet')
+  await expect(page.locator('.pg-quick li')).toHaveText(['7 minuteswalk to LPU', '10 pmgate closes', 'Boys2 or 3 sharing', 'Two mealsbreakfast, dinner'])
+  await expect(page.getByRole('link', { name: 'Lived here? Be the first light' })).toHaveAttribute('href', /\/me\/start\?pg=/)
+  await expect(page.locator('.stick')).toHaveText('₹7,000a month, advertisedI’m moving in')
+  await expect(page.locator('main')).not.toContainText(/rating|reviews?\b|questions\b/i)
+  await expect(page.locator('main')).not.toContainText('Not known')
+  await page.getByRole('button', { name: 'See what else you pay' }).click()
+  const sheet = page.getByRole('dialog', { name: 'What you will pay' })
+  for (const row of ['Rent₹7,000', 'ElectricityAsk the PG', 'Deposit, once₹14,000', 'Refund due30 days after leaving']) await expect(sheet.locator('dl > div').filter({ hasText: row })).toBeVisible()
+  await expect(sheet).toContainText('It is not a law, so agree on a date before you pay.')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /^See all \d+ rules and facilities$/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Rules and facilities' })).toContainText('Run byTest Operator A')
+  await expect(page.getByRole('dialog').getByRole('link')).toHaveCount(0)
+})
+
+test('on a phone, a PG without a cost has a button of the whole width, and what is not checked is said first', async ({ page }) => {
+  await page.setViewportSize(phone)
+  await open(page, 'Test PG 5')
+  await expect(page.locator('.stick')).toHaveText('I’m moving in')
+  expect((await page.locator('.stick .btn').boundingBox()).width).toBe(350)
+  await expect(page.locator('.pg-sheet > p').first()).toHaveText('This PG may be closed. Call or visit before you make plans.')
+  await expect(page.locator('#cost')).toContainText('We do not know the rent yet.')
+})
+
+test('on a phone, loading, a failure and no internet keep the sky, and each offers a way on', async ({ page }) => {
+  await page.setViewportSize(phone)
+  const id = await pgNamed(page, 'Test PG 1')
+  let answers = () => {}
+  await page.route('**/api/pgs/*', (r) => answers(r))
+  await page.goto(`/pgs/${id}`)
+  await expect(page.locator('main').getByRole('status', { name: 'Loading' }).first()).toBeVisible()
+  await expect(page.locator('main').getByRole('link', { name: 'All PGs' })).toBeVisible()
+  answers = (r) => r.fulfill({ status: 500, json: {} })
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'This PG did not load' })).toBeVisible()
+  await expect(page.getByText('This is our fault, not yours.')).toBeVisible()
+  answers = (r) => r.abort()
+  await page.getByRole('button', { name: 'Try now' }).click()
+  // It tries again by itself first.
+  await expect(page.getByRole('heading', { level: 1, name: 'You are offline' })).toBeVisible({ timeout: 10_000 })
+  answers = (r) => r.continue()
+  await page.getByRole('button', { name: 'Try now' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeVisible()
+})
+
+test('on a phone, what the list knows is there at once, and its places do not move when the rest arrives', async ({ page }) => {
+  await page.setViewportSize(phone)
+  await page.goto('/pgs')
+  await expect(page.getByRole('link', { name: /Test PG 1/ }).first()).toBeVisible()
+  let go
+  await page.route('**/api/pgs/*', (r) => { go = () => r.continue() })
+  await page.evaluate((path) => { history.pushState({ usr: { list: true } }, '', path); dispatchEvent(new PopStateEvent('popstate')) }, `/pgs/${await pgNamed(page, 'Test PG 1')}`)
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeVisible()
+  await expect(page.locator('.pg-quick li')).toHaveCount(4)
+  await expect(page.locator('.glass')).toBeVisible()
+  const places = () => page.evaluate(() => ['.glass', '.pg-sheet', '.pg-quick', '.pg-sheet .pane', '.stick'].map((name) => { const { x, y } = document.querySelector(name).getBoundingClientRect(); return [name, Math.round(x), Math.round(y)] }))
+  const before = await places()
+  go()
+  await expect(page.locator('#rules')).toBeVisible()
+  await expect(page.locator('.pg-quick')).toContainText('Two meals')
+  expect(await places()).toEqual(before)
+})
+
+test('on a phone, sharing says in the message below that the link is copied', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize(phone)
+  await open(page)
+  await page.getByRole('button', { name: 'Share' }).click()
+  await expect(page.getByText('Link copied')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url())
 })
 
 test('sharing copies the plain address', async ({ page, context }) => {
