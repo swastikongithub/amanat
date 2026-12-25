@@ -53,18 +53,15 @@
   .foot a{display:flex;align-items:center;padding-inline:12px}
   .dock{display:none}
 
-  /* The width of a white page, a page with a side box, and one column for text and forms */
+  /* The width of a white page, a page with a piece of the night beside it, and one column for text and forms */
   .w{width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side-page)}
   .page{padding-top:28px;padding-bottom:72px}
   .col{max-width:calc(640px + 2*var(--side-page))}
   .two{display:grid;grid-template-columns:minmax(0,760px) 360px;column-gap:72px;align-items:start;justify-content:space-between}
-  .side{position:sticky;top:24px;padding:26px;border-radius:var(--radius-pic);background:var(--color-white);box-shadow:var(--s2)}
   .sec{padding:40px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
   .sec:first-child{border-top:0;padding-top:0}
   .s{@apply text-note;color:var(--soft)}
   .lead{color:var(--soft);max-width:38em}
-  .back{gap:4px;margin-left:-5px;text-decoration:none!important}
-  .back span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 
   /* Buttons. Not yet: grey, with the reason beside it. */
   .btn,.btn2{@apply text-body;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 28px;border:0;border-radius:var(--radius-btn);font-weight:550;text-align:center;text-wrap:balance;transition:var(--turn),transform var(--fast) var(--ease)}
@@ -97,9 +94,7 @@
     :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):hover:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
     .quiet:hover .arrow{transform:translateX(3px)}
     .quiet:hover .arrow.before{transform:translateX(-3px)}
-    .lnk:hover{text-decoration-thickness:2px}
     .in:hover:not(:focus-within,[aria-invalid=true]){box-shadow:inset 0 0 0 1px var(--ink)}
-    .ck:hover{border-color:var(--ink)}
   }
   :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):active:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
   .quiet:active .arrow{transform:translateX(3px)}
@@ -116,12 +111,10 @@
   :is([aria-pressed=true],:has(>input:checked))>.ic.mark{opacity:1}
   :is([aria-pressed=true],:has(>input:checked)).has-mark>span{transform:translateX(8px)}
 
-  .lnk{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-  .lnk:is(:disabled,[aria-disabled=true]){text-decoration:none}
-  :is(.btn,.btn2,.pane,.quiet,.lnk):is(:disabled,[aria-disabled=true]:not([aria-busy=true])){cursor:default;transform:none;color:var(--not-yet)}
+  :is(.btn,.btn2,.pane,.quiet):is(:disabled,[aria-disabled=true]:not([aria-busy=true])){cursor:default;transform:none;color:var(--not-yet)}
   :is(.btn,.btn2,.pane):is(:disabled,[aria-disabled=true]:not([aria-busy=true])){background-color:var(--pane)}
   /* Working: light fills it from below. .lit holds the words once more, dark on the light, so every letter can be read at every moment. */
-  [aria-busy=true]:is(.btn,.btn2,.pane,.quiet,.lnk){pointer-events:none}
+  [aria-busy=true]:is(.btn,.btn2,.pane,.quiet){pointer-events:none}
   .lit{position:absolute;inset:0;z-index:1;display:inherit;flex-wrap:inherit;align-items:inherit;justify-content:inherit;gap:inherit;padding:inherit;border-radius:inherit;background:var(--warm-2);color:var(--ink);clip-path:inset(100% 0 0);transition:clip-path var(--mid) var(--ease)}
   [aria-busy=true]>.lit{clip-path:inset(0);transition:clip-path var(--fills) var(--ease) var(--fast)}
   @starting-style{[aria-busy=true]>.lit{clip-path:inset(100% 0 0)}}
@@ -186,14 +179,6 @@
   /* Someone who types a date sees the browser's own field, someone who taps sees only the words. */
   .day>input:is(:focus-visible,:focus-within:not(:focus)){opacity:1;padding:0 14px;border:0;outline:4px solid transparent;border-radius:inherit;background:var(--warm-1);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
   .day:has(>input:is(:focus-visible,:focus-within:not(:focus))){min-width:172px}
-  .ck{appearance:none;flex:none;width:24px;height:24px;margin:0;border:1.5px solid var(--edge);border-radius:7px;background:var(--color-white) center/16px no-repeat;transition:background-color var(--fast),border-color var(--fast)}
-  .ck:checked{border-color:var(--act);background-color:var(--act);background-image:var(--tick)}
-  .ck[type=radio]{border-radius:50%}
-  .ck[type=radio]:checked{border-width:7px;background:var(--color-white)}
-  .ck:focus-visible{border-color:var(--ink);background-color:var(--ink);box-shadow:0 0 0 4px var(--ink)}
-  .ck:disabled{border-color:var(--line);background-color:var(--fill)}
-  .tick{display:flex;gap:12px;min-height:44px;padding:9px 0}
-  .tick .ck{margin-top:1px}
   .err{padding:14px 16px;border-radius:var(--radius-btn);background:var(--bad-wash)}
   /* A link or button that is a picture. It is exactly as large as the picture, so its edge can show where the keyboard is. */
   .picture{display:block;align-self:start;padding:0;border:0;background:none}
@@ -214,8 +199,6 @@
   .counts b{font-size:1.1875rem}
 
   /* Things on the page: notice, rows, lines, loading shapes */
-  .note{@apply text-menu;padding:14px 16px;border-radius:var(--radius-btn);background:var(--fill)}
-  .note .lnk{min-height:24px}
   /* Only for something that can cost money or a deadline. */
   .notice{padding:16px 20px;border-radius:var(--radius-pic);background:var(--fill)}
   .file,.go,.li,.step{border-bottom:1px solid var(--line)}
@@ -231,7 +214,7 @@
   .go-end .ic{color:inherit}
   .go-end{display:flex;flex:none;align-items:center;gap:8px}
   /* The browser's own grey flash is off, so every word that can be pressed answers by itself. */
-  :is(.lnk,.logo,.dock a):active{opacity:.6}
+  :is(.logo,.dock a):active{opacity:.6}
   .step{display:grid;grid-template-columns:150px minmax(0,1fr) auto;column-gap:24px}
   .when{color:var(--soft)}
   .faq{border-bottom:1px solid var(--line)}
@@ -246,11 +229,10 @@
   .t thead :is(th,td){@apply text-note;padding-block:8px;color:var(--soft)}
   .t tbody th{font-weight:550}
   .t tr>:last-child{padding-right:0}
-  .wide-t,.scroll-x{overflow-x:auto}
+  .wide-t{overflow-x:auto}
   /* Its words stand where they always stood. The room beside them is for the dark glass of its first line. */
   .wide-t{margin-inline:-12px;padding-inline:12px}
   .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .st{width:18px;height:18px;flex:none;fill:currentColor}
   .shapes{animation:shapes 0s var(--first) backwards!important}
   .shapes.at-once{animation:none!important}
   .sk{display:block;height:16px;margin:4px 0 12px;border-radius:var(--radius-small);background:color-mix(in srgb,var(--line) 72%,white)}
@@ -299,8 +281,6 @@
   .on-sky .bad{font-weight:550}
   .two>.night{position:sticky;top:24px}
 
-  /* Bars at the bottom of a page */
-
   /* The picture of a PG: components/Lights.jsx. */
   .lights{position:relative;overflow:hidden;transition:color var(--slow)}
   .layer{position:absolute;inset:0;width:100%;height:100%}
@@ -323,20 +303,11 @@
   .known b,.known span{display:block}
   .known b{font-size:1.875rem;line-height:1.2;font-weight:450;letter-spacing:-.02em}
   .known span{font-size:.9375rem;line-height:1.2;opacity:.8}
-  .key{@apply text-note;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;margin-top:20px;color:var(--soft)}
-  .key ul{display:flex;flex-wrap:wrap;gap:4px 24px}
-  .key li{display:flex;align-items:center;gap:8px}
-  /* One small pane of each kind, with the colours of the lights. */
-  .key i{width:8px;height:20px;border-radius:2px;background:linear-gradient(var(--warm-2),var(--warm-3));box-shadow:inset 0 0 0 1px rgb(18 22 29/.12)}
-  .key .late{background:linear-gradient(var(--cool-2),var(--cool-3))}
-  .key .part{background:linear-gradient(var(--glass) 55%,var(--warm-3) 55%)}
-  .key .none{background:var(--glass)}
   .found{display:flex;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
   .found>span{min-width:0}
 
   /* Pages that are not redesigned yet. Take each group out with its page. */
   .sky{position:absolute;inset:0;background:var(--sky)}
-  /* One PG, one owner */
   /* Forms and records */
   .g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -367,7 +338,7 @@
 
   @media (max-width:1040px){
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
-    .side,.two>.night{position:static}
+    .two>.night{position:static}
     .now-in{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;min-height:min(100svh,820px)}
     .cash{grid-row:auto;margin-top:48px;font-size:min(200px,calc((100vw - 2*var(--side)) / (var(--n) * .56)))}
     .now-say,.now-act{grid-column:1;grid-row:auto;max-width:440px}
@@ -399,7 +370,6 @@
     .either,.either.alone{display:grid;grid-template-columns:minmax(0,1fr)}
     .pair{grid-template-columns:repeat(2,minmax(min-content,1fr))}
     .sheet .t :is(th,td){padding-right:12px}
-    .key ul{display:grid;grid-template-columns:auto auto}
     .sec{padding:32px 0}
     /* A button on its own takes the whole width. Give it w-auto or flex-1 to put two side by side. */
     :where(main) :is(.btn,.btn2):not(.short){width:100%}
@@ -428,11 +398,6 @@
     .now-say h2{font-size:2rem;line-height:2.25rem}
     .now-rail{order:1;margin-top:auto;padding-top:32px}
     .now-act{order:2;margin-top:12px;align-items:stretch}
-  }
-  @media (max-width:760px) and (max-height:740px){
-  }
-  /* Very large text on a phone: things go below each other instead of side by side. These em grow with the text that someone chose in the browser. */
-  @media (max-width:19em){
   }
   @media (max-width:374px){.known.cost span{letter-spacing:-.015em}}
   @media (max-width:400px){
@@ -469,7 +434,7 @@
   :is(.btn2, .pane)[aria-pressed=true], .chip:is([aria-pressed=true], :has(>input:checked), .on) { border-width: 3px; }
   .half:has(>input:checked) { outline: 2px solid; outline-offset: -2px; }
   :is(.nav, .tabs, .foot) :is(a, button):not([aria-current]), .leave, .place:not(.here) { border-color: Canvas; }
-  .ck, .light, .key i { forced-color-adjust: none; }
+  .light { forced-color-adjust: none; }
 }
 /* From a list to one PG, see lib/pressed.js: the picture that was pressed grows, and the page around it changes at the same moment. A press goes through to the page. */
 ::view-transition { pointer-events: none; }
