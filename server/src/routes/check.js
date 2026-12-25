@@ -141,7 +141,7 @@ export function checkRoutes(deps) {
   router.get('/cases/:case/files/:file/link', async (req, res) => { const doc = await openCase(req); return link(req, res, Object.assign(doc.stay, { building: doc.building }), 'case') })
 
   router.post('/cases/:case/notify', requireStaff('admin'), async (req, res) => {
-    const body = z.strictObject({ how: z.enum(['phone', 'other']), reached: z.boolean(), note: text(500) }).parse(req.body)
+    const body = z.strictObject({ how: z.enum(['phone', 'other']), reached: z.boolean(), note: text(500), id: id.optional() }).parse(req.body)
     await tellOwner({ doc: await openCase(req), staff: req.staff, body, now })
     res.json({ ok: true })
   })

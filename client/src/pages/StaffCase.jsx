@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Button } from '../components/Button.jsx'
@@ -12,13 +12,19 @@ import { useFileLink } from '../lib/fileLink.js'
 import { fileName } from '../lib/files.js'
 import { inr, showDate } from '../lib/format.js'
 import { useMe } from '../lib/session.js'
+import { newId } from '../lib/stays.js'
 
 function TellOwner({ base, phone }) {
   const { t } = useTranslation()
   const [how, setHow] = useState(null)
   const [note, setNote] = useState('')
   const tell = useCheck(base)
-  const send = (reached) => () => tell.mutate({ path: '/notify', body: { how, reached, note: note.trim() } })
+  const call = useRef({})
+  // One call keeps its ID until it is saved, also when its answer was lost. Two tries that failed pass the owner over.
+  const send = (reached) => () => {
+    if (call.current.how !== how || call.current.reached !== reached) call.current = { id: newId(), how, reached }
+    tell.mutate({ path: '/notify', body: { ...call.current, note: note.trim() } }, { onSuccess: () => { call.current = {}; setNote((now) => (now === note ? '' : now)) } })
+  }
   const first = !how ? t('check.howFirst') : !note.trim() && t('check.saidFirst')
   return (
     <div>

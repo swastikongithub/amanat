@@ -29,7 +29,8 @@ const schema = new mongoose.Schema({
   submittedAt: Date,
   // The stay was logged within 30 days of moving in, so the case was not chosen afterwards.
   tracked: Boolean,
-  notices: [part({ how: { type: String, enum: ['phone', 'other'], required: true }, reached: { type: Boolean, required: true }, note: String, on: String, by: { type: mongoose.ObjectId, ref: 'User' } })],
+  // `call` is the ID that the page gave to one call, so that a repeat of it is not a second try.
+  notices: [part({ how: { type: String, enum: ['phone', 'other'], required: true }, reached: { type: Boolean, required: true }, note: String, on: String, by: { type: mongoose.ObjectId, ref: 'User' }, call: String })],
   notifiedOn: String,
   replyBy: String,
   ownerUnreached: Boolean,

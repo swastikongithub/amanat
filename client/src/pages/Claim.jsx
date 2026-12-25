@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { Choices, ErrorSummary, Field } from '../components/Field.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
+import { Problem } from '../components/Problem.jsx'
 import { api } from '../lib/api.js'
 import { useClaims, useOwnerSend } from '../lib/owner.js'
 import { useMe } from '../lib/session.js'
@@ -22,7 +24,9 @@ function EnterCode({ claim }) {
   const [asked, setAsked] = useState(false)
   const send = useOwnerSend()
   const short = !/^\d{6}$/.test(code)
-  const problem = asked && short ? t('claim.sixDigits') : send.isError ? t(`claim.codes.${['wrong_code', 'code_over', 'wrong_state'].includes(send.error.code) ? send.error.code : 'failed'}`, { count: send.error.details?.left }) : null
+  const { code: refused, details } = send.error ?? {}
+  const why = refused === 'lived_here' ? 'livedHere' : `codes.${['wrong_code', 'code_over', 'wrong_state'].includes(refused) ? refused : 'failed'}`
+  const problem = asked && short ? t('claim.sixDigits') : send.isError ? t(`claim.${why}`, { count: details?.left }) : null
   const submit = (e) => { e.preventDefault(); setAsked(true); if (!short) send.mutate({ path: `/claims/${claim.id}/code`, body: { code } }) }
   return (
     <section className="sec">
@@ -56,8 +60,14 @@ function ClaimForm({ me, taken }) {
     e.preventDefault()
     setAttempt(attempt + 1)
     if (Object.keys(missing).length) return
-    if (!me?.user) navigate('/signin?next=/owners')
-    else send.mutate({ path: '/claims', body: { building: form.building, name: form.name.trim(), role: form.role } }, { onSuccess: () => { draft.clear(); setAttempt(0) } })
+    const signIn = () => navigate('/signin?next=/owners')
+    // If the page could not learn who this is, the server says it.
+    if (me && !me.user) signIn()
+    else {
+      send.mutate({ path: '/claims', body: { building: form.building, name: form.name.trim(), role: form.role } }, {
+        onSuccess: () => { draft.clear(); setAttempt(0) }, onError: (err) => err.status === 401 && signIn(),
+      })
+    }
   }
   return (
     <section className="sec">
@@ -79,8 +89,10 @@ function ClaimForm({ me, taken }) {
 
 export default function Claim() {
   const { t } = useTranslation()
-  const { data: me } = useMe()
-  const { data } = useClaims(!!me?.user)
+  const { data: me, isPending } = useMe()
+  const { data, error, isLoading, refetch } = useClaims(!!me?.user)
+  // First who this is and what they claimed. Otherwise the form would come, go and jump, and take what was pressed with it.
+  if (useLoading(isPending || isLoading)) return <LoadingPage title={t('claim.title')} />
   const claims = data?.claims ?? []
   const open = claims.filter((c) => ['new', 'called'].includes(c.status))
   const closed = claims.filter((c) => ['refused', 'ended'].includes(c.status))
@@ -93,7 +105,7 @@ export default function Claim() {
           {me?.owner && <div className="mb-10"><p role="status">{t('claim.verified')}</p><Pane className="mt-3" arrow="next" to="/owner">{t('claim.open')}</Pane></div>}
           {closed.map((c) => <p key={c.id} className="err mb-8 wrap-anywhere">{t(`claim.${c.status}`, { name: c.pg.name })} {t('myReviews.reason', { reason: c.reason })}</p>)}
           {open.map((c) => <EnterCode key={c.id} claim={c} />)}
-          {(!me?.user || data) && <ClaimForm me={me} taken={claims.filter((c) => !closed.includes(c)).map((c) => c.pg.id)} />}
+          {error && !data ? <Problem small title={t('common.notLoaded')} error={error} retry={refetch} /> : <ClaimForm me={me} taken={claims.filter((c) => !closed.includes(c)).map((c) => c.pg.id)} />}
         </div>
         <Night label={t('claim.can')}>
           <h2 className="text-part">{t('claim.can')}</h2>

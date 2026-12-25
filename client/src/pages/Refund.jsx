@@ -82,6 +82,16 @@ function CameBack({ stay, today }) {
   // The same ID until it is saved: pressing again after a lost answer does not count the money twice.
   const [id, setId] = useState(newId)
   const save = useCase(stay.id)
+  // Empty, not with the rest of the deposit in it: a second press must not save money that never came.
+  const startAgain = () => { setAsked(false); setAmount(''); setOn(today); setId(newId()) }
+  // The answer can be lost after the refund was saved. The list tells, and then this ID is used up. Something else that was typed since stays.
+  const sent = save.isError ? save.variables.body : undefined
+  const held = sent && c.refunds.find((r) => r.id === sent.id)
+  const arrived = !!held && held.amount === sent.amount && held.on === sent.on
+  if (held && id === sent.id) {
+    if (arrived && toPaise(amount) === sent.amount && on === sent.on) startAgain()
+    else setId(newId())
+  }
   const about = useId()
   const badAmount = !isAmount(amount) || toPaise(amount) + c.returned > stay.deposit
   const badDay = !on || on > today || on < stay.movedIn
@@ -91,7 +101,7 @@ function CameBack({ stay, today }) {
   const send = (e) => {
     e.preventDefault()
     setAsked(true)
-    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: () => { setAsked(false); setAmount(''); setId(newId()) } })
+    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: startAgain })
   }
   return (
     <section id="came" className="scroll-mt-6">
@@ -118,7 +128,7 @@ function CameBack({ stay, today }) {
           <Button className="btn2" busy={save.isPending && save.variables.method === 'POST'}>{t('refund.save')}</Button>
         </form>
       )}
-      {save.isError && <p role="alert" className="bad mt-3">{t('refund.failed')}</p>}
+      {save.isError && !arrived && <p role="alert" className="bad mt-3">{t('refund.failed')}</p>}
     </section>
   )
 }
@@ -162,7 +172,7 @@ function RefundView({ stay }) {
           )}
         </div>
         <Night label={c.owed > 0 ? t('refund.came') : t('refund.file')}>
-          {c.owed > 0 && <><CameBack key={`back ${c.returned}`} stay={stay} today={today} /><hr className="night-line" /></>}
+          {c.owed > 0 && <><CameBack stay={stay} today={today} /><hr className="night-line" /></>}
           <h2 className="text-part">{t('refund.file')}</h2>
           <p className="lead mt-1">{t('refund.fileText')}</p>
           <Pane className="mt-4" arrow="next" to="/me/case-file">{t('refund.openFile')}</Pane>

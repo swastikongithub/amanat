@@ -329,3 +329,13 @@ test('how it works says nothing about ratings before it knows', async ({ page })
   await expect(page.getByText('Ratings and reviews are not switched on yet', { exact: false })).toHaveCount(0)
   answer()
 })
+
+test('whoever runs a PG reads why they cannot review it', async ({ page }) => {
+  await newOwner(page, 'Test PG 3')
+  await page.goto(`/pgs/${await pgNamed(page, 'Test PG 3')}/review`)
+  await page.getByLabel('Moved in').fill(daysAgo(200))
+  await page.getByRole('radio', { name: 'I still live there' }).check()
+  await page.getByLabel('Deposit you paid, in rupees').fill('14000')
+  await page.getByRole('button', { name: 'Save and go on' }).click()
+  await expect(page.getByRole('alert')).toHaveText(/runs that PG/)
+})
