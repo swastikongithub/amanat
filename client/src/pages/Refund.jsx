@@ -76,22 +76,22 @@ function CameBack({ stay, today }) {
   const { t } = useTranslation()
   const c = stay.case
   const missing = Math.max(0, c.owed - c.returned)
-  // Until something is typed, all that is missing stands there.
+  // Until something is typed, the whole deposit stands there. Not the rest of it once a part came back:
+  // a second quick press would save money that never came.
   const [typed, setTyped] = useState(null)
-  const amount = typed ?? (missing ? String(missing / 100) : '')
+  const amount = typed ?? (missing && !c.returned ? String(missing / 100) : '')
   const [on, setOn] = useState(today)
   const [asked, setAsked] = useState(false)
   // The same ID until it is saved: pressing again after a lost answer does not count the money twice.
   const [id, setId] = useState(newId)
   const save = useCase(stay.id)
-  const startAgain = (text) => { setAsked(false); setTyped(text); setOn(today); setId(newId()) }
+  const startAgain = () => { setAsked(false); setTyped(''); setOn(today); setId(newId()) }
   // The answer can be lost after the refund was saved. The list tells, and then this ID is used up. Something else that was typed since stays.
   const sent = save.isError ? save.variables.body : undefined
   const held = sent && c.refunds.find((r) => r.id === sent.id)
   const arrived = !!held && held.amount === sent.amount && held.on === sent.on
   if (held && id === sent.id) {
-    // Empty, not with the rest of the deposit in it: whoever presses again now means the money that is saved already.
-    if (arrived && toPaise(amount) === sent.amount && on === sent.on) startAgain('')
+    if (arrived && toPaise(amount) === sent.amount && on === sent.on) startAgain()
     else setId(newId())
   }
   const about = useId()
@@ -103,9 +103,9 @@ function CameBack({ stay, today }) {
   const send = (e) => {
     e.preventDefault()
     setAsked(true)
-    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: () => startAgain(null) })
+    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: startAgain })
   }
-  // An empty field is nothing typed: it gets what is missing now.
+  // An empty field is nothing typed: with nothing back any more, it gets the whole deposit again.
   const remove = (r) => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` }, { onSuccess: () => setTyped((now) => now || null) })
   return (
     <section id="came" className="scroll-mt-6">

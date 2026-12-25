@@ -137,7 +137,11 @@ test('late: ask in writing from My deposit, then follow every step until the mon
   await page.getByLabel('Amount in rupees').fill('5000')
   await page.getByRole('button', { name: 'Save what came back' }).click()
   await expect(page.getByText('₹5,000 came back. ₹9,000 is still owed.')).toBeVisible()
-  await expect(page.getByLabel('Amount in rupees')).toHaveValue('9,000')
+  // Empty, so that a second quick press cannot save the ₹9,000 that never came.
+  await expect(page.getByLabel('Amount in rupees')).toHaveValue('')
+  await page.getByRole('button', { name: 'Save what came back' }).click()
+  await expect(page.getByRole('alert')).toContainText('Type the amount as a number')
+  await page.getByLabel('Amount in rupees').fill('9000')
   await page.getByRole('button', { name: 'Save what came back' }).click()
   await expect(page.getByText('All of it came back, 3 days late.')).toBeVisible()
   await page.goto('/me')
@@ -395,20 +399,21 @@ test('a photo that was not saved says so once, also when the student has moved o
   await expect(away).toBeVisible()
 })
 
-test('removing a refund fills in what is missing now, but never over an amount that was typed', async ({ page }) => {
+test('the whole deposit stands in the field only while nothing has come back, and never over an amount that was typed', async ({ page }) => {
   await newStudent(page)
   const stay = await addStay(page, { movedIn: daysAgo(300) })
   await leave(page, stay, 10)
   await request(page, 'POST', `/stays/${stay}/refunds`, { amount: 500000, on: daysAgo(2) })
   await page.goto('/me/refund')
   const amount = page.getByLabel('Amount in rupees')
-  await expect(amount).toHaveValue('9,000')
+  await expect(amount).toHaveValue('')
   await page.getByRole('button', { name: /^Remove ₹5,000/ }).click()
   await expect(amount).toHaveValue('14,000')
 
   await amount.fill('5000')
   await page.getByRole('button', { name: 'Save what came back' }).click()
-  await expect(amount).toHaveValue('9,000')
+  await expect(page.getByRole('button', { name: /^Remove ₹5,000/ })).toBeVisible()
+  await expect(amount).toHaveValue('')
   await amount.fill('3000')
   await page.getByRole('button', { name: /^Remove ₹5,000/ }).click()
   await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(0)
