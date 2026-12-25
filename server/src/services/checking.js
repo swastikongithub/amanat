@@ -14,6 +14,7 @@ import { Evidence } from '../models/Evidence.js'
 import { OwnerClaim } from '../models/OwnerClaim.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
+import { StudentReview } from '../models/StudentReview.js'
 import { together } from './together.js'
 
 // Moves a case one step, along the arrows of the brief only, and writes it down.
@@ -54,6 +55,10 @@ export async function takeBackCase({ stay, now }) {
     if (!doc || !['submitted', 'owner_notified', 'in_review', 'excluded'].includes(doc.state)) throw new HttpError(409, 'locked')
     forget(doc).set('submittedAt', undefined)
     await move(doc, resultToday(doc, stay, todayInIndia(now())).state, { who: stay.student, now, action: 'taken_back', session })
+    // Nobody looks at the proof any more, unless a review of this stay waits for it. What was decided already stays.
+    if (!await StudentReview.exists({ stay: stay._id, status: 'waiting', deletedAt: null }).session(session)) {
+      await Stay.updateOne({ _id: stay._id, 'verification.status': 'asked' }, { verification: { status: 'none' } }, { session })
+    }
   })
 }
 
@@ -234,9 +239,9 @@ export async function decideCase({ doc, staff, decision, reason, now }) {
   return { state: doc.state, waitingFor: needed(doc, today) - same }
 }
 
-// The owner's seven days are over, or they answered. Runs every hour.
+// The owner's seven days are over: they can reply until the end of the day that we told them. Runs every hour.
 export async function moveCases({ now }) {
-  for (const doc of await Case.find({ state: 'owner_notified', replyBy: { $lte: todayInIndia(now()) } })) {
+  for (const doc of await Case.find({ state: 'owner_notified', replyBy: { $lt: todayInIndia(now()) } })) {
     await together((session) => move(doc, 'in_review', { now, action: 'time', session }))
   }
 }
