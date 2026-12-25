@@ -142,6 +142,22 @@ test.describe('Search', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 PG named “pg 2” for anyone in both areas at any cost')
   })
 
+  test('does not say that a name is missing before the answer is there', async ({ page }) => {
+    await page.goto('/pgs')
+    await expect(name(page)).toBeVisible()
+    await page.getByRole('button', { name: 'Search' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Find a PG by name' })
+    await sheet.getByRole('searchbox').fill('zzz')
+    await expect(sheet.getByText('No PG here has “zzz” in its name.')).toBeVisible()
+    let answer
+    await page.route('**/api/pgs?q=pg*', async (r) => { await new Promise((done) => { answer = done }); await r.continue() })
+    await sheet.getByRole('searchbox').fill('pg 2')
+    await expect.poll(() => !!answer).toBe(true)
+    await expect(sheet.getByText(/^No PG here has/)).toHaveCount(0)
+    answer()
+    await expect(sheet.getByRole('link', { name: /^Test PG 2/ })).toBeVisible()
+  })
+
   test('says the true reason when it does not work', async ({ page, context }) => {
     await page.goto('/pgs')
     await expect(name(page)).toBeVisible()
