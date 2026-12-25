@@ -8,28 +8,28 @@ const words = (change, mixed) => cardWords(i18n.t, { ...PG, ...change }, mixed)
 
 describe('the words of a card on a phone', () => {
   it('say how many got it back, then cost and walk', () => {
-    expect(words({ ...paid, record: { tier: 'stars', cases: 12, full: 9 } })).toEqual(['9 of 12 got all of\u00a0it\u00a0back', '₹7,850 a month, 7 min walk'])
+    expect(words({ ...paid, record: { tier: 'stars', cases: 12, full: 9 } })).toEqual(['9 of 12 got all of\u00a0it\u00a0back', '₹7,850 a month, 7\u00a0min\u00a0walk'])
     expect(words({ record: { tier: 'counts', cases: 3, full: 0 } })[0]).toBe('0 of 3 got all of\u00a0it\u00a0back')
   })
   it('never count one or two cases, and say when there is no record', () => {
     expect(words({ record: { tier: 'few' } })[0]).toBe('Not enough records yet')
     expect(words({ record: { tier: 'none' } })[0]).toBe('No records yet')
     // Ratings are switched off: the server sends no record at all.
-    expect(words({})).toEqual(['No records yet', '₹7,000 a month, 7 min walk'])
+    expect(words({})).toEqual(['No records yet', '₹7,000 a month, 7\u00a0min\u00a0walk'])
   })
   it('say which rent is only advertised, where others show what students really paid', () => {
-    expect(words({}, true)[1]).toBe('₹7,000 advertised, 7 min walk')
-    expect(words(paid, true)[1]).toBe('₹7,850 a month, 7 min walk')
+    expect(words({}, true)[1]).toBe('₹7,000 advertised, 7\u00a0min\u00a0walk')
+    expect(words(paid, true)[1]).toBe('₹7,850 a month, 7\u00a0min\u00a0walk')
   })
   it('say what nobody knows', () => {
-    expect(words({ rent: undefined })[1]).toBe('Cost not known, 7 min walk')
+    expect(words({ rent: undefined })[1]).toBe('Cost not known, 7\u00a0min\u00a0walk')
     expect(words({ walkMinutes: undefined })[1]).toBe('₹7,000 a month, walk not known')
     expect(words({ rent: undefined, walkMinutes: undefined })[1]).toBe('Cost and walk not known')
-    expect(words({ walkMinutes: 0 })[1]).toBe('₹7,000 a month, 0 min walk')
+    expect(words({ walkMinutes: 0 })[1]).toBe('₹7,000 a month, 0\u00a0min\u00a0walk')
   })
   it('warn about a PG that may be closed or was not checked, before the cost', () => {
-    expect(words({ status: 'possibly_closed', rent: undefined })[1]).toBe('May be closed. Cost not known, 7 min walk')
-    expect(words({ status: 'needs_checking' })[1]).toBe('Details not checked. ₹7,000 a month, 7 min walk')
+    expect(words({ status: 'possibly_closed', rent: undefined })[1]).toBe('May be closed. Cost not known, 7\u00a0min\u00a0walk')
+    expect(words({ status: 'needs_checking' })[1]).toBe('Details not checked. ₹7,000 a month, 7\u00a0min\u00a0walk')
   })
 })
 

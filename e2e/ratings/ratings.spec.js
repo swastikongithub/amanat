@@ -59,24 +59,23 @@ test('the row says what the lights mean, or that there is no record yet', async 
   await expect(page.getByText('Not enough records yet. Details not checked')).toBeVisible()
 })
 
-for (const [width, height] of [[390, 844], [360, 640], [320, 700]]) {
-  test(`the waterline, the arrows and the buttons stay in place whichever PG is chosen, at ${width} x ${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.goto('/pgs')
-    const row = page.getByRole('slider', { name: 'PGs by walking time' })
-    const places = () => page.evaluate(() => ['.stands', '.round', '.first-act'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
-    await row.press('Home')
-    await expect(page.getByRole('heading', { level: 2, name: 'Test PG 3' })).toBeVisible()
-    const first = await places()
-    // With lights, with too few records, and without any: the words differ, the places do not.
-    for (const name of ['Test PG 1', 'Test PG 5', 'Test PG 2', 'Test PG 4']) {
-      await row.press('ArrowRight')
-      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
-      expect([name, ...await places()]).toEqual([name, ...first])
-    }
-    await expect(page.getByRole('link', { name: 'Lived here? Add yours' })).toBeVisible()
-  })
-}
+test('on a phone each card says how many got it back, and which rent is only advertised', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/pgs')
+  await expect(page.getByText('Each light is one student')).toBeVisible()
+  const cards = page.locator('main li.big-card')
+  await expect(cards.nth(0)).toContainText('5 of 5 got all of it back')
+  await expect(cards.nth(1)).toContainText('₹7,850 a month, 7 min walk')
+  await expect(cards.nth(3)).toContainText('Not enough records yet')
+  await expect(cards.nth(3)).toContainText('₹6,500 advertised')
+  await expect(cards.nth(4)).toContainText('No records yet')
+  await expect(cards.nth(1).getByRole('img', { name: '7 on time, 2 late, 1 in part, 2 nothing' })).toBeVisible()
+  await page.getByRole('button', { name: 'Anyone, both areas, any cost' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Find a PG that fits' })
+  await sheet.getByRole('radio', { name: 'Shortest walk' }).check()
+  await sheet.getByRole('button', { name: 'Show 5 PGs' }).click()
+  await expect(cards.nth(0)).toContainText('Test PG 3')
+})
 
 test('a PG page explains its rating, and shows single cases on request', async ({ page }) => {
   await openPg(page, 'Test PG 1')

@@ -90,7 +90,7 @@ export default function FindWide({ pgs, skies, filters, filtered, sort, orders, 
     return <Instead title={t('find.none')} text={way?.why}><button type="button" className="btn" onClick={() => change(way?.change ?? NO_FILTERS)}>{way?.action ?? t('find.clear')}</button></Instead>
   }
   return (
-    <Page title={t('find.title')} className="">
+    <Page title={t('find.title')} className={loading ? 'min-h-svh' : ''}>
       <FirstScreen
         pgs={row} skies={skies} chosen={chosen} onChoose={(i) => lastPg.set(row[i].id)} value={filters} total={total} loading={loading} launch={!ratings} onOpen={setAsk}
         note={savedAt && <p className="saved" role="status">{savedWords(t, savedAt)}</p>}

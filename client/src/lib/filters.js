@@ -46,6 +46,13 @@ export function useWaysOut(filters, all) {
   })
 }
 
+// What was chosen when a sheet opened. It stays among its choices, so that nothing moves away under the finger that lets go of it.
+export function useOnOpen(open, value) {
+  const [seen, setSeen] = useState({ open, value })
+  if (seen.open !== open) setSeen({ open, value: open ? value : seen.value })
+  return seen.value
+}
+
 // What a sheet with filters needs. The page behind changes at once, and `count` says how many PGs there are now.
 export function useChoosing({ open, filters, total, onChange, onClose }) {
   const all = useAllPgs(filters.q, open)

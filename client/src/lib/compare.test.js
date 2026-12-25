@@ -18,7 +18,7 @@ describe('the rows of Compare', () => {
     expect(cells(all.deposit)).toEqual(['₹14,000', '₹9,000 | Lowest'])
     expect(cells(all.walk)).toEqual(['7 min', '3 min | Nearest'])
     expect(cells(all.rating)).toEqual(['3.9', '4.6 | Best, early'])
-    expect(cells(all.reviews)).toEqual(['3.8 | 3 reviews', 'No score yet'])
+    expect(cells(all.reviews)).toEqual(['3.8 | from 3 reviews', 'No score yet'])
   })
   it('say which cost is only advertised, and then call none of them the lowest', () => {
     const { cost } = rows(A, { ...B, cost: undefined })
@@ -48,7 +48,7 @@ describe('the rows of Compare', () => {
 
 describe('the places of Compare', () => {
   it('are those of the picture on a computer', () => {
-    const size = { width: 1440, height: 620, top: 142, under: 51, side: 56, columns: 3 }
+    const size = { width: 1440, height: 620, top: 142, under: 100, side: 56, columns: 3 }
     expect(columnsOf(size).map(({ left }) => Math.round(left))).toEqual([440, 761, 1083])
     const { ground, places } = compareScene({ ...size, counts: [8, 12, 24] })
     expect(ground).toBe(496)
@@ -66,6 +66,9 @@ describe('the places of Compare', () => {
     expect(400 - ground).toBeGreaterThanOrEqual(92 + 20)
     expect(ground - places[0].tall).toBeGreaterThanOrEqual(116 + 24)
     expect(places[1].width).toBeLessThan(two.width)
+  })
+  it('begin at the left edge when there is no PG yet, like the words', () => {
+    expect(columnsOf({ width: 1440, side: 56, columns: 3, start: 0 })[0].left).toBe(56)
   })
   it('stay in the middle of a very wide window', () => {
     const [first] = columnsOf({ width: 2000, side: 56, columns: 3 })

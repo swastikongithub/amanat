@@ -101,7 +101,6 @@
     },
     "areaSay": "both areas",
     "costSay": "any cost",
-    "upToSay": "up to {{amount}}",
     "who": "PG for",
     "ask": {
       "q": "What is the PG called?",
@@ -139,7 +138,7 @@
     "changeIt": "Change it?",
     "noneThen": "No PG fits. {{action}}",
     "way": {
-      "max": "The cost is in the way. The lowest cost for the rest of your choices is {{amount}} a month.",
+      "max": "The cost is in the way. The lowest that fits is {{amount}} a month.",
       "unknown": "We do not know what these PGs cost yet.",
       "area": "No PG in {{area}} fits the rest of your choices.",
       "who": "No PG for {{who}} fits the rest of your choices.",
@@ -195,7 +194,7 @@
       "cost": "{{amount}} a month",
       "advertised": "{{amount}} advertised",
       "noCost": "Cost not known",
-      "walk": "{{count}} min walk",
+      "walk": "{{count}} min walk",
       "noWalk": "walk not known",
       "neither": "Cost and walk not known"
     },
@@ -373,8 +372,8 @@
     "best": "Best",
     "of": "{{full}} of {{count}}",
     "fastest": "Fastest",
-    "reviews_one": "{{count}} review",
-    "reviews_other": "{{count}} reviews",
+    "reviews_one": "from {{count}} review",
+    "reviews_other": "from {{count}} reviews",
     "same_one": "Show 1 thing that is the same",
     "same_other": "Show {{count}} things that are the same",
     "hideSame": "Hide what is the same",

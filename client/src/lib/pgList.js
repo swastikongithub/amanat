@@ -10,6 +10,7 @@ export const lastSearch = stored('amanat.find', '', 'sessionStorage')
 // The last list that this browser saw, and when. It is what we still know without internet.
 export const savedList = stored('amanat.list', null)
 
+const AGAIN = 5000 // ms
 const ORDERS = ['deposit', 'cost', 'walk', 'reviews']
 const load = (filters) => {
   const query = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString()
@@ -25,7 +26,11 @@ export function usePgList({ enabled = true } = {}) {
   // The whole list in this order. Without filters, both are the same question and are asked once.
   const whole = useQuery({ ...load({ sort }), enabled })
   const complete = !!whole.data && whole.data.total === whole.data.pgs.length
-  const list = useQuery({ ...load({ ...filters, sort }), placeholderData: (last) => (complete ? narrow(whole.data, filters) : last), enabled })
+  const list = useQuery({
+    ...load({ ...filters, sort }), placeholderData: (last) => (complete ? narrow(whole.data, filters) : last), enabled,
+    // When the fault is ours, it tries again by itself, as the page says.
+    refetchInterval: ({ state: { error } }) => (error?.status >= 500 ? AGAIN : false),
+  })
   const change = (part) => setParams((old) => {
     const next = new URLSearchParams(old)
     for (const [key, v] of Object.entries(part)) { if (v) next.set(key, v); else next.delete(key) }

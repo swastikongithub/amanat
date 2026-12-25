@@ -28,7 +28,7 @@ function CompareSky({ title, columns, most, phone, onChange, children }) {
   const scene = useMemo(() => {
     if (!size?.width || !top || !under) return null
     const side = parseFloat(getComputedStyle(above.current).paddingLeft)
-    return compareScene({ ...size, top: top.height, under: under.height, side, phone, columns: most, counts: panes.length ? panes.map((p) => p?.length ?? 0) : [0] })
+    return compareScene({ ...size, top: top.height, under: under.height, side, phone, start: panes.length ? undefined : 0, columns: most, counts: panes.length ? panes.map((p) => p?.length ?? 0) : [0] })
   }, [size, top, under, known, phone, most])
   const until = scene ? Math.min(0.6, Math.ceil((top.height / scene.ground) * 20) / 20) : 0.3
   const near = scene ? Number(nearGlow(Math.max(0, scene.ground - scene.places[0].tall - top.height), scene.places[0].tall).toFixed(1)) : 0
@@ -42,12 +42,12 @@ function CompareSky({ title, columns, most, phone, onChange, children }) {
       <div ref={above} className="compare-top"><h1>{title}</h1></div>
       {glass?.map((one, i) => <Glass key={columns[i]?.id ?? 'none'} {...one} sky={sky} rise={columns[i] && one.panes ? `compare-${columns[i].id}` : undefined} label={one.panes ? t('record.bar', columns[i].data.record) : undefined} soon />)}
       <div ref={below} className="compare-names in-water">
-        {children ?? (
+        {children || (
           <div className="compare-grid">
             {columns.map((pg) => (
               <div key={pg.id}>
                 {pg.gone ? <h2>{pg.name}</h2> : <h2><Pane quiet arrow="next" to={`/pgs/${pg.id}`} state={{ sky: shownSky(null, pg.id) }}>{pg.data?.name ?? pg.name}</Pane></h2>}
-                <p>{pg.gone ? t('compare.gone') : pg.data ? answerOf(t, pg.data) : ' '}</p>
+                <p>{pg.gone ? t('compare.gone') : pg.data ? answerOf(t, pg.data) : '\u00a0'}</p>
                 {pg.gone && <Pane className="mt-3" aria-label={t('compare.removeLabel', { name: pg.name })} onClick={() => togglePick(pg)}>{t('compare.remove')}</Pane>}
               </div>
             ))}
@@ -68,7 +68,7 @@ function CompareRows({ rows, columns }) {
       {rows.map(({ key, name, cells }) => (
         <div role="row" key={key} className="compare-grid">
           <span role="rowheader">{name}</span>
-          {cells.map(({ text, note }, i) => <span role="cell" key={columns[i].id}>{note ? <><b>{text}</b> <span>{note}</span></> : text}</span>)}
+          {cells.map(({ text, note, best }, i) => <span role="cell" key={columns[i].id}>{best ? <b>{text}</b> : text}{note && <span> {note}</span>}</span>)}
         </div>
       ))}
     </div>
@@ -94,7 +94,7 @@ export default function Compare() {
   const choose = () => setChoosing(true)
   return (
     <Page title={t('compare.title')} className="min-h-svh">
-      <CompareSky title={t('compare.title', { count: columns.length })} columns={columns} most={most} phone={phone} onChange={choose}>
+      <CompareSky title={columns.length > 1 ? t('compare.title', { count: columns.length }) : t('compare.title')} columns={columns} most={most} phone={phone} onChange={choose}>
         {!columns.length && <><p>{t(phone ? 'compare.emptyPhone' : 'compare.empty')}</p><button type="button" className="btn" aria-haspopup="dialog" onClick={choose}>{t('compare.start')}</button></>}
       </CompareSky>
       {columns.length > 0 && (

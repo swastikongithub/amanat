@@ -36,9 +36,9 @@ export const readFilters = (params) => {
   }
 }
 
-// The choices in words, as they stand in the field of a phone: "Girls, Law Gate, up to ₹6,000".
+// The choices in words, as they stand in the field of a phone: "Girls, Law Gate, ₹6,000".
 export function chosenWords(t, { q, who, area, max }) {
-  const words = [q && t('find.typed', { name: q }), t(`find.whoSay.${who || 'any'}`), area || t('find.areaSay'), max ? t('find.upToSay', { amount: inr(max * 100) }) : t('find.costSay')]
+  const words = [q && t('find.typed', { name: q }), t(`find.whoSay.${who || 'any'}`), area || t('find.areaSay'), max ? inr(max * 100) : t('find.costSay')]
   const all = words.filter(Boolean).join(', ')
   return all[0].toUpperCase() + all.slice(1)
 }
@@ -51,7 +51,7 @@ export function costSteps(pgs, chosen, most = 3) {
   const costs = pgs.map(costOf).filter(Boolean).map((paise) => paise / 100)
   const shown = (amount) => costs.filter((cost) => cost <= amount).length
   const [round, finer] = ROUND.map((step) => [...new Set(costs.map((cost) => Math.ceil(cost / step) * step))].filter((amount) => shown(amount) < costs.length))
-  let steps = round.length > 1 ? round : finer
+  let steps = round.length > 1 || round.length >= finer.length ? round : finer
   if (steps.length > most) {
     // Those that part the PGs most evenly: with three, nearest to a quarter, half and three quarters of them.
     const free = new Set(steps)

@@ -28,6 +28,9 @@ function SearchButton() {
   )
 }
 
+// The light of the first card rises once, when someone opens the list for the first time in a visit.
+let opened = false
+
 // Why there is no PG, under a small sky with clear glass, and the steps that help.
 const Instead = ({ sky, title, text, role, children }) => (
   <section className="find-instead" role={role}>
@@ -39,9 +42,10 @@ const Instead = ({ sky, title, text, role, children }) => (
 )
 
 // Find a PG on a phone: one question, "Which one?". A few words, one field that says what is chosen, and one large picture for each PG. See design/light/find-phone.
-export function FindPhone({ pgs, skies, filters, filtered, sort, orders, total, whole, lights, loading, error, trying, retry, offline, savedAt, ways, onChange }) {
+export function FindPhone({ pgs, skies, filters, filtered, sort, asked, usual, orders, total, whole, lights, loading, error, trying, retry, offline, savedAt, ways, onChange }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  useEffect(() => { opened ||= pgs.length > 0 }, [pgs])
   const none = !loading && !error && !pgs.length
   const mixed = pgs.some((pg) => pg.cost)
   // More students than panes: then a light is not one student, and the line says something else that is true.
@@ -49,7 +53,7 @@ export function FindPhone({ pgs, skies, filters, filtered, sort, orders, total, 
 
   const chosen = Object.values(filters).filter(Boolean).length
   const title = none && filtered ? t(`find.noFit.${chosen}`) : total ? t('find.near', { count: total }) : t('find.nearAll')
-  const line = savedAt ? savedWords(t, savedAt) : error && filtered ? t('find.kept') : none && filtered ? whole && t('find.inAll', { count: whole }) : one ? t('find.light') : t(`find.order.${sort}`)
+  const line = savedAt ? savedWords(t, savedAt) : error && filtered ? t('find.kept') : none && filtered ? whole && t('find.inAll', { count: whole }) : one ? t('find.light') : (loading ? lights === false : total > 1) && t(`find.order.${sort}`)
 
   const instead = () => {
     if (error) {
@@ -66,22 +70,22 @@ export function FindPhone({ pgs, skies, filters, filtered, sort, orders, total, 
     )
   }
   return (
-    <Page title={t('find.title')} className="find-phone">
+    <Page title={t('find.title')} className="find-phone min-h-svh">
       <header className="find-top">
         <h1 aria-live="polite">{title}</h1>
-        <p role={savedAt ? 'status' : undefined}>{line || ' '}</p>
+        <p role={savedAt ? 'status' : undefined}>{line || '\u00a0'}</p>
         <SearchButton />
         <Pane className="find-field" aria-haspopup="dialog" aria-describedby="find-field-is" onClick={() => setOpen(true)}><span>{chosenWords(t, filters)}</span><Icon name="filters" /></Pane>
         <span id="find-field-is" hidden>{t('find.field')}</span>
       </header>
       {loading ? <LoadingCard /> : pgs.length === 0 ? instead() : (
         <>
-          <ul className="big-cards" aria-label={t('find.pgs')}>{pgs.map((pg, i) => <PhoneCard key={pg.id} pg={pg} sky={skies.get(pg.id)} mixed={mixed} first={i === 0} />)}</ul>
+          <ul className="big-cards" aria-label={t('find.pgs')}>{pgs.map((pg, i) => <PhoneCard key={pg.id} pg={pg} sky={skies.get(pg.id)} mixed={mixed} first={!i && !opened} />)}</ul>
           {total > pgs.length && <p className="find-more">{t('find.firstOnes', { shown: pgs.length, count: total })}</p>}
           <p className="find-more">{t('find.missing')} <Pane quiet arrow="next" to="/pgs/new">{t('find.tell')}</Pane></p>
         </>
       )}
-      <FitSheet open={open} filters={filters} sort={sort} orders={orders} total={total} onChange={onChange} onClose={() => setOpen(false)} />
+      <FitSheet open={open} filters={{ ...filters, sort: asked }} usual={usual} orders={orders} total={total} onChange={onChange} onClose={() => setOpen(false)} />
     </Page>
   )
 }

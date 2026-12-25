@@ -1,7 +1,7 @@
 import { best } from './best.js'
 import { inr } from './format.js'
 
-// The rows of Compare: { key, name, cells: [{ text, note }], same }. `pgs` in the order of the columns, undefined for one that is no longer there.
+// The rows of Compare: { key, name, cells: [{ text, note, best }], same }. `pgs` in the order of the columns, undefined for one that is no longer there.
 // note: the word for the best value, and what a reader has to know about the number. same: all PGs have the same, so the row can fold away.
 export function compareRows(t, pgs) {
   const here = pgs.filter(Boolean)
@@ -42,7 +42,7 @@ export function compareRows(t, pgs) {
 
   return rows.map(({ key, name, show, note, number, word, more }) => {
     const first = number ? best(pgs.map((p) => p && number(p)), { lowest: !more }) : -1
-    const cells = pgs.map((p, i) => (p ? { text: show(p), note: [i === first && t(`compare.${word}`), note?.(p)].filter(Boolean).join(', ') } : { text: '', note: '' }))
+    const cells = pgs.map((p, i) => (p ? { text: show(p), note: [i === first && t(`compare.${word}`), note?.(p)].filter(Boolean).join(', '), best: i === first } : { text: '', note: '' }))
     return { key, name, cells, same: pgs.length > 1 && pgs.every(Boolean) && cells.every((cell) => cell.text === cells[0].text && cell.note === cells[0].note) }
   })
 }
@@ -52,20 +52,20 @@ export function compareRows(t, pgs) {
 const INNER = 1440
 const LABELS = 0.274
 const [GAP, GAP_PHONE] = [20, 16]
-export function columnsOf({ width, side, columns, phone }) {
+export function columnsOf({ width, side, columns, phone, start = phone ? 0 : LABELS }) {
   const page = Math.min(width, INNER)
   const [from, inner, gap] = [(width - page) / 2 + side, page - 2 * side, phone ? GAP_PHONE : GAP]
-  const start = phone ? 0 : inner * LABELS + gap
-  const one = (inner - start - gap * (columns - 1)) / columns
-  return Array.from({ length: columns }, (_, i) => ({ left: from + start + i * (one + gap), width: one }))
+  const names = start && inner * start + gap
+  const one = (inner - names - gap * (columns - 1)) / columns
+  return Array.from({ length: columns }, (_, i) => ({ left: from + names + i * (one + gap), width: one }))
 }
 
-// top: where the title ends. under: the height of the names in the water. counts: how many panes each PG has, 0 for one clear sheet.
+// start: 0 when no names stand beside the columns. top: where the title ends. under: the height of the names in the water, with the space below them. counts: how many panes each PG has, 0 for one clear sheet.
 const PANE = 16
 const BETWEEN = 5
 const LEAST_TALL = 120
 export function compareScene({ height, top, under, counts, ...room }) {
-  const ground = Math.round(Math.min(height * 0.8, height - under - (room.phone ? 40 : 56)))
+  const ground = Math.round(Math.min(height * 0.8, height - under - (room.phone ? 20 : 24)))
   const tall = Math.round(Math.max(LEAST_TALL, Math.min(height * 0.4226, ground - top - 32)))
   const places = columnsOf(room).slice(0, counts.length).map((column, i) => {
     const own = counts[i] ? counts[i] * (PANE + BETWEEN) - BETWEEN : Math.min(column.width * 0.7, tall * 1.13)

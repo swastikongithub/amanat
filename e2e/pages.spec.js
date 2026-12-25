@@ -147,9 +147,12 @@ test('a keyboard alone can skip the header, search, and open a PG', async ({ pag
 
 test('on a phone, the header, the bar and the footer together lead to every page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/pgs')
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['All 5'])
+  await page.goto('/compare')
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Search' })).toBeVisible()
+  // Find a PG has a title and a Search of its own, and no header above them.
+  await page.goto('/pgs')
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('button', { name: 'Search' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Quick links' }).getByRole('link')).toHaveText(['Find a PG', 'My deposit', 'Help'])
   const more = page.getByRole('navigation', { name: 'More pages' })
   await expect(more.getByRole('link')).toHaveText(['All PGs', 'Compare', 'Add a missing PG', 'How it works', 'Claim your PG', 'Help', 'Privacy and terms'])

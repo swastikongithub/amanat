@@ -26,7 +26,7 @@ it('reads only filters that exist from the address', () => {
 it('says in words what is chosen', () => {
   const words = (change) => chosenWords(i18n.t, want(change))
   expect([words({}), words({ who: 'girls', area: 'Law Gate', max: '6000' }), words({ who: 'boys' }), words({ q: 'pg 2', area: 'Green Valley' })]).toEqual([
-    'Anyone, both areas, any cost', 'Girls, Law Gate, up to ₹6,000', 'Boys, both areas, any cost', '“pg 2”, anyone, Green Valley, any cost',
+    'Anyone, both areas, any cost', 'Girls, Law Gate, ₹6,000', 'Boys, both areas, any cost', '“pg 2”, anyone, Green Valley, any cost',
   ])
 })
 
@@ -54,7 +54,8 @@ describe('the amounts to choose from', () => {
     expect(costSteps(costs(5500, 6400, 7400, 9500, 11000), '', 2)).toEqual(['7000', '8000'])
     expect(costSteps(costs(5500, 6400, 7400, 9500, 11000), '9500', 2)).toEqual(['7000', '9500'])
   })
-  it('are finer when the PGs cost nearly the same', () => {
+  it('are finer when the PGs cost nearly the same, and only then', () => {
+    expect(costSteps(costs(6500, 8500))).toEqual(['7000'])
     expect(costSteps(costs(7100, 7450, 7900))).toEqual(['7500'])
   })
   it('are none when there is nothing to choose', () => {
