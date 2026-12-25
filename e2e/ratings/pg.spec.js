@@ -120,3 +120,54 @@ test('two reviews come first, and the others on request', async ({ page }) => {
   await expect(reviews.nth(2)).toBeFocused()
   await expect(page.getByRole('link', { name: 'Write a review' }).first()).toHaveAttribute('href', /\/review$/)
 })
+
+for (const [width, height] of [[1440, 900], [820, 1180], [390, 700]]) {
+  test(`the picture from the list grows to its end, also when the whole PG arrives in between, at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pgs')
+    const card = page.locator('.card h3 a, a.big-scene').filter({ hasText: 'Test PG 1' })
+    await expect(card).toBeVisible()
+    let arrive
+    await page.route('**/api/pgs/*', (r) => { arrive = () => r.continue() })
+    await page.evaluate(() => {
+      const start = document.startViewTransition.bind(document)
+      document.startViewTransition = (update) => {
+        const move = start(update)
+        window.moving = move.ready.then(() => performance.now())
+        window.took = Promise.all([window.moving, move.finished]).then(([from]) => performance.now() - from)
+        return move
+      }
+    })
+    await card.click()
+    await page.waitForFunction(() => window.moving)
+    await page.evaluate(async () => { await window.moving; window.glass = document.querySelector('.glass'); await new Promise((r) => setTimeout(r, 100)) })
+    expect(await page.evaluate(() => window.glass.isConnected)).toBe(true)
+    arrive()
+    await expect(page.locator('#rules')).toBeVisible()
+    // A browser ends the movement at once when the picture leaves the page. Whole, it takes 0.45 s.
+    expect(await page.evaluate(() => window.took)).toBeGreaterThan(400)
+    expect(await page.evaluate(() => window.glass.isConnected)).toBe(true)
+  })
+}
+
+test('going from one PG to another never shows the lights of the first', async ({ page }) => {
+  await open(page)
+  const said = page.locator('.pg-first .glass').getByRole('img')
+  await expect(said).toHaveAttribute('aria-label', '7 on time, 2 late, 1 in part, 2 nothing')
+  // Every picture that stands beside the name of the second PG, also one that stays for a single frame.
+  await page.evaluate(() => {
+    window.seen = []
+    const look = () => {
+      if (document.querySelector('.pg-first h1')?.textContent === 'Test PG 5') window.seen.push(document.querySelector('.pg-first .glass [role=img]')?.getAttribute('aria-label') ?? 'none')
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.route('**/api/pgs/*', async (r) => { await new Promise((go) => setTimeout(go, 300)); await r.continue() })
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('searchbox', { name: 'PG name' }).fill('pg 5')
+  await page.getByRole('dialog').getByRole('link', { name: /^Test PG 5/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await expect(page.locator('#rules')).toBeVisible()
+  expect(await page.evaluate(() => [...new Set(window.seen)])).toEqual(['none'])
+})
