@@ -36,7 +36,7 @@ function ReplyForm({ c }) {
   const appeal = c.state === 'counted'
   const today = todayInIndia()
   const [kind, setKind] = useState('returned')
-  const [form, setForm] = useState({ amount: String((c.owed - c.returned || c.owed) / 100), on: today, text: '' })
+  const [form, setForm] = useState({ amount: String((Math.max(0, c.owed - c.returned) || c.owed) / 100), on: today, text: '' })
   const [file, setFile] = useState(null)
   const [asked, setAsked] = useState(false)
   const upload = useReceipt(c.id)

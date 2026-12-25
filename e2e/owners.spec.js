@@ -117,3 +117,15 @@ test('an owner replies to a case, and sees a file only after the student agreed'
   await expect(page.getByRole('button', { name: 'Rent agreement' })).toHaveCount(0)
   await Promise.all([admin.context().close(), student.context().close()])
 })
+
+test('more came back than was owed: the reply starts with an amount that can be sent', async ({ page }) => {
+  await newOwner(page)
+  const id = await toldCase(page)
+  await page.route(`**/api/owner/cases/${id}`, async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    await route.fulfill({ response, json: { ...body, case: { ...body.case, owed: 1350000, returned: 1400000, result: 'refunded_full', onTime: false } } })
+  })
+  await page.goto(`/owner/cases/${id}`)
+  await expect(page.getByLabel('Amount returned, in rupees')).toHaveValue('13,500')
+})
