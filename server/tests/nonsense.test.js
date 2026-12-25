@@ -55,19 +55,19 @@ beforeAll(async () => {
 
 it('knows every address', () => expect(addresses.length).toBeGreaterThan(75))
 
-it('never breaks, whatever anyone sends to any address', async () => {
+it.each(['visitor', 'student', 'owner', 'admin'])('never breaks, whatever the %s sends to any address', async (who) => {
+  const agent = people[who]
   const broken = []
-  for (const [who, agent] of Object.entries(people)) {
-    await Promise.all(addresses.filter((a) => !ENDS.test(a.join(' '))).map(async ([method, path]) => {
-      const good = path.replace(/:(\w+)/g, (_, k) => ids[k] ?? 'unknown')
-      const wrong = [path.replace(/:\w+/g, 'x'), path.replace(/:\w+/g, '%00'), path.replace(/:\w+/g, 'f'.repeat(24)), `${good}?q[]=1&max=NaN&sort=x&before=x&at=-1&include=x&language=xx`]
-      const tries = [...wrong.map((p) => [p, {}]), ...BODIES.map((b) => [good, b])]
-      for (const [address, body] of tries) {
-        const call = agent[method](address).set('Origin', ORIGIN)
-        const res = await (method === 'get' ? call : typeof body === 'string' ? call.type('json').send(body) : call.send(body))
-        if (res.status >= 500) broken.push([who, method, address, JSON.stringify(body)?.slice(0, 60), res.status])
-      }
-    }))
-  }
+  await Promise.all(addresses.filter((a) => !ENDS.test(a.join(' '))).map(async ([method, path]) => {
+    const good = path.replace(/:(\w+)/g, (_, k) => ids[k] ?? 'unknown')
+    const wrong = [path.replace(/:\w+/g, 'x'), path.replace(/:\w+/g, '%00'), path.replace(/:\w+/g, 'f'.repeat(24)), `${good}?q[]=1&max=NaN&sort=x&before=x&at=-1&include=x&language=xx`]
+    // Reading sends no body, so once is enough. The same ten times made ten PDFs, each with a browser of its own.
+    const tries = [...wrong.map((p) => [p, {}]), ...(method === 'get' ? [[good]] : BODIES.map((b) => [good, b]))]
+    for (const [address, body] of tries) {
+      const call = agent[method](address).set('Origin', ORIGIN)
+      const res = await (method === 'get' ? call : typeof body === 'string' ? call.type('json').send(body) : call.send(body))
+      if (res.status >= 500) broken.push([who, method, address, JSON.stringify(body)?.slice(0, 60), res.status])
+    }
+  }))
   expect(broken).toEqual([])
-}, 60_000)
+}, 30_000)
