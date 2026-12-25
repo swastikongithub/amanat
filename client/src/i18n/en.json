@@ -240,19 +240,15 @@
       "part": "in part",
       "none": "nothing"
     },
-    "kindShort": {
-      "onTime": "on time",
-      "late": "late",
-      "part": "part",
-      "none": "none"
-    },
     "case": {
       "all_one": "{{back}} back after {{count}} day",
       "all_other": "{{back}} back after {{count}} days",
       "atOnce": "{{back}} back by the last day",
       "part": "{{back}} of {{paid}} came back",
       "none": "None of {{paid}} came back",
-      "left": "This student left in {{year}}"
+      "left": "This student left in {{year}}",
+      "leftIn": "Left in {{year}}",
+      "paidLeft": "Paid {{paid}}, left in {{year}}"
     },
     "many": {
       "onTime": "{{count}} of {{all}} got it all back on time",
@@ -263,10 +259,20 @@
     "rated": "Deposit rating {{rating}}",
     "ratedEarly": "Deposit rating {{rating}}, early",
     "aboutRecord": "About these numbers",
+    "seeDeposits": "See all {{count}} deposits",
+    "beFirst": "Lived here? Be the first light",
     "seeReply": "See all {{count}} cases and the owner’s reply",
     "aboutReply": "These numbers and the owner’s reply",
     "deposit": "deposit",
-    "movingIn": "I’m moving in here",
+    "walk": "walk to LPU",
+    "inArea": "in {{area}}",
+    "meals": {
+      "1": "One meal",
+      "2": "Two meals",
+      "3": "Three meals",
+      "4": "Four meals"
+    },
+    "movingIn": "I’m moving in",
     "free": "Free. We help you save proof",
     "before": "Before you pay",
     "cost": "What will I really pay each month?",
@@ -274,6 +280,10 @@
     "average_one": "This is what {{count}} student really paid.",
     "average_other": "This is the average that {{count}} students really paid.",
     "onlyRent": "This is the advertised rent. No student has told us yet what they really pay.",
+    "inIt": "See what is in it",
+    "toPay": "See the deposit to pay",
+    "monthIn": "What is in it",
+    "toPayTitle": "What you will pay",
     "advertisedOn": "{{amount}} was the advertised rent on {{date}}.",
     "noRent": "We do not know the rent yet. Ask for the full monthly amount in writing.",
     "ask": "Ask the PG",
@@ -284,12 +294,19 @@
     "reviews": "What is it like to live there?",
     "rules": "Rules and facilities",
     "runBy": "Run by",
+    "walkTo_one": "{{count}} minute on foot to LPU.",
+    "walkTo_other": "{{count}} minutes on foot to LPU.",
+    "noRules": "We do not know the rules yet. Ask the PG.",
+    "allRules": "See all {{count}}",
+    "more": "More about this PG",
+    "compareWith": "Compare with another PG",
     "earlier": "Earlier name",
     "photos": "Photos",
     "noPhotos": "None yet",
     "method": "How we work this out",
     "record": "What happened to the deposits",
     "cases": "All {{count}} cases",
+    "colours": "What the colours mean",
     "ownerSays": "What the owner says",
     "theirPgs": "See all PGs of {{name}}",
     "failed": "This PG did not load",
@@ -1504,7 +1521,10 @@
     "reported": "Thank you. A person will read it and decide.",
     "reportFailed": "The report was not sent. Try again.",
     "reply": "Owner’s reply",
-    "all": "Read all {{count}} reviews"
+    "all_one": "Read the review",
+    "all_other": "Read all {{count}} reviews",
+    "both": "Read both reviews",
+    "of": "{{score}} of 5"
   },
   "ask": {
     "title": "Questions",
@@ -1519,12 +1539,15 @@
     "none": "No question has an answer yet.",
     "answered_one": "One student who lived there has answered.",
     "answered_other": "{{count}} students who lived there have answered.",
-    "read_one": "Read it",
-    "read_other": "Read them",
-    "hide": "Hide it",
+    "read_one": "Read the answer",
+    "read_other": "Read the answers",
+    "hide": "Hide",
     "readLabel": "{{action}}: {{question}}",
     "open": "Ask a question",
-    "sheet": "Ask someone who lived there"
+    "sheet": "Ask someone who lived there",
+    "row_zero": "Questions, none answered yet",
+    "row_one": "Questions, {{count}} answered",
+    "row_other": "Questions, {{count}} answered"
   },
   "owner": {
     "loading": "PG owner",

@@ -1,0 +1,221 @@
+/* One PG. Up to 760 px it is components/PgPhone.jsx, from there on components/PgFirst.jsx and the white page with a piece of the night beside it. */
+@layer components {
+  /* --at: the left and right edge, also on very wide windows. */
+  .pg{--at:calc(max(0px,50% - 720px) + var(--side))}
+  :is(.pg-first,.pg-deposit,.pg-part):focus,.pg .sec:focus,.voices li:focus{outline:0}
+
+  /* Computers. The sky ends early, so that the next heading is always in view. */
+  .pg-first{display:flex;flex-direction:column;min-height:min(100svh - 88px,1100px)}
+  .pg-top,.pg-end{position:relative;z-index:2;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
+  .pg-top{padding-top:104px;pointer-events:none}
+  .pg-top>*{pointer-events:auto}
+  .pg-icon{position:absolute;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit}
+  .pg-icon .ic{width:24px;height:24px}
+  .pg-back{left:calc(var(--at) - var(--side));top:104px;width:var(--side)}
+  .pg-tools{position:absolute;z-index:3;right:var(--at);top:104px;display:flex;gap:8px}
+  .pg-name{font-size:2.5rem;line-height:2.75rem;font-weight:450;letter-spacing:-.03em;overflow-wrap:anywhere}
+  .pg-name.long{font-size:1.75rem;line-height:2.125rem}
+  .pg-who{max-width:30rem}
+  .pg-about{margin-top:8px;line-height:1.375rem}
+  .pg-about,.pg-names a{color:color-mix(in srgb,currentColor 84%,transparent)}
+  .pg-about b{color:var(--on)}
+  .pg-answer{@apply text-answer;max-width:6.32em;margin:28px 0 0 -.04em;text-wrap:pretty}
+  .sheet-of-glass .pg-answer{max-width:7.2em}
+  .pg-sub{max-width:min(27rem,36vw);margin-top:20px;font-size:1.25rem;line-height:1.8125rem}
+
+  /* The names of the sections. The one that is read stands on a pane. All of them have the room for it, so nothing moves. */
+  :is(.pg-names,.pg-bar nav) a{position:relative;isolation:isolate;display:flex;align-items:center;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;white-space:nowrap}
+  :is(.pg-names,.pg-bar nav) [aria-current]::before{content:'';position:absolute;inset:2px 0;z-index:-1;border-radius:12px;background:var(--fill)}
+  .pg-names [aria-current]::before{background:color-mix(in srgb,var(--on) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on) 20%,transparent)}
+  :is(.pg-names,.pg-bar nav) [aria-current]{color:inherit;font-weight:550}
+  .pg-bar nav span::after{content:attr(data-wide) / '';display:block;height:0;overflow:hidden;visibility:hidden;font-weight:550}
+  .pg-names{position:absolute;z-index:3;right:calc(var(--at) - 14px);top:198px;display:grid;justify-items:end}
+  .pg-names a{@apply text-note}
+
+  .pg-one{@apply text-menu;position:absolute;z-index:2;padding-left:12px;white-space:nowrap;pointer-events:none}
+  .pg-one::before{content:'';position:absolute;left:0;top:.75rem;width:1px;height:2.375rem;background:currentColor;opacity:.8}
+  .pg-one>*{display:block}
+  .pg-one span{opacity:.84}
+  .pg-one.left{padding:0 12px 0 0;transform:translateX(-100%);text-align:right}
+  .pg-one.left::before{left:auto;right:0}
+  .pg-counts{position:absolute;z-index:2;inset-inline:0;pointer-events:none}
+  .pg-counts p{@apply text-menu;position:absolute;top:20px;text-align:center;white-space:nowrap}
+  .pg-counts b{display:block;font-size:1.5rem;line-height:1.875rem;font-weight:500}
+  .pg-proof{@apply text-menu;position:absolute;z-index:2;left:var(--at);padding-top:16px}
+  .pg-proof .pane{margin-top:8px}
+  .pg-add{@apply text-menu;position:absolute;z-index:2;padding-top:20px;transform:translateX(-50%);white-space:nowrap}
+  .coming-pg .sk{margin-bottom:0}
+  .coming-pg .sk:first-child{width:220px;height:2.5rem;margin-top:0}
+  .coming-pg .sk:nth-child(2){width:140px;height:1.125rem;margin-top:16px}
+  .coming-pg .pg-answer{height:2em;margin-left:0}
+  .coming-pg .pg-sub{height:2.75rem}
+  .pg-end{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-top:auto;padding-bottom:48px}
+  .pg-facts{display:flex;gap:16px clamp(28px,5vw,72px);min-height:3.5rem}
+  .pg-facts .known{min-width:0;padding:0}
+  .pg-facts .known.deposit{order:1}
+  .pg-facts .known.walk{order:2}
+  .pg-facts .known.gate{order:3}
+  .pg-end .btn{flex:none}
+
+  /* The bar of a computer, once the first screen has gone */
+  .pg-bar{position:fixed;inset:0 0 auto;z-index:5;border-bottom:1px solid var(--line);background:var(--color-white);transform:translateY(-101%);visibility:hidden;transition:transform var(--mid) var(--ease),visibility 0s var(--mid)}
+  .pg-bar.on{transform:none;visibility:visible;transition-delay:0s}
+  .pg-bar-in{@apply text-menu;display:flex;align-items:center;gap:26px;min-height:76px}
+  .pg-bar b{max-width:18rem;line-height:1.25rem;text-wrap:balance;overflow-wrap:anywhere}
+  .pg-bar nav{display:flex;gap:4px;margin-right:auto;color:var(--ink)}
+  .pg-bar nav a:not([aria-current]){color:var(--soft)}
+  .pg-bar .btn{flex:none;padding-inline:22px}
+
+  /* The white page: what it costs, what to do before paying, then the other sections */
+  .pg-white{padding-block:32px 72px}
+  .pg-white>.sec{padding-top:0;border:0}
+  /* A section that was asked for stands so that its line falls together with the line of the bar. */
+  .pg .sec{scroll-margin-top:calc(75px - 96px)}
+  .pg-rest .sec:first-child{padding-top:40px;border-top:1px solid var(--line)}
+  .pg-rest .sec:last-child{padding-bottom:0}
+  .pg-white>.pg-before{position:sticky;grid-area:1/2/3/3;top:116px}
+  .pg-checks-title{font-size:1.3125rem;line-height:1.75rem;font-weight:500;letter-spacing:-.012em}
+  .pg-checks{margin-top:8px}
+  .pg-checks li{padding:13px 0}
+  .pg-checks li+li{border-top:1px solid rgb(255 255 255/.16)}
+  .pg-act{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--mid) var(--ease),opacity var(--fast),visibility 0s}
+  /* The button grows by 4 px when the Tab key reaches it, so it needs room inside. */
+  .pg-act>div{min-height:0;margin:0 -4px;padding:0 4px;overflow:hidden}
+  .pg-act .btn{width:100%;margin-top:16px}
+  .pg-act .s{margin:12px 0 4px;text-align:center}
+  .pg-before.done .pg-act:not(:focus-within){grid-template-rows:0fr;opacity:0;visibility:hidden;transition-delay:0s,0s,var(--mid)}
+  .pg-number{margin:12px 0 0 -.03em}
+  .pg-about-it{font-size:1.125rem;line-height:1.6875rem;color:var(--soft)}
+  .lines{@apply text-menu;max-width:440px;margin-top:16px}
+  .lines+.lines{padding-top:12px;border-top:1px solid var(--line)}
+  .lines>div,.pg-rules>div{display:flex;justify-content:space-between;gap:20px;padding:8px 0}
+  .lines dd,.pg-rules dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+  .pg-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:12px}
+  .pg-rules>div{padding:12px 0;border-bottom:1px solid var(--line)}
+  .pg-rules dt{flex:none;color:var(--soft)}
+  .pg-rules .words{min-height:0}
+  .pg-score{display:flex;align-items:center;gap:26px;margin-top:12px}
+  .pg-score .text-number{flex:none;margin-left:-.03em;font-weight:500}
+  .pg-score .pg-about-it{max-width:17rem;color:var(--ink)}
+  .pg-parts{display:flex;gap:20px;max-width:720px;margin-top:28px}
+  .pg-parts li{flex:1}
+  .pg-parts b,.pg-parts span{display:block}
+  .pg-parts b{font-size:1.5625rem;line-height:2rem;font-weight:500;letter-spacing:-.02em}
+  .pg-parts span{@apply text-note;color:var(--soft)}
+  .voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;margin-top:32px}
+  .pg-reply{margin-top:16px;padding-left:20px}
+
+  /* What stands in the sheets */
+  .pg-kinds{@apply text-note;display:grid;gap:12px;margin-top:20px;color:var(--soft)}
+  .pg-kinds li{display:flex;align-items:center;gap:12px}
+  .pg-kinds p>*{display:inline-block;min-width:7.5rem}
+  .pg-kinds b{color:var(--ink)}
+  .pg-deposits{margin-top:8px}
+  .pg-deposits li{display:flex;align-items:center;gap:16px;padding:14px 0}
+  .pg-deposits li+li{border-top:1px solid var(--line)}
+  .pg-deposits span{@apply text-note;display:block;color:var(--soft)}
+
+  @media (max-height:799px) and (min-width:761px){
+    .pg-end{padding-bottom:32px}
+    .pg-top{padding-top:92px}
+    .pg-back,.pg-tools{top:92px}
+    .pg-answer{margin-top:20px}
+    .pg-sub{margin-top:16px}
+    .pg-names{top:164px}
+    .pg-proof{padding-top:8px}
+    .pg-proof .pane{margin-top:4px}
+  }
+  /* Between a phone and a computer the text stands above the panes. */
+  @media (max-width:1040px){
+    .pg-names{display:none}
+    .pg-who{max-width:none}
+    .pg-top{padding-top:96px}
+    .pg-answer,.sheet-of-glass .pg-answer{max-width:none;margin-top:20px}
+    .pg-sub{max-width:38em;margin-top:12px}
+    .pg-slot{position:relative}
+    .pg-says{position:absolute;inset:0 0 auto}
+    .pg-small{@apply text-menu;min-height:1.375rem;opacity:.9}
+    .pg-small:has(a){margin-top:8px;opacity:1}
+    .pg-white>.pg-before{position:static;grid-area:auto}
+    .pg-act{display:none}
+    .pg-gate{position:absolute;z-index:2;left:var(--at);padding-top:20px}
+    .pg-end{flex-wrap:wrap;column-gap:16px}
+  }
+
+  /* Phones: the sky with the lights, the white sheet over the water, and the bar at the bottom. See pg-phone. */
+  @media (max-width:760px){
+    .pg{--pay:calc(40px + 2.625rem)}
+    /* The page has its own row at the top: back and share. */
+    .am:has(.pg-deposit) .head{display:none}
+    /* What can be seen above the bar at the bottom. It is only measured. */
+    .pg-view{position:absolute;inset:0 0 auto;height:calc(100svh - var(--pay) - env(safe-area-inset-bottom));visibility:hidden;pointer-events:none}
+    .pg-icon{top:calc(12px + env(safe-area-inset-top));width:44px}
+    .pg-back{left:8px}
+    .pg-share{right:10px}
+    .pg-share .ic{width:22px;height:22px}
+    .pg-words{position:relative;z-index:2;padding:calc(74px + env(safe-area-inset-top)) var(--side) 0;pointer-events:none}
+    .pg-called{font-size:1.125rem;line-height:1.5rem;font-weight:550;letter-spacing:0;overflow-wrap:anywhere}
+    .pg-says-it{margin:6px 0 0 -1px;font-size:min(2.875rem,calc((100vw - 2*var(--side))/6.25));line-height:1.0435;font-weight:400;letter-spacing:-.042em;text-wrap:balance}
+    .pg-words .sk{margin-bottom:0}
+    .pg-words .sk.pg-called{width:120px;height:1.5rem;margin-top:0}
+    .pg-words .sk.pg-says-it{width:230px;height:2.087em;margin-left:0}
+    .pg-sheet{position:relative;z-index:3;margin-top:-28px;padding:30px var(--side) 0;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;background:var(--color-white)}
+    .pg-sheet .sk{margin-block:0}
+    .pg-status{margin-bottom:24px}
+    .pg-key{position:relative}
+    .pg-key>*{transition:opacity var(--fast)}
+    .pg-key>.quietly{opacity:0}
+    .pg-told{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:12px;line-height:1.3125rem}
+    .pg-told b,.pg-told span{display:block}
+    .pg-told b{font-size:1.1875rem}
+    .pg-told span{font-size:.9375rem;color:var(--soft)}
+    @starting-style{.pg-told{opacity:0}}
+    .pg-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}
+    .pg-quick li{line-height:1.4375rem;overflow-wrap:anywhere}
+    .pg-quick b,.pg-quick span{display:block}
+    .pg-quick b{font-size:1.1875rem}
+    .pg-quick span{font-size:.9375rem;color:var(--soft)}
+    .pg-quick .sk+.sk{margin-top:7px}
+
+    .pg-page{padding:0 var(--side) 56px}
+    .pg-part{padding-top:64px;scroll-margin-top:calc(-132px)}
+    .pg-part>h2{font-size:1.4375rem;line-height:1.875rem}
+    .pg-big{margin:16px 0 0 -.03em;font-size:3.5rem;line-height:3.75rem;font-weight:500;letter-spacing:-.05em}
+    .pg-soft{color:var(--soft)}
+    .pg-voice{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:6;font-size:1.1875rem;line-height:1.75rem;white-space:pre-line;overflow-wrap:anywhere}
+    .pg-few{@apply text-body;max-width:none;margin-top:8px}
+    .pg-few>div{padding:15px 0}
+    .pg-few>div+div{border-top:1px solid var(--line)}
+    .pg-few dt{color:var(--soft)}
+    .pg-more{padding-top:40px}
+    .pg-before{margin-top:64px}
+    .pg-rules{grid-template-columns:minmax(0,1fr)}
+    .pg-score{gap:20px}
+    .pg-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr));gap:20px 12px}
+    .voices{grid-template-columns:minmax(0,1fr);gap:0;margin-top:28px}
+    .voices>li{padding:24px 0;border-top:1px solid var(--line)}
+    .stick{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:calc(var(--pay) + env(safe-area-inset-bottom));padding:14px var(--side) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--color-white)}
+    .stick p{line-height:1.3125rem}
+    .stick b,.stick span{display:block}
+    .stick b{font-size:1.25rem;letter-spacing:-.01em}
+    .stick span{font-size:.9375rem;color:var(--soft)}
+    .stick .btn{flex:none;width:auto;padding-inline:24px}
+    .stick .btn:only-child{flex:1}
+  }
+  /* With normal text, the longest heading takes one line on every phone. It is 15.3 em long. */
+  @media (min-width:20em) and (max-width:760px){.pg-part>h2{font-size:min(1.4375rem,calc((100vw - 2*var(--side))/15.3))}}
+  /* Very large text: things go below each other instead of side by side. These em grow with the text that someone chose in the browser. */
+  @media (max-width:19em){
+    .pg-says-it{font-size:calc((100vw - 2*var(--side))/4.9);line-height:1.04}
+    .lines>div,.pg-rules>div{flex-wrap:wrap}
+    .lines dd,.pg-rules dd{margin-left:auto}
+  }
+}
+
+/* From the list to a phone page: the sky grows out of its card, and the words and the white sheet come in above it. */
+@media (max-width: 760px) {
+  .pg-words { view-transition-name: pg-words; }
+  .pg-sheet { view-transition-name: pg-sheet; }
+  .pg-icon.pg-back { view-transition-name: pg-back; }
+  .pg-icon.pg-share { view-transition-name: pg-share; }
+}

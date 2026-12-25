@@ -33,6 +33,15 @@ it('keeps text readable on 300 random skies', () => {
   }
 })
 
+it('always gives a sky, also where no change makes the text read everywhere', () => {
+  for (const name of PG_SKIES) {
+    for (const until of [0, 0.5, 0.9, 1]) for (const near of [0, 0.3, 1]) {
+      const { above, below, on } = readable(SKIES[name], until, near)
+      expect([above.length > 1, below.length > 1, on.length], `${name} ${until} ${near}`).toEqual([true, true, 7])
+    }
+  }
+})
+
 it('leaves a sky alone when text already reads well, and otherwise moves its light before it changes its colours', () => {
   expect(readable(SKIES.Night)).toMatchObject({ above: SKIES.Night.above, on: '#FFFFFF', softened: false })
   expect(readable(SKIES['Soft morning'])).toMatchObject({ above: SKIES['Soft morning'].above, on: '#0B1634', softened: false })

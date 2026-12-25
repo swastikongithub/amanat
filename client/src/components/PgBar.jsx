@@ -14,23 +14,23 @@ export function PgNames({ names, now, className, inert }) {
           key={id} to={`#${id}`} state={{ ...state, steps: steps + (hash === `#${id}` ? 0 : 1) }} aria-current={now === id ? 'location' : undefined}
           onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) scrollSoftly() }}
         >
-          {t(`pg.tab.${id}`)}
+          {/* The chosen name is heavier. Its place is as wide as that from the start, so nothing moves. */}
+          <span data-wide={t(`pg.tab.${id}`)}>{t(`pg.tab.${id}`)}</span>
         </Link>
       ))}
     </nav>
   )
 }
 
-// It takes over from the header once the first screen has gone: the PG's name, the sections, and the main button.
-// On a phone it holds only the sections. The main button stands at the bottom there.
+// It takes over from the header once the first screen has gone: the PG's name, the sections, and the main button. Not on phones.
 export function PgBar({ pg, names, now, shown, start }) {
   const { t } = useTranslation()
   return (
     <div className={shown ? 'pg-bar on' : 'pg-bar'} inert={!shown}>
       <div className="w pg-bar-in">
-        <b className="wide-only">{pg.name}</b>
+        <b>{pg.name}</b>
         <PgNames names={names} now={now} />
-        <Link className="btn short wide-only" to={start}>{t('pg.movingIn')}</Link>
+        <Link className="btn short" to={start}>{t('pg.movingIn')}</Link>
       </div>
     </div>
   )

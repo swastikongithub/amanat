@@ -234,7 +234,6 @@
   .tray>p{@apply text-menu;flex:1;min-width:0;overflow-wrap:anywhere}
   .tray>p>*{display:block}
   .tray span{@apply text-note;color:var(--soft)}
-  .stick{display:none}
 
   /* The picture of a PG: components/Lights.jsx. */
   .lights{position:relative;overflow:hidden;transition:color var(--slow)}
@@ -282,8 +281,6 @@
   .first-pick[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
   .first-act{display:flex;flex:none;gap:12px;margin-bottom:8px}
   .meaning{font-weight:500}
-  .add-light{position:relative;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:4px}
-  .add-light::after{content:'';position:absolute;inset:50% -8px auto;height:44px;transform:translateY(-50%)}
   .meaning.under{@apply text-menu;position:absolute;z-index:2;width:max-content;max-width:30rem;transform:translateX(-50%);text-align:center;color:white}
   .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgb(11 22 52/.58);color:white;transition:background-color var(--fast),opacity var(--fast),transform var(--fast) var(--ease)}
   .round .ic{width:22px;height:22px}
@@ -366,110 +363,6 @@
   .found{display:flex;align-items:center;gap:16px;padding:12px 0;overflow-wrap:anywhere}
   .found>span{min-width:0}
 
-  /* One PG, components/PgFirst.jsx: its own sky, the answer beside the panes, and the facts in the water. The sky ends early,
-     so that the next heading is always in view. --at: the left and right edge, also on very wide windows. */
-  .pg{--at:calc(max(0px,50% - 720px) + var(--side))}
-  .pg-first{display:flex;flex-direction:column;min-height:min(100svh - 88px,1100px)}
-  .pg-first:focus,.pg .sec:focus,.voices li:focus{outline:0}
-  .pg-top,.pg-end{position:relative;z-index:2;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
-  .pg-top{padding-top:104px;pointer-events:none}
-  .pg-top>*{pointer-events:auto}
-  /* The arrow back stands in the margin, so that the name keeps its edge. */
-  .pg-back{position:absolute;z-index:3;left:calc(var(--at) - var(--side));top:104px;display:grid;place-items:center;width:var(--side);height:44px}
-  .pg-back .ic{width:24px;height:24px}
-  .pg-tools{position:absolute;z-index:3;right:var(--at);top:104px;gap:28px}
-  .pg-tools .ic{margin-right:2px}
-  .pg-name{font-size:2.5rem;line-height:2.75rem;font-weight:450;letter-spacing:-.03em;overflow-wrap:anywhere}
-  .pg-name.long{font-size:1.75rem;line-height:2.125rem}
-  .pg-who{max-width:30rem}
-  .pg-about{margin-top:8px;line-height:1.375rem}
-  .pg-about,.pg-names a{color:color-mix(in srgb,currentColor 84%,transparent)}
-  .pg-about b{color:var(--on)}
-  .pg-answer{@apply text-answer;max-width:6.32em;margin:28px 0 0 -.04em;text-wrap:pretty}
-  .sheet-of-glass .pg-answer{max-width:7.2em}
-  .pg-sub{max-width:min(27rem,36vw);margin-top:20px;font-size:1.25rem;line-height:1.8125rem}
-  .pg-names{position:absolute;z-index:3;right:var(--at);top:198px;display:grid;justify-items:end}
-  .pg-names a{@apply text-note;display:flex;align-items:center;min-width:44px;min-height:44px;justify-content:flex-end}
-  .pg-names [aria-current]{color:inherit;font-weight:550}
-  .pg-one{@apply text-menu;position:absolute;z-index:2;padding-left:12px;white-space:nowrap;pointer-events:none}
-  .pg-one::before{content:'';position:absolute;left:0;top:.75rem;width:1px;height:2.375rem;background:currentColor;opacity:.8}
-  .pg-one>*{display:block}
-  .pg-one span{opacity:.84}
-  .pg-one.left{padding:0 12px 0 0;transform:translateX(-100%);text-align:right}
-  .pg-one.left::before{left:auto;right:0}
-  .pg-counts{position:absolute;z-index:2;inset-inline:0;pointer-events:none}
-  .pg-counts p{@apply text-menu;position:absolute;top:20px;text-align:center;white-space:nowrap}
-  .pg-counts b{display:block;font-size:1.5rem;line-height:1.875rem;font-weight:500}
-  .pg-proof{@apply text-menu;position:absolute;z-index:2;left:var(--at);padding-top:20px}
-  .pg-proof .add-light{margin-top:8px}
-  .pg-add{@apply text-menu;position:absolute;z-index:2;padding-top:24px;transform:translateX(-50%);white-space:nowrap}
-  .coming-pg .sk{margin-bottom:0}
-  .coming-pg .sk:first-child{width:220px;height:2.5rem;margin-top:0}
-  .coming-pg .sk:nth-child(2){width:140px;height:1.125rem;margin-top:16px}
-  .coming-pg .pg-answer{height:2em;margin-left:0}
-  .coming-pg .pg-sub{height:2.75rem}
-  button.add-light{padding:0;border:0;background:none;text-align:left}
-  .pg-end{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-top:auto;padding-bottom:48px}
-  .pg-facts{display:flex;gap:16px clamp(28px,5vw,72px);min-height:3.5rem}
-  .pg-facts .known{min-width:0;padding:0}
-  .pg-facts .known.deposit{order:1}
-  .pg-facts .known.walk{order:2}
-  .pg-facts .known.gate{order:3}
-  .pg-end .btn{flex:none}
-
-  /* Its bar, once the first screen has gone */
-  .pg-bar{position:fixed;inset:0 0 auto;z-index:5;border-bottom:1px solid var(--line);background:var(--color-white);transform:translateY(-101%);visibility:hidden;transition:transform var(--mid) var(--ease),visibility 0s var(--mid)}
-  .pg-bar.on{transform:none;visibility:visible;transition-delay:0s}
-  .pg-bar-in{@apply text-menu;display:flex;align-items:center;gap:40px;min-height:76px}
-  .pg-bar b{max-width:18rem;line-height:1.25rem;text-wrap:balance;overflow-wrap:anywhere}
-  .pg-bar nav{display:flex;gap:32px;margin-right:auto}
-  .pg-bar nav a{min-width:44px;min-height:44px;padding:11px 0;color:var(--soft);text-align:center;white-space:nowrap}
-  .pg-bar [aria-current]{color:var(--ink);font-weight:550;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:8px}
-  .pg-bar .btn{flex:none;padding-inline:22px}
-
-  /* Its white page: what it costs, what to do before paying, then the other sections */
-  .pg-white{padding-block:32px 72px}
-  .pg-white>.sec{padding-top:0;border:0}
-  /* A section that was asked for stands so that its line falls together with the line of the bar. */
-  .pg .sec{scroll-margin-top:calc(75px - 96px)}
-  .pg-rest .sec:first-child{padding-top:40px;border-top:1px solid var(--line)}
-  .pg-rest .sec:last-child{padding-bottom:0}
-  .pg-before{grid-area:1/2/3/3;top:116px}
-  .pg-before li{@apply text-menu;display:flex;gap:12px;padding:8px 0}
-  .pg-before .ic{margin-top:1px;color:var(--act)}
-  .pg-act{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--mid) var(--ease),opacity var(--fast),visibility 0s}
-  .pg-act>div{min-height:0;overflow:hidden}
-  .pg-act .btn{width:100%;margin-top:16px}
-  .pg-act .s{margin-top:12px;text-align:center}
-  .pg-before.done .pg-act:not(:focus-within){grid-template-rows:0fr;opacity:0;visibility:hidden;transition-delay:0s,0s,var(--mid)}
-  .pg-number{margin:12px 0 0 -.03em}
-  .pg-about-it{font-size:1.125rem;line-height:1.6875rem;color:var(--soft)}
-  .lines{@apply text-menu;max-width:440px;margin-top:16px}
-  .lines+.lines{padding-top:12px;border-top:1px solid var(--line)}
-  .lines>div,.pg-rules>div{display:flex;justify-content:space-between;gap:20px;padding:8px 0}
-  .lines dd,.pg-rules dd{text-align:right}
-  .pg-rules dd{min-width:0;overflow-wrap:anywhere}
-  .pg-score{display:flex;align-items:center;gap:26px;margin-top:12px}
-  .pg-score .text-number{flex:none;margin-left:-.03em;font-weight:500}
-  .pg-score .pg-about-it{max-width:17rem;color:var(--ink)}
-  .cat{margin-top:16px}
-  .cat li{display:grid;grid-template-columns:150px minmax(60px,220px) auto;align-items:center;justify-content:start;gap:16px;padding:7px 0}
-  .cat i{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--part),var(--line) var(--part))}
-  .voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:32px}
-  .voices .st{width:16px;height:16px}
-  .voices .proof{width:16px;height:16px;margin-top:3px;stroke-width:2.4}
-  .pg-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:12px}
-  .pg-rules>div{padding:12px 0;border-bottom:1px solid var(--line)}
-  .pg-rules dt{flex:none;color:var(--soft)}
-  .pg-rules .lnk,.pg-read{min-height:0}
-  .pg-rules .lnk::after,.pg-read::after{content:'';position:absolute;inset:50% -4px auto;height:44px;transform:translateY(-50%)}
-  .kinds{display:block;color:var(--soft)}
-  .kinds ul,.kinds li{align-items:flex-start}
-  .kinds.key li{padding:4px 0}
-  .kinds.key i{margin-top:2px}
-  .kinds b{color:var(--ink)}
-  .kinds p>*{display:inline-block;min-width:7.5rem}
-
   /* Pages that are not redesigned yet. Take each group out with its page. */
   .sky{position:absolute;inset:0;background:var(--sky)}
   /* One PG, one owner */
@@ -544,33 +437,13 @@
   @media (min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media (max-height:799px) and (min-width:761px){
-    .first-end,.pg-end{padding-bottom:32px}
-    .pg-top{padding-top:92px}
-    .pg-back,.pg-tools{top:92px}
-    .pg-answer{margin-top:20px}
-    .pg-sub{margin-top:16px}
-    .pg-names{top:164px}
+    .first-end{padding-bottom:32px}
   }
   @media (max-width:1040px){
     .first-end:has(.first-name){flex-wrap:wrap;row-gap:16px}
     .first-name{flex-basis:100%;margin-right:0}
     .first-act{margin-left:auto}
     .coming{flex-wrap:wrap;row-gap:16px}
-    /* One PG: the text stands above the panes. */
-    .pg-names{display:none}
-    .pg-who{max-width:none}
-    .pg-top{padding-top:96px}
-    .pg-rated{margin-top:8px}
-    .pg-answer,.sheet-of-glass .pg-answer{max-width:none;margin-top:20px}
-    .pg-sub{max-width:38em;margin-top:12px}
-    .pg-slot{position:relative}
-    .pg-says{position:absolute;inset:0 0 auto}
-    .pg-small{@apply text-menu;min-height:1.375rem;opacity:.9}
-    .pg-small:has(a){margin-top:4px;opacity:1}
-    .pg-before{grid-area:auto}
-    .pg-act{display:none}
-    .pg-gate{position:absolute;z-index:2;left:var(--at);padding-top:20px}
-    .pg-end{flex-wrap:wrap;column-gap:16px}
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
     .side{position:static}
     .now-in{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;min-height:min(100svh,820px)}
@@ -631,38 +504,6 @@
     .instead{flex-direction:column;align-items:stretch;justify-content:flex-end}
     .coming .facts .sk{width:88px;margin:0}
     .coming .first-act .sk{width:100%}
-    .pg{--foot-air:16px;--foot:86px}
-    /* The page has its own row at the top of a phone: back, share, compare. */
-    .am:has(.pg-first) .head{display:none}
-    .pg-first{min-height:calc(100svh - var(--foot) - 60px - env(safe-area-inset-bottom))}
-    .pg-back,.pg-tools{top:16px}
-    .pg-back{left:calc(var(--at) - 14px);width:44px}
-    .pg-tools{gap:22px}
-    .pg-top{padding-top:76px}
-    .pg-who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px}
-    .pg-name,.pg-name.long{flex:1 0 100%;font-size:1.1875rem;line-height:1.5625rem;font-weight:550;letter-spacing:-.008em}
-    .pg-about{margin-top:0;font-size:1rem;line-height:1.5625rem}
-    .pg-rated{@apply text-menu;margin-top:0}
-    .pg-answer,.sheet-of-glass .pg-answer{margin-top:16px}
-    .pg-sub{font-size:1.0625rem;line-height:1.5625rem}
-    .pg-small{@apply text-note}
-    .pg-counts p{top:14px;font-size:.9375rem;line-height:1.1875rem}
-    .pg-counts b{font-size:1.25rem;line-height:1.5625rem}
-    .coming-pg .sk:first-child{width:120px;height:1.25rem}
-    .coming-pg .sk:nth-child(2){height:1.125rem;margin-top:12px}
-    .pg-end{padding-bottom:36px}
-    .pg-facts{gap:12px clamp(12px,26.667vw - 76px,28px);min-height:2.8125rem}
-    .pg-facts .known b{font-size:1.3125rem;line-height:1.625rem}
-    .pg-facts .known span{line-height:1.1875rem}
-    .pg-facts .known:not(.cost){flex:none}
-    .pg-bar-in{min-height:52px;justify-content:space-between}
-    .pg-bar nav{flex:1;gap:0;justify-content:space-between;margin:0;overflow-x:auto;scrollbar-width:none}
-    .pg-bar nav a{font-size:.9375rem}
-    .pg .sec{scroll-margin-top:calc(51px - 96px)}
-    .pg-white{padding-block:20px 56px;row-gap:0}
-    .cat li{grid-template-columns:minmax(0,1fr) 112px 1.75rem}
-    .voices,.pg-rules{grid-template-columns:minmax(0,1fr)}
-    .pg-score{gap:20px}
     .sheet .t :is(th,td){padding-right:12px}
     .list{padding:12px var(--side) 40px}
     .list-top{column-gap:8px}
@@ -677,7 +518,6 @@
     .step{grid-template-columns:minmax(0,1fr) auto}
     .step>:first-child{grid-column:1/-1}
     .wide-t .t{min-width:760px}
-    .stick{display:block;position:sticky;bottom:0;z-index:3;padding:var(--foot-air) var(--side) calc(var(--foot-air) + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--color-white)}
     .only-phone{display:block}
     :is(.nav a,.lnk).only-phone{display:inline-flex}
     .nav .ic{display:none}
@@ -716,22 +556,11 @@
     .first-end{min-height:244px;padding-bottom:12px}
     .first-end.launch{min-height:264px}
     .facts{row-gap:8px;margin-bottom:12px;padding-top:4px}
-    .pg{--foot-air:8px;--foot:70px}
-    .pg-back,.pg-tools{top:2px}
-    .pg-top{padding-top:48px}
-    .pg-name,.pg-name.long{flex:0 1 auto}
-    .pg-about{margin-right:auto}
-    .pg-answer,.sheet-of-glass .pg-answer{margin-top:8px}
-    .pg-sub{margin-top:8px}
-    .pg-end{padding-bottom:16px}
   }
   /* Here "a month, advertised" takes two lines, and so does the longest note above the name. */
   @media (max-width:344px){
     .first-end,.first-end.launch{min-height:284px}
   }
-  /* On a phone with normal text, this heading takes one line (it is 15.9 em long), so it is always whole above the button. */
-  @media (min-width:20em) and (max-width:760px){.pg-white #cost h2{font-size:min(1.3125rem,calc((100vw - 2*var(--side))/15.9))}}
-  @media (min-width:20em) and (max-width:344px){.sheet-of-glass .pg-answer{font-size:calc((100vw - 2*var(--side))/6.8);line-height:1.02}}
   /* Very large text on a phone: things go below each other instead of side by side. These em grow with the text that someone chose in the browser. */
   @media (max-width:19em){
     .facts{display:flex;flex-wrap:wrap}
@@ -739,10 +568,6 @@
     .first .first-act{flex-wrap:wrap}
     .first .first-act>:is(.btn,.btn2){flex:1 1 100%;width:100%}
     .choice{white-space:normal;text-align:left}
-    .pg-answer,.sheet-of-glass .pg-answer{font-size:calc((100vw - 2*var(--side))/4.9);line-height:1.04;text-wrap:balance}
-    .pg-facts{flex-wrap:wrap}
-    .lines>div,.pg-rules>div{flex-wrap:wrap}
-    .lines dd,.pg-rules dd{margin-left:auto}
   }
   @media (max-width:374px){.facts{column-gap:6px}.known.cost span{letter-spacing:-.015em}}
   @media (max-width:400px){
