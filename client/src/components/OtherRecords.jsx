@@ -4,6 +4,7 @@ import { inr } from '../lib/format.js'
 import { moments } from '../lib/moments.js'
 import { chooseRecord } from '../lib/record.js'
 import { useStays } from '../lib/stays.js'
+import { Row } from './Row.jsx'
 
 // Deposits with other PGs, and how each of them stands. One of them may be late.
 export function OtherRecords({ stay }) {
@@ -18,10 +19,10 @@ export function OtherRecords({ stay }) {
         {others.map((s) => {
           const { at, list } = moments(s, todayInIndia(), t)
           return (
-            <li key={s.id} className="file">
-              <div><h3 className="wrap-anywhere">{s.pg.name}</h3><p className="s">{s.deposit && `${inr(s.deposit)}. `}{list[at].title}</p></div>
-              <button className="btn2" aria-label={t('owner.openLabel', { name: s.pg.name })} onClick={() => { chooseRecord(s.id); window.scrollTo(0, 0) }}>{t('owner.open')}</button>
-            </li>
+            <Row
+              key={s.id} title={s.pg.name} text={[s.deposit && inr(s.deposit), list[at].title].filter(Boolean).join('. ')}
+              onClick={() => { chooseRecord(s.id); window.scrollTo(0, 0) }}
+            />
           )
         })}
       </ul>

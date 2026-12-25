@@ -5,7 +5,9 @@ import { Button } from '../components/Button.jsx'
 import { ErrorSummary, Field } from '../components/Field.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Money } from '../components/Money.jsx'
+import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { toast } from '../components/Toast.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
@@ -63,9 +65,9 @@ function MonthForm({ stay, month, onDone, onCancel }) {
     }, { onSuccess: done('rent.saved') })
   }
   return (
-    <section className="panel bg-wash">
+    <section>
       <h2>{showMonth(month)}</h2>
-      <p className="mt-2">{old ? t('rent.change') : last ? t('rent.same', { month: monthName(last.month) }) : t('rent.first')}</p>
+      <p className="lead mt-2">{old ? t('rent.change') : last ? t('rent.same', { month: monthName(last.month) }) : t('rent.first')}</p>
       <form noValidate onSubmit={(e) => { e.preventDefault(); send(false) }}>
         <div className="mt-5 empty:hidden"><ErrorSummary title={t('rent.problem')} errors={errors} attempt={attempt} /></div>
         <div className="g3 mt-5">
@@ -83,21 +85,24 @@ function MonthForm({ stay, month, onDone, onCancel }) {
             {field('transactionId', t('rent.transaction'), { hint: t('rent.transactionHint'), maxLength: 60, autoComplete: 'off' })}
           </div>
         </details>
-        {form.method === 'cash' && <p className="s mt-4 text-ink">{t('rent.cashTip')}</p>}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p><span className="s block">{t('rent.total')}</span><span className="sum" aria-live="polite">{inr(total)}</span></p>
-          <div className="flex flex-wrap gap-3">
-            <AddProof type="rent_payment" upload={upload} onSaved={(f) => { setFile(f?.id); setWarned(false) }} className="btn2" aria-pressed={!!file}>{t(file ? 'rent.shotAdded' : 'rent.addShot')}</AddProof>
-            <Button className="btn" busy={(save.isPending && !save.variables.remove) || upload.isPending}>{t('rent.save', { month: name })}</Button>
-          </div>
-        </div>
+        {form.method === 'cash' && <p className="notice mt-5">{t('rent.cashTip')}</p>}
+        <p className="mt-6"><span className="s block">{t('rent.total')}</span><span className="sum" aria-live="polite">{inr(total)}</span></p>
         <UploadStatus upload={upload} label={t('rent.addShot')} />
-        {warned && !file && <p role="alert" className="bad mt-4">{t('rent.warn')} <button type="button" className="lnk" onClick={() => send(true)}>{t('rent.anyway')}</button></p>}
-        {save.isError && <p role="alert" className="err mt-4">{t(save.error.code === 'transaction_used' ? 'rent.used' : 'rent.failed')}</p>}
+        {warned && !file && (
+          <div role="alert" className="notice mt-5">
+            <p>{t('rent.warn')}</p>
+            <Pane className="mt-3" onClick={() => send(true)}>{t('rent.anyway')}</Pane>
+          </div>
+        )}
+        {save.isError && <p role="alert" className="err mt-5">{t(save.error.code === 'transaction_used' ? 'rent.used' : 'rent.failed')}</p>}
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button className="btn" busy={(save.isPending && !save.variables.remove) || upload.isPending}>{t('rent.save', { month: name })}</Button>
+          <AddProof as={Button} type="rent_payment" upload={upload} onSaved={(f) => { setFile(f?.id); setWarned(false) }} className="btn2">{t(file ? 'rent.shotAdded' : 'rent.addShot')}</AddProof>
+        </div>
         {old && (
-          <div className="mt-2 flex flex-wrap gap-x-6">
-            <Button type="button" className="lnk" busy={save.isPending && save.variables.remove} onClick={() => save.mutate({ month, remove: true }, { onSuccess: done('rent.deleted') })}>{t('rent.delete')}</Button>
-            <button type="button" className="lnk" onClick={onCancel}>{t('rent.cancel')}</button>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Pane onClick={onCancel}>{t('rent.cancel')}</Pane>
+            <Pane busy={save.isPending && save.variables.remove} onClick={() => save.mutate({ month, remove: true }, { onSuccess: done('rent.deleted') })}>{t('rent.delete')}</Pane>
           </div>
         )}
       </form>
@@ -117,36 +122,33 @@ function Months({ stay }) {
   const proofOf = (p) => (stay.files.some((f) => f.id === p.file) ? t(`rent.proofs.${p.method}`) : t('rent.noProof'))
   return (
     <Page title={t('rent.title')}>
-      <h1>{t('rent.title')}</h1>
-      <div className="two mt-8">
+      <div className="split">
         <div>
-          {open && <MonthForm key={open} stay={stay} month={open} onDone={() => { setDone(true); setPicked(null) }} onCancel={() => setPicked(null)} />}
-          <section className={open ? 'mt-10' : undefined}>
+          <h1>{t('rent.title')}</h1>
+          {open && <div className="mt-8"><MonthForm key={open} stay={stay} month={open} onDone={() => { setDone(true); setPicked(null) }} onCancel={() => setPicked(null)} /></div>}
+          <section className={open ? 'part' : 'mt-8'}>
             <h2>{t('rent.months')}</h2>
-            <table className="t mt-4">
-              <thead><tr><th scope="col" className="w-34/100">{t('rent.month')}</th><th scope="col" className="w-22/100">{t('rent.paid')}</th><th scope="col">{t('rent.proof')}</th></tr></thead>
-              <tbody>
-                {months.map((month) => {
-                  const p = paymentOf(month)
-                  const name = showMonth(month)
-                  return (
-                    <tr key={month}>
-                      <th scope="row">{name}</th>
-                      <td>{p ? inr(p.total) : <span className="text-soft">{t('rent.notSaved')}</span>}</td>
-                      <td>
-                        <span className="flex flex-wrap items-center justify-between gap-x-4">
-                          {p ? proofOf(p) : ''}
-                          <button className="lnk -my-2.25 ml-auto" aria-label={t(p ? 'rent.editLabel' : 'rent.addLabel', { month: name })} onClick={() => show(month)}>{t(p ? 'rent.edit' : 'rent.add')}</button>
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+            <ul>
+              {months.map((month) => {
+                const p = paymentOf(month)
+                const name = showMonth(month)
+                return (
+                  <li key={month} className="file">
+                    <div><h3>{name}</h3><p className="s">{p ? t('rent.line', { amount: inr(p.total), proof: proofOf(p) }) : t('rent.notSaved')}</p></div>
+                    <Pane aria-label={t(p ? 'rent.editLabel' : 'rent.addLabel', { month: name })} onClick={() => show(month)}>{t(p ? 'rent.edit' : 'rent.add')}</Pane>
+                  </li>
+                )
+              })}
+            </ul>
           </section>
         </div>
-        <aside className="side"><h3>{t('rent.count', { count: stay.payments.length })}</h3><p className="mt-1">{t('rent.enough')}</p><h3 className="mt-6">{t('rent.helps')}</h3><p className="mt-1">{t('rent.helpsText')}</p></aside>
+        <Night label={t('rent.count', { count: stay.payments.length })}>
+          <h2 className="text-part">{t('rent.count', { count: stay.payments.length })}</h2>
+          <p className="lead mt-1">{t('rent.enough')}</p>
+          <hr className="night-line" />
+          <h2 className="text-part">{t('rent.helps')}</h2>
+          <p className="lead mt-1">{t('rent.helpsText')}</p>
+        </Night>
       </div>
     </Page>
   )
