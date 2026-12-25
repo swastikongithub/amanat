@@ -11,7 +11,7 @@ import { Choices, Field } from './Field.jsx'
 import { Money } from './Money.jsx'
 import { Pane } from './Pane.jsx'
 import { Row } from './Row.jsx'
-import { Sheet } from './Sheet.jsx'
+import { Sheet, useStill } from './Sheet.jsx'
 import { toast } from './Toast.jsx'
 import { UploadStatus } from './UploadStatus.jsx'
 
@@ -19,8 +19,10 @@ import { UploadStatus } from './UploadStatus.jsx'
 export function SaveRent({ stay, month, open, onClose }) {
   const { t } = useTranslation()
   const today = todayInIndia()
+  const save = useSaveRent(stay.id)
+  const still = !open || save.isPending
   // This month, if it is saved already and only its screenshot is missing. Otherwise the newest other one is copied.
-  const old = stay.payments.find((p) => p.month === month)
+  const old = useStill(stay.payments.find((p) => p.month === month), still)
   const from = old ?? stay.payments.find((p) => p.month !== month)
   const before = from?.total ?? stay.rent
   const [amount, setAmount] = useState(before ? String(before / 100) : '')
@@ -29,8 +31,8 @@ export function SaveRent({ stay, month, open, onClose }) {
   const [how, setHow] = useState({ method: from?.method ?? stay.depositHow ?? '', payee: from?.payee ?? '' })
   const asks = !tellsHow(from)
   const [file, setFile] = useState(null)
+  const added = useStill(!!file, still)
   const [asked, setAsked] = useState(false)
-  const save = useSaveRent(stay.id)
   const upload = useUpload(stay.id, !open)
   const name = monthName(month)
   const wrong = asked && !isAmount(amount)
@@ -79,7 +81,7 @@ export function SaveRent({ stay, month, open, onClose }) {
         </div>
       )}
       <ul className="mt-3">
-        <AddProof as={Row} type="rent_payment" upload={upload} onSaved={setFile} title={t(file ? 'rent.shotAdded' : 'rent.sheetShot')} text={t(file ? 'rent.shotAgain' : 'rent.shotHint')} />
+        <AddProof as={Row} type="rent_payment" upload={upload} onSaved={setFile} title={t(added ? 'rent.shotAdded' : 'rent.sheetShot')} text={t(added ? 'rent.shotAgain' : 'rent.shotHint')} />
       </ul>
       <UploadStatus upload={upload} label={t('rent.sheetShot')} />
       <Pane className="mt-4" quiet arrow="next" to="/me/rent">{t('rent.split')}</Pane>

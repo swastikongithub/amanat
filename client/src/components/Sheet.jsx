@@ -139,6 +139,13 @@ export function Sheet({ title, open, onClose, wide, bare, className = '', childr
   )
 }
 
+// Something the page may change while a sheet is saving or closing. In the sheet it stands still until it opens again.
+export function useStill(value, still) {
+  const [kept, setKept] = useState(value)
+  if (!still && value !== kept) setKept(value)
+  return still ? kept : value
+}
+
 // What a sheet is about, also while it closes and the page has already forgotten it.
 export function useLast(value) {
   const [last, setLast] = useState(value)

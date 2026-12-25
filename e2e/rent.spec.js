@@ -19,9 +19,12 @@ test('this month is saved from My deposit, with the same split as last month', a
   await sheet.locator('input[type=file]').setInputFiles({ name: 'upi.png', mimeType: 'image/png', buffer: PIXEL })
   await page.getByRole('button', { name: 'Nothing to cover, save it' }).click()
   await expect(sheet.getByRole('button', { name: 'Screenshot added' })).toBeVisible()
+  // Its words stand still until it is gone, also when the saved month is already on the page behind it.
+  await sheet.first().evaluate((el) => { window.said = new Set(); new MutationObserver(() => window.said.add(el.innerText)).observe(el, { subtree: true, childList: true, characterData: true }) })
   await sheet.getByRole('button', { name: `Save ${monthLong(thisMonth)}’s rent` }).click()
   await expect(sheet).toHaveCount(0)
   await says(page, `They have it. ${before.length + 1} months of rent saved.`)
+  expect((await page.evaluate(() => [...window.said])).filter((words) => /Change what is different|Add a screenshot/.test(words))).toEqual([])
   const [first] = (await request(page, 'GET', `/stays/${stay}`)).stay.payments
   expect(first).toMatchObject({ month: thisMonth, rent: 700000, electricity: 62000, other: 23000, payee: 'test@upi', paidOn: daysAgo(0), file: expect.any(String) })
 })
