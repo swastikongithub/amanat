@@ -1,113 +1,161 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { DepositFirst } from '../components/DepositFirst.jsx'
+import { Light } from '../components/Light.jsx'
 import { LoadingDeposit } from '../components/Loading.jsx'
-import { MovingSky } from '../components/MovingSky.jsx'
+import { Message } from '../components/Message.jsx'
+import { Night } from '../components/Night.jsx'
+import { OtherRecords } from '../components/OtherRecords.jsx'
 import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
-import { Message } from '../components/Message.jsx'
-import { OtherRecords } from '../components/OtherRecords.jsx'
 import { Row } from '../components/Row.jsx'
 import { SaveRent } from '../components/SaveRent.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
-import { WriteBox } from '../components/WriteBox.jsx'
 import { useStudentPages } from '../components/StudentTabs.jsx'
+import { Timeline } from '../components/Timeline.jsx'
+import { WriteBox } from '../components/WriteBox.jsx'
 import { todayInIndia } from '../lib/days.js'
 import { inr } from '../lib/format.js'
 import { moments } from '../lib/moments.js'
+import { monthsOf, panesAt } from '../lib/months.js'
+import { still } from '../lib/motion.js'
+import { usePhone } from '../lib/phone.js'
 import { useMyReviews } from '../lib/reviews.js'
-import { flatSky } from '../lib/skies.js'
+import { useMe } from '../lib/session.js'
 import { BY_DATE, pickSky } from '../lib/sky.js'
-import { useTopSky } from '../lib/top.js'
+import { stored } from '../lib/stored.js'
 
-function Overview({ stay, user }) {
+const LIT = { done: 1, now: 0.5 }
+
+// The records whose light has filled once, on this device. The money comes back only once.
+const seenBack = stored('amanat.back', [])
+
+// The one big moment: the page opens late and dark, and then every pane fills and the sky opens to morning. A tap skips it.
+function useComesBack(stay, now) {
+  const [part, setPart] = useState(() => (now === 6 && stay.case.owed > 0 && !still() && !seenBack.get().includes(stay.id) ? 'before' : 'over'))
+  useEffect(() => {
+    if (now === 6) seenBack.set((ids) => [...ids.filter((id) => id !== stay.id), stay.id].slice(-20))
+    if (part !== 'before') return
+    // The dark is seen for a moment first.
+    const wait = setTimeout(() => setPart('fills'), 350)
+    return () => clearTimeout(wait)
+  }, [])
+  return [part, () => setPart('over')]
+}
+
+function Dates({ title, steps, stay }) {
   const { t } = useTranslation()
+  return (
+    <section className="dep-part">
+      <h2>{title}</h2>
+      <ol className="dep-dates">
+        {steps.map((s) => (
+          <li key={s.title}>
+            <Light fill={LIT[s.state] ?? 0} />
+            <span className="dep-when">{s.when}</span>
+            <p><b>{s.title}</b>{s.state && <span className="sr-only">, {t(`deposit.steps.${s.state}`)}</span>}</p>
+            {s.text && <p className="dep-about">{s.text}</p>}
+          </li>
+        ))}
+      </ol>
+      <Pane className="mt-5" arrow="next" to={`/me/start?edit=${stay.id}`}>{t('deposit.change')}</Pane>
+    </section>
+  )
+}
+
+function Proof({ proof, checked }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <h2>{t('deposit.proof')}</h2>
+      <ul className="dep-proof">
+        {proof.map(({ key, title, value, to }) => <li key={key}><span>{title}</span>{value ? <b>{value}</b> : <Pane to={to} aria-label={t('deposit.addLabel', { name: title })}>{t('deposit.add')}</Pane>}</li>)}
+      </ul>
+      <p className="s mt-3">{t(checked ? 'deposit.checkers' : 'deposit.onlyYou')}</p>
+    </>
+  )
+}
+
+function Overview({ stay, user, rules }) {
+  const { t } = useTranslation()
+  const phone = usePhone()
   const [picked, setPicked] = useState(null)
   const [sheet, setSheet] = useState(null)
   const pages = useStudentPages()
   const { data: mine } = useMyReviews()
   const canReview = mine && !mine.reviews.some((r) => r.stay === stay.id)
-  const { at: now, list, steps, proof } = moments(stay, todayInIndia(), t)
-  const at = picked ?? now
-  const here = list[at]
-  const sky = BY_DATE[at]
-  const flat = flatSky(pickSky(user.background, sky))
-  useTopSky(flat)
+  const today = todayInIndia()
+  const { at: now, now: here, list, steps, next, proof } = moments(stay, today, t, user.reminders.refund && rules.daysBefore)
+  const [back, skip] = useComesBack(stay, now)
 
-  const amount = inr(stay.deposit)
+  const at = phone ? now : picked ?? now
+  const shown = back === 'before' ? 5 : at
+  const panes = back === 'before' ? panesAt(stay, today, 6, 5) : panesAt(stay, today, now, at)
+  const months = monthsOf(stay, today)
+  const { owed, returned } = stay.case
+  const label = now < 3 ? t('deposit.lights', { saved: months.filter((m) => m.saved).length, count: months.length }) : returned > 0 ? t('deposit.share', { returned: inr(returned), owed: inr(owed) }) : t('deposit.clear')
+  const night = <Proof proof={proof} checked={stay.verification.status !== 'none'} />
   return (
     <Page title={t('deposit.title')} className="">
-      <section className="now on-sky">
-        <div className="sky" aria-hidden="true" />
-        <MovingSky sky={flat} ground="100%" />
-        <div className="now-in">
-          <div className="now-top">
-            <h1 className="wrap-anywhere">{t('deposit.with', { name: stay.pg.name })}</h1>
-            <Pane className="only-phone shrink-0" to="/me/proof">{t('deposit.saved')}</Pane>
-          </div>
-          <p className="cash" style={{ '--n': amount.length }}>{amount}</p>
-          <div className="now-say" aria-live="polite"><h2>{here.title}</h2><p>{here.text}</p></div>
-          <div className="now-act">
-            {here.to && <Link className="btn" to={here.to}>{here.button}</Link>}
-            {here.sheet && <button className="btn" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
-            {here.more && <Pane arrow="next" to={here.more.to}>{here.more.button}</Pane>}
-          </div>
-          <div className="now-rail">
-            <div className="ends">
-              <span className="font-semibold">{here.date}</span>
-              {at === now ? <span><span className="roomy">{t(now === 6 ? 'deposit.behind' : 'deposit.ahead')}</span><span className="tight">{t(now === 6 ? 'deposit.behindShort' : 'deposit.aheadShort')}</span></span> : <Pane onClick={() => setPicked(null)}>{t('deposit.backToday')}</Pane>}
-            </div>
-            <div className="rail-box">
-              <i />
-              {list.map((_, i) => <span key={i} className={i === 4 ? 'tall-tick' : undefined} style={{ left: `${(i / 6) * 100}%` }} />)}
-              <input className="rail" type="range" min={0} max={6} step={1} value={at} onChange={(e) => setPicked(Number(e.target.value))} aria-label={t('deposit.move')} aria-valuetext={`${here.date}, ${here.title}`} />
-            </div>
-          </div>
-        </div>
-      </section>
-      <div className="w pt-14 pb-18">
-        <OtherRecords stay={stay} />
-        <div className="two">
-          <section>
-            <div className="flex min-h-12 items-center justify-between gap-4"><h2>{t('deposit.dates')}</h2><Pane arrow="next" to={`/me/start?edit=${stay.id}`}>{t('deposit.change')}</Pane></div>
-            <ol className="mt-4">
-              {steps.map((s) => (
-                <li key={s.title} className="step">
-                  <span className="when">{s.when}</span>
-                  <div><p className="font-semibold">{s.title}</p>{s.text && <p className="s">{s.text}</p>}</div>
-                  <span className={['now', 'late'].includes(s.state) ? 's font-semibold text-ink' : 's'}>{s.state && t(`deposit.steps.${s.state}`)}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <aside>
-            <div className="flex items-center justify-between gap-4"><h2>{t('deposit.saved')}</h2><Pane arrow="next" to="/me/proof">{t('deposit.addProof')}</Pane></div>
-            <ul className="mt-4">{proof.map(([k, v]) => <li key={k} className="li flex items-baseline justify-between gap-4"><span>{k}</span><span className="s">{v}</span></li>)}</ul>
-            <p className="s mt-2">{t(stay.verification.status === 'none' ? 'deposit.onlyYou' : 'deposit.checkers')}</p>
-            <nav className="only-phone mt-8" aria-label={t('deposit.open')}>
+      <DepositFirst
+        name={phone ? stay.pg.name : t('deposit.with', { name: stay.pg.name })} big={at === now ? here.big : inr(stay.deposit)} text={list[at].text} live={!phone}
+        panes={panes} sky={pickSky(user.background, BY_DATE[shown])} label={at === now ? label : undefined}
+        rise={back === 'over' ? `stay-${stay.id}` : undefined} slowly={back === 'fills'} onPointerDown={back === 'over' ? undefined : skip}
+      >
+        {!phone && <Timeline list={list} now={now} at={at} onChange={(to) => setPicked(to === now ? null : to)} />}
+        {at !== now ? <Pane className="dep-today" onClick={() => setPicked(null)}>{t('deposit.backToday')}</Pane>
+          : here.to ? <Link className="btn" to={here.to}>{here.button}</Link> : <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
+      </DepositFirst>
+      <div className="dep-page">
+        <div>
+          {next.length > 0 && (
+            <section className="dep-part">
+              <h2>{t('deposit.todo')}</h2>
+              <ul className="mt-2">{next.map(({ key, title, text, to, sheet: opens }) => <Row key={key} to={to} title={title} text={text} {...(opens && { 'aria-haspopup': 'dialog', onClick: () => setSheet(opens) })} />)}</ul>
+            </section>
+          )}
+          <Dates title={t(now === 6 ? 'deposit.yours' : 'deposit.dates')} steps={steps} stay={stay} />
+          {phone && <section className="dep-part">{night}</section>}
+          <OtherRecords stay={stay} />
+          {canReview && <WriteBox stay={stay} as="h2" />}
+          {phone && (
+            <nav className="dep-part" aria-label={t('deposit.open')}>
               <h2>{t('deposit.open')}</h2>
-              <ul className="mt-4">
-                {pages.slice(1).map(([to, key]) => <Row key={to} to={to} title={t(`tabs.${key}`)} />)}
-              </ul>
+              <ul className="mt-2">{pages.slice(1).map(([to, key]) => <Row key={to} to={to} title={t(`tabs.${key}`)} />)}</ul>
             </nav>
-            {canReview && <WriteBox stay={stay} />}
-          </aside>
+          )}
         </div>
+        {!phone && <Night label={t('deposit.proof')}>{night}</Night>}
       </div>
-      <SaveRent stay={stay} month={todayInIndia().slice(0, 7)} open={sheet === 'rent'} onClose={() => setSheet(null)} />
+      <SaveRent stay={stay} month={today.slice(0, 7)} open={sheet === 'rent'} onClose={() => setSheet(null)} />
       <Sheet title={t('refund.steps.demand')} open={sheet === 'ask'} onClose={() => setSheet(null)} wide><div className="mt-5"><Message stay={stay} type="demand" onSent={() => setSheet(null)} /></div></Sheet>
+    </Page>
+  )
+}
+
+// Nothing saved yet: one clear sheet of glass, and the way to begin.
+function NoRecord({ user }) {
+  const { t } = useTranslation()
+  return (
+    <Page title={t('deposit.title')} className="">
+      <DepositFirst name={t('deposit.title')} big={t('deposit.none')} answer text={t('deposit.noneShort')} panes={null} sky={pickSky(user.background, 'Soft morning')}>
+        <Link className="btn" to="/me/start">{t('deposit.start')}</Link>
+      </DepositFirst>
+      <div className="dep-page"><section className="dep-part"><h2>{t('deposit.noneTitle')}</h2><p className="mt-3 max-w-[38em]">{t('deposit.noneText')}</p></section></div>
     </Page>
   )
 }
 
 export default function Deposit() {
   const { t } = useTranslation()
+  const { data: me } = useMe()
   return (
     <StudentOnly title={t('deposit.title')} loading={<LoadingDeposit />}>
       {(user) => (
-        <StayPage title={t('deposit.title')} failed={t('deposit.failed')} needsDeposit loading={<LoadingDeposit />}>
-          {(stay) => <Overview key={stay.id} stay={stay} user={user} />}
+        <StayPage title={t('deposit.title')} failed={t('deposit.failed')} needsDeposit loading={<LoadingDeposit />} none={<NoRecord user={user} />}>
+          {(stay) => <Overview key={stay.id} stay={stay} user={user} rules={me.rules} />}
         </StayPage>
       )}
     </StudentOnly>

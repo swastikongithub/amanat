@@ -109,7 +109,8 @@ test.describe('a sheet under a finger', () => {
     await expect.poll(place).toBe(top)
 
     await touch('touchStart', top + 30)
-    for (let y = 0; y <= 100; y += 20) await touch('touchMove', top + 30 + y)
+    // Large steps: each one waits for a picture, and a computer without a graphics card would turn a flick into a slow pull.
+    for (let y = 0; y <= 120; y += 40) await touch('touchMove', top + 30 + y)
     await touch('touchEnd')
     await expect(sheet).toHaveCount(0)
 

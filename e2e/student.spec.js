@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, daysAgo, leave, newStudent, pgNamed, request, signIn } from './helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, leave, newStudent, pgNamed, request, says, signIn } from './helpers.js'
 
 const picture = (name = 'photo.png') => ({ name, mimeType: 'image/png', buffer: PIXEL })
 const next = (page, name) => page.getByRole('button', { name, exact: true }).click()
@@ -35,7 +35,7 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await chosen('Meals').check()
   await expect(chosen('I have no agreement')).not.toBeChecked()
   await page.getByRole('button', { name: 'Finish later' }).click()
-  await expect(page.getByRole('heading', { name: 'Your record is not finished' })).toBeVisible()
+  await says(page, 'Your record is not finished. You stopped at step 3 of 5.')
 
   // Another device, another day.
   const other = await (await browser.newContext()).newPage()
@@ -59,25 +59,9 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await expect(other.getByRole('button', { name: 'Take another: Whole room' })).toBeVisible()
   await expect(other.getByText('1 of 5')).toBeVisible()
   await next(other, 'Finish my record')
-  await expect(other.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+  await says(other, 'You paid it today.')
   await expect(other.getByText('45 days after', { exact: true })).toBeVisible()
   await other.context().close()
-})
-
-test('the timeline works with a keyboard, and leads back to today', async ({ page }) => {
-  await newStudent(page)
-  await addStay(page)
-  await page.goto('/me')
-  const rail = page.getByRole('slider', { name: 'Move through your stay' })
-  await expect(rail).toHaveAttribute('aria-valuetext', 'Today, You paid it today')
-  await rail.focus()
-  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('heading', { name: 'If it is late', level: 2 })).toBeVisible()
-  // Late is always Ember.
-  const top = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())
-  await expect.poll(top).toMatch(/^linear-gradient\(#130D1D/i)
-  await page.getByRole('button', { name: 'Back to today' }).click()
-  await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
 })
 
 test('numbers on a photo can be covered with a mouse or a keyboard, and are gone from the saved file', async ({ page }) => {
@@ -170,7 +154,7 @@ test('the background can be changed, stays changed, and text stays readable', as
   await page.waitForLoadState('networkidle')
   await page.goto('/me')
   const on = () => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--on').trim())
-  await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+  await says(page, 'You paid it today.')
   expect(await on()).toBe('#FFFFFF')
   await page.goto('/me/settings')
   await page.getByRole('button', { name: 'Choose my own three colours' }).click()
@@ -223,7 +207,7 @@ test('when the record does not load, it says so and tries again', async ({ page 
   await expect(page.getByRole('heading', { name: 'Your record did not load' })).toBeVisible()
   broken = false
   await page.getByRole('button', { name: 'Try now' }).click()
-  await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+  await says(page, 'You paid it today.')
 })
 
 test.describe('the moving background', () => {
@@ -233,7 +217,7 @@ test.describe('the moving background', () => {
     await newStudent(page)
     await addStay(page)
     await page.goto('/me')
-    await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
+    await says(page, 'You paid it today.')
     return () => asked
   }
   // The page asks for it in its first quiet moment after loading, and shows its place then. Quiet moments come one after another:
@@ -301,7 +285,7 @@ test('a wrong amount can be corrected, and a record with the wrong PG deleted', 
   await newStudent(page)
   await addStay(page, { pg: 'Test PG 1', deposit: 140000, movedIn: daysAgo(40) })
   await page.goto('/me')
-  await expect(page.locator('.cash')).toHaveText('₹1,400')
+  await expect(page.locator('.dep-big')).toHaveText('₹1,400')
   await page.getByRole('link', { name: 'Change my record' }).click()
   await expect(page).toHaveTitle(/^Change your record with Test PG 1/)
   await expect(page.getByText('Step 1 of 3, your record with Test PG 1')).toBeVisible()
@@ -309,7 +293,7 @@ test('a wrong amount can be corrected, and a record with the wrong PG deleted', 
   await page.getByLabel(/^Deposit/).fill('14000')
   await next(page, 'Next: promises')
   await next(page, 'Save my changes')
-  await expect(page.locator('.cash')).toHaveText('₹14,000')
+  await expect(page.locator('.dep-big')).toHaveText('₹14,000')
 
   await page.getByRole('link', { name: 'Change my record' }).click()
   await page.getByRole('button', { name: 'Delete this record' }).click()
@@ -318,7 +302,7 @@ test('a wrong amount can be corrected, and a record with the wrong PG deleted', 
   await expect(sure).toHaveCount(0)
   await page.getByRole('button', { name: 'Delete this record' }).click()
   await sure.getByRole('button', { name: 'Delete this record' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'You have no deposit record yet' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'You have no deposit record yet' })).toBeVisible()
 })
 
 test('what is saved without internet waits, says so, and is sent by itself afterwards', async ({ page, context }) => {
@@ -395,7 +379,7 @@ test('“Finish later” keeps every field that is right, also when another one 
   await page.getByLabel('Deposit in rupees').fill('9000')
   await page.getByRole('radio', { name: 'Cash' }).check()
   await page.getByRole('button', { name: 'Finish later' }).click()
-  await expect(page.getByRole('heading', { name: 'Your record is not finished' })).toBeVisible()
+  await says(page, 'Your record is not finished. You stopped at step 2 of 5.')
   expect((await request(page, 'GET', `/stays/${id}`)).stay).toMatchObject({ deposit: 900000, depositHow: 'cash', step: 2, finished: false })
 })
 

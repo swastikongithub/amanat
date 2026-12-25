@@ -69,7 +69,7 @@ test('without a record, "Sign in" opens the first step and says why, and the way
   await expect(page.getByRole('alert')).toHaveCount(0)
   await press(page, 'student3')
   await expect(page).toHaveURL('/me')
-  await heading(page, 'You have no deposit record yet')
+  await expect(page.getByRole('heading', { name: 'You have no deposit record yet' })).toBeVisible()
   // Signed in, there is nothing to do here.
   await page.goto('/signin')
   await expect(page).toHaveURL('/me')

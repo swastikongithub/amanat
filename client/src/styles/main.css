@@ -12,6 +12,7 @@
 @import './staff.css';
 @import './signin.css';
 @import './student.css';
+@import './deposit.css';
 @import './pg.css';
 /* The bad examples in look.test.js would become real classes. */
 @source not '../**/*.test.js';

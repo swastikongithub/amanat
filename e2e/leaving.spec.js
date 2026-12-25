@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { PIXEL, addStay, daysAgo, leave, newStudent, provable, request, signIn } from './helpers.js'
+import { PIXEL, addStay, daysAgo, leave, newStudent, provable, request, says, signIn } from './helpers.js'
 
 const long = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const caseOf = async (page, stay) => (await request(page, 'GET', `/stays/${stay}`)).stay.case
@@ -45,7 +45,7 @@ test('the facts can be copied without the clipboard of the browser, also in a sh
   await newStudent(page)
   await leave(page, await addStay(page, { movedIn: daysAgo(300) }), 33)
   await page.goto('/me')
-  await page.getByRole('button', { name: 'Open the message' }).click()
+  await page.getByRole('button', { name: 'Ask for it in writing', exact: true }).click()
   const sheet = page.getByRole('dialog')
   await sheet.getByRole('button', { name: 'Copy the facts' }).click()
   // The look of the Tab key never comes from a mouse or a finger.
@@ -90,7 +90,7 @@ test('the last day: photos side by side, cuts, and the 30 days start', async ({ 
   await page.waitForLoadState('networkidle')
   expect(await caseOf(page, stay)).toMatchObject({ state: 'moved_out', dueOn: daysAgo(-28), owed: 1400000, checks: [{ area: 'wall', changed: true, note: 'Damp from outside' }] })
   await page.goto('/me')
-  await expect(page.getByRole('heading', { name: 'You moved out' })).toBeVisible()
+  await says(page, 'They have 28 days left to return it.')
 })
 
 test('a part came back: every page and every message says only what is still missing', async ({ page }) => {
@@ -114,8 +114,9 @@ test('late: ask in writing from My deposit, then follow every step until the mon
   await page.goto('/me')
   // Late is always Ember, and the header lies on it.
   await expect.poll(() => page.locator('.am').evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())).toMatch(/^linear-gradient\(#130D1D/i)
-  await expect(page.getByRole('heading', { name: '3 days late' })).toBeVisible()
-  await page.getByRole('button', { name: 'Open the message' }).click()
+  await expect(page.getByRole('heading', { name: '3 days', exact: true })).toBeVisible()
+  await says(page, 'late. They still have your ₹14,000.')
+  await page.getByRole('button', { name: 'Ask for it in writing', exact: true }).click()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByText('₹14,000').first()).toBeVisible()
   await sheet.getByRole('button', { name: 'I sent it in my own words' }).click()
@@ -140,8 +141,9 @@ test('late: ask in writing from My deposit, then follow every step until the mon
   await page.getByRole('button', { name: 'Save what came back' }).click()
   await expect(page.getByText('All of it came back, 3 days late.')).toBeVisible()
   await page.goto('/me')
-  await expect(page.getByRole('heading', { name: 'It came back' })).toBeVisible()
-  await expect(page.getByText('Test PG 1 returned all of it, 3 days late.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '₹14,000' })).toBeVisible()
+  await says(page, 'It came back. All of it.')
+  await expect(page.getByText('All of it, 3 days late')).toBeVisible()
 })
 
 test('the case file downloads as a PDF, with only the parts that were chosen', async ({ page }) => {

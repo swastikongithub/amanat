@@ -68,7 +68,7 @@ export function authRoutes({ env, google, limits, now }) {
     Object.assign(req.session, intent.staff
       ? { userId, staff: { userId: user.id, until: now() + RULES.staffSessionMs } }
       : { userId: user.id, staff })
-    return intent.staff ? '/staff' : safePath(env, intent.returnTo) ?? '/pgs'
+    return intent.staff ? '/staff' : safePath(env, intent.returnTo) ?? '/me'
   }
 
   router.post('/google/start', (req, res) => {

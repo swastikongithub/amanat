@@ -31,7 +31,7 @@ function Unfinished({ title, stay }) {
   return (
     <Page title={title}>
       <h1>{t('deposit.unfinished')}</h1>
-      <p className="lead mt-3">{t('deposit.unfinishedText', { n: stay.step })}</p>
+      <p className="lead mt-3">{t('deposit.now.stopped', { n: stay.step })}</p>
       <Link className="btn mt-6" to="/me/start">{t('deposit.carryOn')}</Link>
       <div className="mt-14"><OtherRecords stay={stay} /></div>
     </Page>
@@ -39,7 +39,7 @@ function Unfinished({ title, stay }) {
 }
 
 // A page about one stay.
-export function StayPage({ title, failed, needsDeposit, loading = <LoadingPage title={title} />, children }) {
+export function StayPage({ title, failed, needsDeposit, loading = <LoadingPage title={title} />, none, children }) {
   const { t } = useTranslation()
   const { data, isPending, error, refetch } = useStays()
   const stay = useRecord(data?.stays)
@@ -47,6 +47,7 @@ export function StayPage({ title, failed, needsDeposit, loading = <LoadingPage t
   if (!data) return <Page title={title}><h1>{title}</h1><Problem title={failed} error={error} retry={refetch} /></Page>
   if (stay && !(needsDeposit && !stay.deposit)) return children(stay)
   if (stay) return <Unfinished title={title} stay={stay} />
+  if (none) return none
   return (
     <Page title={title}>
       <h1>{t('deposit.none')}</h1>

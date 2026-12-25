@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '../lib/session.js'
-import { flatSky } from '../lib/skies.js'
 import { pickSky } from '../lib/sky.js'
-import { useTopSky } from '../lib/top.js'
+import { DepositFirst } from './DepositFirst.jsx'
 import { Page } from './Page.jsx'
 
 const FIRST = 200 // ms before grey shapes appear
@@ -41,14 +40,14 @@ export function LoadingPage({ title }) {
   return <Page title={title} className="w page min-h-svh"><h1>{title}</h1><Shapes className="mt-8"><Lines /></Shapes></Page>
 }
 
-// My deposit: its sky is there from the first moment, and the amount appears on it.
+// My deposit: its sky and clear glass are there from the first moment, and the amount appears on it.
 export function LoadingDeposit() {
   const { t } = useTranslation()
   const { data: me } = useMe()
-  useTopSky(flatSky(pickSky(me?.user?.background, 'Soft morning')))
   return (
     <Page title={t('deposit.title')} className="min-h-svh">
-      <section className="now on-sky"><div className="now-in"><div className="now-top"><h1>{t('deposit.title')}</h1></div><Shapes className="mt-12"><b className="sk h-24 w-80 max-w-full" /><b className="sk w-60" /></Shapes></div></section>
+      <DepositFirst name={t('deposit.title')} big="" panes={null} sky={pickSky(me?.user?.background, 'Soft morning')} waiting={<Shapes first={ON_SKY}><b className="sk dep-big" /><b className="sk dep-say" /></Shapes>} />
+      <div className="dep-page" />
     </Page>
   )
 }

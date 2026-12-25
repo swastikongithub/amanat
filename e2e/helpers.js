@@ -71,6 +71,9 @@ export async function addFile(page, stay, about, body = PIXEL) {
   return (await request(page, 'PUT', `/stays/${stay}/uploads/${id}?at=0`, body)).file
 }
 
+// The sentence under the large words of My deposit.
+export const says = (page, words) => expect(page.locator('.dep-say')).toContainText(words)
+
 export const pgNamed = async (page, name) => (await request(page, 'GET', `/pgs?q=${encodeURIComponent(name)}`)).pgs[0].id
 
 export const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })

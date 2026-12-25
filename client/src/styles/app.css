@@ -201,8 +201,8 @@
   /* Things on the page: notice, rows, lines, loading shapes */
   /* Only for something that can cost money or a deadline. */
   .notice{padding:16px 20px;border-radius:var(--radius-pic);background:var(--fill)}
-  .file,.go,.li,.step{border-bottom:1px solid var(--line)}
-  .li,.step{padding:14px 0}
+  .file,.go,.li{border-bottom:1px solid var(--line)}
+  .li{padding:14px 0}
   .file{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px 0}
   .file>:first-child{flex:1 1 280px;min-width:0}
   .file h3,.go b{@apply text-body;font-weight:550;letter-spacing:0}
@@ -215,7 +215,6 @@
   .go-end{display:flex;flex:none;align-items:center;gap:8px}
   /* The browser's own grey flash is off, so every word that can be pressed answers by itself. */
   :is(.logo,.dock a):active{opacity:.6}
-  .step{display:grid;grid-template-columns:150px minmax(0,1fr) auto;column-gap:24px}
   .when{color:var(--soft)}
   .faq{border-bottom:1px solid var(--line)}
   .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-inline:-12px;padding:14px 12px;border-radius:var(--radius-pane);font-weight:550;list-style:none}
@@ -311,38 +310,9 @@
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sum{font-size:min(2.5rem,10vw);line-height:1.1;font-weight:500;letter-spacing:-.03em}
 
-  /* My deposit is not redesigned yet. Take this group out with the page, and its lines in the media queries below. */
-  .sky{position:absolute;inset:0;background:var(--sky)}
-  .now{background:var(--sky)}
-  .now-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr auto auto;column-gap:72px;min-height:min(100svh,780px);padding:168px var(--side) 28px}
-  .now h1{@apply text-part;grid-column:1/-1}
-  .now-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .cash{grid-column:1;grid-row:2/4;align-self:end;margin-left:-.035em;font-size:min(216px,calc((min(1328px,100vw - 112px) - 432px) / (var(--n) * .56)));font-weight:400;line-height:.8;letter-spacing:-.065em;white-space:nowrap}
-  .now-say{grid-column:2;grid-row:2;align-self:end}
-  .now-say h2{font-size:2.5rem;line-height:2.75rem;font-weight:450;letter-spacing:-.03em}
-  .now-say p{margin-top:12px}
-  .now-act{grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:24px}
-  .now-act .btn{width:100%}
-  .now-rail{grid-column:1/-1;margin-top:40px}
-  .ends{@apply text-menu;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
-  .ends>*{white-space:nowrap}
-  .rail-box{position:relative;height:60px}
-  .rail-box>i{position:absolute;left:0;right:0;top:29px;height:1px;background:var(--on);opacity:.45}
-  .rail-box>span{top:23px;height:13px;position:absolute;width:1px;background:var(--on);opacity:.65}
-  .rail-box>.tall-tick{top:15px;height:30px}
-  .rail{appearance:none;position:absolute;top:0;left:-22px;width:calc(100% + 44px);height:60px;margin:0;background:transparent;cursor:grab}
-  .rail::-webkit-slider-runnable-track{height:60px;background:transparent}
-  .rail::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
-  .rail::-moz-range-thumb{width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
-  .only-phone,.tight{display:none}
-
   @media (max-width:1040px){
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
     .two>.night{position:static}
-    .now-in{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;min-height:min(100svh,820px)}
-    .cash{grid-row:auto;margin-top:48px;font-size:min(200px,calc((100vw - 2*var(--side)) / (var(--n) * .56)))}
-    .now-say,.now-act{grid-column:1;grid-row:auto;max-width:440px}
-    .now-say{margin-top:40px}
   }
   @media (max-width:760px){
     .bar{min-height:74px;padding-top:8px;gap:0 24px}
@@ -381,11 +351,7 @@
     :where(main) :is(.btn,.btn2):not(.short){width:100%}
     :is(.file,.t) :is(.btn,.btn2){width:auto}
     .g2,.g3{grid-template-columns:minmax(0,1fr)}
-    .step{grid-template-columns:minmax(0,1fr) auto}
-    .step>:first-child{grid-column:1/-1}
     .wide-t .t{min-width:760px}
-    .only-phone{display:block}
-    .pane.only-phone{display:inline-flex}
     .nav .ic{display:none}
 
     .sheet,.sheet.wide{width:100%;max-height:calc(92dvh - var(--covered,0px));margin:auto 0 var(--covered,0px);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:0 80px 0 var(--color-white);opacity:1;transform:translateY(100%);transition-duration:var(--leave,.2s);transition-timing-function:var(--curve,var(--ease))}
@@ -397,20 +363,8 @@
     .sheet.search{height:calc(100dvh - var(--covered,0px));max-height:none;border-radius:0}
     .sheet-end{margin-bottom:calc(-24px - env(safe-area-inset-bottom))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
-    .now-in{display:flex;flex-direction:column;min-height:calc(min(100svh,844px) - var(--dock));padding:86px var(--side) 24px}
-    .now-top{min-height:44px}
-    .cash{align-self:flex-start;margin-top:32px;font-size:min(96px,calc((100vw - 44px) / (var(--n) * .56)))}
-    .now-say{align-self:auto;margin-top:32px}
-    .now-say h2{font-size:2rem;line-height:2.25rem}
-    .now-rail{order:1;margin-top:auto;padding-top:32px}
-    .now-act{order:2;margin-top:12px;align-items:stretch}
   }
   @media (max-width:374px){.known.cost span{letter-spacing:-.015em}}
-  @media (max-width:400px){
-    .roomy{display:none}
-    .tight{display:inline}
-    .ends{flex-wrap:wrap;gap:0 16px}
-  }
 }
 
 /* Reached with the Tab key (CRAFT.md, part 5): the control itself turns to dark glass, on a sky to light, at once. Not in a layer,
@@ -447,4 +401,4 @@
 ::view-transition-group(pg-glass) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
 ::view-transition-old(pg-glass), ::view-transition-new(pg-glass) { height: 100%; }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--mid); }
-@media print { .lights canvas, .sky, .sky-box, .head, .foot, .dock, .toast-box { display: none; } }
+@media print { .lights canvas, .sky-box, .head, .foot, .dock, .toast-box { display: none; } }

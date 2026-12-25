@@ -110,14 +110,6 @@ It cannot be left out. People who cannot use a mouse need to see where they are.
 
 The 4 px stand outside the control and move nothing. Contrast: words 14.9 to 1, the new edge on white 18.1 to 1, on the night 14.7 to 1. On a light sky (soft, morning) use the version for white.
 
-## 6. Where it is in the code now
-
-Found on 25 December 2026. Fix each one everywhere, then delete its old style. When the table is empty, delete this section.
-
-| In the code | Where | Becomes |
-|---|---|---|
-| `.now`, `.rail` of the old My deposit | `Deposit.jsx`, `app.css`, "My deposit is not redesigned yet", and two exceptions in `look.test.js` | They go with their page |
-
 ## 7. Before you show it
 
 1. **Test, so that it cannot come back.** Write `client/src/lib/look.test.js`. It reads all `.css` and `.jsx` in `client/src` and fails on: `underline`, `outline` with a visible colour, `outline-offset` above 0, `type="checkbox"` or `type="range"` with a visible look, `border-radius` of 50% or 999px, `box-shadow` with a blur outside `Lights`, `backdrop-filter`, `dashed`, `uppercase`, `transition: all`, and `linear-gradient` outside the lights and skies. Every exception is a line in that file, with its reason.

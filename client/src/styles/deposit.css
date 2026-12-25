@@ -1,0 +1,97 @@
+/* My deposit: components/DepositFirst.jsx, components/Timeline.jsx and the white page below them. See design/light/deposit-*. */
+@layer components {
+  .dep{position:relative;min-height:min(100svh - 88px,1100px);transition:color var(--slow);color:var(--on)}
+  /* The money came back: the sky opens as slowly as the light rises. */
+  .dep-back{--slow:1.2s}
+  .am:has(.dep-back)>:is(.head,.stu){transition:color 1.2s}
+  /* What can be seen without scrolling. It is only measured. */
+  .dep-view{position:absolute;inset:0 0 auto;height:min(100svh - 88px,1100px);visibility:hidden;pointer-events:none}
+  .dep-words,.dep-water{width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
+  .dep-words{position:relative;z-index:2;padding-top:148px;pointer-events:none}
+  .dep-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .dep-name>*{pointer-events:auto}
+  .dep h1{font-size:1.25rem;line-height:1.75rem;font-weight:550;letter-spacing:0;overflow-wrap:anywhere}
+  .dep-settings{display:none}
+  /* --n: how many letters it has. It gets smaller until it fits beside the panes, and on a low window until the water is free. */
+  .dep-big{margin:18px 0 0 -.055em;font-size:min(216px,24svh,calc((62.5vw - 92px)/(var(--n)*.53)));line-height:.926;font-weight:400;letter-spacing:-.065em;white-space:nowrap}
+  .dep-answer{@apply text-answer;max-width:8.4em;margin:20px 0 0 -.04em;text-wrap:pretty}
+  .dep-say{max-width:min(520px,52vw);margin-top:26px;font-size:1.4375rem;line-height:2.0625rem;text-wrap:pretty}
+  .dep-words .sk{margin-bottom:0}
+  .dep-words .sk.dep-big{width:min(600px,100%);height:.926em;margin-left:0;font-size:min(216px,24svh)}
+  .dep-words .sk.dep-say{width:300px;height:2.0625rem}
+
+  .dep-water{position:absolute;inset-inline:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:32px;min-height:160px;padding-top:44px}
+  .dep-water>.btn{flex:none}
+  .dep-today{flex:none;min-height:54px}
+
+  /* The line of the 7 moments, on computers */
+  .time{display:flex;flex:1;gap:8px;max-width:860px;min-width:0}
+  .time .square{flex:none}
+  .time-line{container-type:inline-size;position:relative;flex:1;min-width:0;height:64px;margin-right:8px}
+  .time-line>input{position:absolute;top:0;left:-22px;z-index:1;width:calc(100% + 44px);height:48px;margin:0;opacity:0;cursor:grab;touch-action:pan-y}
+  .time-line>input:active{cursor:grabbing}
+  .time-marks{position:absolute;inset:0}
+  .time-marks::before{content:'';position:absolute;inset:24px 0 auto;height:1px;background:currentColor;opacity:.45}
+  .time-marks>i{position:absolute;top:18px;width:1px;height:13px;margin-left:-.5px;background:currentColor;opacity:.65}
+  .time-marks>b{position:absolute;top:9px;width:4px;height:30px;margin-left:-2px;border-radius:1px;background:white;transition:left var(--mid) var(--ease)}
+  .time-marks>b.held{transition:none}
+  .time-marks>span{@apply text-note;position:absolute;top:43px;white-space:nowrap}
+  .time-marks>.shown{font-weight:550}
+  /* Very large text: only the first date and the shown one have room. */
+  @container (width < 30em){.time-marks>span:not(.shown,:first-of-type){display:none}}
+
+  /* The white page */
+  .dep-page{display:grid;grid-template-columns:minmax(0,660px) 420px;justify-content:space-between;align-items:start;column-gap:56px;max-width:1440px;margin-inline:auto;padding:36px var(--side-page) 72px}
+  .dep-page>.night{position:sticky;top:24px}
+  .dep-part+.dep-part,.dep-page>div>:not(:first-child){margin-top:64px}
+  .dep-dates{margin-top:6px}
+  .dep-dates>li{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .dep-dates>li>.light{display:none}
+  .dep-dates>li>p{grid-column:2;overflow-wrap:anywhere}
+  .dep-dates b,.dep-proof b{font-weight:550}
+  .dep-when{color:var(--soft)}
+  .dep-about{@apply text-note;color:var(--soft)}
+  .dep-proof{margin-top:8px}
+  .dep-proof>li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}
+  .dep-proof>li+li{border-top:1px solid var(--line)}
+  .night .dep-proof b{font-weight:400;color:var(--soft)}
+
+  /* The words stand above the panes. */
+  @media (max-width:1040px){
+    .dep-big{font-size:min(200px,24svh,calc((100vw - 2*var(--side))/(var(--n)*.53)))}
+    .dep-answer,.dep-say{max-width:none}
+    .dep-water{flex-direction:column;justify-content:flex-start;gap:20px;min-height:236px;padding-bottom:40px}
+    .time{flex:none;width:100%;max-width:none}
+    .dep-page{grid-template-columns:minmax(0,1fr);row-gap:64px}
+    .dep-page>.night{position:static}
+  }
+  /* Phones: the page has its own row at the top, and the white sheet lies over the water. */
+  @media (max-width:760px){
+    .am:has(.dep) .head{display:none}
+    .dep{min-height:0}
+    .dep-view{height:calc(100svh - var(--dock) - env(safe-area-inset-bottom))}
+    .dep-words{padding-top:calc(24px + env(safe-area-inset-top))}
+    .dep h1{font-size:1.125rem;line-height:1.5rem}
+    .dep-settings{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-10px -10px -10px 0}
+    .dep-settings .ic{width:24px;height:24px}
+    .dep-big{margin-top:24px;font-size:min(84px,calc((100vw - 2*var(--side))/(var(--n)*.585)));line-height:1.095;letter-spacing:-.062em}
+    .dep-answer{margin-top:24px}
+    .dep-say{margin-top:8px;padding-right:16px;font-size:1.25rem;line-height:1.75rem}
+    .dep-words .sk.dep-big{width:260px;height:1.095em;font-size:min(84px,21vw)}
+    .dep-words .sk.dep-say{width:220px;height:1.75rem}
+    .dep-water{min-height:130px;padding-top:42px;padding-bottom:34px}
+    .dep-page{position:relative;z-index:3;display:block;margin-top:-28px;padding:26px var(--side) 56px;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;background:var(--color-white)}
+    .dep-page h2{font-size:1.4375rem;line-height:1.875rem}
+    .dep-dates{margin-top:22px}
+    .dep-dates>li{grid-template-columns:10px minmax(0,1fr);column-gap:18px;padding:0 0 26px;border:0}
+    .dep-dates>li>.light{display:block;grid-row:1/4;margin-top:5px}
+    .dep-about{@apply text-body}
+    .dep-when{@apply text-note;grid-row:3;grid-column:2}
+    .dep-dates+.pane{margin-top:0}
+    .dep-proof>li{color:var(--soft)}
+    .dep-proof b{font-weight:400;color:var(--ink)}
+  }
+}
+@media (forced-colors: active) { .time-marks > b { background: CanvasText; } }
+/* Reached with the Tab key: the mark of the shown moment becomes light, and 4 px larger. */
+.time-line > input:focus-visible ~ .time-marks > b { outline: 4px solid transparent; background: var(--focus); box-shadow: 0 0 0 4px var(--focus); }

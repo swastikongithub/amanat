@@ -13,14 +13,14 @@ export function OtherRecords({ stay }) {
   const others = (data?.stays ?? []).filter((s) => s.id !== stay.id)
   if (!others.length) return null
   return (
-    <section className="mb-14">
+    <section className="dep-part">
       <h2>{t('deposit.others')}</h2>
-      <ul className="mt-4">
+      <ul className="mt-2">
         {others.map((s) => {
-          const { at, list } = moments(s, todayInIndia(), t)
+          const { now } = moments(s, todayInIndia(), t)
           return (
             <Row
-              key={s.id} title={s.pg.name} text={[s.deposit && inr(s.deposit), list[at].title].filter(Boolean).join('. ')}
+              key={s.id} title={s.pg.name} text={[s.deposit && inr(s.deposit), now.title].filter(Boolean).join('. ')}
               onClick={() => { chooseRecord(s.id); window.scrollTo(0, 0) }}
             />
           )

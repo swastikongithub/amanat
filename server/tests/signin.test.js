@@ -58,7 +58,7 @@ describe('signing in with Google', () => {
   it.each(ELSEWHERE)('never sends anyone to %s', async (returnTo) => {
     const agent = request.agent(testApp())
     const state = stateOf(await start(agent, { ...agree, returnTo }))
-    expect((await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)).headers.location).toBe('/pgs')
+    expect((await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)).headers.location).toBe('/me')
   })
 
   it('refuses a forged, reused or missing reply', async () => {
@@ -138,7 +138,7 @@ describe('"Sign in", for someone who has a record', () => {
   it.each(ELSEWHERE)('never keeps the way back to %s', async (returnTo) => {
     expect(await through(request.agent(testApp()), 'nobody1', { ...known, returnTo })).toBe('/signin?problem=no_record')
     if (!await userOf('safe1')) await addUser('safe1', LONG_AGO)
-    expect(await through(request.agent(testApp()), 'safe1', { ...known, returnTo })).toBe('/pgs')
+    expect(await through(request.agent(testApp()), 'safe1', { ...known, returnTo })).toBe('/me')
   })
 
   it('takes a staff account that never agreed for no record, and changes nothing about it', async () => {
@@ -255,7 +255,7 @@ it('keeps the cookie of the sign-in on the live site, behind a proxy that speaks
 describe('what somebody agreed to', () => {
   it('is written once, and a second round through the steps does not change it', async () => {
     await addUser('again1', LONG_AGO)
-    expect(await through(request.agent(testApp()), 'again1', agree)).toBe('/pgs')
+    expect(await through(request.agent(testApp()), 'again1', agree)).toBe('/me')
     expect(await userOf('again1')).toMatchObject({ ...LONG_AGO, name: 'Test Again 1', email: 'again1@example.test' })
   })
 
@@ -269,7 +269,7 @@ describe('what somebody agreed to', () => {
     const agent = request.agent(testApp())
     await through(agent, 'reviewer', { staff: true })
     expect(await userOf('reviewer')).not.toHaveProperty('consentAt')
-    expect(await through(agent, 'reviewer', agree)).toBe('/pgs')
+    expect(await through(agent, 'reviewer', agree)).toBe('/me')
     expect(await userOf('reviewer')).toMatchObject({ role: 'reviewer', consentVersion: RULES.consentVersion, consentAt: expect.any(Date), adultConfirmedAt: expect.any(Date) })
   })
 
@@ -284,7 +284,7 @@ describe('what somebody agreed to', () => {
       const { body, status } = await post(request.agent(app), '/api/auth/dev', { user: 'student777', ...agree })
       return [status, body.url]
     }))
-    expect(pages).toEqual(Array(6).fill([200, '/pgs']))
+    expect(pages).toEqual(Array(6).fill([200, '/me']))
     expect(await User.countDocuments({ googleId: 'dev:student777' })).toBe(1)
   })
 })
@@ -294,7 +294,7 @@ describe('the developer sign-in', () => {
     const app = testApp()
     const dev = async (body) => (await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...body })).body.url
     expect(await dev(known)).toBe('/signin?problem=no_record')
-    expect(await dev(agree)).toBe('/pgs')
+    expect(await dev(agree)).toBe('/me')
     expect(await dev({ ...known, returnTo: '/me' })).toBe('/me')
     expect((await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...known, ...agree })).status).toBe(400)
   })
