@@ -42,6 +42,9 @@
   .set{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
   .set>:first-child{min-width:0}
   .set>.either{flex:1}
+  /* Swastik, 25 December 2026: here no light rises in the two answers. Everywhere else it does. */
+  .set .half{--light-on:var(--half-on)}
+  .set .half::before{display:none}
   .mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
   .mix input{display:block;width:100%;height:54px;margin-top:8px;padding:4px;border:1px solid var(--edge);border-radius:var(--radius-btn);background:var(--color-white)}
 

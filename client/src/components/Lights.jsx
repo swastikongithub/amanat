@@ -99,6 +99,7 @@ export function Glass({ panes, sky, place, label, rise, pick, lasts = 'slow', so
     if (first) rising.current = !!rise && !risen.has(rise)
     const from = first ? goal?.map((v) => (rising.current ? 0 : v)) : filled.current
     if (!goal || goal.every((v, i) => v === from[i])) {
+      rising.current = false
       if (soon || filled.current) return draw(goal)
       return inTurn(() => draw(goal))
     }

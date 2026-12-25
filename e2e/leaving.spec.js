@@ -125,7 +125,7 @@ test('late: ask in writing from My deposit, then follow every step until the mon
   await expect(page.getByText(/It is 3 days late\.$/)).toBeVisible()
   await expect(page.getByRole('button', { name: /Ask in writing/ })).toContainText('Sent')
   await page.getByRole('button', { name: /Final letter/ }).click()
-  await expect(page.getByText(`This opens on ${long(daysAgo(-8))} if they have not paid.`)).toBeVisible()
+  await expect(page.getByText(`You can send it on ${long(daysAgo(-8))}, if they have not paid.`)).toBeVisible()
   await page.getByRole('button', { name: /Help from outside/ }).click()
   await expect(page.getByText('National Consumer Helpline, 1915.')).toBeVisible()
   await expect(page.getByText('This is general information, not legal advice.')).toBeVisible()

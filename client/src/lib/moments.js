@@ -21,19 +21,20 @@ export function moments(stay, today, t, remind) {
   const due = c.dueOn ?? (last && addDays(last, refundDays))
   const fullLate = c.fullOn ? daysBetween(c.dueOn, c.fullOn) : 0
   const past = (i) => at > i
+  const told = c.noticeOn && last ? daysBetween(c.noticeOn, last) : 0
   const say = (key, options) => t(`deposit.${key}`, { returnObjects: true, ...options }).join('. ').replace('?.', '?')
 
+  const now = nowOf({ stay, c, at, today, t })
   const list = [
     { date: showDate(stay.movedIn), text: say('past.paid') },
     { date: t('deposit.when.month'), text: past(1) ? say('past.lived', { count: stay.payments.length }) : say('next.rent') },
-    past(2) ? { date: c.noticeOn ? showDate(c.noticeOn) : t('deposit.when.notice', { count: noticeDays }), text: c.noticeOn ? say('past.notice', { count: daysBetween(c.noticeOn, c.movedOutOn) }) : say('past.noNotice') }
+    past(2) ? { date: c.noticeOn ? showDate(c.noticeOn) : t('deposit.when.notice', { count: noticeDays }), text: !c.noticeOn ? say('past.noNotice') : told > 0 ? say('past.notice', { count: told }) : say('past.noticeLate') }
       : { date: c.noticeBy ? showDate(c.noticeBy) : t('deposit.when.notice', { count: noticeDays }), text: last ? say('next.notice', { last: showDate(last) }) : say('next.noticeOpen') },
     { date: last ? showDate(last) : t('deposit.when.last'), text: past(3) ? say('past.left', { count: stay.files.filter((f) => f.lastDay).length }) : say('next.leave', { count: refundDays }) },
-    { date: due ? showDate(due) : t('deposit.when.due', { count: refundDays }), text: past(4) ? say('past.due', { count: refundDays }) : say('next.due') },
-    { date: due ? t('refund.from', { date: showDate(addDays(due, 1)) }) : t('deposit.when.late'), text: !past(5) ? say('next.late') : fullLate > 0 ? say('past.late', { count: fullLate }) : say('past.notLate') },
+    { date: due ? showDate(due) : t('deposit.when.due', { count: refundDays }), text: past(4) && !c.owed ? now.text : past(4) ? say('past.due', { count: refundDays }) : say('next.due') },
+    { date: due ? t('refund.from', { date: showDate(addDays(due, 1)) }) : t('deposit.when.late'), text: !past(5) ? say('next.late') : !c.owed ? now.text : fullLate > 0 ? say('past.late', { count: fullLate }) : say('past.notLate') },
     { date: t('deposit.when.back'), text: say('next.back') },
   ]
-  const now = nowOf({ stay, c, at, today, t })
   list[at] = { date: t('deposit.today'), text: now.text }
   return { at, list, now, steps: datesOf({ stay, c, at, today, t, last, due, fullLate, refundDays, noticeDays, remind }), next: at === 5 ? nextOf({ c, today, t }) : [], proof: proofOf({ stay, t }) }
 }
@@ -54,6 +55,8 @@ function nowOf({ stay, c, at, today, t }) {
     const first = since === 0 ? words('paidToday') : since < 0 ? words('movesIn', { date: showDate(stay.movedIn, short) }) : `${words('held')}.`
     return { ...held, text: join(first, words(missingPhotos ? 'photos' : 'complete')), ...(missingPhotos ? go(t('deposit.addPhotos'), '/me/photos') : go(t('deposit.seeProof'), '/me/proof')) }
   }
+  // The last day they planned has passed, and nothing is saved about it.
+  if (at === 1 && c.leaveOn < today) return { ...held, text: join(`${words('held')}.`, words('lastWas', { date: showDate(c.leaveOn, short) })), ...go(t('deposit.living.lastDay'), '/me/last-day') }
   if (at === 1) {
     const months = monthsOf(stay, today)
     const saved = months.filter((m) => m.saved).length
@@ -71,7 +74,7 @@ function nowOf({ stay, c, at, today, t }) {
   if (at < 5) {
     const days = daysBetween(today, c.dueOn)
     const text = join(days ? words('wait', { count: days }) : `${words('dueToday')}.`, c.returned > 0 && words('part', { returned: inr(c.returned) }))
-    return { big: owed, title: days ? words('dueOn', { date: showDate(c.dueOn, short) }) : words('dueToday'), text, ...go(t('deposit.came'), '/me/refund#came') }
+    return { big: owed, title: days ? words('dueOn', { date: showDate(c.dueOn, short) }) : words('dueToday'), text, ...go(t('refund.save'), '/me/refund#came') }
   }
   if (at === 5) {
     const count = daysBetween(c.dueOn, today)
@@ -82,16 +85,16 @@ function nowOf({ stay, c, at, today, t }) {
   return { big: inr(c.returned), title: t('deposit.came'), text: words(c.owed < stay.deposit ? 'backCuts' : 'back'), ...go(t(c.submittedAt ? 'share.see' : 'deposit.tell'), '/me/share') }
 }
 
-// Late: the things to do, one after the other. Each one opens its place on the page of the refund.
+// Late: the things to do, one after the other. Each one opens its place on the page of the refund. Asking in writing is the main button until it is done.
 function nextOf({ c, today, t }) {
   const sent = (type) => c.sent.findLast((m) => m.type === type)
   const [demand, final] = [sent('demand'), sent('final')]
   const from = demand && addDays(demand.on, REPLY_DAYS + 1)
   const on = (m) => t('deposit.sentOn', { date: showDate(m.on, short) })
   return [
-    { key: 'ask', title: t('deposit.ask'), text: demand ? on(demand) : t('deposit.askWhy'), ...(demand ? { to: '/me/refund' } : { sheet: 'ask' }) },
+    ...(demand ? [{ key: 'ask', title: t('deposit.ask'), text: on(demand), to: '/me/refund' }] : []),
     { key: 'final', title: t('refund.steps.final'), text: final ? on(final) : !from ? t('refund.finalLater') : today >= from ? t('deposit.finalNow') : t('refund.finalOn', { date: showDate(from, short) }), to: '/me/refund' },
-    { key: 'came', title: t('refund.came'), text: t('refund.cameText'), to: '/me/refund#came' },
+    { key: 'came', title: t(c.returned > 0 ? 'deposit.more' : 'refund.came'), text: t('refund.cameText'), to: '/me/refund#came' },
   ]
 }
 
@@ -105,25 +108,27 @@ function datesOf({ stay, c, at, today, t, last, due, fullLate, refundDays, notic
   const unsaved = !stay.payments.some((p) => p.month === today.slice(0, 7))
   const [newest] = stay.payments
   const receipt = stay.files.some((f) => f.type === 'deposit_receipt')
-  const lines = [{
-    when: showDate(stay.movedIn), title: step('youPaid', { amount: inr(stay.deposit) }),
-    text: [stay.depositHow && `${step('paidBy', { way: t(`start.ways.${stay.depositHow}`) })}.`, step(receipt ? 'receipt' : 'noReceipt')].filter(Boolean).join(' '), state: 'done',
-  }]
+  const youPaid = step('youPaid', { amount: inr(stay.deposit) })
+  const how = [stay.depositHow && t(`start.ways.${stay.depositHow}`), step(receipt ? 'receipt' : 'noReceipt')]
+  const lines = [stay.movedIn > today ? { when: showDate(stay.movedIn), title: step('moveIn'), text: [youPaid, ...how].filter(Boolean).join('. ') }
+    : { when: showDate(stay.movedIn), title: youPaid, text: how.filter(Boolean).join('. '), state: 'done' }]
   if (!left && missingPhotos) lines.push({ when: t('deposit.today'), title: step('photos'), text: step('photosWhy'), state: at === 0 ? 'now' : 'next' })
   if (stay.payments.length) {
     lines.push({ when: t('deposit.when.month'), title: step('savedMonths', { count: stay.payments.length }), text: !left && unsaved ? step('isNext', { month }) : step('inMonth', { amount: inr(newest.total), month: monthName(newest.month) }), state: left ? 'done' : 'now' })
   } else if (!left) lines.push({ when: t('deposit.when.month'), title: step('rent'), text: step('rentWhy'), state: at ? 'now' : undefined })
   if (c.noticeOn) lines.push({ when: showDate(c.noticeOn), title: step('gaveNotice'), text: step('gaveNoticeText'), state: 'done' })
   else if (!left) lines.push({ when: c.noticeBy ? step('by', { date: showDate(c.noticeBy, short) }) : step('noticeWhen'), title: step('notice'), text: stay.noticeDays ? step('noticeDays', { count: noticeDays }) : step('noticeWhy') })
-  if (left) lines.push({ when: showDate(last), title: step('movedOut'), text: step('movedOutText', { count: stay.files.filter((f) => f.lastDay).length }), state: 'done' })
+  if (left) lines.splice(c.noticeOn > last ? -1 : lines.length, 0, { when: showDate(last), title: step('movedOut'), text: step('movedOutText', { count: stay.files.filter((f) => f.lastDay).length }), state: 'done' })
   else if (last) lines.push({ when: showDate(last), title: step('moveOut'), text: step('moveOutWhy') })
 
   if (at === 6) {
     if (c.fullOn) lines.push({ when: showDate(c.fullOn), title: step('cameBack'), text: fullLate > 0 ? step('lateBy', { count: fullLate }) : step('onTime'), state: 'done' })
   } else {
+    // Only an email that is still to come.
+    const reminds = remind && (!due || daysBetween(today, due) > remind)
     const some = c.returned > 0 && step('partReceived', { amount: inr(c.returned) })
     lines.push(at === 5 ? { when: showDate(due), title: step('wasDue'), text: some || step('notReceived'), state: 'late' }
-      : { when: due ? showDate(due) : step('dueWhen', { count: refundDays }), title: step('due'), text: some || (remind ? step('remind', { count: remind }) : step('dueWhy')), state: left ? 'next' : undefined })
+      : { when: due ? showDate(due) : step('dueWhen', { count: refundDays }), title: step('due'), text: some || (reminds ? step('remind', { count: remind }) : step('dueWhy')), state: left ? 'next' : undefined })
   }
   return lines
 }

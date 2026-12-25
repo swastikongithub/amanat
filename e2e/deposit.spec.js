@@ -14,7 +14,7 @@ test('the line of dates works with a keyboard, and leads back to today', async (
   await expect(line(page)).toHaveAttribute('aria-valuetext', 'Today, You paid it today. Next, take photos of your room, before you unpack.')
   await line(page).focus()
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
-  await says(page, 'If it is late. Ask for it in writing, with your proof.')
+  await says(page, 'If it has not come. Ask for it in writing, with your proof.')
   // Late is always Ember, and the amount stays what they hold.
   await expect.poll(() => skyOf(page)).toMatch(EMBER)
   await large(page, '₹14,000')
@@ -30,6 +30,53 @@ test('the line of dates works with a keyboard, and leads back to today', async (
   await expect(page.getByRole('link', { name: 'Add room photos', exact: true })).toBeVisible()
 })
 
+test('one step away from it, today keeps its name on the line, and the keyboard never loses its place', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page, { movedIn: daysAgo(100) })
+  await page.goto('/me')
+  await says(page, 'They have it.')
+  const names = page.locator('.time-marks > span')
+  await page.getByRole('button', { name: 'The date after' }).click()
+  await expect(names.filter({ hasText: 'Today' })).toHaveCount(1)
+  await expect(names.filter({ hasText: '30 days before you leave' })).toHaveCount(1)
+  const apart = await names.evaluateAll((all) => { const b = all.map((el) => el.getBoundingClientRect()).sort((p, q) => p.left - q.left); return Math.min(...b.slice(1).map((r, i) => r.left - b[i].right)) })
+  expect(apart).toBeGreaterThanOrEqual(8)
+  await page.getByRole('button', { name: 'Back to today' }).press('Enter')
+  await expect(page.getByRole('button', { name: /^Save .+’s rent$/ })).toBeFocused()
+  // Saving the rent takes this button away. The one that comes instead has the focus.
+  await page.keyboard.press('Enter')
+  const sheet = page.getByRole('dialog', { name: /rent/ })
+  await sheet.getByLabel(/rent/).first().fill('7000')
+  await sheet.getByLabel('How you paid').selectOption('cash')
+  await sheet.getByRole('button', { name: /^Save .+ rent$/ }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.locator('.dep-water .btn')).toBeFocused()
+})
+
+test('the edge of an arrow is the arrow, and not the end of the line', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page, { movedIn: daysAgo(100) })
+  await page.goto('/me')
+  await says(page, 'They have it.')
+  await page.getByRole('button', { name: 'The date before' }).click({ position: { x: 3, y: 24 } })
+  await says(page, 'You paid it.')
+})
+
+test('another deposit that is late stands first on the white page, and opening it starts at its name', async ({ page }) => {
+  await newStudent(page)
+  const old = await addStay(page, { pg: 'Test PG 1', movedIn: daysAgo(300) })
+  await leave(page, old, 33)
+  await addStay(page, { pg: 'Test PG 2', movedIn: daysAgo(30) })
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/me')
+  await expect(page.locator('.dep-page h2').first()).toHaveText('Your other deposits')
+  await expect(page.locator('.dep-page h2').first()).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: /Test PG 1/ }).press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeFocused()
+  // The other one is calm now, so what to do comes first.
+  await expect(page.locator('.dep-page h2').first()).toHaveText('What to do next')
+})
+
 test('the line of dates follows a drag, and settles on the nearest date', async ({ page }) => {
   await newStudent(page)
   await addStay(page, { movedIn: daysAgo(100) })
@@ -37,17 +84,18 @@ test('the line of dates follows a drag, and settles on the nearest date', async 
   await says(page, 'They have it.')
   const { x, y, width } = await page.locator('.time-marks').boundingBox()
   const at = (moment) => x + (width * moment) / 6
-  const mark = () => page.locator('.time-marks > b').evaluate((el) => parseFloat(el.style.left))
+  // Where the middle of the mark is, in parts of a hundred of the line.
+  const mark = () => page.locator('.time-marks > b').evaluate((el) => { const [a, b] = [el, el.parentElement].map((e) => e.getBoundingClientRect()); return ((a.left + a.width / 2 - b.left) / b.width) * 100 })
   await page.mouse.move(at(1), y + 24)
   await page.mouse.down()
   await page.mouse.move(at(2.4), y + 24, { steps: 4 })
-  // Between two dates it stands where the finger is.
-  expect(Math.abs((await mark()) - (2.4 / 6) * 100)).toBeLessThan(2)
+  // Between two dates it stands exactly under the finger.
+  expect(Math.abs((await mark()) - (2.4 / 6) * 100)).toBeLessThan(0.5)
   await page.mouse.move(at(3.8), y + 24, { steps: 4 })
   await says(page, 'Due back.')
   await page.mouse.up()
-  await expect.poll(mark).toBeCloseTo((4 / 6) * 100, 1)
-  await expect(line(page)).toHaveAttribute('aria-valuetext', /^30 days after that, Due back/)
+  await expect.poll(mark).toBeCloseTo((4 / 6) * 100, 0)
+  await expect(line(page)).toHaveAttribute('aria-valuetext', /^30 days after you leave, Due back/)
 })
 
 test('each month of rent has its pane, and a missing month stays dark in its place', async ({ page }) => {
@@ -56,7 +104,7 @@ test('each month of rent has its pane, and a missing month stays dark in its pla
   for (const n of [1, 3]) await request(page, 'PUT', `/stays/${stay}/rent/${monthsAgo(n)}`, { rent: 700000, method: 'upi', payee: 'test@upi' })
   await page.goto('/me')
   await says(page, 'They have it. 2 months of rent saved, 2 missing.')
-  await expect(page.getByRole('img', { name: 'The rent of 2 of 4 months is saved' })).toHaveCount(1)
+  await expect(page.getByRole('img', { name: '2 of 4 months of rent saved' })).toHaveCount(1)
 })
 
 test('a part came back: the large words say what is missing, and the light says how much came', async ({ page }) => {
@@ -81,7 +129,7 @@ test.describe('all of it came back', () => {
 
   test('the light fills slowly once, and never again', async ({ page }) => {
     await returned(page)
-    await page.goto('/me')
+    await page.goto('/me', { waitUntil: 'commit' }) // it may be over before every picture has loaded
     await expect(slowly(page)).toHaveCount(1)
     await large(page, '₹14,000')
     await says(page, 'It came back. All of it.')
@@ -93,9 +141,30 @@ test.describe('all of it came back', () => {
     await expect(slowly(page)).toHaveCount(0)
   })
 
+  test('it ends by itself, and a tap at the very start skips it for good', async ({ page }) => {
+    await returned(page)
+    await page.goto('/me', { waitUntil: 'commit' }) // it may be over before every picture has loaded
+    await expect(slowly(page)).toHaveCount(1)
+    await expect(slowly(page)).toHaveCount(0)
+    await page.evaluate(() => localStorage.removeItem('amanat.back'))
+    // Pressed as soon as the page is there, while it is still dark.
+    await page.addInitScript(() => {
+      window.seen = []
+      new MutationObserver(() => {
+        const dep = document.querySelector('.dep:has(h2.dep-big)')
+        if (dep && !window.pressed) { window.pressed = true; setTimeout(() => dep.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), 50) }
+        if (document.querySelector('.dep-back')) window.seen.push('slow')
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
+    })
+    await page.reload()
+    await says(page, 'It came back. All of it.')
+    await page.waitForTimeout(600) // longer than it stays dark
+    expect(await page.evaluate(() => [window.pressed, window.seen])).toEqual([true, []])
+  })
+
   test('a tap skips the slow light', async ({ page }) => {
     await returned(page)
-    await page.goto('/me')
+    await page.goto('/me', { waitUntil: 'commit' }) // it may be over before every picture has loaded
     await expect(slowly(page)).toHaveCount(1)
     await page.locator('.dep').click({ position: { x: 20, y: 300 } })
     await expect(slowly(page)).toHaveCount(0)
@@ -122,7 +191,7 @@ test('on a phone the dates are a list, and every page of the record has a row', 
   await expect(line(page)).toHaveCount(0)
   // The one thing to do is there without scrolling.
   await expect(page.getByRole('button', { name: /^Save .+’s rent$/ })).toBeInViewport({ ratio: 1 })
-  await page.getByRole('navigation', { name: 'Open a page' }).getByRole('link', { name: 'Proof' }).click()
+  await page.getByRole('navigation', { name: 'The rest of your record' }).getByRole('link', { name: 'Proof' }).click()
   await expect(page).toHaveURL('/me/proof')
   await page.goBack()
   await page.getByRole('link', { name: 'Settings' }).first().click()

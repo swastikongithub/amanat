@@ -1,6 +1,7 @@
 // One for the whole site: making a new one for every price takes a slow phone a while.
 const rupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
-export const inr = (paise) => `₹${rupees.format(paise / 100)}`
+const withPaise = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const inr = (paise) => `₹${(paise % 100 ? withPaise : rupees).format(paise / 100)}`
 
 const long = { day: 'numeric', month: 'long', year: 'numeric' }
 

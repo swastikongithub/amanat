@@ -15,8 +15,8 @@ const sizes = (view, words, water) => ({ width: view.clientWidth, height: view.c
 
 // The first screen of My deposit, see design/light/deposit-computer and deposit-phone: the PG, the amount, one sentence, the light, and
 // one thing to do. children stand in the water. big: the large words, answer: words of that size are too long, so they are smaller.
-// slowly: the money came back, so the light takes its time.
-export function DepositFirst({ name, big, answer, text, live, panes, sky: chosen, label, rise, slowly, onPointerDown, waiting, children }) {
+// days: they are a number of days, whose letters need more room. slowly: the money came back, so the light takes its time.
+export function DepositFirst({ name, big, answer, days, text, live, panes, sky: chosen, label, rise, slowly, onPointerDown, waiting, children }) {
   const { t } = useTranslation()
   const [view, words, water] = [useRef(null), useRef(null), useRef(null)]
   const [phone, narrow, scale] = [usePhone(), useNarrow(), useScale()]
@@ -47,7 +47,7 @@ export function DepositFirst({ name, big, answer, text, live, panes, sky: chosen
         </div>
         {waiting ?? (
           <div aria-live={live ? 'polite' : undefined}>
-            <h2 className={answer ? 'dep-answer' : 'dep-big'} style={{ '--n': big.length }}>{big}</h2>
+            <h2 className={answer ? 'dep-answer' : `dep-big ${days ? 'dep-days' : ''}`} style={{ '--n': big.length }}>{big}</h2>
             <p className="dep-say">{text}</p>
           </div>
         )}

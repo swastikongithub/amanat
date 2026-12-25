@@ -940,14 +940,14 @@
     "dates": "Your dates",
     "addProof": "Add proof",
     "onlyYou": "Only you can see these.",
-    "open": "Open a page",
+    "open": "The rest of your record",
     "photos": "Room photos",
     "failed": "Your record did not load",
-    "none": "You have no deposit record yet",
+    "none": "No deposit record yet",
     "noneText": "Save the receipt, the agreement and room photos in about 5 minutes. It is free, and only you can see it.",
     "start": "Start my record",
     "unfinished": "Your record is not finished",
-    "carryOn": "Carry on",
+    "carryOn": "Finish my record",
     "addPhotos": "Add room photos",
     "seeProof": "See my proof",
     "when": {
@@ -955,8 +955,8 @@
       "notice_one": "{{count}} day before you leave",
       "notice_other": "{{count}} days before you leave",
       "last": "Your last day",
-      "due_one": "{{count}} day after that",
-      "due_other": "{{count}} days after that",
+      "due_one": "{{count}} day after you leave",
+      "due_other": "{{count}} days after you leave",
       "late": "If it is late",
       "back": "When it comes back"
     },
@@ -973,45 +973,48 @@
         "Give notice",
         "Tell them in writing. Check the notice period in your agreement."
       ],
-      "leave": [
+      "leave_one": [
         "You move out",
-        "Take the same room photos again. The {{count}} days start now."
+        "Take the same room photos again. They then have {{count}} day to return it."
+      ],
+      "leave_other": [
+        "You move out",
+        "Take the same room photos again. They then have {{count}} days to return it."
       ],
       "due": [
         "Due back",
         "If it has not come by that night, ask in writing the next day."
       ],
       "late": [
-        "If it is late",
+        "If it has not come",
         "Ask for it in writing, with your proof."
       ],
       "back": [
         "It comes back",
-        "Write down what came back, and when."
+        "Save the amount and the date."
       ]
     },
     "steps": {
       "done": "Done",
       "now": "Now",
-      "paidBy": "Paid by {{way}}",
       "photos": "Take photos of your room",
-      "photosWhy": "They prove what was already damaged.",
+      "photosWhy": "They prove what was already damaged",
       "rent": "Save your rent payment",
-      "rentWhy": "It proves that you live there.",
+      "rentWhy": "It proves that you live there",
       "notice": "Tell them you are leaving",
       "noticeWhen": "Before you leave",
-      "noticeWhy": "Check the notice period in your agreement.",
+      "noticeWhy": "Check the notice period in your agreement",
       "due": "It is due back",
-      "dueWhen_one": "{{count}} day after",
-      "dueWhen_other": "{{count}} days after",
-      "dueWhy": "Ask in writing the next day if it has not come.",
+      "dueWhen_one": "{{count}} day after you leave",
+      "dueWhen_other": "{{count}} days after you leave",
+      "dueWhy": "Ask in writing the next day if it has not come",
       "youPaid": "You paid {{amount}}",
       "savedMonths_one": "{{count}} month of rent saved",
       "savedMonths_other": "{{count}} months of rent saved",
       "moveOut": "Move out",
-      "moveOutWhy": "Take the same room photos again.",
+      "moveOutWhy": "Take the same room photos again",
       "gaveNotice": "You gave notice",
-      "gaveNoticeText": "The date is saved.",
+      "gaveNoticeText": "The date is saved",
       "movedOut": "You moved out",
       "wasDue": "It was due back",
       "notReceived": "Not received",
@@ -1031,9 +1034,10 @@
       "noticeDays_other": "{{count}} days before, in writing",
       "remind_one": "We remind you {{count}} day before",
       "remind_other": "We remind you {{count}} days before",
-      "movedOutText_zero": "No last-day photos are saved.",
-      "movedOutText_one": "{{count}} last-day photo saved.",
-      "movedOutText_other": "{{count}} last-day photos saved."
+      "movedOutText_zero": "No last-day photos are saved",
+      "movedOutText_one": "{{count}} last-day photo saved",
+      "movedOutText_other": "{{count}} last-day photos saved",
+      "moveIn": "You move in"
     },
     "living": {
       "save": "Save {{month}}’s rent",
@@ -1054,9 +1058,17 @@
         "You lived there",
         "{{count}} months of rent are saved."
       ],
-      "notice": [
+      "notice_one": [
+        "You gave notice",
+        "In writing, {{count}} day before you left."
+      ],
+      "notice_other": [
         "You gave notice",
         "In writing, {{count}} days before you left."
+      ],
+      "noticeLate": [
+        "You gave notice",
+        "It was not before your last day."
       ],
       "noNotice": [
         "No notice saved",
@@ -1070,17 +1082,21 @@
         "You moved out",
         "{{count}} last-day photos are saved."
       ],
-      "due": [
+      "due_one": [
+        "It was due back",
+        "That was {{count}} day after you moved out."
+      ],
+      "due_other": [
         "It was due back",
         "That was {{count}} days after you moved out."
       ],
       "late_one": [
         "It was {{count}} day late",
-        "Every step you took is saved."
+        "Then it came back."
       ],
       "late_other": [
         "It was {{count}} days late",
-        "Every step you took is saved."
+        "Then it came back."
       ],
       "notLate": [
         "It was never late",
@@ -1102,7 +1118,6 @@
     "came": "It came back",
     "tell": "Tell the next student",
     "ask": "Ask for it in writing",
-    "askWhy": "Send it today. Your proof is ready to go with it.",
     "finalNow": "They have not paid. You can send it now.",
     "sentOn": "You sent it on {{date}}.",
     "proof": "Your proof",
@@ -1111,14 +1126,15 @@
     "yours": "Your record",
     "earlier": "The date before",
     "later": "The date after",
-    "lights_one": "The rent of {{saved}} of {{count}} month is saved",
-    "lights_other": "The rent of {{saved}} of {{count}} months is saved",
-    "clear": "Clear glass, without light",
+    "lights_one": "{{saved}} of {{count}} month of rent saved",
+    "lights_other": "{{saved}} of {{count}} months of rent saved",
+    "clear": "Nothing has come back yet",
     "share": "{{returned}} of {{owed}} came back",
     "rail": {
       "paid": "You paid",
       "last": "Last day",
-      "due": "Due back"
+      "due": "Due back",
+      "back": "Paid back"
     },
     "now": {
       "held": "They have it",
@@ -1146,14 +1162,17 @@
       "late_one": "{{count}} day late",
       "late_other": "{{count}} days late",
       "lateAll": "late. They still have your {{owed}}.",
-      "latePart": "late. {{returned}} came back, they still have {{owed}}.",
+      "latePart": "late. {{returned}} came back. They still have {{owed}}.",
       "back": "It came back. All of it.",
       "backCuts": "It came back, less the cuts you accepted.",
-      "none": "Nothing is owed. You accepted cuts for all of it."
+      "none": "Nothing is owed. You accepted cuts for all of it.",
+      "lastWas": "Your last day was {{date}}."
     },
     "addLabel": "Add {{name}}",
     "noneShort": "Save your proof from the first day.",
-    "noneTitle": "What you save"
+    "noneTitle": "What you save",
+    "full": "They still have all of it",
+    "more": "Did more of it come back?"
   },
   "settings": {
     "title": "Settings",
@@ -1517,8 +1536,8 @@
     "ownWords": "You sent it in your own words.",
     "firstWhy": "Ask for the deposit on the day you leave, and say when it is due.",
     "demandLater": "This opens on {{date}}, the day after the due date, if the money has not come.",
-    "finalLater": "This opens 8 days after you ask in writing, if they have not paid.",
-    "finalOn": "This opens on {{date}} if they have not paid.",
+    "finalLater": "You can send it 8 days after you ask in writing, if they have not paid.",
+    "finalOn": "You can send it on {{date}}, if they have not paid.",
     "helpline": "National Consumer Helpline, 1915.",
     "helplineText": "A free call to ask about your options.",
     "commission": "Consumer commission.",

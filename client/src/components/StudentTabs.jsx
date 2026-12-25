@@ -36,7 +36,8 @@ export function StudentTabs() {
         <div ref={bar} className="tabs min-w-0 flex-1">
           {pages.map(([to, key]) => <Link key={to} to={to} aria-current={(PARENT[pathname] ?? pathname) === to ? 'page' : undefined}>{t(`tabs.${key}`)}</Link>)}
         </div>
-        {stays?.length > 1 && (
+        {/* My deposit lists the other ones by itself. */}
+        {stays?.length > 1 && pathname !== '/me' && (
           <select className="in short w-36 shrink-0 text-ink" aria-label={t('tabs.which')} value={stay.id} onChange={(e) => chooseRecord(e.target.value)}>
             {stays.map((s) => <option key={s.id} value={s.id}>{s.pg.name}</option>)}
           </select>

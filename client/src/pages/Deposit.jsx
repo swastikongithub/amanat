@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { DepositFirst } from '../components/DepositFirst.jsx'
@@ -20,11 +21,13 @@ import { todayInIndia } from '../lib/days.js'
 import { inr } from '../lib/format.js'
 import { moments } from '../lib/moments.js'
 import { monthsOf, panesAt } from '../lib/months.js'
-import { still } from '../lib/motion.js'
+import { SECONDS, still } from '../lib/motion.js'
 import { usePhone } from '../lib/phone.js'
+import { placeOf } from '../lib/place.js'
 import { useMyReviews } from '../lib/reviews.js'
 import { useMe } from '../lib/session.js'
 import { BY_DATE, pickSky } from '../lib/sky.js'
+import { useStays } from '../lib/stays.js'
 import { stored } from '../lib/stored.js'
 
 const LIT = { done: 1, now: 0.5 }
@@ -37,11 +40,19 @@ function useComesBack(stay, now) {
   const [part, setPart] = useState(() => (now === 6 && stay.case.owed > 0 && !still() && !seenBack.get().includes(stay.id) ? 'before' : 'over'))
   useEffect(() => {
     if (now === 6) seenBack.set((ids) => [...ids.filter((id) => id !== stay.id), stay.id].slice(-20))
-    if (part !== 'before') return
-    // The dark is seen for a moment first.
-    const wait = setTimeout(() => setPart('fills'), 350)
-    return () => clearTimeout(wait)
   }, [])
+  useEffect(() => {
+    if (part === 'over') return
+    // The dark is seen for a moment first. After the light has filled, everything has its usual speed again.
+    const wait = setTimeout(() => setPart(part === 'before' ? 'fills' : 'over'), part === 'before' ? 350 : 1600)
+    return () => clearTimeout(wait)
+  }, [part])
+  // A tap makes a sky that is opening faster. It goes on from where it is, and does not jump.
+  const last = useRef(part)
+  useLayoutEffect(() => {
+    if (last.current === 'fills' && part === 'over') for (const sky of document.querySelectorAll('.dep .sky-still')) for (const a of sky.getAnimations()) a.currentTime *= SECONDS.slow / SECONDS.back
+    last.current = part
+  }, [part])
   return [part, () => setPart('over')]
 }
 
@@ -84,29 +95,40 @@ function Overview({ stay, user, rules }) {
   const [picked, setPicked] = useState(null)
   const [sheet, setSheet] = useState(null)
   const pages = useStudentPages()
+  const main = useRef(null)
+  const { data: all } = useStays()
   const { data: mine } = useMyReviews()
   const canReview = mine && !mine.reviews.some((r) => r.stay === stay.id)
   const today = todayInIndia()
   const { at: now, now: here, list, steps, next, proof } = moments(stay, today, t, user.reminders.refund && rules.daysBefore)
   const [back, skip] = useComesBack(stay, now)
+  // Another deposit that is late stands before the dates of this one.
+  const otherLate = all?.stays.some((s) => s.id !== stay.id && placeOf(s, today) === 5)
+  // What a sheet saved can take away the button that opened it. Closing it then leaves the focus inside it, and the keyboard goes on at the new button.
+  const opened = useRef(false)
+  useEffect(() => {
+    if (sheet) opened.current = true
+    else if (opened.current && document.activeElement.matches('body, dialog:not([open]), dialog:not([open]) *')) main.current?.focus({ preventScroll: true })
+  }, [sheet])
 
   const at = phone ? now : picked ?? now
   const shown = back === 'before' ? 5 : at
   const panes = back === 'before' ? panesAt(stay, today, 6, 5) : panesAt(stay, today, now, at)
   const months = monthsOf(stay, today)
   const { owed, returned } = stay.case
-  const label = now < 3 ? t('deposit.lights', { saved: months.filter((m) => m.saved).length, count: months.length }) : returned > 0 ? t('deposit.share', { returned: inr(returned), owed: inr(owed) }) : t('deposit.clear')
+  const label = now < 3 ? t('deposit.lights', { saved: months.filter((m) => m.saved).length, count: months.length }) 
+    : !owed ? t('deposit.left.none') : returned > 0 ? t('deposit.share', { returned: inr(returned), owed: inr(owed) }) : t(now < 5 ? 'deposit.full' : 'deposit.clear')
   const night = <Proof proof={proof} checked={stay.verification.status !== 'none'} />
   return (
     <Page title={t('deposit.title')} className="">
       <DepositFirst
-        name={phone ? stay.pg.name : t('deposit.with', { name: stay.pg.name })} big={at === now ? here.big : inr(stay.deposit)} text={list[at].text} live={!phone}
+        name={phone ? stay.pg.name : t('deposit.with', { name: stay.pg.name })} big={at === now ? here.big : inr(stay.deposit)} days={at === 5 && now === 5} text={list[at].text} live={!phone}
         panes={panes} sky={pickSky(user.background, BY_DATE[shown])} label={at === now ? label : undefined}
-        rise={back === 'over' ? `stay-${stay.id}` : undefined} slowly={back === 'fills'} onPointerDown={back === 'over' ? undefined : skip}
+        rise={`stay-${stay.id}`} slowly={back === 'fills'} onPointerDown={back === 'over' ? undefined : skip}
       >
         {!phone && <Timeline list={list} now={now} at={at} onChange={(to) => setPicked(to === now ? null : to)} />}
-        {at !== now ? <Pane className="dep-today" onClick={() => setPicked(null)}>{t('deposit.backToday')}</Pane>
-          : here.to ? <Link className="btn" to={here.to}>{here.button}</Link> : <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
+        {at !== now ? <Pane className="dep-today" onClick={() => { flushSync(() => setPicked(null)); main.current.focus({ preventScroll: true }) }}>{t('deposit.backToday')}</Pane>
+          : here.to ? <Link ref={main} className="btn" to={here.to}>{here.button}</Link> : <button ref={main} type="button" className="btn" aria-haspopup="dialog" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
       </DepositFirst>
       <div className="dep-page">
         <div>
@@ -116,10 +138,11 @@ function Overview({ stay, user, rules }) {
               <ul className="mt-2">{next.map(({ key, title, text, to, sheet: opens }) => <Row key={key} to={to} title={title} text={text} {...(opens && { 'aria-haspopup': 'dialog', onClick: () => setSheet(opens) })} />)}</ul>
             </section>
           )}
+          {otherLate && <OtherRecords stay={stay} />}
           <Dates title={t(now === 6 ? 'deposit.yours' : 'deposit.dates')} steps={steps} stay={stay} />
           {phone && <section className="dep-part">{night}</section>}
-          <OtherRecords stay={stay} />
-          {canReview && <WriteBox stay={stay} as="h2" />}
+          {!otherLate && <OtherRecords stay={stay} />}
+          {canReview && <WriteBox stay={stay} as="h2" className="dep-part" />}
           {phone && (
             <nav className="dep-part" aria-label={t('deposit.open')}>
               <h2>{t('deposit.open')}</h2>

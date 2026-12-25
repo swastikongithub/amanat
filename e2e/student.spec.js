@@ -42,7 +42,7 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await signIn(other, student)
   await other.goto('/me')
   await expect(other.getByText('₹8,500').first()).toBeVisible()
-  await other.getByRole('link', { name: 'Carry on' }).click()
+  await other.getByRole('link', { name: 'Finish my record' }).click()
   await expect(other.getByText('Step 3 of 5: What they promised')).toBeVisible()
   await expect(other.getByLabel('Days to return the deposit')).toHaveValue('45')
   await expect(other.getByRole('checkbox', { name: 'Meals' })).toBeChecked()
@@ -60,7 +60,7 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await expect(other.getByText('1 of 5')).toBeVisible()
   await next(other, 'Finish my record')
   await says(other, 'You paid it today.')
-  await expect(other.getByText('45 days after', { exact: true })).toBeVisible()
+  await expect(other.getByText('45 days after you leave', { exact: true })).toBeVisible()
   await other.context().close()
 })
 
@@ -186,7 +186,7 @@ test('an account can be deleted, after one clear question', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await signIn(page, student)
   await page.goto('/me')
-  await expect(page.getByRole('heading', { name: 'You have no deposit record yet' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'No deposit record yet' })).toBeVisible()
 })
 
 test('signing out is in Settings', async ({ page }) => {
@@ -277,7 +277,9 @@ test('a student who moved on still reaches the deposit that is late', async ({ p
   // The link in an email opens the record that the email is about.
   await page.goto(`/me?stay=${old}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 1' })).toBeVisible()
-  await page.getByLabel('Which PG').selectOption('Test PG 2')
+  // My deposit has no menu for this. It lists the other ones on the page.
+  await expect(page.getByLabel('Which PG')).toHaveCount(0)
+  await page.getByRole('button', { name: /Test PG 2/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Deposit with Test PG 2' })).toBeVisible()
 })
 
@@ -302,7 +304,7 @@ test('a wrong amount can be corrected, and a record with the wrong PG deleted', 
   await expect(sure).toHaveCount(0)
   await page.getByRole('button', { name: 'Delete this record' }).click()
   await sure.getByRole('button', { name: 'Delete this record' }).click()
-  await expect(page.getByRole('heading', { name: 'You have no deposit record yet' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'No deposit record yet' })).toBeVisible()
 })
 
 test('what is saved without internet waits, says so, and is sent by itself afterwards', async ({ page, context }) => {
@@ -348,7 +350,7 @@ test('a student can keep files longer than 24 months', async ({ page }) => {
 test('a phone finds the other pages below My deposit, a computer has them in its tabs', async ({ page }) => {
   await newStudent(page)
   await addStay(page)
-  const list = page.getByRole('navigation', { name: 'Open a page' })
+  const list = page.getByRole('navigation', { name: 'The rest of your record' })
   await page.setViewportSize({ width: 390, height: 700 })
   for (const [name, title] of [['Rent', 'Rent'], ['Proof', 'Saved proof'], ['Leaving', 'Leaving the PG']]) {
     await page.goto('/me')
@@ -369,6 +371,17 @@ test('an answer that was not saved goes back to the old one, and says so', async
   await rent.getByRole('radio', { name: 'Never' }).check()
   await expect(page.getByRole('alert')).toHaveText('That was not saved. Try again.')
   await expect(rent.getByRole('radio', { name: 'On the 5th' })).toBeChecked()
+})
+
+test('in Settings no light rises in the two answers under the mouse', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/me/settings')
+  const pair = page.getByRole('radiogroup', { name: 'Remind me about rent' }).locator('.pair')
+  await pair.scrollIntoViewIfNeeded()
+  const before = await pair.screenshot({ animations: 'allow' })
+  await pair.locator('.half').last().hover()
+  await page.waitForTimeout(400) // longer than the light needs to rise
+  expect((await pair.screenshot({ animations: 'allow' })).equals(before)).toBe(true)
 })
 
 test('“Finish later” keeps every field that is right, also when another one is missing', async ({ page }) => {
