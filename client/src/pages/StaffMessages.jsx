@@ -58,7 +58,7 @@ function Messages() {
       <h1>{t('templates.title')}</h1>
       <p className="lead mt-3">{t('templates.lead')}</p>
       {pending && <Shapes className="mt-8"><Lines /></Shapes>}
-      {error && <Problem small title={t('templates.loadFailed')} error={error} retry={refetch} />}
+      {error && !data && <Problem small title={t('templates.loadFailed')} error={error} retry={refetch} />}
       {!pending && data && (
         <div className="wide-t" role="region" aria-label={t('templates.title')} tabIndex={0}>
           <table className="t with-controls mt-8">

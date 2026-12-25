@@ -8,7 +8,7 @@ export default function How() {
   return (
     <Page title={t('how.title')}>
       <h1>{t('how.title')}</h1>
-      {!me?.ratings && <p className="lead mt-3">{t('how.soon')}</p>}
+      {me && !me.ratings && <p className="lead mt-3">{t('how.soon')}</p>}
       <div className="text mt-10 max-w-160">
         <section className="sec">
           <h2>{t('how.rating')}</h2>

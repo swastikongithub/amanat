@@ -16,6 +16,7 @@ import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { ApiError, api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
+import { useFileLink } from '../lib/fileLink.js'
 import { fileName } from '../lib/files.js'
 import { inr, showDate, showMonth } from '../lib/format.js'
 import { useOwnerSend } from '../lib/owner.js'
@@ -81,7 +82,7 @@ function ReplyForm({ c }) {
 
 function SharedFile({ id, file, name }) {
   const { t } = useTranslation()
-  const open = useMutation({ mutationFn: () => api(`/owner/cases/${id}/files/${file.id}/link`) })
+  const open = useFileLink(`/owner/cases/${id}/files/${file.id}/link`)
   return (
     <li>
       {open.data ? <Pane arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('ownerCase.show', { name })}</Pane> : <Pane busy={open.isPending} onClick={() => open.mutate()}>{name}</Pane>}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { newStudent, provable, request, sendCase, signIn } from './helpers.js'
+import { addFile, newStudent, provable, refreshFails, request, sendCase, signIn } from './helpers.js'
 
 const staffPage = async (browser, user) => {
   const page = await (await browser.newContext()).newPage()
@@ -153,7 +153,37 @@ test('a case that was left out says why, and can be sent again', async ({ page, 
   }
   await page.goto('/me/share')
   await expect(page.getByText('Test: the agreement names another PG.')).toBeVisible()
+  // It was left out, so the last step never came.
+  await expect(page.getByRole('listitem').filter({ hasText: 'A checker reads both sides' })).toContainText('Done')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Your case counts' })).not.toContainText(/Done|Now/)
   await page.getByRole('button', { name: 'Add better proof, then send it again' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Add your case to the record' })).toBeVisible()
   await admin.context().close()
+})
+
+test('a checker keeps the marks when a refresh fails, and never gets a link that has ended', async ({ page }) => {
+  await newStudent(page)
+  const stay = await provable(page)
+  await addFile(page, stay, { type: 'police_form' }, Buffer.from('%PDF-1.7\n%%EOF'))
+  await request(page, 'POST', `/stays/${stay}/case`, { true: true })
+  await signIn(page, 'admin', { staff: true })
+  await request(page, 'POST', `/staff/check/stays/${stay}/declare`, { free: true })
+  await page.clock.install()
+  await page.goto(`/staff/stays/${stay}`)
+  const mark = page.getByRole('button', { name: 'Looks right: Rent agreement' })
+  await mark.click()
+  await page.getByLabel('Reason', { exact: true }).fill('Half a reason')
+  await refreshFails(page, `**/api/staff/check/stays/${stay}`, 1)
+  await expect(mark).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Reason', { exact: true })).toHaveValue('Half a reason')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await page.getByRole('radio', { name: 'Police form' }).check()
+  const open = page.getByRole('button', { name: 'Open the file: Police form' })
+  await open.click()
+  await expect(page.getByRole('link', { name: 'Open the PDF' })).toBeVisible()
+  // The server closes a link after 5 minutes.
+  await page.clock.runFor(4 * 60_000)
+  await expect(open).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the PDF' })).toHaveCount(0)
 })

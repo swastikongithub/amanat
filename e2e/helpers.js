@@ -160,3 +160,17 @@ export async function openCheck(page, kind, { pg = 'Test PG 1', declare = true }
   if (declare) await request(page, 'POST', `/staff/check${path}/declare`, { free: true })
   return `/staff${path}`
 }
+
+// Someone comes back to a tab after half a minute. The page asks again, and the server fails every time. Needs page.clock.install() first.
+// times: how often the page tries before it gives up.
+export async function refreshFails(page, address, times = 2) {
+  let answered = 0
+  await page.route(address, (r) => r.fulfill({ status: 500, json: { error: { code: 'server' } } }))
+  page.on('requestfinished', async (r) => { if ((await r.response())?.status() === 500) answered++ })
+  await page.clock.runFor(31_000)
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  await expect.poll(async () => { await page.clock.runFor(1_000); return answered }).toBe(times)
+  // The page draws what it now knows.
+  await page.clock.runFor(1_000)
+  await page.unroute(address)
+}

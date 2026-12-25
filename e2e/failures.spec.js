@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addStay, newOwner, newStudent, openCheck, request, sendCase, signIn, toldCase } from './helpers.js'
+import { addStay, newOwner, newStudent, openCheck, refreshFails, request, sendCase, signIn, toldCase } from './helpers.js'
 
 const broken = { status: 500, json: { error: { code: 'server' } } }
 
@@ -68,4 +68,16 @@ test('when the sign-in ended meanwhile, staff and students are sent to sign in, 
   await page.getByRole('button', { name: /^Save / }).first().click()
   await page.getByRole('button', { name: 'Save without it' }).click()
   await expect(page).toHaveURL(/\/signin\?next=%2Fme%2Frent/)
+})
+
+test('a staff list that is there already stays alone when a later refresh fails', async ({ page }) => {
+  await signIn(page, 'admin', { staff: true })
+  await page.clock.install()
+  for (const [path, address, there] of [['/staff', '**/api/staff/check', /to check/i], ['/staff/pgs', '**/api/staff/pgs', 'PG list'], ['/staff/messages', '**/api/staff/templates', 'Messages']]) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: there })).toBeVisible()
+    await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
+    await refreshFails(page, address)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  }
 })

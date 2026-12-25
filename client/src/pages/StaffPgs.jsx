@@ -66,7 +66,7 @@ function StaffList() {
       </div>
       <ImportResult file={file} run={run} />
       {pending && <Shapes className="mt-8"><Lines n={5} /></Shapes>}
-      {list.isError && <Problem small title={t('staff.failed')} error={list.error} retry={() => list.refetch()} />}
+      {list.isError && !list.data && <Problem small title={t('staff.failed')} error={list.error} retry={() => list.refetch()} />}
       {list.data?.pgs.length === 0 && <p className="lead mt-8">{t('staff.empty')}</p>}
       {!pending && list.data?.pgs.length > 0 && <List pgs={list.data.pgs} onEdit={setEditing} />}
       <Suggestions />

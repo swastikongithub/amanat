@@ -1838,7 +1838,7 @@
     "deposit": "Deposit you paid, in rupees",
     "depositHint": "For your own record. We never show it with your review.",
     "next": "Save and go on",
-    "stayFailed": "Your stay was not saved. Reload the page, then try again.",
+    "stayFailed": "Your stay was not saved. Try again.",
     "badFrom": "Choose the day you moved in",
     "badTo": "Choose the day you moved out",
     "badDeposit": "Type the deposit as a number, such as 14000",

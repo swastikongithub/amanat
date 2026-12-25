@@ -67,7 +67,7 @@ function ClaimForm({ me, taken }) {
         <Field label={t('claim.pg')} as="select" options={[['', t('compare.choose')], ...pgs.map((p) => [p.id, `${p.name}, ${p.area}`])]} {...field('building')} />
         <Field label={t('claim.name')} maxLength={80} autoComplete="name" {...field('name')} />
         <Choices label={t('claim.role')} options={ROLES.map((r) => [r, t(`claim.roles.${r}`)])} value={form.role} onChange={(role) => draft.set({ ...form, role })} />
-        {(send.isError || list.isError) && <p role="alert" className="err">{t(send.error?.code === 'lived_here' ? 'claim.livedHere' : 'claim.failed')}</p>}
+        {(send.isError || (list.isError && !list.data)) && <p role="alert" className="err">{t(send.error?.code === 'lived_here' ? 'claim.livedHere' : 'claim.failed')}</p>}
         <div>
           <Button className="btn" busy={send.isPending}>{t('claim.send')}</Button>
           {me && !me.user && <p className="s mt-3">{t('add.signInFirst')}</p>}

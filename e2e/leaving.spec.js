@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { PIXEL, addStay, daysAgo, leave, newStudent, request, signIn } from './helpers.js'
+import { PIXEL, addStay, daysAgo, leave, newStudent, provable, request, signIn } from './helpers.js'
 
 const long = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const caseOf = async (page, stay) => (await request(page, 'GET', `/stays/${stay}`)).stay.case
@@ -157,4 +157,43 @@ test('reminder emails can be switched off', async ({ page }) => {
   await expect(answer('Remind me about rent', 'Never')).toBeChecked()
   await expect(answer('Remind me to give notice', '7 days before')).toBeChecked()
   await expect(answer('Remind me before the deposit is due', '7 days before')).toBeChecked()
+})
+
+test('a refund whose answer was lost counts once, and the page finds out by itself', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(300) })
+  await leave(page, stay, 10)
+  await page.goto('/me/refund')
+  const saved = page.getByRole('button', { name: /^Remove ₹/ })
+  const save = page.getByRole('button', { name: 'Save what came back' })
+  // The server saves it, but the answer never arrives.
+  const loseAnswer = () => page.route('**/refunds', async (r) => { await r.fetch(); await r.abort() }, { times: 1 })
+  await expect(save).toBeVisible()
+  await loseAnswer()
+  await page.route('**/api/stays', (r) => r.abort())
+  await page.getByLabel('Amount in rupees').fill('5000')
+  await save.click()
+  await expect(page.getByRole('alert')).toHaveText('It was not saved. Try again.')
+  await Promise.all([page.waitForResponse('**/refunds'), save.click()])
+  await page.unroute('**/api/stays')
+  await page.reload()
+  await expect(saved).toHaveCount(1)
+
+  await loseAnswer()
+  await page.getByLabel('Amount in rupees').fill('3000')
+  await save.click()
+  await expect(saved).toHaveCount(2)
+  expect((await caseOf(page, stay)).returned).toBe(800000)
+})
+
+test('a refund cannot be removed after the case was sent, so nothing offers it', async ({ page }) => {
+  await newStudent(page)
+  const stay = await provable(page)
+  await request(page, 'POST', `/stays/${stay}/refunds`, { amount: 500000, on: daysAgo(20) })
+  await page.goto('/me/refund')
+  await expect(page.getByRole('button', { name: /^Remove ₹5,000/ })).toBeVisible()
+  await request(page, 'POST', `/stays/${stay}/case`, { true: true })
+  await page.reload()
+  await expect(page.getByText(`₹5,000 on ${long(daysAgo(20))}`)).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(0)
 })

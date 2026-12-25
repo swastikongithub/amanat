@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, newOwner, newStudent, openCheck, pgNamed, provable, request, signIn } from '../helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, newOwner, newStudent, openCheck, otherStudent, pgNamed, provable, refreshFails, request, signIn } from '../helpers.js'
 
 const words = { scores: [3, 4, 4, 4, 5], text: 'Test words for a review. Dinner repeats every three days.', when: 'after' }
 const review = async (page, options) => { const stay = await provable(page, options); await request(page, 'POST', `/stays/${stay}/review`, words); return stay }
@@ -272,4 +272,60 @@ test('a review can be written, and checked, with a keyboard alone', async ({ pag
   await press(checker, 'Enter')
   await expect(checker.getByRole('img', { name: 'Rent agreement' })).toBeVisible()
   await checker.context().close()
+})
+
+test('the draft of a review belongs to one person, also in the same tab', async ({ page }) => {
+  const text = page.getByLabel('What should the next student know?')
+  const path = `/pgs/${await pgNamed(page, 'Test PG 4')}/review`
+  await newStudent(page)
+  await addStay(page, { pg: 'Test PG 4', movedIn: daysAgo(90) })
+  await page.goto(path)
+  await text.fill('Test words of the first person')
+  await signIn(page, otherStudent())
+  await addStay(page, { pg: 'Test PG 4', movedIn: daysAgo(90) })
+  await page.goto(path)
+  await expect(text).toHaveValue('')
+  await newStudent(page)
+  await page.goto(path)
+  await expect(text).toHaveValue('Test words of the first person')
+})
+
+test('a stay that was saved only half is finished with the next press, and "I have left" stays true', async ({ page }) => {
+  await newStudent(page)
+  await page.goto(`/pgs/${await pgNamed(page, 'Test PG 4')}/review`)
+  await page.getByLabel('Moved in').fill(daysAgo(200))
+  await page.getByRole('radio', { name: 'I have left' }).check()
+  await page.getByLabel('Moved out').fill(daysAgo(20))
+  await page.getByLabel('Deposit you paid, in rupees').fill('14000')
+  const next = page.getByRole('button', { name: 'Save and go on' })
+  for (const address of ['**/api/stays/*', '**/moved-out']) {
+    await page.route(address, (r) => r.fulfill({ status: 500, json: { error: { code: 'server' } } }), { times: 1 })
+    await next.click()
+    await expect(page.getByRole('alert')).toHaveText('Your stay was not saved. Try again.')
+    await expect(page.getByLabel('Moved out')).toHaveValue(daysAgo(20))
+  }
+  // What they change in between counts too.
+  await page.getByLabel('Moved in').fill(daysAgo(199))
+  await next.click()
+  await expect(page.getByLabel('What should the next student know?')).toBeVisible()
+  const { stays } = await request(page, 'GET', '/stays')
+  expect(stays.map((s) => [s.movedIn, s.deposit, s.finished, s.case.movedOutOn])).toEqual([[daysAgo(199), 1400000, true, daysAgo(20)]])
+})
+
+test('one owner stays on the page when a later refresh fails', async ({ page }) => {
+  const { pg } = await request(page, 'GET', `/pgs/${await pgNamed(page, 'Test PG 1')}`)
+  await page.clock.install()
+  await page.goto(`/owners/${pg.operator.id}`)
+  await expect(page.getByRole('heading', { name: 'Their PGs' })).toBeVisible()
+  await refreshFails(page, '**/api/operators/*')
+  await expect(page.getByRole('heading', { name: 'Their PGs' })).toBeVisible()
+})
+
+test('how it works says nothing about ratings before it knows', async ({ page }) => {
+  let answer
+  await page.route('**/api/me', async (r) => { await new Promise((go) => { answer = go }); await r.continue() })
+  await page.goto('/how')
+  await expect(page.getByRole('heading', { level: 1, name: 'How it works' })).toBeVisible()
+  await expect(page.getByText('Ratings and reviews are not switched on yet', { exact: false })).toHaveCount(0)
+  answer()
 })

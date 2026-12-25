@@ -16,7 +16,7 @@ function settle(doc, stay, today) {
   return result(doc, stay, today).state
 }
 
-// Changes a case and writes the change down, both or neither.
+// Changes a case and writes the change down, both or neither. If `change` answers false, there is nothing to change.
 export function changeCase({ stay, who, action, now, reason }, change) {
   return together(async (session) => {
     const found = await Case.findOne({ stay: stay._id }, null, { session })
@@ -25,7 +25,7 @@ export function changeCase({ stay, who, action, now, reason }, change) {
     // After it was sent, only money that comes back may change the result. A message to the PG changes nothing about it.
     const isMessage = action.startsWith('sent_')
     if (isSent(from) && action !== 'refund' && !isMessage) throw new HttpError(409, 'locked')
-    change(doc)
+    if (change(doc) === false) return doc
     doc.building = stay.building
     const stays = isSent(from) && isMessage
     if (!stays) doc.state = settle(doc, stay, todayInIndia(now()))

@@ -31,7 +31,7 @@ function Queue() {
     <Page title={t('queue.title')}>
       <h1>{!pending && items.length ? t('queue.some', { n: items.length }) : t('queue.title')}</h1>
       {pending && <Shapes className="mt-8"><Lines /></Shapes>}
-      {error && <Problem small title={t('queue.failed')} error={error} retry={refetch} />}
+      {error && !data && <Problem small title={t('queue.failed')} error={error} retry={refetch} />}
       {!pending && data && (
         <>
           {kinds.length > 1 && <Choices className="mt-5" quiet label={t('queue.type')} value={at} onChange={setKind} options={['', ...kinds].map((k) => [k, t(`queue.kinds.${k || 'all'}`, { count: many(k) })])} />}
