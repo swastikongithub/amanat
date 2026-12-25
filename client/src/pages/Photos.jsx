@@ -40,7 +40,7 @@ function Shots({ stay }) {
         <p className="lead">{t('photos.lastDay')}</p>
         <Pane className="mt-4" arrow="next" to="/me/leaving">{t('photos.plan')}</Pane>
       </div>
-      <Sheet title={t('photos.add')} open={adding} onClose={() => setAdding(false)}><RoomPhotoList stay={stay} areas={ORDER} /></Sheet>
+      <Sheet title={t('photos.add')} open={adding} onClose={() => setAdding(false)}><RoomPhotoList stay={stay} areas={ORDER} unseen={!adding} /></Sheet>
     </Page>
   )
 }

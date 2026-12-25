@@ -39,16 +39,19 @@ const fromStay = (stay, pg) => ({
 })
 
 // What each step still needs. Steps 4 and 5 can always wait.
-function findErrors(step, form, t) {
+function findErrors(step, form, t, stay) {
+  // Nobody gives notice or leaves before they moved in. The server refuses that too, but only for a new date.
+  const [end] = [stay?.case.noticeOn, stay?.case.movedOutOn].filter(Boolean).sort()
+  const late = form.movedIn !== stay?.movedIn && form.movedIn > end
   const wrong = {
     1: {
       building: !form.building && 'noPg',
-      movedIn: !form.movedIn ? 'noDate' : (form.movedIn < '2015-01-01' || form.movedIn > addDays(todayInIndia(), 180)) && 'badDate',
+      movedIn: !form.movedIn ? 'noDate' : form.movedIn < '2015-01-01' || form.movedIn > addDays(todayInIndia(), 180) ? 'badDate' : late && 'afterEnd',
     },
     2: { deposit: !paise(form.deposit) && 'badDeposit', rent: !paise(form.rent) && 'badRent' },
     3: { refundDays: !isDays(form.refundDays) && 'badDays', noticeDays: !isDays(form.noticeDays) && 'badDays' },
   }[step] ?? {}
-  return Object.fromEntries(Object.entries(wrong).filter(([, key]) => key).map(([id, key]) => [id, t(`start.${key}`)]))
+  return Object.fromEntries(Object.entries(wrong).filter(([, key]) => key).map(([id, key]) => [id, t(`start.${key}`, { date: end && showDate(end) })]))
 }
 
 const toBody = (step, form) => ({
@@ -111,7 +114,7 @@ function Steps({ stay, before, editing }) {
   const asked = Number(params.get('step')) || (!editing && stay?.step) || 1
   const step = stay ? Math.min(Math.max(asked, 1), last) : 1
   const names = t('start.names', { returnObjects: true })
-  const errors = attempt ? findErrors(step, form, t) : {}
+  const errors = attempt ? findErrors(step, form, t, stay) : {}
   const set = (part) => setForm((old) => ({ ...old, ...part }))
   const field = (id, label, more) => <Field id={id} label={label} error={errors[id]} value={form[id]} onChange={(e) => set({ [id]: e.target.value })} {...more} />
   const goTo = (n) => { setAttempt(0); save.reset(); setParams({ ...(editing && { edit: stay.id }), step: n }); window.scrollTo(0, 0) }
@@ -119,16 +122,18 @@ function Steps({ stay, before, editing }) {
   const next = (e) => {
     e.preventDefault()
     setAttempt((n) => n + 1)
-    if (Object.keys(findErrors(step, form, t)).length) return
+    if (Object.keys(findErrors(step, form, t, stay)).length) return
     const finished = step === last
     save.mutate({ id: stay?.id, ...toBody(step, form), ...(stay && !editing && (finished ? { finished: Boolean(stay.deposit) } : { step: step + 1 })) }, {
       onSuccess: ({ id }) => { if (id) chooseRecord(id); if (finished) navigate('/me'); else goTo(step + 1) },
     })
   }
-  // Saves what can be saved, and leaves.
+  // Saves every field that is right, and leaves. A change, or a new record with a PG, would lose something then: it stays and says what is wrong.
   const later = () => {
-    if (!stay && Object.keys(findErrors(1, form, t)).length) return navigate('/me')
-    const good = Object.keys(findErrors(step, form, t)).length ? {} : toBody(step, form)
+    if (!stay && !form.building) return navigate('/me')
+    const wrong = findErrors(step, form, t, stay)
+    if ((editing || !stay) && Object.keys(wrong).length) return setAttempt((n) => n + 1)
+    const good = Object.fromEntries(Object.entries(toBody(step, form)).filter(([id]) => !wrong[id]))
     save.mutate({ id: stay?.id, ...good, ...(stay && !editing && { step }) }, { onSuccess: ({ id }) => { if (id) chooseRecord(id); navigate('/me') } })
   }
 

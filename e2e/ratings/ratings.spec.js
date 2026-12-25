@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, newOwner, newStudent, openCheck, pgNamed, provable, request, signIn } from '../helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, fitsEverywhere, monthsAgo, newOwner, newStudent, openCheck, pgNamed, provable, request, signIn } from '../helpers.js'
 
 const words = { scores: [3, 4, 4, 4, 5], text: 'Test words for a review. Dinner repeats every three days.', when: 'after' }
 const review = async (page, options) => { const stay = await provable(page, options); await request(page, 'POST', `/stays/${stay}/review`, words); return stay }
@@ -272,4 +272,32 @@ test('a review can be written, and checked, with a keyboard alone', async ({ pag
   await press(checker, 'Enter')
   await expect(checker.getByRole('img', { name: 'Rent agreement' })).toBeVisible()
   await checker.context().close()
+})
+
+test('a screenshot that is added on the review page changes nothing else of a saved month', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { pg: 'Test PG 5', movedIn: daysAgo(120) })
+  const [older, newer] = [monthsAgo(2), monthsAgo(1)]
+  const saved = { rent: 700000, electricity: 62000, other: 23000, method: 'bank', payee: 'test account', paidOn: daysAgo(40), transactionId: `TEST${stay.slice(-10).toUpperCase()}` }
+  await request(page, 'PUT', `/stays/${stay}/rent/${newer}`, { rent: 100000, method: 'upi', payee: 'other@upi' })
+  await request(page, 'PUT', `/stays/${stay}/rent/${older}`, saved)
+  const monthOf = async () => (await request(page, 'GET', `/stays/${stay}`)).stay.payments.find((p) => p.month === older)
+  await page.goto(`/pgs/${await pgNamed(page, 'Test PG 5')}/review`)
+  await page.getByLabel('Month', { exact: true }).selectOption(older)
+  await page.getByRole('button', { name: 'Add this month' }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByLabel(/ rent in rupees$/)).toHaveValue('7,850')
+  await sheet.locator('input[type=file]').setInputFiles({ name: 'slip.png', mimeType: 'image/png', buffer: PIXEL })
+  await page.getByRole('button', { name: 'Nothing to cover, save it' }).click()
+  await expect(sheet.getByRole('button', { name: 'Screenshot added' })).toBeVisible()
+  await sheet.getByRole('button', { name: /^Save .+ rent$/ }).click()
+  await expect(page.getByText(/is saved$/)).toBeVisible()
+  // The sheet does not open again for the next month.
+  await expect(sheet).toHaveCount(0)
+  expect(await monthOf()).toMatchObject({ ...saved, file: expect.any(String) })
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('Undone. It is back as it was.')).toBeVisible()
+  const back = await monthOf()
+  expect(back).toMatchObject(saved)
+  expect(back.file).toBeUndefined()
 })
