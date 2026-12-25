@@ -340,7 +340,7 @@ test.describe('the shared parts', () => {
     const head = table.getByRole('columnheader', { name: 'Month' })
     expect((await look(head)).back).not.toBe(INK)
     await tabTo(page, table)
-    expect(await look(head)).toMatchObject({ back: INK, words: WARM })
+    expect(await look(head)).toMatchObject({ back: INK, words: WARM, around: `${INK} -12px 0px 0px 0px` })
     expect(await look(table)).toMatchObject({ around: 'none', outline: 'rgba(0, 0, 0, 0)' })
   })
 
