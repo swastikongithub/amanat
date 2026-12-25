@@ -1,5 +1,6 @@
+import { Agent } from 'node:http'
 import request from 'supertest'
-import { beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, expect, it } from 'vitest'
 import { Case } from '../src/models/Case.js'
 import { OwnerClaim } from '../src/models/OwnerClaim.js'
 import { Stay } from '../src/models/Stay.js'
@@ -30,9 +31,11 @@ const ENDS = /signout|^delete \/api\/me$/
 const deep = Array.from({ length: 40 }).reduce((x) => ({ a: x }), 1)
 const BODIES = [undefined, {}, [], null, 'x', { $where: '1' }, { on: '2027-02-30', amount: -1, cuts: 'x', file: { $ne: null } }, { decision: 'counted', reason: { $gt: '' } }, { text: '\u0000'.repeat(30), scores: [1, 2, 3, 4, 1e99], when: 'now' }, deep]
 
+// Kept connections. A new one for each request took a quarter of all the network ports of a Windows computer, for a minute or more.
+const connections = new Agent({ keepAlive: true })
 let app, people, ids
 beforeAll(async () => {
-  app = testApp({ env: { PUBLIC_RATINGS: 'true' } })
+  app = testApp({ env: { PUBLIC_RATINGS: 'true' } }).listen(0, '127.0.0.1')
   const pg = await addPg()
   const student = await signIn(app, 'student1')
   const stay = (await post(student, '/api/stays', { building: pg.id, movedIn: '2026-08-04' })).body.id
@@ -53,6 +56,8 @@ beforeAll(async () => {
   ids = { stay, file, upload, review: review.id, case: doc.id, id: pg.id, pg: pg.id, claim: (await OwnerClaim.findOne()).id, month: '2026-08', area: 'wall', refund: doc.refunds[0].id, message: 'demand', type: 'demand', language: 'en', words: pg.id, answer: pg.id }
 })
 
+afterAll(() => { connections.destroy(); app.close() })
+
 it('knows every address', () => expect(addresses.length).toBeGreaterThan(75))
 
 it.each(['visitor', 'student', 'owner', 'admin'])('never breaks, whatever the %s sends to any address', async (who) => {
@@ -64,7 +69,7 @@ it.each(['visitor', 'student', 'owner', 'admin'])('never breaks, whatever the %s
     // Reading sends no body, so once is enough. The same ten times made ten PDFs, each with a browser of its own.
     const tries = [...wrong.map((p) => [p, {}]), ...(method === 'get' ? [[good]] : BODIES.map((b) => [good, b]))]
     for (const [address, body] of tries) {
-      const call = agent[method](address).set('Origin', ORIGIN)
+      const call = agent[method](address).agent(connections).set('Origin', ORIGIN)
       const res = await (method === 'get' ? call : typeof body === 'string' ? call.type('json').send(body) : call.send(body))
       if (res.status >= 500) broken.push([who, method, address, JSON.stringify(body)?.slice(0, 60), res.status])
     }
