@@ -592,12 +592,12 @@
     .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:12px}
     .page{padding-top:16px;padding-bottom:56px}
     .docked{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
-    .dock{@apply text-note;position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(var(--dock) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--color-white);color:var(--soft);transition:background-color var(--fast),border-color var(--fast)}
-    .dock a{display:grid;place-items:center;text-align:center;transition:color var(--fast)}
+    /* It belongs to the bottom edge, and is white on every page. */
+    .dock{position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(var(--dock) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--color-white);color:var(--soft);font-size:.8125rem;line-height:1rem}
+    .dock a{display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;transition:color var(--fast)}
+    .dock .ic{width:24px;height:24px;stroke-width:1.42}
     .dock a[aria-current=page]{color:var(--ink);font-weight:550}
-    .dock.clear{--ring:white;border-color:transparent;background:transparent;color:rgb(255 255 255/.76)}
-    .dock.clear a[aria-current=page]{color:white}
-    .dock :focus-visible{outline-offset:-6px}
+    .dock a:focus-visible{outline-color:transparent;border-radius:var(--radius-btn);background:var(--ink);color:var(--warm-2);transition:none}
     .docked .tray{bottom:calc(var(--dock) + 12px + env(safe-area-inset-bottom))}
     .toast-box{bottom:calc(22px + env(safe-area-inset-bottom))}
     .docked .toast-box{bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}

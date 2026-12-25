@@ -1,39 +1,21 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { lastSearch } from '../lib/pgList.js'
-import { useSkyOnTop } from '../lib/top.js'
+import { Icon } from './Icon.jsx'
 import { onDeposit } from './StudentTabs.jsx'
-
-// Clear over the water of a first screen, and white as soon as the white page comes up under its words.
-// A first screen with data-bar="white" ends above the bar. With very large text it runs on below, and there the bar stays white too.
-function useOverSky() {
-  const sky = useSkyOnTop()
-  const [over, setOver] = useState(true)
-  useEffect(() => {
-    if (!sky) return
-    const look = () => {
-      const first = document.getElementById('main').firstElementChild
-      setOver(!!first && first.dataset.bar !== 'white' && first.getBoundingClientRect().bottom > window.innerHeight - 24)
-    }
-    look()
-    window.addEventListener('scroll', look, { passive: true })
-    window.addEventListener('resize', look)
-    return () => { window.removeEventListener('scroll', look); window.removeEventListener('resize', look) }
-  }, [sky])
-  return !!sky && over
-}
 
 export function PhoneBar() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const clear = useOverSky()
-  const search = lastSearch.use()
+  // Find a PG opens with the choices that were made there.
+  const links = [
+    [`/pgs${lastSearch.use()}`, 'home', 'nav.find', /^\/pgs(\/|$)/.test(pathname)],
+    ['/me', 'lights', 'nav.deposit', onDeposit(pathname)],
+    ['/help', 'help', 'foot.help', pathname === '/help'],
+  ]
   return (
-    <nav aria-label={t('nav.quick')} className={clear ? 'dock clear' : 'dock'}>
-      <NavLink to={`/pgs${search}`}>{t('nav.find')}</NavLink>
-      <Link to="/me" aria-current={onDeposit(pathname) ? 'page' : undefined}>{t('nav.deposit')}</Link>
-      <NavLink to="/help">{t('foot.help')}</NavLink>
+    <nav aria-label={t('nav.quick')} className="dock">
+      {links.map(([to, icon, key, here]) => <Link key={icon} to={to} aria-current={here ? 'page' : undefined}><Icon name={icon} />{t(key)}</Link>)}
     </nav>
   )
 }

@@ -96,7 +96,7 @@
   /* The left and right edge of everything on a sky, and of everything on a white page. */
   --side: max(22px, env(safe-area-inset-left), env(safe-area-inset-right)); --side-page: var(--side);
   /* The height of the bar at the bottom of a phone. */
-  --dock: 62px;
+  --dock: 66px;
   --tall: 1;
 
   /* Two small pictures inside native controls. A picture cannot read a token: white, and --ink. */
