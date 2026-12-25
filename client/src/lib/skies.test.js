@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { BY_DATE, pickSky } from './sky.js'
-import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, lit, ownSky, ramp, readable, shownSky, skiesOf, skyOf, skyVars } from './skies.js'
+import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, isLight, lit, ownSky, ramp, readable, shownSky, skiesOf, skyClass, skyOf, skyVars } from './skies.js'
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
@@ -21,6 +21,11 @@ const colour = () => { seed = (seed * 48271) % 2147483647; return `#${(seed % 0x
 
 it('keeps text readable on every sky of the site, wherever a screen ends its text', () => {
   for (const [name, sky] of Object.entries(SKIES)) for (const until of [0.25, 0.5, TEXT_UNTIL]) expect(lowest(sky, until), `${name} ${until}`).toBeGreaterThanOrEqual(4.49)
+})
+
+it('knows the light skies, where a control looks as it does on white', () => {
+  expect(Object.keys(SKIES).filter((name) => isLight(readable(SKIES[name], TEXT_UNTIL)))).toEqual(['Dawn', 'Soft morning', 'Morning'])
+  expect([SKIES.Dusk, SKIES.Morning].map((sky) => skyClass(readable(sky, TEXT_UNTIL)))).toEqual(['on-sky', 'on-sky light-sky'])
 })
 
 it('keeps text readable on 300 random skies', () => {
