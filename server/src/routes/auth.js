@@ -10,18 +10,28 @@ import { User } from '../models/User.js'
 
 const random = () => randomBytes(32).toString('base64url')
 const yes = z.literal(true)
-const publicIntent = z.strictObject({ adult: yes, consent: yes, returnTo: z.string().max(500).optional() })
+const returnTo = z.string().max(500).optional()
+// Three ways in: somebody new who gave both answers, somebody who has a record, and staff. Never a mix of them.
+const newIntent = z.strictObject({ adult: yes, consent: yes, returnTo })
+const knownIntent = z.strictObject({ signIn: yes, returnTo })
 const staffIntent = z.strictObject({ staff: yes })
+const anyIntent = z.union([newIntent, knownIntent, staffIntent])
 // Test users: student1, student2 and so on, owner1 and so on, reviewer, reviewer2 and admin.
 const devUser = z.string().regex(/^((student|owner)\d{1,5}|reviewer2?|admin)$/).transform((id) => ({
   sub: `dev:${id}`, email: `${id}@example.test`, name: `Test ${id[0].toUpperCase()}${id.slice(1).replace(/(\d+)/, ' $1')}`,
 }))
 
-// Only a path on our own site. The URL parser catches the tricks: "//", "/\" and hidden tabs.
-function safeReturn(env, returnTo) {
-  if (!returnTo?.startsWith('/')) return '/pgs'
-  const url = URL.parse(returnTo, env.APP_URL)
-  return url?.origin === env.APP_URL ? url.pathname + url.search + url.hash : '/pgs'
+// Only a path on our own site, or nothing. The URL parser catches the tricks: "//", "/\" and hidden tabs.
+function safePath(env, path) {
+  if (!path?.startsWith('/')) return null
+  const url = URL.parse(path, env.APP_URL)
+  return url?.origin === env.APP_URL ? url.pathname + url.search + url.hash : null
+}
+
+// The sign-in page says what went wrong, and still knows the page they came from.
+function problemPage(env, intent, problem) {
+  const next = safePath(env, intent?.returnTo)
+  return `${intent?.staff ? '/staff/signin' : '/signin'}?problem=${problem}${next ? `&next=${encodeURIComponent(next)}` : ''}`
 }
 
 export function authRoutes({ env, google, limits, now }) {
@@ -32,21 +42,27 @@ export function authRoutes({ env, google, limits, now }) {
   async function finish(req, { sub, name, ...profile }, intent) {
     const email = profile.email.toLowerCase()
     const role = staffRole(env, email)
-    if (intent.staff && !role) return '/staff/signin?problem=not_staff'
+    if (intent.staff && !role) return problemPage(env, intent, 'not_staff')
     const at = new Date(now())
-    const set = { email, name, ...(intent.staff ? { role } : { adultConfirmedAt: at, consentAt: at, consentVersion: RULES.consentVersion }) }
-    const user = await User.findOneAndUpdate({ googleId: sub }, { $set: set }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true })
+    const agreed = intent.consent ? { adultConfirmedAt: at, consentAt: at, consentVersion: RULES.consentVersion } : {}
+    // "Sign in" finds only somebody who has agreed before. For anybody else it saves nothing.
+    const user = intent.signIn
+      ? await User.findOneAndUpdate({ googleId: sub, consentAt: { $ne: null } }, { $set: { email, name } }, { returnDocument: 'after' })
+      : await User.findOneAndUpdate({ googleId: sub }, { $set: { email, name, ...(intent.staff && { role }) }, $setOnInsert: agreed }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true })
+    if (!user) return problemPage(env, intent, 'no_record')
     if (user.status !== 'active') return '/signin?problem=blocked'
+    // What somebody agreed to, and when, is written once. A staff account has not agreed to anything yet, so it gets it here.
+    if (intent.consent) await User.updateOne({ _id: user._id, consentAt: null }, { $set: agreed })
     const { userId, staff } = req.session
     await new Promise((resolve, reject) => req.session.regenerate((err) => (err ? reject(err) : resolve())))
     Object.assign(req.session, intent.staff
       ? { userId, staff: { userId: user.id, until: now() + RULES.staffSessionMs } }
       : { userId: user.id, staff })
-    return intent.staff ? '/staff' : safeReturn(env, intent.returnTo)
+    return intent.staff ? '/staff' : safePath(env, intent.returnTo) ?? '/pgs'
   }
 
   router.post('/google/start', (req, res) => {
-    const intent = z.union([publicIntent, staffIntent]).parse(req.body)
+    const intent = anyIntent.parse(req.body)
     if (!google) throw new HttpError(503, 'google_off')
     const attempt = { state: random(), nonce: random(), verifier: random(), intent }
     req.session.attempt = attempt
@@ -57,16 +73,16 @@ export function authRoutes({ env, google, limits, now }) {
   router.get('/google/callback', async (req, res) => {
     const { attempt } = req.session
     delete req.session.attempt
-    const page = attempt?.intent.staff ? '/staff/signin' : '/signin'
-    if (!attempt || req.query.state !== attempt.state) return res.redirect(`${page}?problem=expired`)
-    if (req.query.error || typeof req.query.code !== 'string') return res.redirect(`${page}?problem=cancelled`)
+    const stop = (problem) => res.redirect(problemPage(env, attempt?.intent, problem))
+    if (!attempt || req.query.state !== attempt.state) return stop('expired')
+    if (req.query.error || typeof req.query.code !== 'string') return stop('cancelled')
     let profile
     try {
       profile = await google.exchange({ code: req.query.code, verifier: attempt.verifier })
     } catch (err) {
       req.log.warn({ err }, 'Google refused a sign-in')
     }
-    if (!profile?.emailVerified || profile.nonce !== attempt.nonce) return res.redirect(`${page}?problem=google`)
+    if (!profile?.emailVerified || profile.nonce !== attempt.nonce) return stop('google')
     res.redirect(await finish(req, profile, attempt.intent))
   })
 
@@ -75,7 +91,7 @@ export function authRoutes({ env, google, limits, now }) {
     router.post('/dev', async (req, res) => {
       const { user, ...intent } = req.body ?? {}
       const profile = devUser.parse(user)
-      res.json({ url: await finish(req, profile, z.union([publicIntent, staffIntent]).parse(intent)) })
+      res.json({ url: await finish(req, profile, anyIntent.parse(intent)) })
     })
   }
 

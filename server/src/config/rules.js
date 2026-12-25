@@ -17,7 +17,8 @@ export const PROMISES = ['meals', 'wifi', 'laundry', 'power_backup', 'cleaning']
 export const RULES = Object.freeze({
   sessionMs: 30 * DAY,
   staffSessionMs: 8 * HOUR,
-  consentVersion: '2026-12-draft',
+  // The words of the second step of signing in. Give this a new value with every change to them. "draft" stays until a lawyer has approved them.
+  consentVersion: '2026-12-draft-2',
   jsonLimit: '100kb',
   csvLimit: '1mb',
   searchResults: 300,
