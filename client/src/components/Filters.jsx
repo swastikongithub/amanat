@@ -6,10 +6,11 @@ import { Choices, Field } from './Field.jsx'
 import { Sheet, useLast } from './Sheet.jsx'
 
 // Any cost, and two or three amounts that make a difference for these PGs. mine: the amount that was chosen before.
+// Until the PGs are there, nobody can say that their cost is not known.
 export function Cost({ pgs, value, mine, most, onChange, ...choices }) {
   const { t } = useTranslation()
-  const steps = costSteps(pgs, mine, most)
-  if (!steps.length) return <p className="s mt-2">{t(pgs.some((pg) => fits(pg, { max: Infinity })) ? 'find.oneCost' : 'find.way.unknown')}</p>
+  const steps = costSteps(pgs ?? [], mine, most)
+  if (pgs && !steps.length) return <p className="s mt-2">{t(pgs.some((pg) => fits(pg, { max: Infinity })) ? 'find.oneCost' : 'find.way.unknown')}</p>
   return <Choices {...choices} value={value} onChange={onChange} options={[['', t('find.anyCost')], ...steps.map((amount) => [amount, inr(amount * 100)])]} />
 }
 
@@ -32,7 +33,7 @@ export function FilterSheet({ ask, filters, total, onChange, onClose }) {
         )}
         {kind === 'who' && <><p className="s mt-1">{t('find.coLiving')}</p><Choices {...pick} options={[['', t('find.anyone')], ...WHO.map((v) => [v, t(`type.${v}`)])]} /></>}
         {kind === 'area' && <Choices {...pick} options={[['', t('find.bothAreas')], ...AREAS.map((a) => [a, a])]} />}
-        {kind === 'max' && <Cost {...pick} mine={amount} pgs={pgs.filter((pg) => fits(pg, { ...draft, max: '' }))} />}
+        {kind === 'max' && <Cost {...pick} mine={amount} pgs={pgs?.filter((pg) => fits(pg, { ...draft, max: '' }))} />}
         <p role="status" className={way ? 's mt-5' : undefined}>{way?.why}</p>
         <div className="sheet-two">
           <button type="button" className="btn2" onClick={() => set({ [kind]: NO_FILTERS[kind] })}>{t('find.clearOne')}</button>

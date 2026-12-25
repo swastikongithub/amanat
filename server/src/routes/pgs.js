@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { AREAS, RULES } from '../config/rules.js'
 import { plain } from '../domain/duplicates.js'
-import { HttpError, notFound } from '../middleware/errors.js'
+import { notFound } from '../middleware/errors.js'
 import { checkId } from '../middleware/fields.js'
 import { limiter } from '../middleware/security.js'
 import { Building, FACTS } from '../models/Building.js'
@@ -65,8 +65,9 @@ export function pgRoutes({ env, limits, now }) {
   }
 
   router.get('/', async (req, res) => {
-    const { q, area, who, max, sort = env.PUBLIC_RATINGS ? 'deposit' : 'walk' } = query.parse(req.query)
-    if (!env.PUBLIC_RATINGS && ['deposit', 'reviews'].includes(sort)) throw new HttpError(400, 'invalid')
+    const { q, area, who, max, sort: asked } = query.parse(req.query)
+    // While ratings are switched off, an old address that asks for an order by ratings gets the usual one.
+    const sort = env.PUBLIC_RATINGS ? asked ?? 'deposit' : asked === 'cost' ? 'cost' : 'walk'
     const found = await Building.find({
       status: { $ne: 'hidden' },
       ...(area && { area }),

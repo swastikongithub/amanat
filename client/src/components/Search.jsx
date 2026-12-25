@@ -40,14 +40,15 @@ export function Search({ open, onClose }) {
     const wait = setTimeout(() => setQ(name.trim()), name.trim() ? PAUSE : 0)
     return () => clearTimeout(wait)
   }, [name])
-  const { data, error } = useQuery({ queryKey: ['pgs', 'search', q], queryFn: () => api(`/pgs?q=${encodeURIComponent(q)}`), enabled: open && !!q, placeholderData: keepPreviousData })
+  const { data, error, isPlaceholderData } = useQuery({ queryKey: ['pgs', 'search', q], queryFn: () => api(`/pgs?q=${encodeURIComponent(q)}`), enabled: open && !!q, placeholderData: keepPreviousData })
   // The shorter the name, the more of it was typed: "pg 1" finds Test PG 1 before Test PG 11.
   const pgs = q ? (data?.pgs ?? []).toSorted((a, b) => a.name.length - b.name.length) : []
   const found = pgs.slice(0, MOST)
   const skies = skiesOf(found.map((pg) => pg.id))
   const all = `/pgs?q=${encodeURIComponent(name.trim())}`
   const wrong = { 0: 'search.offline', 429: 'common.tooMany' }
-  const says = error ? t(wrong[error.status] ?? 'search.failed') : q && data ? t(pgs.length ? 'search.found' : 'search.none', { count: pgs.length, name: q }) : t('search.hint')
+  // The results of the last name stay until the new ones are there, but they say nothing about the new name.
+  const says = error ? t(wrong[error.status] ?? 'search.failed') : q && data && !isPlaceholderData ? t(pgs.length ? 'search.found' : 'search.none', { count: pgs.length, name: q }) : t('search.hint')
   // In a search field, Escape would first empty it. Here it closes the sheet, and what was typed stays.
   const leave = (e) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
   const submit = (e) => { e.preventDefault(); if (name.trim()) { onClose(); navigate(all) } }

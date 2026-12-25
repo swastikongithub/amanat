@@ -55,6 +55,7 @@ export function useOnOpen(open, value) {
 }
 
 // What a sheet with filters needs. The page behind changes at once, and `count` says how many PGs there are now.
+// pgs: every PG with this name, undefined until they are there.
 export function useChoosing({ open, filters, total, onChange, onClose }) {
   const all = useAllPgs(filters.q, open)
   const [draft, set, send] = useDraft(filters, onChange)
@@ -63,5 +64,5 @@ export function useChoosing({ open, filters, total, onChange, onClose }) {
   const count = pgs && all.data.total === pgs.length && draft.q === filters.q ? pgs.filter((pg) => fits(pg, draft)).length : total
   const [way] = useWaysOut(draft, count === 0 && pgs)
   const close = () => { send(); onClose() }
-  return { draft, set, pgs: pgs ?? [], count, way, close }
+  return { draft, set, pgs, count, way, close }
 }

@@ -145,6 +145,8 @@
   .pick-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
   .pick-row p{min-width:0;overflow-wrap:anywhere}
   .pick-row span{@apply text-note;display:block;color:var(--soft)}
+  .pick-out{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .pick-out .pane{flex:none}
   .pick-row .pane{flex:none;min-width:104px}
 
   @media (max-height:799px) and (min-width:761px){.first-end{padding-bottom:32px}}

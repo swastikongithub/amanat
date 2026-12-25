@@ -239,7 +239,16 @@
     }
   },
   "tray": {
-    "more": "Pick one or two more",
+    "need": {
+      "2": {
+        "0": "Pick two",
+        "1": "Pick one more"
+      },
+      "3": {
+        "0": "Pick two or three",
+        "1": "Pick one or two more"
+      }
+    },
     "clear": "Clear",
     "compare_one": "Compare",
     "compare_other": "Compare {{count}} PGs",
