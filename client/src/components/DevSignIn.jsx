@@ -7,9 +7,9 @@ export function DevSignIn({ users, onPick }) {
   const { data: me } = useMe()
   if (!me?.devSignIn) return null
   return (
-    <div className="note mt-6">
-      <p className="font-semibold">{t('signin.testUsers')}</p>
-      <div className="flex flex-wrap gap-x-6">
+    <div className="mt-6">
+      <p className="s">{t('signin.testUsers')}</p>
+      <div className="mt-2 flex flex-wrap gap-x-6">
         {users.map((user) => <button key={user} type="button" className="lnk" onClick={() => onPick(user)}>{user}</button>)}
       </div>
     </div>

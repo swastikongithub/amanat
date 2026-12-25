@@ -1,65 +1,151 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { DevSignIn } from '../components/DevSignIn.jsx'
+import { GoogleButton } from '../components/GoogleButton.jsx'
+import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
-import { useSignIn } from '../lib/session.js'
+import { YourPane } from '../components/YourPane.jsx'
+import { usePhone } from '../lib/phone.js'
+import { useMe, useSignIn } from '../lib/session.js'
+import { LIGHT, PROBLEMS, stepOf, wrongOf } from '../lib/signin.js'
 
-// What the server puts in the address when signing in did not work, and what we say about it.
-export const PROBLEMS = { expired: 'expired', cancelled: 'cancelled', google: 'failedGoogle', blocked: 'blocked', not_staff: 'not_staff' }
+// The staff sign-in says the same.
+export { PROBLEMS }
+
+const HEADING = { start: 'signin.start', age: 'signin.age', young: 'signin.young', keep: 'signin.keep' }
+
+// The sizes that the sky needs, measured together with the step they belong to, so that both change in the same frame.
+function useRoom(step, phone) {
+  const [box, column] = [useRef(null), useRef(null)]
+  const [room, setRoom] = useState(null)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const [all, words, water] = [box.current, column.current, column.current.parentElement].map((el) => el.getBoundingClientRect())
+      const now = { step, phone, width: all.width, height: all.height, ground: water.top - all.top, column: { left: words.left - all.left, width: words.width } }
+      setRoom((old) => (JSON.stringify(old) === JSON.stringify(now) ? old : now))
+    }
+    measure()
+    const watch = new ResizeObserver(measure)
+    for (const el of [box.current, column.current.parentElement]) watch.observe(el)
+    return () => watch.disconnect()
+  }, [step, phone])
+  return { box, column, room }
+}
+
+function Facts() {
+  const { t } = useTranslation()
+  return (
+    <>
+      <ul className="enter-facts">
+        {t('signin.facts', { returnObjects: true }).map(([what, how]) => <li key={what}><b>{what}</b><span>{how}</span></li>)}
+      </ul>
+      <Link className="lnk" to="/privacy">{t('signin.read')}</Link>
+    </>
+  )
+}
 
 export default function SignIn() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
-  const [adult, setAdult] = useState(false)
-  const [agreed, setAgreed] = useState(false)
-  const [asked, setAsked] = useState(false)
-  const [young, setYoung] = useState(false)
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const { data: me } = useMe()
+  const phone = usePhone()
   const signIn = useSignIn()
+  // "Yes" is kept with the page in the history, for Back from Google. That someone is younger is never written down anywhere.
+  const [adult, setAdult] = useState(state?.adult === true)
+  const [young, setYoung] = useState(false)
+  const step = young ? 'young' : stepOf(params, adult)
+  const { box, column, room } = useRoom(step, phone)
+  const heading = useRef(null)
+  const shown = useRef(step)
+  const next = params.get('next') ?? undefined
+  const steps = state?.steps ?? 0
 
-  const go = (user) => {
-    setAsked(true)
-    if (adult && agreed) signIn.mutate({ user, adult, consent: agreed, returnTo: params.get('next') ?? undefined })
-  }
-  const problem = asked && !(adult && agreed) ? 'tickBoth'
-    : signIn.isError ? (signIn.error.code === 'google_off' ? 'google_off' : 'failed')
-      : !asked && PROBLEMS[params.get('problem')]
+  useEffect(() => {
+    // Back and forward of the browser lead away from the answer "I am younger".
+    const leave = () => setYoung(false)
+    // Back from Google can show this page as it was left, with a button that still works.
+    const again = (e) => e.persisted && signIn.reset()
+    window.addEventListener('popstate', leave)
+    window.addEventListener('pageshow', again)
+    return () => { window.removeEventListener('popstate', leave); window.removeEventListener('pageshow', again) }
+  }, [])
+  // The next question starts at its heading, for the keyboard and for screen readers.
+  useEffect(() => {
+    if (shown.current !== step) heading.current.focus({ preventScroll: true })
+    shown.current = step
+  }, [step])
 
-  return (
-    <Page title={t('signin.title')} className="w page col">
-      <h1>{t('signin.title')}</h1>
-      <p className="lead mt-3">{t('signin.lead')}</p>
-      {young ? (
-        <>
-          <div role="status" className="note mt-6">
-            <p className="font-semibold">{t('signin.young')}</p>
-            <p className="mt-1">{t('signin.youngText')}</p>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link className="btn2" to="/pgs">{t('nav.find')}</Link>
-            <button className="lnk" onClick={() => setYoung(false)}>{t('signin.notYoung')}</button>
-          </div>
-        </>
-      ) : (
-        <>
-          {problem && <p role="alert" className="bad mt-5">{t(`signin.${problem}`)}</p>}
-          <div className="mt-5">
-            <label className="tick"><input className="ck" type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} /><span>{t('signin.adult')}</span></label>
-            <label className="tick"><input className="ck" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>{t('signin.agree')}</span></label>
-          </div>
-          <Button className="btn mt-5" busy={signIn.isPending} onClick={() => go()}>{t('signin.google')}</Button>
-          <div className="mt-2 flex flex-wrap gap-x-6">
-            <Link className="lnk" to="/privacy">{t('signin.read')}</Link>
-            <button className="lnk" onClick={() => setYoung(true)}>{t('signin.under')}</button>
-          </div>
-          <DevSignIn users={['student1', 'student2', 'student3', 'owner1']} onPick={go} />
-        </>
+  if (me?.user) return <Navigate to="/me" replace />
+
+  const address = (to) => ({ search: `?${new URLSearchParams({ ...(next && { next }), ...(to && { step: to }) })}` })
+  // The steps are in the address, so that Back of the browser goes one step back.
+  const open = (to, answer) => { signIn.reset(); navigate(address(to), { state: { ...answer, steps: steps + 1 } }) }
+  const back = () => { signIn.reset(); return steps ? navigate(-1) : navigate(address(step === 'keep' ? '1' : ''), { replace: true }) }
+  // To the page before the first step. Whoever came straight here, or back from Google, has none on this site.
+  const close = () => ((window.history.state?.idx ?? 0) > steps ? navigate(-steps - 1) : navigate('/pgs'))
+  const answer = (yes) => { setAdult(yes); setYoung(!yes); open(yes ? '2' : '1', yes && { adult: true }) }
+  const send = (user) => signIn.mutate({ user, ...(step === 'keep' ? { adult, consent: true } : { signIn: true }), returnTo: next })
+
+  const busy = signIn.isPending || signIn.isSuccess
+  const wrong = wrongOf(signIn.error, params.get('problem'))
+  const lead = { start: 'signin.startText', age: 'signin.ageText', young: 'signin.youngText' }[step]
+  const words = (
+    <div key={step} className="enter-words">
+      {wrong && (
+        <p role="alert" className="enter-lead">
+          {t(wrong)} {params.get('problem') === 'blocked' && <Link className="lnk" to="/help">{t('foot.help')}</Link>}
+        </p>
       )}
-      <section className="mt-10 border-t border-line pt-8">
-        <h2 className="text-part">{t('signin.take')}</h2><p className="mt-1">{t('signin.takeText')}</p>
-        <h2 className="text-part mt-4">{t('signin.see')}</h2><p className="mt-1">{t('signin.seeText')}</p>
+      {step === 'keep' ? <Facts /> : !wrong && <p className="enter-lead">{t(lead)}</p>}
+    </div>
+  )
+  return (
+    <Page title={t(HEADING[step])} className="">
+      <section ref={box} className={`enter on-sky ${step}`}>
+        {room && <YourPane light={LIGHT[step]} room={room} />}
+        <div className="enter-sky">
+          <div className="enter-top">
+            {step === 'start' ? <Link className="logo" to="/pgs">Amanat</Link> : (
+              <>
+                <button type="button" className="enter-tap" aria-label={t('signin.back')} onClick={back}><Icon name="back" /></button>
+                {step !== 'young' && <p>{t('signin.step', { n: step === 'keep' ? 2 : 1 })}</p>}
+              </>
+            )}
+            <button type="button" className="enter-tap enter-close" aria-label={t('common.close')} onClick={close}><Icon name="close" /></button>
+          </div>
+          <h1 ref={heading} tabIndex={-1} className={step === 'start' || step === 'age' ? 'text-answer' : ''}>{t(HEADING[step])}</h1>
+          {!phone && words}
+        </div>
+        <div className="enter-water in-water">
+          <div ref={column}>
+            {phone && words}
+            <div className="enter-act">
+              {step === 'start' && (
+                <>
+                  <button type="button" className="btn" onClick={() => open('1')}>{t('signin.begin')}</button>
+                  <Button className="btn2" busy={busy} onClick={() => send()}>{t('nav.signIn')}</Button>
+                </>
+              )}
+              {step === 'age' && [true, false].map((yes) => (
+                <button key={yes} type="button" className="btn2" aria-pressed={yes && adult} onClick={() => answer(yes)}>{t(yes ? 'signin.yes' : 'signin.no')}</button>
+              ))}
+              {step === 'young' && <Link className="btn" to="/pgs">{t('nav.find')}</Link>}
+              {step === 'keep' && (
+                <>
+                  <p id="agree">{t('signin.agree')}</p>
+                  <GoogleButton busy={busy} aria-describedby="agree" onClick={() => send()} />
+                  <button type="button" className="btn2" onClick={close}>{t('signin.notNow')}</button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
+      {me?.devSignIn && (step === 'start' || step === 'keep') && <div className="w py-8"><DevSignIn users={['student1', 'student2', 'student3', 'owner1']} onPick={send} /></div>}
     </Page>
   )
 }
