@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { pgNamed } from '../helpers.js'
+import { newStudent, pgNamed } from '../helpers.js'
 
 const PGS = ['Test PG 1', 'Test PG 2', 'Test PG 3', 'Test PG 4', 'Test PG 5']
 const open = async (page, name = 'Test PG 1', hash = '') => {
@@ -170,4 +170,49 @@ test('going from one PG to another never shows the lights of the first', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
   await expect(page.locator('#rules')).toBeVisible()
   expect(await page.evaluate(() => [...new Set(window.seen)])).toEqual(['none'])
+})
+
+// Someone comes back to this tab after a minute, and the server has a fault just then.
+async function comeBack(page) {
+  let asked = 0
+  await page.route('**/api/pgs/*', (r) => { asked++; return r.fulfill({ status: 500, json: {} }) })
+  await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 60_000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })) })
+  // It asks again once by itself. After that the refresh has failed.
+  await expect.poll(() => asked, { timeout: 10_000 }).toBe(2)
+  await page.waitForTimeout(200)
+}
+
+test('a refresh that fails takes nothing away: the sections stay, and so does a question that is being typed', async ({ page }) => {
+  await newStudent(page)
+  await open(page)
+  await page.getByRole('button', { name: 'Ask a question' }).click()
+  const typed = page.getByRole('dialog').getByLabel('Your question')
+  await typed.fill('Test question: is there a lift?')
+  await comeBack(page)
+  await expect(typed).toHaveValue('Test question: is there a lift?')
+  await page.keyboard.press('Escape')
+  for (const id of ['cost', 'reviews', 'rules', 'questions']) await expect(page.locator(`#${id}`)).toBeVisible()
+})
+
+test('a refresh that fails on a phone leaves an open sheet open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await open(page)
+  await page.getByRole('button', { name: 'Read all 4 reviews' }).click()
+  await comeBack(page)
+  await expect(page.getByRole('dialog', { name: 'What is it like to live there?' }).locator('.voices > li')).toHaveCount(4)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#rules')).toBeVisible()
+})
+
+test('all deposits are offered only once they are there', async ({ page }) => {
+  await page.goto('/pgs')
+  let arrive
+  await page.route('**/api/pgs/*', (r) => { arrive = () => r.continue() })
+  await page.locator('.card h3 a').filter({ hasText: 'Test PG 1' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'About these numbers' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^See all/ })).toHaveCount(0)
+  arrive()
+  await page.getByRole('button', { name: 'See all 12 deposits' }).click()
+  await expect(page.getByRole('dialog').locator('tbody tr')).toHaveCount(12)
 })

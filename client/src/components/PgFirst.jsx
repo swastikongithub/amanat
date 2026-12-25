@@ -78,7 +78,8 @@ function Rated({ record, says, narrow, onOpen, style }) {
   const early = tier === 'early'
   const press = (words) => <Pane arrow="next" aria-haspopup="dialog" onClick={onOpen}>{words}</Pane>
   if (narrow) return <p className="mt-3">{press(rating == null ? t('pg.aboutRecord') : t(early ? 'pg.ratedEarly' : 'pg.rated', { rating: rating.toFixed(1) }))}</p>
-  const more = rating == null ? t(says ? 'pg.aboutReply' : 'pg.aboutRecord') : t(says ? 'pg.seeReply' : 'pg.seeDeposits', { count: cases })
+  // Below 5 cases, and as long as only a list has told about this PG, there are no single deposits to see.
+  const more = record.lines ? t(says ? 'pg.seeReply' : 'pg.seeDeposits', { count: cases }) : t(says ? 'pg.aboutReply' : 'pg.aboutRecord')
   return (
     <div className="pg-proof in-water" style={style}>
       <p>{rating == null ? t('record.noRating') : t(early ? 'record.early' : 'record.rating', { rating: rating.toFixed(1) })}</p>
