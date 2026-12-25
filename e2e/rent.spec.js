@@ -75,3 +75,21 @@ test('a payment file shows its month on the proof page', async ({ page }) => {
   await page.goto('/me/proof')
   await expect(page.getByRole('heading', { name: new RegExp(`^Rent payment, ${monthLong(lastMonth)}`) })).toBeVisible()
 })
+
+test('rent that was paid on another day is saved with that day', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(141), photos: true })
+  await save(page, stay, lastMonth, {})
+  await page.goto('/me')
+  const button = `Save ${monthLong(thisMonth)}’s rent`
+  await page.getByRole('button', { name: button }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('radio', { name: 'Paid today' })).toBeChecked()
+  await sheet.getByRole('radio', { name: 'Another day' }).check()
+  await sheet.getByRole('button', { name: button }).click()
+  await expect(sheet.getByLabel('Paid on')).toHaveAccessibleDescription('Choose the day you paid. It cannot be in the future.')
+  await sheet.getByLabel('Paid on').fill(daysAgo(3))
+  await sheet.getByRole('button', { name: button }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect.poll(async () => (await request(page, 'GET', `/stays/${stay}`)).stay.payments[0]).toMatchObject({ month: thisMonth, paidOn: daysAgo(3) })
+})

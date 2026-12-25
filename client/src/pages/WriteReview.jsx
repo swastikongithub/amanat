@@ -72,16 +72,17 @@ function StayForm({ pg }) {
     },
     onSettled: () => client.invalidateQueries({ queryKey: ['stays'] }),
   })
+  const field = (id, label, more) => <Field className="mt-6" id={id} label={label} error={errors[id]} value={form[id]} onChange={(e) => set({ [id]: e.target.value })} {...more} />
   const good = form.from && form.from <= today && (form.still || (form.to && form.to <= today && form.to >= form.from)) && isAmount(form.deposit)
   return (
     <form className="max-w-180" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) save.mutate() }}>
       <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
       <section className="mt-6 first:mt-0">
         <h2>{t('review.stay')}</h2>
-        <Field id="from" className="mt-5" type="date" max={today} label={t('review.from')} value={form.from} error={errors.from} onChange={(e) => set({ from: e.target.value })} />
+        {field('from', t('review.from'), { className: 'mt-5', type: 'date', max: today })}
         <Choices className="mt-6" equal label={t('review.stillAsk')} options={[[true, t('review.still')], [false, t('review.left')]]} value={form.still} onChange={(still) => set({ still })} />
-        {!form.still && <Field id="to" className="mt-6" type="date" min={form.from} max={today} label={t('review.to')} value={form.to} error={errors.to} onChange={(e) => set({ to: e.target.value })} />}
-        <Field id="deposit" className="mt-6" as={Money} label={t('review.deposit')} hint={t('review.depositHint')} value={form.deposit} error={errors.deposit} onChange={(e) => set({ deposit: e.target.value })} />
+        {!form.still && field('to', t('review.to'), { type: 'date', min: form.from, max: today })}
+        {field('deposit', t('review.deposit'), { as: Money, hint: t('review.depositHint') })}
         {save.isError && <p role="alert" className="err mt-4">{t('review.stayFailed')}</p>}
         <Button className="btn mt-6" busy={save.isPending}>{t('review.next')}</Button>
       </section>
@@ -163,12 +164,18 @@ function Form({ pg, stay, old, onSent }) {
         <section className="part">
           <h2>{t('review.yours')}</h2>
           <div>{names.map((name, i) => <Score key={name} id={`score-${i}`} name={name} value={scores[i]} onChange={(n) => set({ scores: scores.map((x, j) => (j === i ? n : x)) })} />)}</div>
-          <Field id="words" className="mt-6" label={t('review.text')} as="textarea" maxLength={600} placeholder={t('review.example')} hint={`${t('review.textHint')} ${t('review.letters', { count: 600 - text.length })}`} value={text} onChange={(e) => set({ text: e.target.value })} />
+          <Field
+            id="words" className="mt-6" label={t('review.text')} as="textarea" maxLength={600} placeholder={t('review.example')}
+            hint={`${t('review.textHint')} ${t('review.letters', { count: 600 - text.length })}`} value={text} onChange={(e) => set({ text: e.target.value })}
+          />
         </section>
         <section className="part">
           <h2>{t('review.whenTitle')}</h2>
           {left ? <p className="lead">{t('review.nowOnly')}</p> : (
-            <Choices className="mt-4" quiet equal label={t('review.whenTitle')} hint={t('review.safer')} options={['after', 'now'].map((k) => [k, t(`review.when.${k}`)])} value={when} onChange={(k) => set({ when: k })} />
+            <Choices
+              className="mt-4" quiet equal label={t('review.whenTitle')} hint={t('review.safer')}
+              options={['after', 'now'].map((k) => [k, t(`review.when.${k}`)])} value={when} onChange={(k) => set({ when: k })}
+            />
           )}
           {send.isError && <p role="alert" className="err mt-4">{t('review.failed')}</p>}
           <Button className="btn mt-6" busy={send.isPending}>{t('review.send')}</Button>

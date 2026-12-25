@@ -6,7 +6,6 @@
   .part>h2+*{margin-top:8px}
   .file h2{@apply text-body;font-weight:550;letter-spacing:0}
   .night-line{height:0;margin:24px 0;border:0;border-top:1px solid var(--line)}
-  .sum{font-size:2.5rem;line-height:2.75rem;font-weight:500;letter-spacing:-.03em}
   /* A control on a grey box is white glass. */
   .notice{--pane:var(--color-white)}
   /* Lists: a name and its value, sentences, dates, and the steps on a way. */
@@ -14,7 +13,8 @@
   .night :is(.facts-of>div,.sayings li):last-child{border-bottom:0}
   .facts-of>div{display:flex;justify-content:space-between;gap:24px}
   .facts-of dt{color:var(--soft)}
-  .facts-of dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+  .facts-of dd{min-width:0;margin-left:auto;text-align:right;overflow-wrap:break-word}
+  :is(.sayings,.set) .pane{flex:none}
   .dated li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 20px}
   .way li{display:grid;grid-template-columns:10px 104px minmax(0,1fr) auto;align-items:center;gap:0 20px}
 
@@ -41,7 +41,6 @@
   .set{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
   .set>:first-child{min-width:0}
   .set>.either{flex:1}
-  .set>.pane{flex:none}
   .mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
   .mix input{display:block;width:100%;height:54px;margin-top:8px;padding:4px;border:1px solid var(--edge);border-radius:var(--radius-btn);background:var(--color-white)}
 
@@ -105,6 +104,13 @@
     .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .shots .wide{grid-row:auto}
     .shots .wide .pic{flex:none;height:auto;aspect-ratio:4/3}
+  }
+  /* Very large text on a phone: things go below each other, no number breaks in two, and the bar of the steps no longer covers half of the page. */
+  @media (max-width:19em){
+    .facts-of>div,.months>.file,.sayings li{flex-wrap:wrap;row-gap:0}
+    .both,.shots,.mix{grid-template-columns:minmax(0,1fr)}
+    .shots .wide{grid-column:auto}
+    .begin-bar{position:static}
   }
 }
 @media (forced-colors:active){.swatch[aria-pressed=true] b{border:2px solid}}

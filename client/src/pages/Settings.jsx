@@ -7,7 +7,7 @@ import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
 import { Looks } from '../components/ProofState.jsx'
 import { Sheet } from '../components/Sheet.jsx'
-import { StudentOnly } from '../components/StudentOnly.jsx'
+import { LoadingColumn, StudentOnly } from '../components/StudentOnly.jsx'
 import { TwoAnswers } from '../components/TwoAnswers.jsx'
 import { api } from '../lib/api.js'
 import { useAtOnce } from '../lib/atOnce.js'
@@ -84,7 +84,9 @@ function Skies({ user }) {
 }
 
 // One question and its control, with a line below it.
-const Setting = ({ ask, text, children }) => <li className="set"><div><p className="wrap-anywhere">{ask}</p>{text && <p className="s">{text}</p>}</div>{children}</li>
+const Setting = ({ ask, text, children }) => (
+  <li className="set"><div><p>{ask}</p>{text && <p className="s wrap-anywhere">{text}</p>}</div>{children}</li>
+)
 
 function Reminders({ user, rules }) {
   const { t } = useTranslation()
@@ -155,9 +157,13 @@ function View({ user }) {
         <Setting ask={t('settings.language')} text={t('settings.languageText')}><p className="text-menu shrink-0">{t('settings.english')}</p></Setting>
         <Reminders user={user} rules={rules} />
         <KeepProof user={user} rules={rules} />
-        <Setting ask={t('settings.downloadAsk')} text={t('settings.downloadText')}><Pane href="/api/me/data" download aria-label={t('settings.downloadAsk')}>{t('settings.download')}</Pane></Setting>
+        <Setting ask={t('settings.downloadAsk')} text={t('settings.downloadText')}>
+          <Pane href="/api/me/data" download aria-label={t('settings.downloadAsk')}>{t('settings.download')}</Pane>
+        </Setting>
         <DeleteAccount />
-        <Setting ask={t('settings.signedIn', { email: user.email })}><Pane className="shrink-0" busy={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</Pane></Setting>
+        <Setting ask={t('settings.signedIn')} text={user.email}>
+          <Pane busy={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</Pane>
+        </Setting>
       </ul>
       <section className="part">
         <h2 className="text-part">{t('settings.opened')}</h2>
@@ -170,5 +176,5 @@ function View({ user }) {
 
 export default function Settings() {
   const { t } = useTranslation()
-  return <StudentOnly title={t('settings.title')}>{(user) => <View user={user} />}</StudentOnly>
+  return <StudentOnly title={t('settings.title')} loading={<LoadingColumn title={t('settings.title')} />}>{(user) => <View user={user} />}</StudentOnly>
 }

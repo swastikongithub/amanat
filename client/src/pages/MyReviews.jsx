@@ -5,8 +5,8 @@ import { Field } from '../components/Field.jsx'
 import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
-import { LoadingPage, useLoading } from '../components/Loading.jsx'
-import { StudentOnly } from '../components/StudentOnly.jsx'
+import { useLoading } from '../components/Loading.jsx'
+import { LoadingColumn, StudentOnly } from '../components/StudentOnly.jsx'
 import { toast } from '../components/Toast.jsx'
 import { WriteBox } from '../components/WriteBox.jsx'
 import { averageOf, useChangeReview, useMyReviews } from '../lib/reviews.js'
@@ -81,7 +81,7 @@ function View() {
   const { t } = useTranslation()
   const mine = useMyReviews()
   const stays = useStays()
-  if (useLoading(mine.isPending || stays.isPending)) return <LoadingPage title={t('myReviews.title')} />
+  if (useLoading(mine.isPending || stays.isPending)) return <LoadingColumn title={t('myReviews.title')} />
   const failed = [mine, stays].find((q) => !q.data)
   return (
     <Page title={t('myReviews.title')} className="w col page">
@@ -95,5 +95,5 @@ export default function MyReviews() {
   const { t } = useTranslation()
   const { data: me } = useMe()
   if (me && !me.ratings) return <NotFound />
-  return <StudentOnly title={t('myReviews.title')}>{() => <View />}</StudentOnly>
+  return <StudentOnly title={t('myReviews.title')} loading={<LoadingColumn title={t('myReviews.title')} />}>{() => <View />}</StudentOnly>
 }

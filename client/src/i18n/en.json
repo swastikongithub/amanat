@@ -719,7 +719,7 @@
       "Next: room photos"
     ],
     "proofLater": "Add proof later",
-    "finish": "Finish",
+    "finish": "Finish my record",
     "savedSoFar": "Saved so far",
     "back": "Back",
     "failed": "It was not saved. What you typed is still here.",
@@ -1085,7 +1085,7 @@
     "deleteAll": "Delete everything",
     "keep": "Keep my account",
     "deleteFailed": "Your account was not deleted. Try again.",
-    "signedIn": "Signed in as {{email}}",
+    "signedIn": "Signed in as",
     "reminders": {
       "rent": {
         "ask": "Remind me about rent",
@@ -1139,7 +1139,7 @@
     "anyway": "Save without it",
     "saved": "{{month}} is saved",
     "deleted": "{{month}} is deleted",
-    "months": "Saved months",
+    "months": "All months",
     "month": "Month",
     "paid": "Paid",
     "notSaved": "Not saved yet",

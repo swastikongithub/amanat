@@ -97,7 +97,9 @@ function MonthForm({ stay, month, onDone, onCancel }) {
         {save.isError && <p role="alert" className="err mt-5">{t(save.error.code === 'transaction_used' ? 'rent.used' : 'rent.failed')}</p>}
         <div className="mt-5 flex flex-wrap gap-3">
           <Button className="btn" busy={(save.isPending && !save.variables.remove) || upload.isPending}>{t('rent.save', { month: name })}</Button>
-          <AddProof as={Button} type="rent_payment" upload={upload} onSaved={(f) => { setFile(f?.id); setWarned(false) }} className="btn2">{t(file ? 'rent.shotAdded' : 'rent.addShot')}</AddProof>
+          <AddProof as={Button} className="btn2" type="rent_payment" upload={upload} onSaved={(f) => { setFile(f?.id); setWarned(false) }}>
+            {t(file ? 'rent.shotAdded' : 'rent.addShot')}
+          </AddProof>
         </div>
         {old && (
           <div className="mt-5 flex flex-wrap gap-2">

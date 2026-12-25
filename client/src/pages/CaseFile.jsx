@@ -59,7 +59,12 @@ function Preview({ stay, include }) {
       {include.includes('photos') && pair.length > 0 && (
         <>
           <h3 className="mt-12">{w('photos')}</h3>
-          <div className="both mt-3">{pair.map(([file, day]) => <figure key={day}><PrivateImage stay={stay.id} file={file} alt={`${t(`rooms.${area}.name`)}, ${w(day)}`} className="pic aspect-4/3" /><figcaption className="s mt-1">{t(`rooms.${area}.name`)}, {w(day)}</figcaption></figure>)}</div>
+          <div className="both mt-3">
+            {pair.map(([file, day]) => {
+              const words = `${t(`rooms.${area}.name`)}, ${w(day)}`
+              return <figure key={day}><PrivateImage stay={stay.id} file={file} alt={words} className="pic aspect-4/3" /><figcaption className="s mt-1">{words}</figcaption></figure>
+            })}
+          </div>
         </>
       )}
       <p className="s mt-6">{w('attached')}</p>

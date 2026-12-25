@@ -60,7 +60,7 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await other.locator('input[type=file]').first().setInputFiles(picture())
   await expect(other.getByRole('button', { name: 'Take another: Whole room' })).toBeVisible()
   await expect(other.getByText('1 of 5')).toBeVisible()
-  await next(other, 'Finish')
+  await next(other, 'Finish my record')
   await expect(other.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
   await expect(other.getByText('45 days after', { exact: true })).toBeVisible()
   await other.context().close()
@@ -375,4 +375,14 @@ test('a phone finds the other pages below My deposit, a computer has them in its
   await page.goto('/me')
   await expect(page.getByRole('heading', { name: 'Your dates' })).toBeVisible()
   await expect(list).toBeHidden()
+})
+
+test('an answer that was not saved goes back to the old one, and says so', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/me/settings')
+  const rent = page.getByRole('radiogroup', { name: 'Remind me about rent' })
+  await page.route('**/api/me/settings', (r) => r.fulfill({ status: 500, json: { error: { code: 'server' } } }))
+  await rent.getByRole('radio', { name: 'Never' }).check()
+  await expect(page.getByRole('alert')).toHaveText('That was not saved. Try again.')
+  await expect(rent.getByRole('radio', { name: 'On the 5th' })).toBeChecked()
 })

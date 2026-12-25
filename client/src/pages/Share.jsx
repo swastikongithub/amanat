@@ -73,7 +73,9 @@ function Sent({ stay }) {
         <section className="part">
           <h2>{t('replies.title')}</h2>
           <div className="mt-4"><Replies replies={c.replies} /></div>
-          {c.replies.some((r) => r.kind === 'returned' || r.kind === 'will_pay') && <p className="mt-4">{t('replies.didIt')} <Pane quiet arrow="next" to="/me/refund#came">{t('replies.saveIt')}</Pane></p>}
+          {c.replies.some((r) => r.kind === 'returned' || r.kind === 'will_pay') && (
+            <p className="mt-4">{t('replies.didIt')} <Pane quiet arrow="next" to="/me/refund#came">{t('replies.saveIt')}</Pane></p>
+          )}
         </section>
       )}
       <ol className="way mt-10">
@@ -81,7 +83,10 @@ function Sent({ stay }) {
           <li key={key} aria-current={i === at ? 'step' : undefined}>
             <Light size="date" kind="onTime" fill={i < at ? 1 : i === at ? 0.5 : 0} />
             <span className="when">{t(`share.steps.${key}.when`)}</span>
-            <div><p className="font-semibold">{t(`share.steps.${key}.title`)}</p><p className="s">{key === 'owner' && c.replyBy ? t('share.replyBy', { date: showDate(c.replyBy) }) : t(`share.steps.${key}.text`)}</p></div>
+            <div>
+              <p className="font-semibold">{t(`share.steps.${key}.title`)}</p>
+              <p className="s">{key === 'owner' && c.replyBy ? t('share.replyBy', { date: showDate(c.replyBy) }) : t(`share.steps.${key}.text`)}</p>
+            </div>
             <span className={i === at ? 's font-semibold text-ink' : 's'}>{i < at ? t('share.done') : i === at ? t('share.now') : ''}</span>
           </li>
         ))}
@@ -118,7 +123,9 @@ function Send({ stay }) {
         <p id="share-true">{t('share.true')}</p>
         {send.isError && <p role="alert" className="bad mt-2">{t('share.failed')}</p>}
         {/* The press is the answer. Without it nothing is sent, and the server asks for the same yes. */}
-        <Button type="button" className="btn mt-4" aria-describedby="share-true" busy={send.isPending} onClick={() => send.mutate({ method: 'POST', path: 'case', body: { true: true } })}>{t('share.send')}</Button>
+        <Button type="button" className="btn mt-4" aria-describedby="share-true" busy={send.isPending} onClick={() => send.mutate({ method: 'POST', path: 'case', body: { true: true } })}>
+          {t('share.send')}
+        </Button>
       </div>
     </>
   )

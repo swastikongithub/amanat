@@ -13,8 +13,8 @@ import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { Progress } from '../components/Progress.jsx'
 import { RoomPhotoList } from '../components/RoomPhotoList.jsx'
-import { LoadingPage, useLoading } from '../components/Loading.jsx'
-import { StudentOnly } from '../components/StudentOnly.jsx'
+import { useLoading } from '../components/Loading.jsx'
+import { LoadingColumn, StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { api } from '../lib/api.js'
 import { chooseRecord } from '../lib/record.js'
@@ -26,6 +26,8 @@ import { ROOM_AREAS, filesDone, hasPaper, isAmount, photosDone, toPaise, useSave
 import { useUpload } from '../lib/upload.js'
 
 const WAYS = ['upi', 'bank', 'cash']
+// Why the server can refuse a record. Everything else is our fault.
+const REFUSED = { you_run_it: 'start.youRunIt', locked: 'start.locked' }
 const rupees = (paise) => (paise ? String(paise / 100) : '')
 const paise = (text) => (isAmount(text) ? toPaise(text) : null)
 const isDays = (text) => text === '' || (/^\d{1,3}$/.test(text) && Number(text) <= 365)
@@ -134,15 +136,22 @@ function Steps({ stay, before, editing }) {
   const pg = list.find((p) => p.id === form.building)?.name ?? stay?.pg?.name
   const files = stay ? filesDone(stay) : 0
   const promises = [...PROMISES.map((p) => [p, t(`start.promises.${p}`)]), [NO_AGREEMENT, t('start.noAgreement')]]
-  const leads = { 1: !stay && before && t('start.another', { name: before.pg.name }), 2: t('start.h2Text'), 3: t('start.promiseText'), 4: t('start.proofText'), 5: t('start.photoText') }
-  const nextWords = editing && step === last ? t('start.saveAll') : step === 5 ? t('start.finish') : step === 4 && !files ? t('start.proofLater') : t('start.next', { returnObjects: true })[step - 1]
+  const leads = {
+    1: !stay && before && t('start.another', { name: before.pg.name }), 2: t('start.h2Text'), 3: t('start.promiseText'), 4: t('start.proofText'), 5: t('start.photoText'),
+  }
+  const nextWords = editing && step === last ? t('start.saveAll')
+    : step === 5 ? t('start.finish')
+      : step === 4 && !files ? t('start.proofLater') : t('start.next', { returnObjects: true })[step - 1]
   const where = editing ? t('start.whereEdit', { n: step, of: last, name: stay.pg.name }) : t('start.where', { n: step, of: last, name: names[step - 1] })
   const leave = (className) => <Pane className={className} busy={save.isPending} onClick={later}>{t(editing ? 'start.saveLeave' : 'start.later')}</Pane>
   return (
     <Page title={editing ? t('start.editTitle', { name: stay.pg.name }) : t('start.title')} className="begin">
       <div className="w col page">
-        <div className="flex min-h-11 items-center justify-between gap-4">
-          <Progress step={step} of={last}><span className="wide-only wrap-anywhere">{where}</span><span className="begin-small">{t('start.whereShort', { n: step, of: last })}</span></Progress>
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <Progress step={step} of={last}>
+            <span className="wide-only wrap-anywhere">{where}</span>
+            <span className="begin-small s whitespace-nowrap">{t('start.whereShort', { n: step, of: last })}</span>
+          </Progress>
           {leave('begin-small shrink-0')}
         </div>
         <h1 className="mt-6">{t(`start.h${step}`)}</h1>
@@ -151,13 +160,15 @@ function Steps({ stay, before, editing }) {
           {(attempt > 0 || save.isError) && (
             <div className="mt-6 grid gap-3 empty:hidden">
               <ErrorSummary title={t('start.problem')} errors={errors} attempt={attempt} />
-              {save.isError && <p role="alert" className="err">{t(save.error.code === 'you_run_it' ? 'start.youRunIt' : save.error.code === 'locked' ? 'start.locked' : 'start.failed')} {save.error.status === 0 && t('common.offlineSend')}</p>}
+              {save.isError && <p role="alert" className="err">{t(REFUSED[save.error.code] ?? 'start.failed')} {save.error.status === 0 && t('common.offlineSend')}</p>}
             </div>
           )}
           {step === 1 && (
             <div className="asks">
               <div>
-                {field('building', t('start.pg'), { as: 'select', options: [['', t(pgs.isPending ? 'common.loading' : 'start.choosePg')], ...list.map((p) => [p.id, `${p.name}, ${p.area}`])] })}
+                {field('building', t('start.pg'), {
+                  as: 'select', options: [['', t(pgs.isPending ? 'common.loading' : 'start.choosePg')], ...list.map((p) => [p.id, `${p.name}, ${p.area}`])],
+                })}
                 {pgs.isError && <p role="alert" className="bad mt-2">{t('find.failed')} <Pane quiet onClick={() => pgs.refetch()}>{t('common.tryAgain')}</Pane></p>}
                 <p className="s mt-2">{t('start.missing')} <Pane quiet arrow="next" to="/pgs/new">{t('start.tell')}</Pane></p>
               </div>
@@ -210,7 +221,7 @@ function Start() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const { data, isPending, error, refetch } = useStays()
-  if (useLoading(isPending)) return <LoadingPage title={t('start.title')} />
+  if (useLoading(isPending)) return <LoadingColumn unseen title={t('start.title')} />
   if (!data) return <Page title={t('start.title')}><h1>{t('start.title')}</h1><Problem title={t('deposit.failed')} error={error} retry={refetch} /></Page>
   // Changing one comes first, then a half-done record. Choosing a PG on its page starts with that PG.
   const editing = data.stays.find((s) => s.id === params.get('edit'))
@@ -220,5 +231,5 @@ function Start() {
 
 export default function StartPage() {
   const { t } = useTranslation()
-  return <StudentOnly title={t('start.title')}>{() => <Start />}</StudentOnly>
+  return <StudentOnly title={t('start.title')} loading={<LoadingColumn unseen title={t('start.title')} />}>{() => <Start />}</StudentOnly>
 }
