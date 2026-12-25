@@ -121,7 +121,7 @@ To scan a running page: `npx impeccable detect http://localhost:5173`
 | `RESEARCH.md` | Why the rules exist. It stays on this computer and is never pushed |
 | `design/README.md` | Where to find a picture and the source of every screen |
 
-**Before building a screen, open its pictures in `design/light/`.** `design/screens/` and `design/Site.dc.html` show the old look. Open them only to check that no feature was lost. Ignore the `old/` folder: it holds replaced files.
+**Before building a screen, open its pictures in `design/light/`.** It is the only design.
 
 This file already exists. Never replace it. Suggest changes to Swastik instead.
 

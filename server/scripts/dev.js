@@ -28,7 +28,8 @@ const env = loadEnv({
   SESSION_SECRET: readFileSync(secretFile, 'utf8'),
   ADMIN_EMAILS: 'admin@example.test',
   REVIEWER_EMAILS: 'reviewer@example.test,reviewer2@example.test',
-  ...process.env,
+  // A line left blank in .env means "not set", so it does not wipe out the ones above.
+  ...Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== '')),
   NODE_ENV: 'development',
   ALLOW_DEV_SIGNIN: 'true',
   MONGODB_URI: db.getUri('amanat'),
