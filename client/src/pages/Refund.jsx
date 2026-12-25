@@ -76,20 +76,22 @@ function CameBack({ stay, today }) {
   const { t } = useTranslation()
   const c = stay.case
   const missing = Math.max(0, c.owed - c.returned)
-  const [amount, setAmount] = useState(missing ? String(missing / 100) : '')
+  // Until something is typed, all that is missing stands there.
+  const [typed, setTyped] = useState(null)
+  const amount = typed ?? (missing ? String(missing / 100) : '')
   const [on, setOn] = useState(today)
   const [asked, setAsked] = useState(false)
   // The same ID until it is saved: pressing again after a lost answer does not count the money twice.
   const [id, setId] = useState(newId)
   const save = useCase(stay.id)
-  // Empty, not with the rest of the deposit in it: a second press must not save money that never came.
-  const startAgain = () => { setAsked(false); setAmount(''); setOn(today); setId(newId()) }
+  const startAgain = (text) => { setAsked(false); setTyped(text); setOn(today); setId(newId()) }
   // The answer can be lost after the refund was saved. The list tells, and then this ID is used up. Something else that was typed since stays.
   const sent = save.isError ? save.variables.body : undefined
   const held = sent && c.refunds.find((r) => r.id === sent.id)
   const arrived = !!held && held.amount === sent.amount && held.on === sent.on
   if (held && id === sent.id) {
-    if (arrived && toPaise(amount) === sent.amount && on === sent.on) startAgain()
+    // Empty, not with the rest of the deposit in it: whoever presses again now means the money that is saved already.
+    if (arrived && toPaise(amount) === sent.amount && on === sent.on) startAgain('')
     else setId(newId())
   }
   const about = useId()
@@ -101,8 +103,10 @@ function CameBack({ stay, today }) {
   const send = (e) => {
     e.preventDefault()
     setAsked(true)
-    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: startAgain })
+    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: () => startAgain(null) })
   }
+  // An empty field is nothing typed: it gets what is missing now.
+  const remove = (r) => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` }, { onSuccess: () => setTyped((now) => now || null) })
   return (
     <section id="came" className="scroll-mt-6">
       <h2 className="text-part">{t(missing ? 'refund.came' : 'refund.cameBack')}</h2>
@@ -114,7 +118,7 @@ function CameBack({ stay, today }) {
             return (
               <li key={r.id} className="flex items-center justify-between gap-4">
                 <span>{line}</span>
-                {!c.submittedAt && <Pane aria-label={t('refund.removeLabel', { line })} busy={save.isPending && save.variables.path === `refunds/${r.id}`} onClick={() => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` })}>{t('refund.remove')}</Pane>}
+                {!c.submittedAt && <Pane aria-label={t('refund.removeLabel', { line })} busy={save.isPending && save.variables.path === `refunds/${r.id}`} onClick={() => remove(r)}>{t('refund.remove')}</Pane>}
               </li>
             )
           })}
@@ -122,7 +126,7 @@ function CameBack({ stay, today }) {
       )}
       {missing > 0 && (
         <form noValidate className="mt-5 grid gap-5" onSubmit={send}>
-          <Field label={t('refund.amount')} as={Money} value={amount} onChange={(e) => setAmount(e.target.value)} {...mark(badAmount)} />
+          <Field label={t('refund.amount')} as={Money} value={amount} onChange={(e) => setTyped(e.target.value)} {...mark(badAmount)} />
           <Field label={t('refund.date')} type="date" min={stay.movedIn} max={today} value={on} onChange={(e) => setOn(e.target.value)} {...mark(badDay)} />
           {wrong && <p id={about} role="alert" className="bad">{t('refund.bad')}</p>}
           <Button className="btn2" busy={save.isPending && save.variables.method === 'POST'}>{t('refund.save')}</Button>

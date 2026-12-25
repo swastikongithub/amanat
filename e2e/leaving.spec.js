@@ -350,3 +350,23 @@ test('a photo that was not saved says so once, also when the student has moved o
   fail()
   await expect(away).toBeVisible()
 })
+
+test('removing a refund fills in what is missing now, but never over an amount that was typed', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(300) })
+  await leave(page, stay, 10)
+  await request(page, 'POST', `/stays/${stay}/refunds`, { amount: 500000, on: daysAgo(2) })
+  await page.goto('/me/refund')
+  const amount = page.getByLabel('Amount in rupees')
+  await expect(amount).toHaveValue('9,000')
+  await page.getByRole('button', { name: /^Remove ₹5,000/ }).click()
+  await expect(amount).toHaveValue('14,000')
+
+  await amount.fill('5000')
+  await page.getByRole('button', { name: 'Save what came back' }).click()
+  await expect(amount).toHaveValue('9,000')
+  await amount.fill('3000')
+  await page.getByRole('button', { name: /^Remove ₹5,000/ }).click()
+  await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(0)
+  await expect(amount).toHaveValue('3,000')
+})

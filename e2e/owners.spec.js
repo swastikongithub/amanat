@@ -144,14 +144,14 @@ test('an account that also has a student record at the PG reads why its code is 
 test('a claim is sent, not lost, when the page learns late who is signed in', async ({ page }) => {
   await signIn(page, 'owner79')
   await page.goto('/owners')
-  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 5, Law Gate' })
+  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 4, Green Valley' })
   await page.getByLabel('Your name').fill('Test Owner')
   // On a busy computer or a slow phone.
   await page.route('**/api/me', async (r) => { await new Promise((go) => setTimeout(go, 1200)); await r.continue() })
   await page.goto('/owners')
   await expect(page.getByLabel('Your name')).toHaveValue('Test Owner')
   await page.getByRole('button', { name: 'Send my claim' }).click()
-  await expect(page.getByRole('heading', { name: 'We will call Test PG 5' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'We will call Test PG 4' })).toBeVisible()
 })
 
 test('the form to claim a PG is there and works when the page cannot learn who is signed in', async ({ page }) => {

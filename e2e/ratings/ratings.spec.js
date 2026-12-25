@@ -260,6 +260,8 @@ test('a review can be written, and checked, with a keyboard alone', async ({ pag
   const checker = await (await browser.newContext()).newPage()
   await signIn(checker, 'reviewer', { staff: true })
   await checker.goto('/staff')
+  // Eighty presses of Tab are faster than a list that is still loading.
+  await expect(checker.getByRole('link', { name: /^Review, 3.8 out of 5.*Test PG 5,/ })).toBeVisible()
   await tabTo(checker, 'Review, 3.8 out of 5Test PG 5')
   await press(checker, 'Enter')
   await tabTo(checker, 'No, I have no link to it')
@@ -337,7 +339,7 @@ test('whoever runs a PG reads why they cannot review it', async ({ page }) => {
   await page.getByRole('radio', { name: 'I still live there' }).check()
   await page.getByLabel('Deposit you paid, in rupees').fill('14000')
   await page.getByRole('button', { name: 'Save and go on' }).click()
-  await expect(page.getByRole('alert')).toHaveText(/runs that PG/)
+  await expect(page.getByRole('alert')).toHaveText('This account has claimed this PG, so it cannot also be its student.')
 })
 
 test('a screenshot that is added on the review page changes nothing else of a saved month', async ({ page }) => {

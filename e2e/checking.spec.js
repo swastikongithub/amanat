@@ -120,7 +120,8 @@ test('the queue says how much waits, and shows one kind at a time', async ({ pag
 
 test('a student can take a case back, and change things again', async ({ page }) => {
   await newStudent(page)
-  await sendCase(page)
+  // A PG of its own: other tests look through all cases of Test PG 1, and this one disappears.
+  await sendCase(page, { pg: 'Test PG 5' })
   await page.goto('/me/last-day')
   await expect(page.getByText('You sent your case, so your dates, cuts and files stay as they are.')).toBeVisible()
   await page.getByRole('link', { name: 'See where my case is' }).click()
