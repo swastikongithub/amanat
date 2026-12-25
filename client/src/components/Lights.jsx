@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CARD_GROUND, drawCard, drawGlow, drawPanes, drawReflection, drawSheet, fit, glowSize, nearGlow, reflectionSize } from '../lib/light.js'
 import { climb, play } from '../lib/motion.js'
-import { SKIES, TEXT_UNTIL, cssSky, readable } from '../lib/skies.js'
+import { SKIES, TEXT_UNTIL, cssSky, readable, skyClass } from '../lib/skies.js'
 import { useTopSky } from '../lib/top.js'
 import { Sky, useScale } from './Sky.jsx'
 
@@ -162,7 +162,7 @@ function Hero({ panes, sky, place: room, moving, first, className = '', children
   const shown = readable(typeof sky === 'string' ? SKIES[sky] : sky, until, Number(near.toFixed(2)))
   useTopSky(first && shown)
   return (
-    <div ref={box} className={`lights ${className}`} style={{ color: shown.on }}>
+    <div ref={box} className={`lights ${skyClass(shown)} ${className}`} style={{ '--on': shown.on }}>
       {place && (
         <>
           <Sky sky={shown} {...size} ground={place.ground} middle={place.left + place.width / 2} moving={moving} />

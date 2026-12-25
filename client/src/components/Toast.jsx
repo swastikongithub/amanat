@@ -1,6 +1,7 @@
 import { useMutationState } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Pane } from './Pane.jsx'
 
 const LONG = 6000
 
@@ -53,7 +54,7 @@ export function Toast() {
         >
           {/* A new element each time: a screen reader also says the same words again. */}
           <p key={id}>{text}</p>
-          {undo && <button type="button" onClick={back}>{t('common.undo')}</button>}
+          {undo && <Pane onClick={back}>{t('common.undo')}</Pane>}
         </div>
       )}
     </div>

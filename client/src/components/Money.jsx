@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 const withCommas = (text) => (/^\d+$/.test(text) ? Number(text).toLocaleString('en-IN') : text)
 
 // An amount in rupees. It shows commas, except while someone is typing in it.
-// size: 'question' when it is the one thing that a step asks for, 'huge' when it leads a sheet.
+// size: 'question' when it is the one thing that a step asks for, 'huge' when it leads a sheet. Both stand in a field like every other input.
 export function Money({ value, onChange, size = '', className = 'in', ...input }) {
   const field = useRef(null)
   const [typing, setTyping] = useState(false)

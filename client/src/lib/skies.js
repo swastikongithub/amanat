@@ -147,6 +147,10 @@ export const readable = once((sky, until, near) => {
   return { ...sky, above: first.stops, below, reflection, on: first.on, off: second.on, softened: first.changed > 0 }
 })
 
+// Dark words stand on a light sky. There, what is chosen and what a keyboard reached look as they do on white, see tokens.css.
+export const isLight = (sky) => sky.on === NIGHT
+export const skyClass = (sky) => (isLight(sky) ? 'on-sky light-sky' : 'on-sky')
+
 // A student's own three colours: top, middle and horizon. The water is a dark mirror of them.
 // The same colours give the same object, so that nothing is drawn again.
 const own = new Map()
