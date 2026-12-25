@@ -127,11 +127,11 @@ export function Sheet({ title, open, onClose, wide, bare, className = '', childr
           {!bare && (
             <div className="sheet-top">
               <h2>{title}</h2>
-              <button type="button" aria-label={t('common.close')} onClick={onClose}><Icon name="close" /></button>
+              <button type="button" className="shut" aria-label={t('common.close')} onClick={onClose}><Icon name="close" /></button>
             </div>
           )}
           {/* The message of the page lies under the sheet. */}
-          {waits && <p role="status" className="note mt-4">{t('common.waits')}</p>}
+          {waits && <p role="status" className="s mt-4">{t('common.waits')}</p>}
           {children}
         </div>
       )}

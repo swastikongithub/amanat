@@ -1,10 +1,21 @@
 import { useTranslation } from 'react-i18next'
+import { Light } from './Light.jsx'
 
 const PARTS = [['onTime', 'bg-act'], ['late', 'bg-cool-3'], ['part', 'bg-warm-3'], ['none', 'bg-night']]
 // More blocks than this no longer fit a list on a phone, so each kind becomes one long block.
 const MOST_BLOCKS = 40
 
 export const hasCounts = (record) => record?.cases > 0
+
+// How many got it back on time, late, in part, or not at all. The small lights are the key to the colours of the panes.
+export function RecordCounts({ record, className = '' }) {
+  const { t } = useTranslation()
+  return (
+    <ul className={`counts ${className}`}>
+      {PARTS.map(([key]) => <li key={key}><Light size="count" kind={key} /><p><b>{record[key]}</b> <span className="s">{t(`pg.kind.${key}`)}</span></p></li>)}
+    </ul>
+  )
+}
 
 // One block for each student.
 export function RecordBar({ record }) {

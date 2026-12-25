@@ -4,19 +4,24 @@ import { Button } from '../components/Button.jsx'
 import { Days } from '../components/Days.jsx'
 import { Choices, ErrorSummary, Field } from '../components/Field.jsx'
 import { Icon } from '../components/Icon.jsx'
+import { Light } from '../components/Light.jsx'
 import { Lights } from '../components/Lights.jsx'
 import { Shapes } from '../components/Loading.jsx'
 import { Money } from '../components/Money.jsx'
+import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { Progress } from '../components/Progress.jsx'
+import { RecordCounts } from '../components/Record.jsx'
 import { Row } from '../components/Row.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { State } from '../components/State.jsx'
 import { toast } from '../components/Toast.jsx'
+import { TwoAnswers } from '../components/TwoAnswers.jsx'
 import { todayInIndia } from '../lib/days.js'
 import { groupsOf, panesOf } from '../lib/light.js'
-import { PG_SKIES, SKIES as SKY, blend } from '../lib/skies.js'
+import { PG_SKIES, SKIES as SKY, blend, cssSky, flatSky } from '../lib/skies.js'
 
 // Development only: every shared part with all its states, laid out like design/light/parts.jpg. The words are not for visitors.
 const COLOURS = [['Ink', '--ink', '#12161D'], ['Soft', '--soft', '#5F6672'], ['Action', '--act', '#1D3FBF'], ['Action pressed', '--act-2', '#17339B'], ['Chosen', '--wash', '#EEF2FD'], ['Fill', '--fill', '#F4F5F7'], ['Line', '--line', '#E4E6EA'], ['Error', '--bad', '#B42318']]
@@ -100,8 +105,52 @@ const Title = ({ children }) => <h2 className="mt-10 mb-4 text-part">{children}<
 const Small = ({ children }) => <p className="mb-2 text-note text-soft">{children}</p>
 const LONG = 'Test PG with a very long name near the main gate 1'
 
-const FOCUS = { outline: '3px solid var(--ink)', outlineOffset: 3 }
 const WORDS = [['en', 'Save December’s rent', 'Paid by'], ['hi', 'दिसंबर का किराया सेव करें', 'कैसे दिया'], ['pa', 'ਦਸੰਬਰ ਦਾ ਕਿਰਾਇਆ ਸੇਵ ਕਰੋ', 'ਕਿਵੇਂ ਦਿੱਤਾ']]
+
+const WAYS = [['upi', 'UPI'], ['bank', 'Bank'], ['cash', 'Cash']]
+const PARTS = [['meals', 'Meals'], ['wifi', 'Wi-Fi'], ['laundry', 'Laundry']]
+const SCORE = ['Bad', 'Not good', 'Fine', 'Good', 'Very good']
+
+function Controls() {
+  const [way, setWay] = useState('upi')
+  const [parts, setParts] = useState(['meals', 'wifi'])
+  const [remind, setRemind] = useState('5')
+  const [longer, setLonger] = useState(null)
+  const [right, setRight] = useState(false)
+  const [score, setScore] = useState(4)
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="btn w-auto!">Main</button><button className="btn2 w-auto!">Quiet</button>
+        <Pane>Compare</Pane><Pane to="/parts" arrow="next">See all 12 deposits</Pane><Pane arrow="down">English</Pane>
+        <Pane tick aria-pressed={right} onClick={() => setRight(!right)}>Looks right</Pane><Pane aria-pressed>Added</Pane>
+        <Pane className="square" aria-label="Next PG"><Icon name="next" /></Pane>
+      </div>
+      <p>We keep your papers for 24 months. <Pane quiet to="/parts">What we keep</Pane></p>
+      <p><Pane quiet arrow="back" to="/parts">To check</Pane></p>
+      <div className="flex flex-wrap gap-2"><Pane current aria-current="true">You are here</Pane><Pane current={false}>Reviews</Pane><Pane current={false}>Rules</Pane></div>
+      <Choices label="How?" options={WAYS} value={way} onChange={setWay} />
+      <Choices label="What is in the rent?" several options={PARTS} value={parts} onChange={setParts} />
+      <TwoAnswers label="Remind me about rent" hint="By email" options={[['5', 'On the 5th'], [null, 'Never']]} value={remind} onChange={setRemind} />
+      <TwoAnswers label="Keep my files longer" options={[[true, 'Keep longer'], [false, 'Delete after 24 months']]} value={longer} onChange={setLonger} />
+      <Field label="Name of the PG" placeholder="Any PG" />
+      <div className="flex items-center gap-2">
+        {SCORE.map((word, i) => <button key={word} aria-label={word} className="grid h-14 w-9 place-items-center" onClick={() => setScore(i + 1)}><Light size="score" fill={i < score ? 1 : 0} /></button>)}
+        <span className="ml-2">{SCORE[score - 1]}</span>
+      </div>
+    </div>
+  )
+}
+
+// The same controls in the four places. What they look like there is decided in tokens.css, not in the parts.
+const Places = () => (
+  <div className="grid grid-cols-2 items-start gap-6 max-[1040px]:grid-cols-1">
+    <section aria-label="On white"><Controls /></section>
+    <section aria-label="On a sky" className="on-sky rounded-pic p-7" style={{ '--on': 'white', background: cssSky(flatSky(SKY.Dusk)) }}><Controls /></section>
+    <section aria-label="On a light sky" className="on-sky light-sky rounded-pic p-7" style={{ '--on': 'var(--night)', background: cssSky(flatSky(SKY['Soft morning'])) }}><Controls /></section>
+    <section aria-label="On a piece of the night"><Night label="Before you pay"><Controls /></Night></section>
+  </div>
+)
 
 function Buttons() {
   const [busy, setBusy] = useState(false)
@@ -111,16 +160,14 @@ function Buttons() {
       <div className="flex flex-wrap items-center gap-4">
         <button className="btn w-auto!">Main</button>
         <button className="btn w-auto!" style={{ background: 'var(--act-2)', transform: 'scale(.98)' }}>Pressed</button>
-        <button className="btn w-auto!" style={FOCUS}>Keyboard focus</button>
         <button className="btn2 w-auto!">Quiet</button>
         <div className="on-sky in-water flex flex-wrap gap-3 rounded-pic p-4" style={{ background: blend(SKY.Dusk.above[1][1], '#000000', 0.1) }}>
           <button className="btn w-auto!">Main on a sky</button><button className="btn2 w-auto!">Quiet on a sky</button>
         </div>
-        <button className="lnk ml-2">Link</button>
       </div>
       <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] items-start gap-6">
-        <div><Small>Working. Its words and its width stay</Small><div className="flex flex-wrap items-center gap-4"><Button className="btn w-auto!" busy>Save</Button><Button className="btn2 w-auto!" busy>Quiet</Button><Button className="lnk" busy>Delete</Button></div></div>
-        <div><Small>Press it</Small><Button className="btn w-auto!" busy={busy} onClick={work}>Save December’s rent</Button></div>
+        <div><Small>Working. Its words and its width stay</Small><div className="flex flex-wrap items-center gap-4"><Button className="btn w-auto!" busy>Save</Button><Button className="btn2 w-auto!" busy>Quiet</Button><Pane busy>Delete</Pane></div></div>
+        <div><Small>Press it</Small><Button className="btn w-auto!" busy={busy} onClick={work}>Save my rent</Button></div>
         <div><Small>Not yet, with the reason beside it</Small><div className="flex flex-wrap items-center gap-3"><Button className="btn w-auto!" notYet="First choose the day.">Not yet</Button></div></div>
         <div><Small>For good, in a warning</Small><button className="btn danger w-auto!">Delete everything</button></div>
         <div><Small>In a row</Small><button className="btn2 short">Open</button></div>
@@ -138,13 +185,12 @@ function Inputs() {
   const [day, setDay] = useState(todayInIndia())
   const [way, setWay] = useState('upi')
   const [kinds, setKinds] = useState(['meals', 'wifi'])
-  const [ticked, setTicked] = useState(true)
   const text = (value) => ({ defaultValue: value })
   return (
     <>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-6">
         <Field label="Rest" placeholder="Any PG" />
-        <Field label="Typing" {...text('Test PG')} style={{ outline: '2px solid var(--ink)', outlineOffset: -2 }} />
+        <Field label="Typing" {...text('Test PG')} />
         <Field label="Error" as={Money} value={amount} onChange={(e) => setAmount(e.target.value)} error={amount === '140000' ? 'That is 20 months of rent. Is it ₹14,000?' : undefined} />
         <Choices label="Choices" options={[['upi', 'UPI'], ['bank', 'Bank'], ['cash', 'Cash']]} value={way} onChange={setWay} />
         <Field label="With a hint" hint="12 digits on a UPI screenshot" {...text('612345678901')} />
@@ -160,14 +206,6 @@ function Inputs() {
         <Field label="The one question of a step" as={Money} size="question" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
         <Field label="A day" as={Days} max={todayInIndia()} value={day} onChange={(e) => setDay(e.target.value)} />
         {WORDS.slice(1).map(([lang, save, how]) => <div key={lang} lang={lang}><Field label={how} {...text(save)} /></div>)}
-      </div>
-      <div className="mt-6 flex flex-wrap gap-x-7">
-        <label className="tick"><input className="ck" type="checkbox" checked={ticked} onChange={() => setTicked(!ticked)} /><span>Chosen</span></label>
-        <label className="tick"><input className="ck" type="checkbox" /><span>Not chosen</span></label>
-        <label className="tick"><input className="ck" type="checkbox" style={FOCUS} /><span>Keyboard focus</span></label>
-        <label className="tick"><input className="ck" type="checkbox" disabled /><span>Cannot be changed now</span></label>
-        <label className="tick"><input className="ck" type="radio" name="r" defaultChecked /><span>One of two</span></label>
-        <label className="tick"><input className="ck" type="radio" name="r" /><span>The other</span></label>
       </div>
       <div className="mt-6 max-w-160"><ErrorSummary title="Check these parts" errors={{ x: 'Type the rent as a number, such as 7000.' }} /></div>
     </>
@@ -245,20 +283,23 @@ export default function Parts() {
       </div>
       <Title>Type: Host Grotesk</Title>
       {TYPE.map(([about, role, words]) => <p key={role} className="flex flex-wrap items-baseline gap-x-7 py-2"><span className="w-62.5 text-note text-soft">{about}</span><span className={role}>{words}</span></p>)}
+      <Title>Everything that can be pressed, in every place</Title>
+      <Places />
       <Title>Buttons</Title>
       <Buttons />
       <Title>Inputs and choices</Title>
       <Inputs />
       <Title>Sheet, and the message with Undo</Title>
       <Sheets />
-      <div className="mt-6 flex"><div className="toast"><p>Rent saved</p><button type="button">Undo</button></div></div>
+      <div className="mt-6 flex"><div className="toast"><p>Rent saved</p><Pane>Undo</Pane></div></div>
       <Title>Icons, always beside a word except back and close</Title>
       <div className="flex flex-wrap gap-8">{ICONS.map((name) => <p key={name} className="flex items-center gap-2"><Icon name={name} />{name}</p>)}</div>
-      <Title>Progress, rows, side box and notice</Title>
+      <Title>Steps, rows, a piece of the night, and a notice</Title>
       <Steps />
+      <RecordCounts className="mt-8 max-w-90" record={{ onTime: 7, late: 2, part: 1, none: 0 }} />
       <div className="two mt-8">
         <div>
-          <p className="note mb-4"><b>No internet.</b> You see the list from 10:42 today. What you save is sent later.</p>
+          <p className="notice mb-4"><b>₹14,000 is due on 14 January.</b> After that day every message to the owner counts.</p>
           <ul>
             <Row to="/parts" title="Nothing came back" text="Test PG 8, sent by a student 2 days ago" end="1 of 2" />
             <Row to="/parts" title={LONG} text="Boys, Law Gate" />
@@ -266,12 +307,12 @@ export default function Parts() {
             <li className="file"><div><h3>Rent agreement</h3><p className="s">PDF, added 24 December 2026</p></div><button className="btn2">Open</button></li>
           </ul>
         </div>
-        <aside className="side">
+        <Night label="Before you pay">
           <h3>Before you pay</h3>
-          <ul className="mt-2">{['Get the refund date in writing', 'Pay by UPI or bank, not cash', 'Take photos of the room on day one'].map((x) => <li key={x} className="flex gap-3 py-1.5"><Icon name="check" className="mt-0.5 text-act" />{x}</li>)}</ul>
+          <ul className="mt-2">{['Get the refund date in writing', 'Pay by UPI or bank, not cash', 'Take photos of the room on day one'].map((x) => <li key={x} className="border-b border-line py-3 last:border-0">{x}</li>)}</ul>
           <button className="btn mt-5 w-full">I’m moving in here</button>
-          <p className="s mt-3 text-center">Free. We help you save proof</p>
-        </aside>
+          <p className="s mt-3">Free. We help you save proof</p>
+        </Night>
       </div>
       <Title>Nothing found, a fault, no internet, and loading</Title>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] items-start gap-8">
