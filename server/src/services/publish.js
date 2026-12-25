@@ -12,6 +12,7 @@ import { RatingSnapshot } from '../models/RatingSnapshot.js'
 import { Stay } from '../models/Stay.js'
 import { OwnerFile } from '../models/OwnerFile.js'
 import { removeFiles } from './files.js'
+import { markOf } from './oneStay.js'
 import { together } from './together.js'
 
 // What a record needs to know about one case. No student, no stay.
@@ -21,11 +22,12 @@ function factsOf(c, today) {
 }
 
 // Someone deletes their account. What already counts for a PG stays, without them.
-export async function forgetCases({ files }, student, today) {
+export async function forgetCases({ env, files }, user, today) {
+  const student = user._id
   await removeFiles(files, await OwnerFile.find({ case: { $in: await Case.distinct('_id', { student }) } }))
   await together(async (session) => {
-    const counted = await Case.find({ student, state: { $in: ['counted', 'disputed'] } }, null, { session }).populate('stay', 'deposit').lean()
-    await OldResult.insertMany(counted.map((c) => factsOf(c, today)), { session })
+    const counted = await Case.find({ student, state: { $in: ['counted', 'disputed'] } }, null, { session }).populate('stay', 'deposit movedIn').lean()
+    await OldResult.insertMany(counted.map((c) => ({ ...factsOf(c, today), mark: markOf(env, user, c.building), movedIn: c.stay.movedIn })), { session })
     await CaseEvent.deleteMany({ case: { $in: await Case.distinct('_id', { student }).session(session) } }, { session })
     await Case.deleteMany({ student }, { session })
   })

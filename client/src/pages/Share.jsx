@@ -123,7 +123,7 @@ function Send({ stay }) {
       </section>
       <div className="part">
         <p id="share-true">{t('share.true')}</p>
-        {send.isError && <p role="alert" className="bad mt-2">{t('share.failed')}</p>}
+        {send.isError && <p role="alert" className="bad mt-2">{t(send.error.code === 'already_counted' ? 'share.alreadyCounted' : 'share.failed')}</p>}
         {/* The press is the answer. Without it nothing is sent, and the server asks for the same yes. */}
         <Button type="button" className="btn mt-4" aria-describedby="share-true" busy={send.isPending} onClick={() => send.mutate({ method: 'POST', path: 'case', body: { true: true } })}>
           {t('share.send')}

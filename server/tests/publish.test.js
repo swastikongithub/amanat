@@ -7,7 +7,7 @@ import { Operator } from '../src/models/Operator.js'
 import { RatingSnapshot } from '../src/models/RatingSnapshot.js'
 import { User } from '../src/models/User.js'
 import { publishMonth } from '../src/services/publish.js'
-import { ORIGIN, addPg, signIn, testApp, useDb } from './helpers.js'
+import { ORIGIN, addPg, post, signIn, testApp, useDb } from './helpers.js'
 import { addRecord } from '../scripts/records.js'
 
 useDb()
@@ -135,6 +135,72 @@ describe('a student who deletes their account', () => {
     for (const id of [me.id, stay.id]) expect(JSON.stringify(kept)).not.toContain(id)
     await publish('2027-08-01')
     expect((await pgOf(pg)).record).toEqual({ ...before, month: '2027-08' })
+  })
+})
+
+describe('the same stay never counts twice', () => {
+  const clock = { now: () => Date.parse('2027-09-01T06:00:00Z') }
+  const start = async (name) => {
+    const agent = await signIn(testApp(clock), name)
+    return { agent, me: await User.findOne({ email: `${name}@example.test` }) }
+  }
+  // The whole way through the site, up to sending the case.
+  async function send(agent, building, movedIn = '2026-08-04', movedOut = '2027-05-31') {
+    const { id } = (await post(agent, '/api/stays', { building, movedIn })).body
+    const call = (method, path, body) => agent[method](`/api/stays/${id}${path}`).set('Origin', ORIGIN).send(body)
+    await call('patch', '', { deposit: 1400000, rent: 700000, depositHow: 'upi', finished: true })
+    await call('put', '/moved-out', { on: movedOut })
+    await call('post', '/refunds', { amount: 1400000, on: movedOut })
+    const { status, body } = await call('post', '/case', { true: true })
+    return [status, body.error?.code]
+  }
+  const forgetMe = (agent) => agent.delete('/api/me').set('Origin', ORIGIN).send({ sure: true })
+
+  it('also not after the account was deleted and opened again', async () => {
+    const [pg, other] = [await addPg(), await addPg({ name: 'Test Other' })]
+    const first = await start('student81')
+    await addRecord({ building: pg._id, student: first.me })
+    expect((await forgetMe(first.agent)).status).toBe(200)
+
+    const { agent } = await start('student81')
+    expect(await send(agent, pg.id)).toEqual([409, 'already_counted'])
+    // Another first day does not help while the two stays share days.
+    expect(await send(agent, pg.id, '2027-01-01', '2027-06-30')).toEqual([409, 'already_counted'])
+    // Another PG, an earlier or a later stay in this one, and another student are all fine.
+    expect(await send(agent, other.id)).toEqual([200, undefined])
+    expect(await send(agent, pg.id, '2025-07-01', '2026-05-31')).toEqual([200, undefined])
+    expect(await send(agent, pg.id, '2027-06-05', '2027-07-31')).toEqual([200, undefined])
+    expect(await send((await start('student82')).agent, pg.id)).toEqual([200, undefined])
+  })
+
+  it('also not with two records in one account, whether the first one waits, counts or is disputed', async () => {
+    for (const [i, state] of ['submitted', 'counted', 'disputed'].entries()) {
+      const pg = await addPg({ name: `Test Twice ${i}` })
+      const { agent, me } = await start(`student${90 + i}`)
+      await addRecord({ building: pg._id, student: me, state })
+      expect([state, ...await send(agent, pg.id)]).toEqual([state, 409, 'already_counted'])
+    }
+  })
+
+  it('a result that was left out or never sent does not stand in the way', async () => {
+    for (const [i, state] of ['excluded', 'refunded_full'].entries()) {
+      const pg = await addPg({ name: `Test Free ${i}` })
+      const { agent, me } = await start(`student${95 + i}`)
+      await addRecord({ building: pg._id, student: me, state })
+      expect([state, ...await send(agent, pg.id)]).toEqual([state, 200, undefined])
+      expect((await forgetMe(agent)).status).toBe(200)
+      expect(await OldResult.countDocuments({ building: pg._id })).toBe(0)
+    }
+  })
+
+  it('keeps only a mark that shows nobody who it was', async () => {
+    const pg = await addPg()
+    const { agent, me } = await start('student83')
+    await addRecord({ building: pg._id, student: me })
+    await forgetMe(agent)
+    const [kept] = await OldResult.find().lean()
+    expect(kept.mark).toMatch(/^[\w-]{43}$/)
+    for (const secret of [me.id, me.googleId, me.email, me.name]) expect(JSON.stringify(kept)).not.toContain(secret)
   })
 })
 

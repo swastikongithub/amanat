@@ -571,7 +571,7 @@
       ],
       [
         "Counted result",
-        "To work out the PG’s rating, without your name",
+        "To work out the PG’s rating, without your name. A code that shows nobody who you are keeps the same stay from counting twice",
         "24 months after you moved out"
       ]
     ],
@@ -1210,7 +1210,7 @@
     "deleteText": "Your record, your proof and your photos go with it",
     "delete": "Delete",
     "sure": "Delete your account and all your proof?",
-    "sureText": "This can’t be undone. If your case already counts for a PG, its result stays, with nothing that points to you.",
+    "sureText": "This can’t be undone. If your case already counts for a PG, its result stays, without your name. A code that shows nobody who you are stays with it, so that the same stay can’t count twice.",
     "deleteAll": "Delete everything",
     "keep": "Keep my account",
     "deleteFailed": "Your account was not deleted. Try again.",
@@ -1761,6 +1761,7 @@
     "true": "By sending it you say that this is true, and that these are your own records.",
     "send": "Everything here is true. Send my case",
     "failed": "Your case was not sent. Try again.",
+    "alreadyCounted": "You already sent a case for this stay. A stay can count only once.",
     "never": "Never shared",
     "neverList": [
       "Your name and email",

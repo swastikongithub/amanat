@@ -90,7 +90,7 @@ export function meRoutes({ env, files, now }) {
     z.strictObject({ sure: z.literal(true) }).parse(req.body)
     const mine = { student: req.user._id }
     // A result that already counts for a PG stays, without the student. Everything else of their records goes.
-    await forgetCases({ files }, req.user._id, todayInIndia(now()))
+    await forgetCases({ env, files }, req.user, todayInIndia(now()))
     await removeStays(files, await Stay.distinct('_id', mine))
     // As the owner of a PG: the replies stay with the cases, the claim and the receipts go.
     await removeFiles(files, await OwnerFile.find({ owner: req.user._id }))

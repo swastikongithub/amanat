@@ -15,6 +15,7 @@ import { OwnerClaim } from '../models/OwnerClaim.js'
 import { Payment } from '../models/Payment.js'
 import { Stay } from '../models/Stay.js'
 import { StudentReview } from '../models/StudentReview.js'
+import { alreadyCounted } from './oneStay.js'
 import { together } from './together.js'
 
 // Moves a case one step, along the arrows of the brief only, and writes it down.
@@ -33,7 +34,7 @@ const forget = (doc) => doc.set({ votes: [], notices: [], notifiedOn: undefined,
 
 // ---- The student sends a case, or takes it back ----
 
-export async function sendCase({ stay, now }) {
+export async function sendCase({ env, user, stay, now }) {
   const today = todayInIndia(now())
   await together(async (session) => {
     const doc = await Case.findOne({ stay: stay._id }, null, { session })
@@ -41,6 +42,7 @@ export async function sendCase({ stay, now }) {
     const result = doc?.movedOutOn && resultToday(doc, stay, today)
     if (!result || !['refunded_full', 'refunded_part', 'not_refunded'].includes(result.state)) throw new HttpError(409, 'no_result_yet')
     if (!result.owed) throw new HttpError(409, 'nothing_owed')
+    if (await alreadyCounted({ env, user, stay, doc, session })) throw new HttpError(409, 'already_counted')
     // Time may have changed the state since the last round.
     if (doc.state !== result.state) await move(doc, result.state, { now, action: 'time', session })
     forget(doc).set({ submittedAt: new Date(now()), tracked: daysBetween(stay.movedIn, todayInIndia(stay.startedAt)) <= RULES.trackedDays })

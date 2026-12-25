@@ -23,7 +23,7 @@ const wrongDate = () => new HttpError(400, 'invalid', { fields: [{ field: 'on', 
 
 // Leaving, refunds, messages and the case file. These join the student's own router, behind the same guard.
 export function leavingRoutes(router, deps, loadStay) {
-  const { limits, now, files } = deps
+  const { env, limits, now, files } = deps
   const today = () => todayInIndia(now())
   const change = (req, action, work) => changeCase({ stay: req.stay, who: req.user._id, action, now }, work)
   const ok = (res) => res.json({ ok: true })
@@ -103,7 +103,7 @@ export function leavingRoutes(router, deps, loadStay) {
   // The student sends the case for the record, or takes it back until it counts.
   router.post('/:stay/case', async (req, res) => {
     z.strictObject({ true: z.literal(true) }).parse(req.body)
-    await sendCase({ stay: req.stay, now })
+    await sendCase({ env, user: req.user, stay: req.stay, now })
     ok(res)
   })
   router.delete('/:stay/case', async (req, res) => {
