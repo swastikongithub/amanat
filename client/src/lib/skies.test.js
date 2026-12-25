@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest'
 import { BY_DATE, pickSky } from './sky.js'
-import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, isLight, lit, ownSky, ramp, readable, shownSky, skiesOf, skyClass, skyOf, skyVars } from './skies.js'
-import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, lit, ownSky, ramp, readable, shownSky, skiesOf, skyOf, cssSky, flatSky } from './skies.js'
+import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, isLight, lit, ownSky, ramp, readable, shownSky, skiesOf, skyClass, skyOf, skyVars, cssSky, flatSky } from './skies.js'
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
