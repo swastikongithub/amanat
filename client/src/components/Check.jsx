@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import { useFileLink } from '../lib/fileLink.js'
 import { fileName } from '../lib/files.js'
+import { inr, showDate } from '../lib/format.js'
 import NotFound from '../pages/NotFound.jsx'
 import { Button } from './Button.jsx'
 import { Choices, Field } from './Field.jsx'
@@ -64,16 +65,43 @@ export function Check({ base, title, children }) {
   )
 }
 
+const list = new Intl.ListFormat('en-GB')
+const SHOW = { paid: inr, deposit: inr, paidOn: showDate, movedIn: showDate }
+
+// What the student typed, beside what a computer read on the open photo. It makes mistakes, so it only says where to look.
+// The facts and the room for the longest sentence stand there at once, so the buttons below stay where they are when the answer comes.
+function Reading({ path, link, facts }) {
+  const { t } = useTranslation()
+  const { data, isError, error } = useQuery({ queryKey: ['reading', path, facts], queryFn: () => api(`${path}/reading${new URL(link, window.location).search}`), staleTime: Infinity, retry: false })
+  const show = (f, value) => SHOW[f.kind]?.(value) ?? value
+  const said = (f) => {
+    if (f.found === 'other') return t('check.read.other', { list: list.format(f.read.map((value) => show(f, value))) })
+    return f.found === 'no' ? t('check.read.no') : <span className="font-normal text-soft">{t(isError ? 'check.read.nothing' : f.found ? 'check.read.yes' : 'check.read.wait')}</span>
+  }
+  return (
+    <div className="mt-4 w-full">
+      <div className="grid *:[grid-area:1/1]">
+        <p role="status" className={`self-end ${data?.aadhaar ? 'font-semibold' : ''}`}>{t(error?.status === 404 ? 'check.read.old' : isError ? 'check.read.failed' : !data ? 'check.read.reading' : data.aadhaar ? 'check.read.aadhaar' : 'check.read.done')}</p>
+        <p aria-hidden="true" className="invisible font-semibold">{t('check.read.aadhaar')}</p>
+      </div>
+      <p className="s">{t('check.read.note')}</p>
+      <Facts rows={(data?.facts ?? facts).map((f) => [t(`check.read.${f.kind}`, { value: show(f, f.value) }), said(f)])} />
+    </div>
+  )
+}
+
 // One saved file. Opening it is written down, with the name of the checker.
 function StaffFile({ base, file, name }) {
   const { t } = useTranslation()
-  const open = useFileLink(`/staff/check/${base}/files/${file.id}/link`, file.kind === 'image')
+  const path = `/staff/check/${base}/files/${file.id}`
+  const open = useFileLink(`${path}/link`, file.kind === 'image')
   return (
     <li className="file">
       <div><h3>{file.area ? t(`rooms.${file.area}.name`) : name}</h3>{file.about && <p className="s">{file.about}</p>}{file.lastDay && <p className="s">{t('check.lastDay')}</p>}</div>
       {!open.data ? <Pane busy={open.isPending} aria-label={t('check.openLabel', { name: file.about ? `${name}, ${file.about}` : name })} onClick={() => open.mutate()}>{t('check.open')}</Pane>
         : file.kind === 'pdf' && <Pane arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('proof.openPdf')}</Pane>}
       {open.data && file.kind === 'image' && <img className="full-pic" src={open.data.url} alt={name} />}
+      {open.data && file.facts && <Reading path={path} link={open.data.url} facts={file.facts} />}
       {open.isError && <p role="alert" className="bad w-full">{t('proof.linkFailed')}</p>}
     </li>
   )
@@ -96,7 +124,7 @@ export function Files({ base, files }) {
 }
 
 export function Facts({ rows }) {
-  return <table className="t mt-4"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row" className="w-6/10 !font-normal">{k}</th><td className="font-semibold wrap-anywhere">{v}</td></tr>)}</tbody></table>
+  return <table className="t mt-4"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row" className="w-6/10 !font-normal wrap-anywhere">{k}</th><td className="font-semibold wrap-anywhere">{v}</td></tr>)}</tbody></table>
 }
 
 // A person looked at one paper, month or account and found it right. Nothing is marked before that press.

@@ -27,4 +27,6 @@ await seedPgs(env.MONGODB_URI)
 if (env.PUBLIC_RATINGS) await seedRecords()
 // Every test comes from one address, so the limits are higher here.
 const limits = Object.fromEntries(Object.entries(RULES.limits).map(([name, rule]) => [name, { ...rule, limit: 100_000 }]))
-createApp({ env, limits, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }).listen(env.PORT)
+// Stands in for the program that reads photos: it reads the same words on every one.
+const reader = { read: async () => 'Test PG 1. Paid ₹38,000 on 3 March 2025. Aadhaar 0000 1111 2222' }
+createApp({ env, limits, reader, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }).listen(env.PORT)

@@ -16,9 +16,10 @@ import { Answer } from '../models/Question.js'
 import { Stay } from '../models/Stay.js'
 import { StudentReview } from '../models/StudentReview.js'
 import { caseWithStay, decideAnswer, decideCase, decideReport, decideReview, decideStay, decideWords, declare, findings, flagsFor, knownPayees, mustBeFree, tellOwner } from '../services/checking.js'
-import { makeLink } from '../services/files.js'
+import { checkLink, makeLink } from '../services/files.js'
 import { hasOwner, shareable } from '../services/owners.js'
 import { queue } from '../services/queue.js'
+import { createReading } from '../services/reading.js'
 import { showFile } from './stays.js'
 
 const reason = z.string().trim().min(10).max(1000)
@@ -35,6 +36,7 @@ const stayBody = z.discriminatedUnion('decision', [
 // For checkers and admins. Nothing about a stay or a case opens before the checker says that they have no link to the PG.
 export function checkRoutes(deps) {
   const { now } = deps
+  const reading = createReading(deps)
   const router = Router()
   router.use(requireStaff('reviewer', 'admin'))
   for (const name of ['stay', 'case', 'file']) router.param(name, checkId)
@@ -77,13 +79,22 @@ export function checkRoutes(deps) {
     res.json({ url: makeLink(deps, file.id, `staff:${req.staff.user.id}`) })
   }
 
+  // What a computer reads on a photo, beside what the student typed. Only for someone who has just opened that photo:
+  // they see both together, and the student sees that it was opened.
+  const readFile = async (req, res, stay, pg) => {
+    const file = await Evidence.findOne({ _id: req.params.file, stay: stay._id, deletedAt: null }).lean()
+    const facts = file && checkLink(deps, req.params.file, `staff:${req.staff.user.id}`, req.query) && (await reading.factsFor(stay, pg))(file)
+    if (!facts) throw notFound()
+    res.json(await reading.read(file, facts))
+  }
+
   router.get('/stays/:stay', async (req, res) => {
     const stay = await openStay(req)
     const [files, payments] = await Promise.all([Evidence.find({ stay: stay._id, deletedAt: null, type: { $ne: 'room_photo' } }).sort('uploadedAt').lean(), Payment.find({ stay: stay._id }).sort('month').lean()])
     const names = [...new Set(payments.map((p) => p.payee).filter(Boolean))]
-    const known = await knownPayees(stay.building, names)
+    const [known, factsOf] = await Promise.all([knownPayees(stay.building, names), reading.factsFor(stay, stay.building.name)])
     res.json({
-      pg: stay.building.name, student: stay.student?.name, movedIn: stay.movedIn, deposit: stay.deposit, status: stay.verification.status, files: files.map(showFile),
+      pg: stay.building.name, student: stay.student?.name, movedIn: stay.movedIn, deposit: stay.deposit, status: stay.verification.status, files: files.map((f) => ({ ...showFile(f), facts: factsOf(f) })),
       payments: payments.map((p) => ({ month: p.month, total: p.rent + p.electricity + p.other, method: p.method, paidOn: p.paidOn, payee: p.payee, transactionId: p.transactionId, file: p.evidence })),
       payees: names.map((name) => ({ name, knownBy: known.get(name) })), flags: await flagsFor(stay, null, today()), ownerSaid: stay.ownerAsk?.answer,
     })
@@ -94,6 +105,7 @@ export function checkRoutes(deps) {
     res.json({ ok: true })
   })
   router.get('/stays/:stay/files/:file/link', async (req, res) => link(req, res, await openStay(req), 'stay'))
+  router.get('/stays/:stay/files/:file/reading', async (req, res) => { const stay = await openStay(req); return readFile(req, res, stay, stay.building.name) })
 
   // Reviews: does the proof fit, and does the text name or threaten anyone? Whether it is kind does not matter.
   router.param('review', checkId)
@@ -127,6 +139,7 @@ export function checkRoutes(deps) {
     const doc = await openCase(req)
     const { stay } = doc
     const files = await Evidence.find({ stay: stay._id, deletedAt: null }).sort('uploadedAt').lean()
+    const factsOf = await reading.factsFor(stay, doc.building.name)
     const result = resultOf({ deposit: stay.deposit, cuts: doc.cuts, refunds: doc.refunds, dueOn: doc.dueOn, today: today() })
     res.json({
       pg: doc.building.name, phone: req.staff.role === 'admin' ? doc.building.phone : undefined, state: doc.state, stay: stay._id, proven: stay.verification.status === 'proven',
@@ -135,10 +148,11 @@ export function checkRoutes(deps) {
       replies: doc.replies.map(({ kind, amount, on, text: words, file, at, appeal }) => ({ kind, amount, on, text: words, file, at, appeal })), appealing: !!doc.appealAt,
       shared: doc.shared.map(({ file, agreed }) => ({ file, agreed })), claimed: await hasOwner(doc.building._id),
       notices: doc.notices.map(({ how, reached, note, on }) => ({ how, reached, note, on })), replyBy: doc.replyBy, ownerUnreached: doc.ownerUnreached,
-      myVote: doc.votes.find((v) => v.reviewer.equals(req.staff.user._id))?.decision, files: files.map(showFile), findings: await findings(doc, today()),
+      myVote: doc.votes.find((v) => v.reviewer.equals(req.staff.user._id))?.decision, files: files.map((f) => ({ ...showFile(f), facts: factsOf(f) })), findings: await findings(doc, today()),
     })
   })
   router.get('/cases/:case/files/:file/link', async (req, res) => { const doc = await openCase(req); return link(req, res, Object.assign(doc.stay, { building: doc.building }), 'case') })
+  router.get('/cases/:case/files/:file/reading', async (req, res) => { const doc = await openCase(req); return readFile(req, res, doc.stay, doc.building.name) })
 
   router.post('/cases/:case/notify', requireStaff('admin'), async (req, res) => {
     const body = z.strictObject({ how: z.enum(['phone', 'other']), reached: z.boolean(), note: text(500), id: id.optional() }).parse(req.body)

@@ -60,6 +60,9 @@ export const RULES = Object.freeze({
   ownerCodeTries: 5,
   peopleForHardCases: 2,
   logLines: 100,
+  // Reading a photo by computer: how long one may take, with the time to start, and how long its text stays in memory.
+  readMs: MINUTE,
+  readingKeptMs: HOUR,
   // Emails
   remindDaysBefore: 7,
   rentReminderDay: '05',

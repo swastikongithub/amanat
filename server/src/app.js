@@ -18,12 +18,13 @@ import { adminRoutes } from './routes/staff.js'
 import { stayRoutes } from './routes/stays.js'
 import { suggestionRoutes } from './routes/suggestions.js'
 import { createGoogle } from './services/google.js'
+import { createReader } from './services/reader.js'
 import { createFiles } from './services/store.js'
 
 // Connect to the database first: sessions are kept there.
 export function createApp({
   env, logger = createLogger(), limits = RULES.limits, now = Date.now,
-  google = createGoogle(env), store = createStore(), files = createFiles(env), client,
+  google = createGoogle(env), store = createStore(), files = createFiles(env), reader = createReader(env, logger), client,
 }) {
   const app = express()
   app.disable('x-powered-by')
@@ -32,7 +33,7 @@ export function createApp({
   app.use(compression())
   app.use(headers({ isDev: env.NODE_ENV === 'development' && !!client?.isVite }))
 
-  const deps = { env, limits, now, google, files }
+  const deps = { env, limits, now, google, files, reader }
   const api = express.Router()
   api.use(requestLog(logger), limiter(limits.all), sameOrigin(env.APP_URL), express.json({ limit: RULES.jsonLimit }))
   api.get('/health', (req, res) => res.json({ ok: true }))

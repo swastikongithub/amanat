@@ -20,7 +20,7 @@
   .with-controls .in.short{min-height:44px;padding-block:10px}
   /* The line stands between sentences, not after the last one. */
   :is(.night,.text) .li:last-child{border-bottom:0;padding-bottom:0}
-  .text .t:last-child tr:last-child>*{border-bottom:0}
+  :is(.file .t,.text .t:last-child) tr:last-child>*{border-bottom:0}
   /* A name and its value, each on a line of its own. A value that does not fit goes below its name. */
   .pairs>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;padding:12px 0;border-bottom:1px solid var(--line)}
   .pairs dd{margin-left:auto;text-align:right;font-weight:550}

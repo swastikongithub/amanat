@@ -51,6 +51,12 @@ describe('settings', () => {
     expect(() => loadEnv({ ...good, PUBLIC_RATINGS: 'true' })).toThrow('PUBLIC_RATINGS')
   })
 
+  it('keeps the reader of papers off the live site', () => {
+    expect(loadEnv(good).READ_PAPERS).toBe(false)
+    for (const NODE_ENV of ['production', 'test']) expect(() => loadEnv({ ...good, NODE_ENV, READ_PAPERS: 'true' })).toThrow('READ_PAPERS')
+    expect(loadEnv({ ...good, NODE_ENV: 'development', READ_PAPERS: 'true' }).READ_PAPERS).toBe(true)
+  })
+
   it('needs https on the live site', () => {
     expect(() => loadEnv({ ...good, APP_URL: 'http://amanat.example' })).toThrow('APP_URL')
   })

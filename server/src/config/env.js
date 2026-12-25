@@ -16,6 +16,7 @@ const schema = z.object({
   REVIEWER_EMAILS: emails,
   ALLOW_DEV_SIGNIN: flag,
   PUBLIC_RATINGS: flag,
+  READ_PAPERS: flag,
   S3_BUCKET: z.string().optional(),
   S3_ENDPOINT: z.url().optional(),
   S3_REGION: z.string().default('auto'),
@@ -29,6 +30,8 @@ const schema = z.object({
   if (env.ALLOW_DEV_SIGNIN && env.NODE_ENV !== 'development') problem('ALLOW_DEV_SIGNIN', 'works only with NODE_ENV=development')
   // Remove this line only when every gate in section 15 of PROJECT_BRIEF.md is met.
   if (env.PUBLIC_RATINGS && env.NODE_ENV !== 'development') problem('PUBLIC_RATINGS', 'must stay off until every gate in section 15 of the brief is met')
+  // It is only for made-up papers, until students are told about it, a lawyer has read those words, and it has a server of its own.
+  if (env.READ_PAPERS && env.NODE_ENV !== 'development') problem('READ_PAPERS', 'works only with NODE_ENV=development')
   if (env.NODE_ENV !== 'production') return
   // The live site may not keep private files on its own disk: most hosts wipe it.
   for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'S3_BUCKET', 'S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'EMAIL_API_KEY', 'EMAIL_FROM']) {
