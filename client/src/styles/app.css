@@ -90,18 +90,18 @@
   .glued{white-space:nowrap}
 
   /* Light rises in the glass from its bottom edge, and goes down again. One layer behind the words, so that it can turn round at any moment. */
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)){--up:0;position:relative;isolation:isolate;overflow:hidden}
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button))::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--light);transform:scaleY(var(--up));transform-origin:50% 100%;transition:transform var(--mid) var(--ease);pointer-events:none}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)){--up:0;position:relative;isolation:isolate;overflow:hidden}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button))::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--light);transform:scaleY(var(--up));transform-origin:50% 100%;transition:transform var(--mid) var(--ease);pointer-events:none}
   @media (hover:hover) and (pointer:fine){
     .btn:hover{background-color:var(--main-over)}
-    :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):hover:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
+    :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):hover:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
     .quiet:hover .arrow{transform:translateX(3px)}
     .quiet:hover .arrow.before{transform:translateX(-3px)}
     .lnk:hover{text-decoration-thickness:2px}
     .in:hover:not(:focus,[aria-invalid=true]){box-shadow:inset 0 0 0 1px var(--ink)}
     .ck:hover{border-color:var(--ink)}
   }
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):active:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):active:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
   .quiet:active .arrow{transform:translateX(3px)}
   .quiet:active .arrow.before{transform:translateX(-3px)}
   .btn:active{background-color:var(--main-down)}

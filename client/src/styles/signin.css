@@ -3,17 +3,17 @@
   /* The sky takes what the water leaves. The waterline stands where the two meet, and the pane is drawn there, see lib/signin.js. */
   .enter{--gap:24px;display:flex;flex-direction:column;min-height:100svh}
   .enter>:not(.layer){position:relative}
+  /* A phone shows this when someone pulls past the top or the bottom. */
+  html:has(.enter){background:var(--night)}
   .enter-sky,.enter-water>div{width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
   .enter-sky{flex:1 0 76svh;padding-top:100px;padding-bottom:112px}
   .enter-water{flex:none;min-height:24svh;padding:56px 0 calc(40px + env(safe-area-inset-bottom))}
   .enter-water>div{padding-inline:0;width:calc(100% - 2*var(--side));max-width:calc(1440px - 2*var(--side))}
-  .enter-top{display:flex;align-items:center;gap:4px;min-height:44px;margin-left:-12px}
+  .enter-top{display:flex;align-items:center;min-height:44px;margin-left:-12px}
   .enter-top>p{opacity:.86}
-  .enter-tap{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none}
-  .enter-tap .ic{width:24px;height:24px;stroke-width:1.42}
+  .enter-top .shut{margin:0}
+  .enter-top .ic{width:24px;height:24px;stroke-width:1.42}
   .enter-top .logo,.enter-close{display:none}
-  .enter-tap:active{opacity:.6}
-  .enter-tap:focus-visible{outline-color:transparent;background:var(--warm-2);color:var(--night);box-shadow:0 0 0 4px var(--warm-2)}
   /* The words end before the pane, which stands at three quarters of the width. */
   .enter h1{max-width:min(780px,64vw);margin-top:28px}
   .enter h1:focus{outline:0}
@@ -23,23 +23,23 @@
   .enter-facts :is(b,span){display:block}
   .enter-facts b{@apply text-part}
   .enter-facts span{@apply text-menu;opacity:.82}
-  .enter-words>.lnk{margin-top:16px}
+  .enter-words>.quiet{margin-top:28px}
   .enter-words{animation:enter-words var(--mid) var(--ease)}
   @keyframes enter-words{from{opacity:0}}
   .enter-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .enter-act>p{order:1;margin-left:16px}
 
   /* Google's colours for its button: white, its grey inside, and its black for the words. */
-  .on-sky .google{--rest:white;padding-inline:20px;gap:10px;color:#1F1F1F;box-shadow:inset 0 0 0 1px #747775}
+  .google{padding-inline:20px;gap:10px;background-color:white;color:#1F1F1F;box-shadow:inset 0 0 0 1px #747775}
   /* The logo always stands on white, also when the button is reached with the keyboard or fills with light. */
-  .google img{position:relative;z-index:1;border-radius:2px;background:white;box-shadow:0 0 0 6px white}
+  .google img{position:relative;z-index:1;border-radius:2px;background:white;box-shadow:0 0 0 6px white;pointer-events:none}
 
   @media (min-width:761px) and (max-height:799px){
     .enter{--gap:16px}
     .enter-sky{padding-top:84px;padding-bottom:96px}
     .enter h1{margin-top:12px}
     .enter-facts,.enter-lead{margin-top:20px}
-    .enter-words>.lnk{margin-top:8px}
+    .enter-words>.quiet{margin-top:20px}
     .enter-water{padding-top:40px}
   }
   @media (max-width:760px){
@@ -47,18 +47,19 @@
     .enter{--gap:16px}
     .enter-sky{flex:1 0 auto;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:72px}
     .enter-top{margin-left:-12px;margin-right:-12px}
-    .enter-top .logo{display:block;margin-left:12px}
-    .enter-close{display:grid;margin-left:auto}
+    .enter-top .logo{display:block;margin-left:2px}
+    .enter-top .enter-close{display:grid;margin-left:auto}
     .enter-top>p{@apply text-menu}
-    /* The pane is 76 wide on the first two screens, and 56 after that. */
+    /* The pane is 76 wide, and 56 beside the facts. */
     .enter h1{max-width:min(4.4em,calc(100vw - 2*var(--side) - 92px));margin-top:32px;text-wrap:wrap}
     .enter:is(.keep,.young) h1{max-width:min(272px,calc(100vw - 2*var(--side) - 72px));line-height:1.056}
+    .enter.young h1{max-width:min(272px,calc(100vw - 2*var(--side) - 92px))}
     .keep .enter-sky{padding-bottom:40px}
     .enter-water{min-height:0;padding:56px 0 calc(24px + env(safe-area-inset-bottom))}
     .keep .enter-water{padding-top:28px}
     .enter-lead{@apply text-body;margin-top:0;max-width:none}
     .enter-facts{margin-top:0}
-    .enter-words>.lnk{margin:8px 0}
+    .enter-words>.quiet{margin:20px 0 16px}
     .enter-act{display:grid;gap:12px;margin-top:24px}
     .keep .enter-act{margin-top:0}
     .enter-act>p{@apply text-menu;order:0;margin:0;text-align:center}

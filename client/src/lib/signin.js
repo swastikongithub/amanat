@@ -8,6 +8,10 @@ export function stepOf(params, adult) {
   return step === '1' || step === '2' || params.get('problem') === 'no_record' ? 'age' : 'start'
 }
 
+// The page they came from. The server takes 500 letters at most, and a long search in Hindi has more. Then Find a PG opens instead.
+const LONGEST = 500
+export const nextOf = (params) => { const next = params.get('next'); return next && next.length <= LONGEST ? next : undefined }
+
 // What the server puts in the address when signing in did not work, and what we say about it.
 export const PROBLEMS = { expired: 'expired', cancelled: 'cancelled', google: 'failedGoogle', blocked: 'blocked', not_staff: 'not_staff', no_record: 'noRecord' }
 
@@ -19,7 +23,7 @@ export function wrongOf(error, problem) {
 
 // Where the pane stands. `column` is the column of text: left and width, in css pixels like everything here. `ground` is the waterline.
 export function paneOf({ step, ground, column, phone }) {
-  const wide = phone ? (step === 'start' || step === 'age' ? 76 : 56) : Math.min(164, column.width * 0.1235)
+  const wide = phone ? (step === 'keep' ? 56 : 76) : Math.min(164, column.width * 0.1235)
   const left = phone ? column.left + column.width - wide : column.left + column.width * 0.7455
   return { left, width: wide, ground, tall: Math.min(ground * 0.7, wide * 4), most: wide }
 }

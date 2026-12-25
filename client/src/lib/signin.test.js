@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import en from '../i18n/en.json'
-import { LIGHT, PROBLEMS, paneOf, stepOf, wrongOf } from './signin.js'
+import { LIGHT, PROBLEMS, nextOf, paneOf, stepOf, wrongOf } from './signin.js'
 
 const at = (search, adult = false) => stepOf(new URLSearchParams(search), adult)
 
@@ -24,6 +24,13 @@ describe('the steps of the sign-in', () => {
     expect(LIGHT.age).toBeLessThan(LIGHT.keep)
     expect(LIGHT.keep).toBeLessThan(1)
   })
+})
+
+it('leaves a way back out that the server would refuse', () => {
+  const after = (next) => nextOf(new URLSearchParams({ next }))
+  expect(after('/me/rent?month=2026-12')).toBe('/me/rent?month=2026-12')
+  expect(after(`/pgs?q=${encodeURIComponent('ल'.repeat(100))}`)).toBeUndefined()
+  expect([after(''), nextOf(new URLSearchParams())]).toEqual([undefined, undefined])
 })
 
 it('says the true cause of a fault', () => {

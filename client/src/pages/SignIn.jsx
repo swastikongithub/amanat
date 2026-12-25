@@ -6,10 +6,11 @@ import { DevSignIn } from '../components/DevSignIn.jsx'
 import { GoogleButton } from '../components/GoogleButton.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { YourPane } from '../components/YourPane.jsx'
 import { usePhone } from '../lib/phone.js'
 import { useMe, useSignIn } from '../lib/session.js'
-import { LIGHT, PROBLEMS, stepOf, wrongOf } from '../lib/signin.js'
+import { LIGHT, PROBLEMS, nextOf, stepOf, wrongOf } from '../lib/signin.js'
 
 // The staff sign-in says the same.
 export { PROBLEMS }
@@ -41,7 +42,7 @@ function Facts() {
       <ul className="enter-facts">
         {t('signin.facts', { returnObjects: true }).map(([what, how]) => <li key={what}><b>{what}</b><span>{how}</span></li>)}
       </ul>
-      <Link className="lnk" to="/privacy">{t('signin.read')}</Link>
+      <Pane quiet to="/privacy">{t('signin.read')}</Pane>
     </>
   )
 }
@@ -61,7 +62,7 @@ export default function SignIn() {
   const { box, column, room } = useRoom(step, phone)
   const heading = useRef(null)
   const shown = useRef(step)
-  const next = params.get('next') ?? undefined
+  const next = nextOf(params)
   const steps = state?.steps ?? 0
 
   useEffect(() => {
@@ -97,7 +98,7 @@ export default function SignIn() {
     <div key={step} className="enter-words">
       {wrong && (
         <p role="alert" className="enter-lead">
-          {t(wrong)} {params.get('problem') === 'blocked' && <Link className="lnk" to="/help">{t('foot.help')}</Link>}
+          {t(wrong)} {wrong === 'signin.blocked' && <Pane quiet to="/help">{t('foot.help')}</Pane>}
         </p>
       )}
       {step === 'keep' ? <Facts /> : !wrong && <p className="enter-lead">{t(lead)}</p>}
@@ -111,11 +112,11 @@ export default function SignIn() {
           <div className="enter-top">
             {step === 'start' ? <Link className="logo" to="/pgs">Amanat</Link> : (
               <>
-                <button type="button" className="enter-tap" aria-label={t('signin.back')} onClick={back}><Icon name="back" /></button>
+                <button type="button" className="shut" aria-label={t('signin.back')} onClick={back}><Icon name="back" /></button>
                 {step !== 'young' && <p>{t('signin.step', { n: step === 'keep' ? 2 : 1 })}</p>}
               </>
             )}
-            <button type="button" className="enter-tap enter-close" aria-label={t('common.close')} onClick={close}><Icon name="close" /></button>
+            <button type="button" className="shut enter-close" aria-label={t('common.close')} onClick={close}><Icon name="close" /></button>
           </div>
           <h1 ref={heading} tabIndex={-1} className={step === 'start' || step === 'age' ? 'text-answer' : ''}>{t(HEADING[step])}</h1>
           {!phone && words}
@@ -131,7 +132,7 @@ export default function SignIn() {
                 </>
               )}
               {step === 'age' && [true, false].map((yes) => (
-                <button key={yes} type="button" className="btn2" aria-pressed={yes && adult} onClick={() => answer(yes)}>{t(yes ? 'signin.yes' : 'signin.no')}</button>
+                <button key={yes} type="button" className="btn2" aria-pressed={(yes && adult) || undefined} onClick={() => answer(yes)}>{t(yes ? 'signin.yes' : 'signin.no')}</button>
               ))}
               {step === 'young' && <Link className="btn" to="/pgs">{t('nav.find')}</Link>}
               {step === 'keep' && (
@@ -145,7 +146,7 @@ export default function SignIn() {
           </div>
         </div>
       </section>
-      {me?.devSignIn && (step === 'start' || step === 'keep') && <div className="w py-8"><DevSignIn users={['student1', 'student2', 'student3', 'owner1']} onPick={send} /></div>}
+      {me?.devSignIn && (step === 'start' || step === 'keep') && <div className="w pb-8"><DevSignIn users={['student1', 'student2', 'student3', 'owner1']} onPick={send} /></div>}
     </Page>
   )
 }

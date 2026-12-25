@@ -122,7 +122,7 @@
   --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad);
 }
 /* A sky, the water, and the night. */
-.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .dock.clear, .night, .toast {
+.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .night, .toast {
   --main: white; --main-over: color-mix(in srgb, white 94%, var(--night)); --main-down: color-mix(in srgb, white 88%, var(--night)); --main-on: var(--night);
   --pane: rgb(255 255 255/.14); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.2), inset 0 1px rgb(255 255 255/.28); --pane-on: currentColor; --here: rgb(255 255 255/.14);
   --light: color-mix(in srgb, var(--warm-2) 85%, transparent); --light-on: var(--night);

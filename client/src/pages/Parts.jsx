@@ -251,7 +251,7 @@ function Steps() {
   return <div className="flex flex-wrap items-center gap-6"><Progress step={step} of={5}>Step {step} of 5, about {6 - step} minutes left</Progress><button className="btn2 short" onClick={() => setStep((step % 5) + 1)}>Next step</button></div>
 }
 
-const ICONS = ['back', 'next', 'down', 'close', 'check', 'search']
+const ICONS = ['back', 'next', 'down', 'close', 'check', 'search', 'home', 'lights', 'help', 'share', 'filters', 'settings']
 
 // The frame of a page that starts with a sky: /parts?sky=Dusk
 const OnSky = ({ sky }) => (

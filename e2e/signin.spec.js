@@ -185,12 +185,18 @@ test('it works with the keyboard alone, and each question starts at its heading'
   await expect(page).toHaveURL('/help')
 })
 
-for (const [name, path, answer] of [['the first screen', '/signin'], ['step 1', '/signin?step=1'], ['step 2', '/signin?step=1', 'Yes, I am'], ['someone younger', '/signin?step=1', 'No, I am younger']]) {
+for (const [name, title, path, answer] of [
+  ['the first screen', 'Keep proof from the first day', '/signin'],
+  ['step 1', 'Are you 18 or older?', '/signin?step=1'],
+  ['step 2', 'This is what Amanat keeps', '/signin?step=1', 'Yes, I am'],
+  ['someone younger', 'You can look at every PG, but not keep a record yet', '/signin?step=1', 'No, I am younger'],
+]) {
   test(`${name}: everything is in view on a phone, fits at every width and is accessible`, async ({ page }) => {
     for (const [width, height] of [[1440, 900], [1366, 768], [820, 1180], [412, 780], [390, 700], [360, 640], [320, 844]]) {
       await page.setViewportSize({ width, height })
       await page.goto(path)
       if (answer) await press(page, answer)
+      await heading(page, title)
       const last = page.locator('.enter-act > :last-child')
       await expect(last).toBeVisible()
       const box = await last.boundingBox()
