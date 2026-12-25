@@ -4,9 +4,6 @@
     "skip": "Skip to the page",
     "find": "Find a PG",
     "search": "Search",
-    "all_other": "All {{count}}",
-    "all_one": "All {{count}}",
-    "allPgs": "All PGs",
     "compare": "Compare",
     "how": "How it works",
     "signIn": "Sign in",
@@ -219,6 +216,7 @@
     "kept": "Your choices are kept",
     "again": "This is our fault, not yours. We try again by ourselves every few seconds.",
     "offline": "No internet. This list is from {{date}}",
+    "older": "Not up to date. This list is from {{date}}",
     "clear": "Show all PGs",
     "empty": "There are no PGs on the list yet",
     "emptyText": "Tell us about one, and we will check it.",
@@ -434,7 +432,7 @@
     "yes": "Yes, I am",
     "no": "No, I am younger",
     "young": "You can look at every PG, but not keep a record yet",
-    "youngText": "Nothing was saved. A parent or guardian can keep a record of a deposit they paid.",
+    "youngText": "Nothing was saved. An adult who paid the deposit can keep a record of it.",
     "keep": "This is what Amanat keeps",
     "facts": [
       [

@@ -28,19 +28,27 @@ function CompareSky({ title, columns, most, phone, onChange, children }) {
   const scene = useMemo(() => {
     if (!size?.width || !top || !under) return null
     const side = parseFloat(getComputedStyle(above.current).paddingLeft)
-    return compareScene({ ...size, top: top.height, under: under.height, side, phone, start: panes.length ? undefined : 0, columns: most, counts: panes.length ? panes.map((p) => p?.length ?? 0) : [0] })
+    // Without a PG there is one clear sheet, at the left edge like the words.
+    const what = panes.length ? { counts: panes.map((p) => p?.length ?? 0) } : { counts: [0], start: 0 }
+    return compareScene({ ...size, ...what, top: top.height, under: under.height, side, phone, columns: most })
   }, [size, top, under, known, phone, most])
   const until = scene ? Math.min(0.6, Math.ceil((top.height / scene.ground) * 20) / 20) : 0.3
   const near = scene ? Number(nearGlow(Math.max(0, scene.ground - scene.places[0].tall - top.height), scene.places[0].tall).toFixed(1)) : 0
   const sky = readable(SKIES.Dusk, until, near)
   useTopSky(sky)
   // The same panes stay the same list, so that nothing is drawn again.
-  const glass = useMemo(() => scene?.places.map((place, i) => ({ panes: panes[i] ?? null, place: placeOf(panes[i] ?? null, { ...place, height: size.height }, scale) })), [scene, scale])
+  const glass = useMemo(() => scene?.places.map((room, i) => {
+    const own = panes[i] ?? null
+    return { panes: own, place: placeOf(own, { ...room, height: size.height }, scale) }
+  }), [scene, scale])
   return (
     <section ref={box} className="compare-sky on-sky" style={{ '--on': sky.on }}>
       {scene && <Sky sky={sky} {...size} ground={scene.ground} />}
       <div ref={above} className="compare-top"><h1>{title}</h1></div>
-      {glass?.map((one, i) => <Glass key={columns[i]?.id ?? 'none'} {...one} sky={sky} rise={columns[i] && one.panes ? `compare-${columns[i].id}` : undefined} label={one.panes ? t('record.bar', columns[i].data.record) : undefined} soon />)}
+      {glass?.map((one, i) => {
+        const lit = one.panes && { rise: `compare-${columns[i].id}`, label: t('record.bar', columns[i].data.record) }
+        return <Glass key={columns[i]?.id ?? 'none'} {...one} {...lit} sky={sky} soon />
+      })}
       <div ref={below} className="compare-names in-water">
         {children || (
           <div className="compare-grid">

@@ -110,6 +110,33 @@ describe('before we have called the PG', () => {
     expect((await post(agent, '/api/stays', { building: pg.id, movedIn: '2026-08-04' })).body.error.code).toBe('you_run_it')
   })
 
+  it('nobody is both the owner and a tenant of one PG, whichever comes first', async () => {
+    const [pg, other] = [await addPg({ name: 'Test PG Both' }), await addPg({ name: 'Test PG Both, other' })]
+    const agent = await signIn(app, `owner${++count}`)
+    const { id } = (await claim(agent, pg)).body
+    const live = (building = pg) => post(agent, '/api/stays', { building: building.id, movedIn: '2026-08-04' })
+    // While the claim waits for our call, and while we wait for the code.
+    expect((await live()).body.error?.code).toBe('you_run_it')
+    const { code } = (await call(id)).body
+    expect((await live()).body.error?.code).toBe('you_run_it')
+    // A record of another PG cannot be moved here either.
+    const stay = (await live(other)).body.id
+    expect((await send(agent, 'patch', `/api/stays/${stay}`, { building: pg.id })).body.error?.code).toBe('you_run_it')
+    // A record that was already there stops the code, without using up a try.
+    await Stay.updateOne({ _id: stay }, { building: pg._id })
+    const enter = () => post(agent, `/api/owner/claims/${id}/code`, { code })
+    expect((await enter()).body.error?.code).toBe('lived_here')
+    expect(await OwnerClaim.findById(id)).toMatchObject({ status: 'called', code: { tries: 0 } })
+    expect((await agent.get('/api/owner')).status).toBe(403)
+    // Without the record, the same code still works.
+    expect((await send(agent, 'delete', `/api/stays/${stay}`, { sure: true })).status).toBe(200)
+    expect((await enter()).status).toBe(200)
+    expect((await live()).body.error?.code).toBe('you_run_it')
+    // Nobody loses their own PG for good: a claim that we refused or ended is no claim any more.
+    await send(admin, 'post', `/api/staff/claims/${id}/close`, { reason: 'The PG changed hands.' })
+    expect((await live()).status).toBe(201)
+  })
+
   it('an admin can end it again, and then nothing opens any more', async () => {
     const pg = await addPg({ name: 'Test PG O4' })
     const { agent, id } = await newOwner(pg)

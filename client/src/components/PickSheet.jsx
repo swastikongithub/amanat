@@ -25,11 +25,18 @@ export function PickSheet({ picks, open, onClose }) {
   const row = (pg, words, pane) => <li key={pg.id} className="pick-row"><p><b>{pg.name}</b>{words.map((text) => <span key={text}>{text}</span>)}</p>{pane}</li>
   return (
     <Sheet title={t('compare.which')} open={open} onClose={onClose}>
-      {pgs.length > MANY && <Field className="mt-5" label={t('find.name')} type="search" enterKeyHint="search" autoComplete="off" maxLength={100} placeholder={t('find.anyName')} value={q} onChange={(e) => setQ(e.target.value)} />}
+      {pgs.length > MANY && (
+        <Field
+          className="mt-5" label={t('find.name')} type="search" enterKeyHint="search" autoComplete="off" maxLength={100}
+          placeholder={t('find.anyName')} value={q} onChange={(e) => setQ(e.target.value)}
+        />
+      )}
       {all.isPending ? <Shapes className="mt-5"><b className="sk h-12!" /><b className="sk h-12!" /><b className="sk h-12!" /></Shapes>
         : all.isError && !all.data ? <div className="mt-5"><Problem small title={t('find.failed')} error={all.error} retry={() => all.refetch()} /></div> : (
           <ul className="mt-3">
-            {gone.map((pg) => row(pg, [t('compare.gone')], <Pane aria-label={t('compare.removeLabel', { name: pg.name })} onClick={() => togglePick(pg)}>{t('compare.remove')}</Pane>))}
+            {gone.map((pg) => row(pg, [t('compare.gone')], (
+              <Pane aria-label={t('compare.removeLabel', { name: pg.name })} onClick={() => togglePick(pg)}>{t('compare.remove')}</Pane>
+            )))}
             {shown.map((pg) => row(pg, [answerOf(t, pg), `${t(`type.${pg.type}`)}, ${pg.area}`], <PickPane pg={pg} picked={picks.some((p) => p.id === pg.id)} />))}
           </ul>
         )}

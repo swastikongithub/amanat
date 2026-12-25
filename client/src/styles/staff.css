@@ -26,8 +26,6 @@
   .pairs dd{margin-left:auto;text-align:right;font-weight:550}
   /* Without this, words that only screen readers get stand outside the table and make the page wider. */
   .wide-t{position:relative}
-  /* A table that scrolls sideways can be reached with the Tab key, to move it with the arrow keys. Its first line turns to dark glass. */
-  .wide-t:focus-visible thead :is(th,td){background:var(--focus);color:var(--focus-on)}
 
   @media (max-width:760px){
     .long-end a{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}

@@ -24,7 +24,7 @@ export async function messageFor({ type, language, stay, pgName, c, today }) {
   if (!opens || opens > today) throw new HttpError(409, 'not_yet', { opensOn: opens && opens > today ? opens : undefined })
   const day = (date) => showDate(date, language)
   const facts = {
-    pg: pgName, deposit: inr(stay.deposit), owed: inr(c.owed ?? stay.deposit), moved_in: day(stay.movedIn), last_day: day(c.movedOutOn ?? c.leaveOn),
+    pg: pgName, deposit: inr(stay.deposit), owed: inr(c.movedOutOn ? c.owed - c.returned : stay.deposit), moved_in: day(stay.movedIn), last_day: day(c.movedOutOn ?? c.leaveOn),
     due: day(c.dueOn ?? (c.leaveOn && addDays(c.leaveOn, stay.refundDays ?? RULES.refundDays))), reply_by: day(addDays(today, RULES.replyDays)),
     notice_days: String(stay.noticeDays ?? RULES.noticeDays),
   }

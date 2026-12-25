@@ -207,3 +207,21 @@ test('sharing copies the plain address', async ({ page, context }) => {
   await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url().split('#')[0])
 })
+
+for (const [width, height] of [[1440, 900], [390, 700]]) {
+  test(`a PG from the list stays when the server fails, says what is missing, and can be tried again, at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pgs')
+    let answers = (r) => r.fulfill({ status: 500, json: {} })
+    await page.route('**/api/pgs/*', (r) => answers(r))
+    await page.locator('.card h3 a, a.big-scene').filter({ hasText: 'Test PG 1' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeVisible()
+    await expect(page.getByRole('alert')).toContainText('The rest of this page did not load.')
+    await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeVisible()
+    await expect(page.getByText('₹7,000').first()).toBeVisible()
+    answers = (r) => r.continue()
+    await page.getByRole('button', { name: 'Try now' }).click()
+    await expect(page.locator('#rules')).toContainText('Breakfast and dinner')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+}

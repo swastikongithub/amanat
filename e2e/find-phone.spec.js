@@ -67,6 +67,14 @@ test('Back returns to the same card at the same place, with the same choices', a
   await expect(title(page)).toHaveText('3 PGs near LPU')
   await expect.poll(place).toBe(before)
   await expect(field(page, 'Anyone, Law Gate, any cost')).toBeAttached()
+  // Also when the page of the PG was loaded again, and the list has to come from the server once more.
+  await card(page, 'Test PG 5').evaluate((el) => el.click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await page.goBack()
+  await expect(title(page)).toHaveText('3 PGs near LPU')
+  await expect.poll(place).toBe(before)
 })
 
 test('one sheet holds every filter and the order, and its button follows at once', async ({ page }) => {
@@ -127,6 +135,32 @@ test('a name that was searched is one more choice', async ({ page }) => {
   await expect(sheet.getByRole('radio', { name: '“pg 2”' })).toBeAttached()
   await sheet.getByRole('button', { name: 'Show 5 PGs' }).click()
   await expect(page).toHaveURL('/pgs')
+})
+
+test('the sky of a card grows into the page of its PG, and nothing stops it halfway', async ({ page }) => {
+  await page.goto('/pgs')
+  await expect(cards(page)).toHaveCount(5)
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      const from = performance.now()
+      const moved = start(update)
+      moved.ready.then(() => { window.grows = document.getAnimations().some((a) => a.effect?.pseudoElement === '::view-transition-group(pg-glass)') })
+      moved.finished.then(() => { window.took = performance.now() - from })
+      return moved
+    }
+  })
+  await card(page, 'Test PG 3').evaluate((el) => el.click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 3' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.took)).toBeGreaterThan(400)
+  expect(await page.evaluate(() => window.grows)).toBe(true)
+  await page.goBack()
+  await expect(title(page)).toHaveText('5 PGs near LPU')
+  // Someone who changes their mind halfway does not have to wait for it.
+  await card(page, 'Test PG 3').evaluate((el) => el.click())
+  await page.waitForTimeout(150)
+  await page.goBack()
+  await expect(title(page)).toHaveText('5 PGs near LPU')
 })
 
 test('while it loads there is clear glass, and a failed list comes back by itself', async ({ page }) => {

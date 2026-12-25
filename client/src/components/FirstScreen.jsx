@@ -99,7 +99,12 @@ function Arrows({ stage, chosen, last, onChoose }) {
   const { t } = useTranslation()
   return [['before', 'back', chosen - 1, stage.arrows.back], ['next', 'next', chosen + 1, stage.arrows.next]].map(([key, icon, to, left]) => {
     const none = to < 0 || to > last
-    return <Pane key={key} className="square beside" style={{ left, top: stage.arrows.top }} aria-label={t(`find.${key}`)} aria-disabled={none || undefined} onClick={() => none || onChoose(to)}><Icon name={icon} /></Pane>
+    const place = { left, top: stage.arrows.top }
+    return (
+      <Pane key={key} className="square beside" style={place} aria-label={t(`find.${key}`)} aria-disabled={none || undefined} onClick={() => none || onChoose(to)}>
+        <Icon name={icon} />
+      </Pane>
+    )
   })
 }
 

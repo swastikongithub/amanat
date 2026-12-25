@@ -50,7 +50,8 @@ export function recordOf(cases, today) {
   const none = count((c) => c.points === 0)
   const tracked = count((c) => c.tracked)
   const rating = ratingOf(counted.map((c) => c.points))
-  const wait = median(counted.map(days).filter((d) => d != null))
+  // Money can come back before the last day. Then nobody waited.
+  const wait = median(counted.map(days).filter((d) => d != null).map((d) => Math.max(0, d)))
   const lines = counted.map((c) => ({ year: c.movedOutOn.slice(0, 4), paid: c.deposit, back: c.returned, ...(c.fullOn && { days: days(c) }) }))
   // What is not known is left out, because a database would turn it into "null".
   return {

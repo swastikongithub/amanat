@@ -33,6 +33,8 @@ export async function recordCall({ env, now, claim, staff, number, source }) {
 
 export async function enterCode({ env, now, claim, code }) {
   if (claim.status !== 'called') throw new HttpError(409, 'wrong_state')
+  // The same rule as for a new claim: the proof of a tenant must never come from the tenant.
+  if (await Stay.exists({ student: claim.user, building: claim.building })) throw new HttpError(409, 'lived_here')
   // Counted in the database before the check, so that many tries at once cannot get past the limit.
   const counted = await OwnerClaim.findOneAndUpdate({ _id: claim._id, status: 'called', 'code.tries': { $lt: RULES.ownerCodeTries }, 'code.until': { $gt: new Date(now()) } }, { $inc: { 'code.tries': 1 } }, { returnDocument: 'after' })
   if (!counted) throw new HttpError(409, 'code_over')
