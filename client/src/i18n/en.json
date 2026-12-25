@@ -778,7 +778,8 @@
     "wrongPhoto": "Choose a JPG, PNG or WebP photo.",
     "failed": "{{name}} was not saved",
     "failedText": "This is our fault, not yours. Choose the file again.",
-    "tooMany": "You added a lot of files in the last hour. Wait a little, then try again."
+    "tooMany": "You added a lot of files in the last hour. Wait a little, then try again.",
+    "away": "Not saved: {{name}}. Add it again."
   },
   "cover": {
     "title": "Cover your numbers",
@@ -828,6 +829,7 @@
     "noPg": "Choose your PG.",
     "noDate": "Choose the day you moved in, or will move in.",
     "badDate": "Choose a day after 2014, and not more than 6 months from now.",
+    "afterEnd": "You gave notice or moved out on {{date}}. Choose a day before that.",
     "h2": "How much deposit did you pay?",
     "h2Text": "Write what you really gave, also if the receipt says something else.",
     "deposit": "Deposit in rupees",
@@ -879,7 +881,7 @@
     "afterLeaving_one": "{{count}} day after leaving",
     "afterLeaving_other": "{{count}} days after leaving",
     "paid": "Deposit",
-    "youRunIt": "This account runs that PG here, so it cannot also be its student.",
+    "youRunIt": "This account has claimed this PG, so it cannot also be its student.",
     "locked": "Your stay was already checked, so the PG and the date stay as they are.",
     "editTitle": "Change your record with {{name}}",
     "saveLeave": "Save and leave",
@@ -1224,6 +1226,8 @@
     "detailsText": "They make your proof stronger. A checker compares them with the screenshot.",
     "paidOn": "Paid on",
     "method": "How you paid",
+    "chooseMethod": "UPI, bank or cash",
+    "badMethod": "Choose how you paid.",
     "payee": "Paid to",
     "payeeHint": "The UPI ID or the account name",
     "transaction": "Transaction ID",

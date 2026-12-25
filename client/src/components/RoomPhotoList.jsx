@@ -4,9 +4,9 @@ import { FileButton, PHOTOS } from './FileButton.jsx'
 import { PrivateImage } from './PrivateImage.jsx'
 import { UploadStatus } from './UploadStatus.jsx'
 
-function Row({ stay, area, heading: Name }) {
+function Row({ stay, area, heading: Name, unseen }) {
   const { t } = useTranslation()
-  const upload = useUpload(stay.id)
+  const upload = useUpload(stay.id, unseen)
   const photo = stay.files.find((f) => f.area === area)
   const name = t(`rooms.${area}.name`)
   const text = t(photo ? 'start.again' : 'start.addPhoto')
@@ -22,4 +22,6 @@ function Row({ stay, area, heading: Name }) {
   )
 }
 
-export const RoomPhotoList = ({ stay, areas, heading = 'h3' }) => <ul className="mt-5">{areas.map((area) => <Row key={area} stay={stay} area={area} heading={heading} />)}</ul>
+export const RoomPhotoList = ({ stay, areas, heading = 'h3', unseen }) => (
+  <ul className="mt-5">{areas.map((area) => <Row key={area} stay={stay} area={area} heading={heading} unseen={unseen} />)}</ul>
+)

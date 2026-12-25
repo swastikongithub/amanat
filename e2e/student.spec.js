@@ -380,3 +380,72 @@ test('an answer that was not saved goes back to the old one, and says so', async
   await expect(page.getByRole('alert')).toHaveText('That was not saved. Try again.')
   await expect(rent.getByRole('radio', { name: 'On the 5th' })).toBeChecked()
 })
+
+test('“Finish later” keeps every field that is right, also when another one is missing', async ({ page }) => {
+  await newStudent(page)
+  const { id } = await request(page, 'POST', '/stays', { building: await pgNamed(page, 'Test PG 1'), movedIn: daysAgo(10) })
+  await page.goto('/me/start')
+  await page.getByLabel('Deposit in rupees').fill('9000')
+  await page.getByRole('radio', { name: 'Cash' }).check()
+  await page.getByRole('button', { name: 'Finish later' }).click()
+  await expect(page.getByRole('heading', { name: 'Your record is not finished' })).toBeVisible()
+  expect((await request(page, 'GET', `/stays/${id}`)).stay).toMatchObject({ deposit: 900000, depositHow: 'cash', step: 2, finished: false })
+})
+
+test('a new day of moving in stays before the notice and the last day', async ({ page }) => {
+  await newStudent(page)
+  const id = await addStay(page, { movedIn: daysAgo(100) })
+  await leave(page, id, 30)
+  await page.goto(`/me/start?edit=${id}&step=1`)
+  const day = page.locator('#movedIn')
+  await day.fill(daysAgo(29))
+  await page.getByRole('button', { name: 'Next: money' }).click()
+  await expect(day).toHaveAccessibleDescription(/^You gave notice or moved out on .+ Choose a day before that\.$/)
+  await day.fill(daysAgo(90))
+  await page.getByRole('button', { name: 'Next: money' }).click()
+  await expect(page.getByRole('heading', { name: 'How much deposit did you pay?' })).toBeVisible()
+  expect((await request(page, 'GET', `/stays/${id}`)).stay.movedIn).toBe(daysAgo(90))
+})
+
+test('a photo that fails after its sheet was closed says so', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/photos')
+  await page.getByRole('button', { name: 'Add photos' }).click()
+  let fail
+  await page.route('**/uploads', async (r) => { await new Promise((resolve) => { fail = resolve }); await r.fulfill({ status: 500, json: { error: { code: 'server' } } }) })
+  await page.getByRole('dialog').locator('input[type=file]').first().setInputFiles(picture())
+  await expect.poll(() => !!fail).toBe(true)
+  await page.getByRole('button', { name: 'Close' }).click()
+  fail()
+  await expect(page.getByText('Not saved: Whole room. Add it again.')).toBeVisible()
+})
+
+test('changing a record does not leave with a wrong field, and says which one it is', async ({ page }) => {
+  await newStudent(page)
+  const id = await addStay(page)
+  await page.goto(`/me/start?edit=${id}&step=2`)
+  await page.getByLabel('Deposit in rupees').fill('15000')
+  await page.getByLabel('Rent each month in rupees').fill('')
+  await page.getByRole('button', { name: 'Save and leave' }).click()
+  await expect(page.getByRole('alert')).toContainText('Type the rent as a number, such as 7000.')
+  await expect(page.getByLabel('Deposit in rupees')).toHaveValue('15,000')
+  await page.getByLabel('Rent each month in rupees').fill('7500')
+  await page.getByRole('button', { name: 'Save and leave' }).click()
+  await expect(page).toHaveURL('/me')
+  expect((await request(page, 'GET', `/stays/${id}`)).stay).toMatchObject({ deposit: 1500000, rent: 750000 })
+})
+
+test('a page stays when the account cannot be read again', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/me/settings')
+  await expect(page.getByRole('heading', { name: 'The sky on My deposit' })).toBeVisible()
+  let asked = 0
+  await page.route('**/api/me', (r) => { asked++; return r.fulfill({ status: 500, json: {} }) })
+  await page.getByRole('radiogroup', { name: 'Remind me about rent' }).getByRole('radio', { name: 'Never' }).check()
+  // The first try, and one more.
+  await expect.poll(() => asked).toBe(2)
+  await page.waitForTimeout(300)
+  await expect(page.getByRole('heading', { name: 'The sky on My deposit' })).toBeVisible()
+  await expect(page.getByText('This page did not load')).toHaveCount(0)
+})

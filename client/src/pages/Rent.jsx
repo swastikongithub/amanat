@@ -11,12 +11,12 @@ import { Pane } from '../components/Pane.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { toast } from '../components/Toast.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
-import { monthsBetween, todayInIndia } from '../lib/days.js'
+import { todayInIndia } from '../lib/days.js'
 import { inr, monthName, showMonth } from '../lib/format.js'
+import { WAYS, asBefore, rentMonths, tellsHow } from '../lib/rent.js'
 import { isAmount, toPaise, useSaveRent } from '../lib/stays.js'
 import { useUpload } from '../lib/upload.js'
 
-const WAYS = ['upi', 'bank', 'cash']
 const rupees = (paise) => (paise ? String(paise / 100) : '')
 
 function findErrors(form, t) {
@@ -24,6 +24,7 @@ function findErrors(form, t) {
     rent: !isAmount(form.rent) && 'badRent',
     electricity: form.electricity && !isAmount(form.electricity) && 'badPart',
     other: form.other && !isAmount(form.other) && 'badPart',
+    method: !form.method && 'badMethod',
     paidOn: form.paidOn > todayInIndia() && 'badDate',
     transactionId: form.transactionId && !/^[A-Z0-9]{6,40}$/i.test(form.transactionId.replace(/[\s-]/g, '')) && 'badTransaction',
   }
@@ -35,7 +36,7 @@ function MonthForm({ stay, month, onDone, onCancel }) {
   const old = stay.payments.find((p) => p.month === month)
   const last = old ?? stay.payments.find((p) => p.month < month) ?? stay.payments[0]
   const [form, setForm] = useState({
-    rent: rupees(last?.rent ?? stay.rent), electricity: rupees(last?.electricity), other: rupees(last?.other), method: last?.method ?? stay.depositHow ?? 'upi',
+    rent: rupees(last?.rent ?? stay.rent), electricity: rupees(last?.electricity), other: rupees(last?.other), method: last?.method ?? stay.depositHow ?? '',
     payee: last?.payee ?? '', paidOn: old?.paidOn ?? '', transactionId: old?.transactionId ?? '',
   })
   const [file, setFile] = useState(stay.files.some((f) => f.id === old?.file) ? old.file : undefined)
@@ -50,9 +51,8 @@ function MonthForm({ stay, month, onDone, onCancel }) {
   const money = { as: Money }
   // Undo puts back what was there: the payment as it was, or nothing.
   const done = (words) => () => {
-    const { month: _, total: __, ...before } = old ?? {}
     onDone()
-    toast(t(words, { month: name }), () => save.mutateAsync(old ? { month, ...before } : { month, remove: true }))
+    toast(t(words, { month: name }), () => save.mutateAsync(asBefore(month, old, stay.files)))
   }
 
   const send = (anyway) => {
@@ -75,11 +75,11 @@ function MonthForm({ stay, month, onDone, onCancel }) {
           {field('electricity', t('rent.electricity'), money)}
           {field('other', t('rent.other'), money)}
         </div>
-        <details className="faq mt-5">
+        <details className="faq mt-5" open={!tellsHow(last)}>
           <summary><span>{t('rent.details')}</span><Icon name="down" /></summary>
           <p>{t('rent.detailsText')}</p>
           <div className="g2 pb-5">
-            {field('method', t('rent.method'), { as: 'select', options: WAYS.map((w) => [w, t(`start.ways.${w}`)]) })}
+            {field('method', t('rent.method'), { as: 'select', options: [...(form.method ? [] : [['', t('rent.chooseMethod')]]), ...WAYS.map((w) => [w, t(`start.ways.${w}`)])] })}
             {field('paidOn', t('rent.paidOn'), { type: 'date', max: todayInIndia() })}
             {field('payee', t('rent.payee'), { hint: t('rent.payeeHint'), maxLength: 80, autoComplete: 'off' })}
             {field('transactionId', t('rent.transaction'), { hint: t('rent.transactionHint'), maxLength: 60, autoComplete: 'off' })}
@@ -114,7 +114,7 @@ function MonthForm({ stay, month, onDone, onCancel }) {
 
 function Months({ stay }) {
   const { t } = useTranslation()
-  const months = monthsBetween(stay.movedIn, todayInIndia())
+  const months = rentMonths(stay, todayInIndia())
   const paymentOf = (month) => stay.payments.find((p) => p.month === month)
   const [picked, setPicked] = useState(null)
   const [done, setDone] = useState(false)
