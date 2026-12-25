@@ -24,6 +24,12 @@ const client = new QueryClient({
   },
 })
 
+// Back can bring a whole page out of the memory of the browser, as it was before someone signed out. A private page starts again.
+window.addEventListener('pageshow', (e) => {
+  const me = client.getQueryData(['me'])
+  if (e.persisted && (me?.user || me?.staff)) { document.body.hidden = true; window.location.reload() }
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={client}>

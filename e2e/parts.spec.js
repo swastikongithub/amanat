@@ -91,12 +91,13 @@ test.describe('a sheet under a finger', () => {
     await page.goto('/me')
     const open = () => page.getByRole('button', { name: /^Save / }).first().tap()
     const sheet = page.getByRole('dialog')
+    const amount = sheet.getByRole('textbox', { name: / rent in rupees$/ })
     const place = async () => Math.round((await sheet.boundingBox()).y)
     const cdp = await page.context().newCDPSession(page)
     const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 150, y }] })
 
     await open()
-    await sheet.getByRole('textbox').fill('7350')
+    await amount.fill('7350')
     await sheet.getByRole('heading').first().tap()
     await expect.poll(async () => { const now = await place(); await page.waitForTimeout(60); return now === await place() }).toBe(true)
     const top = await place()
@@ -113,7 +114,7 @@ test.describe('a sheet under a finger', () => {
     await expect(sheet).toHaveCount(0)
 
     await open()
-    await expect(sheet.getByRole('textbox')).toHaveValue('7,350')
+    await expect(amount).toHaveValue('7,350')
     await page.touchscreen.tap(150, 20)
     await expect(sheet).toHaveCount(0)
   })

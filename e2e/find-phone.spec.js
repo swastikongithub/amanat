@@ -187,6 +187,9 @@ test('offline, it says from when the list is, and the filters still work', async
   await field(page, 'Anyone, both areas, any cost').tap()
   await sheetOf(page).getByRole('radio', { name: 'Law Gate' }).check()
   await expect(title(page)).toHaveText('3 PGs near LPU')
+  // The order is really the one that it says.
+  await sheetOf(page).getByRole('radio', { name: 'Lowest cost' }).check()
+  await expect(cards(page).locator('h2')).toHaveText(['Test PG 1', 'Test PG 3', 'Test PG 5'])
   await context.setOffline(false)
   await expect(page.getByText('No internet')).toHaveCount(0)
 })
@@ -214,6 +217,26 @@ test('with very large text nothing is cut, and nothing lies on anything', async 
   for (const room of found.cards) expect(room).toBeGreaterThanOrEqual(148)
 })
 
+test('an old address with an order that needs ratings still shows the list, and says nothing about ratings', async ({ page }) => {
+  await page.goto('/pgs?sort=deposit')
+  await expect(title(page)).toHaveText('5 PGs near LPU')
+  await expect(page.getByText('Shortest walk first')).toBeVisible()
+  await expect(cards(page).first()).toContainText('Test PG 3')
+})
+
+test('while the costs are on their way, the sheet does not say that nobody knows them', async ({ page }) => {
+  let answer
+  await page.route((url) => url.pathname === '/api/pgs' && !url.search.slice(1), async (r) => { await new Promise((done) => { answer = done }); await r.continue() })
+  await page.goto('/pgs?area=Law+Gate')
+  await expect(title(page)).toHaveText('3 PGs near LPU')
+  await field(page, 'Anyone, Law Gate, any cost').tap()
+  const sheet = sheetOf(page)
+  await expect(sheet.getByRole('radio', { name: 'Any', exact: true })).toBeChecked()
+  await expect(sheet.getByText('We do not know what these PGs cost yet.')).toHaveCount(0)
+  answer()
+  await expect(sheet.getByRole('radio', { name: '₹7,000' })).toBeAttached()
+})
+
 test('of 300 PGs only those near the screen are drawn', async ({ page }) => {
   await many(page, 300)
   await page.goto('/pgs')
@@ -236,6 +259,15 @@ test('the Tab key shows a dark edge around the whole card', async ({ page }) => 
 })
 
 test.describe('Compare', () => {
+  test('says how many are missing: one more, because two fit', async ({ page }) => {
+    await page.goto('/compare')
+    await page.getByRole('button', { name: 'Choose PGs' }).tap()
+    const sheet = page.getByRole('dialog', { name: 'Which PGs?' })
+    await expect(sheet.getByText('Pick two')).toBeVisible()
+    await sheet.getByRole('button', { name: 'Compare Test PG 1' }).tap()
+    await expect(sheet.getByText('Pick one more')).toBeVisible()
+  })
+
   test('puts two PGs beside each other, one question in each row, and a sheet to choose them', async ({ page }) => {
     await page.goto('/compare')
     await expect(page.getByText('Choose two PGs, and see them side by side.')).toBeVisible()
@@ -244,9 +276,15 @@ test.describe('Compare', () => {
     const pick = (n) => sheet.getByRole('button', { name: `Compare Test PG ${n}` })
     await pick(1).tap()
     await pick(2).tap()
-    // There is room for two. A third one takes the place of the first.
+    // There is room for two. A third one takes the place of the first, which the sheet says, and which can be undone there.
     await pick(3).tap()
     await expect(pick(1)).toHaveAttribute('aria-pressed', 'false')
+    await expect(sheet.getByText('You can compare 2 PGs. Test PG 1 is out.')).toBeVisible()
+    await sheet.getByRole('button', { name: 'Undo' }).tap()
+    await expect(pick(1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(pick(3)).toHaveAttribute('aria-pressed', 'false')
+    await expect(sheet.getByText('Test PG 1 is out.')).toHaveCount(0)
+    await pick(3).tap()
     await sheet.getByRole('button', { name: 'Compare 2 PGs' }).tap()
     await expect(title(page)).toHaveText('Compare 2 PGs')
     await expect(page.getByRole('row', { name: /^On foot to LPU/ })).toContainText('5 min Nearest')

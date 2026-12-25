@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, daysAgo, monthLong, monthsAgo, newStudent, request } from './helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, leave, monthLong, monthsAgo, newStudent, pgNamed, request } from './helpers.js'
 
 const [thisMonth, lastMonth] = [monthsAgo(0), monthsAgo(1)]
 const save = (page, stay, month, body) => request(page, 'PUT', `/stays/${stay}/rent/${month}`, { rent: 700000, method: 'upi', ...body })
@@ -42,7 +42,6 @@ test('the rent page warns about a missing screenshot, then saves, changes and de
   await expect(row).toContainText('₹7,620. No proof yet')
 
   await page.getByRole('button', { name: new RegExp(`^Change ${name}`) }).click()
-  await page.getByText('Add the payment details').click()
   await page.getByLabel('Transaction ID').fill('12')
   await page.locator('input[type=file]').setInputFiles({ name: 'upi.png', mimeType: 'image/png', buffer: PIXEL })
   await page.getByRole('button', { name: 'Nothing to cover, save it' }).click()
@@ -55,7 +54,6 @@ test('the rent page warns about a missing screenshot, then saves, changes and de
 
   // The same payment cannot prove another month.
   await page.getByRole('button', { name: new RegExp(`^Add it: ${monthLong(lastMonth)}`) }).click()
-  await page.getByText('Add the payment details').click()
   await page.getByLabel('Transaction ID').fill('612345678901')
   await page.getByRole('button', { name: `Save ${monthLong(lastMonth)}` }).click()
   await page.getByRole('button', { name: 'Save without it' }).click()
@@ -92,4 +90,48 @@ test('rent that was paid on another day is saved with that day', async ({ page }
   await sheet.getByRole('button', { name: button }).click()
   await expect(sheet).toHaveCount(0)
   await expect.poll(async () => (await request(page, 'GET', `/stays/${stay}`)).stay.payments[0]).toMatchObject({ month: thisMonth, paidOn: daysAgo(3) })
+})
+
+test('without a month to copy, the quick sheet asks how and to whom, and never guesses', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(141), photos: true, depositHow: 'cash' })
+  // A month that was saved without an account cannot be copied either.
+  await save(page, stay, lastMonth, {})
+  await page.goto('/me')
+  const button = `Save ${monthLong(thisMonth)}’s rent`
+  await page.getByRole('button', { name: button }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByLabel('How you paid')).toHaveValue('upi')
+  await sheet.getByLabel('Paid to', { exact: true }).fill('Test@upi')
+  await sheet.getByRole('button', { name: button }).click()
+  await expect(sheet).toHaveCount(0)
+  expect((await request(page, 'GET', `/stays/${stay}`)).stay.payments[0]).toMatchObject({ month: thisMonth, method: 'upi', payee: 'test@upi' })
+})
+
+test('nobody is told how they paid their rent before they said it', async ({ page }) => {
+  await newStudent(page)
+  const { id } = await request(page, 'POST', '/stays', { building: await pgNamed(page, 'Test PG 1'), movedIn: daysAgo(141) })
+  await request(page, 'PATCH', `/stays/${id}`, { deposit: 1400000, rent: 700000, step: 5, finished: true })
+  for (const area of ['room', 'wall', 'bed', 'desk', 'cupboard']) await addFile(page, id, { type: 'room_photo', area })
+  await page.goto('/me')
+  const button = `Save ${monthLong(thisMonth)}’s rent`
+  await page.getByRole('button', { name: button }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('button', { name: button }).click()
+  await expect(sheet.getByLabel('How you paid')).toHaveAccessibleDescription('Choose how you paid.')
+  await sheet.getByLabel('How you paid').selectOption('Bank transfer')
+  await sheet.getByLabel('Paid to', { exact: true }).fill('Test Account')
+  await sheet.getByRole('button', { name: button }).click()
+  await expect(sheet).toHaveCount(0)
+  expect((await request(page, 'GET', `/stays/${id}`)).stay.payments[0]).toMatchObject({ month: thisMonth, method: 'bank', payee: 'test account' })
+})
+
+test('after moving out no rent is asked for later months, and a later month that is saved stays', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(200) })
+  await save(page, stay, thisMonth, {})
+  await leave(page, stay, 62)
+  await page.goto('/me/rent')
+  await expect(page.getByRole('button', { name: new RegExp(`^Change ${monthLong(thisMonth)}`) })).toBeVisible()
+  await expect(page.getByRole('button', { name: new RegExp(`^Add it: ${monthLong(lastMonth)}`) })).toHaveCount(0)
 })

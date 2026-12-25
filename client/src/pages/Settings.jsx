@@ -162,8 +162,9 @@ function View({ user }) {
         </Setting>
         <DeleteAccount />
         <Setting ask={t('settings.signedIn')} text={user.email}>
-          <Pane busy={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.signOut')}</Pane>
+          <Pane busy={signOut.isPending || signOut.isSuccess} onClick={() => signOut.mutate()}>{t('nav.signOut')}</Pane>
         </Setting>
+        {signOut.isError && <li role="alert" className="bad py-3">{t('nav.stillIn')}</li>}
       </ul>
       <section className="part">
         <h2 className="text-part">{t('settings.opened')}</h2>

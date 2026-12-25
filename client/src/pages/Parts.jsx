@@ -25,7 +25,7 @@ import { PG_SKIES, SKIES as SKY, cssSky, flatSky } from '../lib/skies.js'
 import { PartStates } from './PartStates.jsx'
 
 // Development only: every shared part with all its states, laid out like design/light/parts.jpg. The words are not for visitors.
-const COLOURS = [['Ink', '--ink', '#12161D'], ['Soft', '--soft', '#5F6672'], ['Action', '--act', '#1D3FBF'], ['Action pressed', '--act-2', '#17339B'], ['Chosen', '--wash', '#EEF2FD'], ['Fill', '--fill', '#F4F5F7'], ['Line', '--line', '#E4E6EA'], ['Error', '--bad', '#B42318']]
+const COLOURS = [['Ink', '--ink', '#12161D'], ['Soft', '--soft', '#5F6672'], ['Action', '--act', '#1D3FBF'], ['Action pressed', '--act-2', '#17339B'], ['Fill', '--fill', '#F4F5F7'], ['Line', '--line', '#E4E6EA'], ['Error', '--bad', '#B42318']]
 const TYPE = [
   ['The deposit. 88 to 216', 'text-amount', '₹14,000'],
   ['PG name in the row. 58 to 104', 'text-name', 'Test PG 1'],

@@ -191,7 +191,14 @@ describe('switched off, as it is by default', () => {
     for (const key of ['record', 'reviews', 'cost', 'questions']) expect(body.pg[key]).toBeUndefined()
     expect(JSON.stringify((await off.get('/api/pgs')).body)).not.toMatch(/record|review|cost|rating/)
     expect((await off.get(`/api/operators/${operator.id}`)).status).toBe(404)
-    expect((await off.get('/api/pgs?sort=deposit')).status).toBe(400)
+    // An old address can still ask for an order that needs ratings. It gets the usual one, and nothing about ratings.
+    await addPg({ name: 'Test Near', walkMinutes: 2 })
+    for (const sort of ['deposit', 'reviews']) {
+      const res = await off.get(`/api/pgs?sort=${sort}`)
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual((await off.get('/api/pgs?sort=walk')).body)
+      expect(JSON.stringify(res.body)).not.toMatch(/record|review|cost|rating|sort/)
+    }
     expect((await off.get('/api/me')).body.ratings).toBe(false)
     expect((await visitor.get('/api/me')).body.ratings).toBe(true)
   })

@@ -7,6 +7,7 @@ import { useMe, useSignOut } from '../lib/session.js'
 import { Button } from './Button.jsx'
 import { Icon } from './Icon.jsx'
 import { onDeposit } from './StudentTabs.jsx'
+import { toast } from './Toast.jsx'
 
 // Checkers only see what they can open.
 const STAFF = { reviewer: [['/staff', 'queue']], admin: [['/staff', 'queue'], ['/staff/pgs', 'pgList'], ['/staff/messages', 'messages'], ['/staff/log', 'log']] }
@@ -41,7 +42,7 @@ export function Header({ staff, owner }) {
             <nav aria-label={t('nav.main')} className="nav many">
               {staff ? (STAFF[me?.staff?.role] ?? []).map(([to, key]) => page(to, key)) : <>{page('/owner', 'yourPg')}{shown && page(`/pgs/${shown.id}`, 'seen')}</>}
             </nav>
-            {(staff ? me?.staff : me?.user) && <Button className="leave" busy={signOut.isPending} onClick={() => signOut.mutate()}>{t('nav.leave')}</Button>}
+            {(staff ? me?.staff : me?.user) && <Button className="leave" busy={signOut.isPending || signOut.isSuccess} onClick={() => signOut.mutate(undefined, { onError: () => toast(t('nav.stillIn')) })}>{t('nav.leave')}</Button>}
           </>
         ) : (
           <nav aria-label={t('nav.main')} className="nav">

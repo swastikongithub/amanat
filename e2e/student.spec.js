@@ -227,15 +227,21 @@ test('when the record does not load, it says so and tries again', async ({ page 
 })
 
 test.describe('the moving background', () => {
-  const loads = async (page) => {
+  const opened = async (page) => {
     let asked = false
     page.on('request', (r) => { if (r.url().includes('/assets/Gradient-')) asked = true })
     await newStudent(page)
     await addStay(page)
     await page.goto('/me')
     await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
-    await page.waitForTimeout(1500)
     return () => asked
+  }
+  // The page asks for it in its first quiet moment after loading, and shows its place then. Quiet moments come one after another:
+  // the third one from now is later than that, however slow the computer is.
+  const never = async (page) => {
+    const asked = await opened(page)
+    await page.evaluate(() => new Promise((resolve) => { requestIdleCallback(() => requestIdleCallback(() => requestIdleCallback(resolve))) }))
+    expect([asked(), await page.locator('.drift').count(), await page.locator('.drift .field').count()]).toEqual([false, 1, 0])
   }
 
   // Whether it may stay depends on the graphics card, see keepsUp() in lib/motion.test.js. This computer has none.
@@ -243,8 +249,8 @@ test.describe('the moving background', () => {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-    const asked = await loads(page)
-    expect(asked()).toBe(true)
+    const asked = await opened(page)
+    await expect.poll(asked).toBe(true)
     await expect(page.locator('.drift')).toHaveCount(1)
     await page.getByRole('link', { name: 'Proof', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Saved proof', level: 1 })).toBeVisible()
@@ -254,17 +260,17 @@ test.describe('the moving background', () => {
 
   test('is never downloaded on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    expect((await loads(page))()).toBe(false)
+    await never(page)
   })
 
   test('is never downloaded with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    expect((await loads(page))()).toBe(false)
+    await never(page)
   })
 
   test('is never downloaded with data saver', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, addEventListener() {} } }))
-    expect((await loads(page))()).toBe(false)
+    await never(page)
   })
 })
 
@@ -379,4 +385,73 @@ test('an answer that was not saved goes back to the old one, and says so', async
   await rent.getByRole('radio', { name: 'Never' }).check()
   await expect(page.getByRole('alert')).toHaveText('That was not saved. Try again.')
   await expect(rent.getByRole('radio', { name: 'On the 5th' })).toBeChecked()
+})
+
+test('“Finish later” keeps every field that is right, also when another one is missing', async ({ page }) => {
+  await newStudent(page)
+  const { id } = await request(page, 'POST', '/stays', { building: await pgNamed(page, 'Test PG 1'), movedIn: daysAgo(10) })
+  await page.goto('/me/start')
+  await page.getByLabel('Deposit in rupees').fill('9000')
+  await page.getByRole('radio', { name: 'Cash' }).check()
+  await page.getByRole('button', { name: 'Finish later' }).click()
+  await expect(page.getByRole('heading', { name: 'Your record is not finished' })).toBeVisible()
+  expect((await request(page, 'GET', `/stays/${id}`)).stay).toMatchObject({ deposit: 900000, depositHow: 'cash', step: 2, finished: false })
+})
+
+test('a new day of moving in stays before the notice and the last day', async ({ page }) => {
+  await newStudent(page)
+  const id = await addStay(page, { movedIn: daysAgo(100) })
+  await leave(page, id, 30)
+  await page.goto(`/me/start?edit=${id}&step=1`)
+  const day = page.locator('#movedIn')
+  await day.fill(daysAgo(29))
+  await page.getByRole('button', { name: 'Next: money' }).click()
+  await expect(day).toHaveAccessibleDescription(/^You gave notice or moved out on .+ Choose a day before that\.$/)
+  await day.fill(daysAgo(90))
+  await page.getByRole('button', { name: 'Next: money' }).click()
+  await expect(page.getByRole('heading', { name: 'How much deposit did you pay?' })).toBeVisible()
+  expect((await request(page, 'GET', `/stays/${id}`)).stay.movedIn).toBe(daysAgo(90))
+})
+
+test('a photo that fails after its sheet was closed says so', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  await page.goto('/me/photos')
+  await page.getByRole('button', { name: 'Add photos' }).click()
+  let fail
+  await page.route('**/uploads', async (r) => { await new Promise((resolve) => { fail = resolve }); await r.fulfill({ status: 500, json: { error: { code: 'server' } } }) })
+  await page.getByRole('dialog').locator('input[type=file]').first().setInputFiles(picture())
+  await expect.poll(() => !!fail).toBe(true)
+  await page.getByRole('button', { name: 'Close' }).click()
+  fail()
+  await expect(page.getByText('Not saved: Whole room. Add it again.')).toBeVisible()
+})
+
+test('changing a record does not leave with a wrong field, and says which one it is', async ({ page }) => {
+  await newStudent(page)
+  const id = await addStay(page)
+  await page.goto(`/me/start?edit=${id}&step=2`)
+  await page.getByLabel('Deposit in rupees').fill('15000')
+  await page.getByLabel('Rent each month in rupees').fill('')
+  await page.getByRole('button', { name: 'Save and leave' }).click()
+  await expect(page.getByRole('alert')).toContainText('Type the rent as a number, such as 7000.')
+  await expect(page.getByLabel('Deposit in rupees')).toHaveValue('15,000')
+  await page.getByLabel('Rent each month in rupees').fill('7500')
+  await page.getByRole('button', { name: 'Save and leave' }).click()
+  await expect(page).toHaveURL('/me')
+  expect((await request(page, 'GET', `/stays/${id}`)).stay).toMatchObject({ deposit: 1500000, rent: 750000 })
+})
+
+test('a page stays when the account cannot be read again', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/me/settings')
+  await expect(page.getByRole('heading', { name: 'The sky on My deposit' })).toBeVisible()
+  let asked = 0
+  await page.route('**/api/me', (r) => { asked++; return r.fulfill({ status: 500, json: {} }) })
+  await page.getByRole('radiogroup', { name: 'Remind me about rent' }).getByRole('radio', { name: 'Never' }).check()
+  // The first try, and one more.
+  await expect.poll(() => asked).toBe(2)
+  await page.waitForTimeout(300)
+  await expect(page.getByRole('heading', { name: 'The sky on My deposit' })).toBeVisible()
+  await expect(page.getByText('This page did not load')).toHaveCount(0)
 })

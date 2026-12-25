@@ -13,7 +13,8 @@ const LONGEST = 500
 export const nextOf = (params) => { const next = params.get('next'); return next && next.length <= LONGEST ? next : undefined }
 
 // What the server puts in the address when signing in did not work, and what we say about it.
-export const PROBLEMS = { expired: 'expired', cancelled: 'cancelled', google: 'failedGoogle', blocked: 'blocked', not_staff: 'not_staff', no_record: 'noRecord' }
+// "google" can be a fault of Google or of ours, so the words blame nobody.
+export const PROBLEMS = { expired: 'expired', cancelled: 'cancelled', google: 'failed', blocked: 'blocked', not_staff: 'not_staff', no_record: 'noRecord' }
 
 // The words for what went wrong last: a request that failed just now, or what the address says. Nothing if all is well.
 export function wrongOf(error, problem) {

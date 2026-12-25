@@ -11,7 +11,7 @@ Swastik, 24 December 2026: "we need to move towards sophisticated mature and pro
 1. **The main conversation only leads.** It reads this file, `PRODUCT.md` and `NIGHT_REDESIGN.md`, hands out work and checks results. It loads no design skills
 2. One helper agent for each group of 2 or 3 screens, one after another. It answers in 15 lines or fewer, and names the skills that it really loaded
 3. A helper loads one skill at a time, uses it, writes its decisions into `NIGHT_REDESIGN.md`, then goes on
-4. Never open these whole: `design/Site.dc.html`, `client/src/i18n/en.json`, `package-lock.json`, `client/dist/`, `test-results/`, `.local/`, `NIGHT_LOG.md`
+4. Never open these whole: `client/src/i18n/en.json`, `package-lock.json`, `client/dist/`, `test-results/`, `.local/`, `NIGHT_LOG.md`
 5. Read at most 200 lines at once. Print only the last 20 lines of tests and builds. Look at one screenshot at a time, no wider than 1000 px
 
 ## 1. The idea

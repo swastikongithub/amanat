@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useChoosing, useOnOpen } from '../lib/filters.js'
 import { AREAS, NO_FILTERS, WHO } from '../lib/find.js'
+import { Cost } from './Cost.jsx'
 import { Choices } from './Field.jsx'
-import { Cost } from './Filters.jsx'
 import { Sheet } from './Sheet.jsx'
 
 // On phones: every filter and the order in one sheet. The list behind it changes at once.

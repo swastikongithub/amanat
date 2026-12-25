@@ -12,6 +12,7 @@
     "more": "More pages",
     "pgList": "PG list",
     "leave": "Leave",
+    "stillIn": "That did not work, so you are still signed in. Try again.",
     "deposit": "My deposit",
     "settings": "Settings",
     "messages": "Messages",
@@ -239,7 +240,16 @@
     }
   },
   "tray": {
-    "more": "Pick one or two more",
+    "need": {
+      "2": {
+        "0": "Pick two",
+        "1": "Pick one more"
+      },
+      "3": {
+        "0": "Pick two or three",
+        "1": "Pick one or two more"
+      }
+    },
     "clear": "Clear",
     "compare_one": "Compare",
     "compare_other": "Compare {{count}} PGs",
@@ -456,7 +466,6 @@
     "noRecord": "There is no record for this Google account yet. To start one, you need to be 18.",
     "expired": "That sign-in took too long, or was opened twice. Please start again.",
     "cancelled": "You closed the Google page before it finished. Nothing was saved.",
-    "failedGoogle": "Google could not confirm who you are. Please try again.",
     "blocked": "This account is closed. Write to us from the Help page if that is a mistake.",
     "not_staff": "This Google account is not on the staff list.",
     "google_off": "Google sign-in is not set up on this computer yet.",
@@ -769,7 +778,8 @@
     "wrongPhoto": "Choose a JPG, PNG or WebP photo.",
     "failed": "{{name}} was not saved",
     "failedText": "This is our fault, not yours. Choose the file again.",
-    "tooMany": "You added a lot of files in the last hour. Wait a little, then try again."
+    "tooMany": "You added a lot of files in the last hour. Wait a little, then try again.",
+    "away": "Not saved: {{name}}. Add it again."
   },
   "cover": {
     "title": "Cover your numbers",
@@ -819,6 +829,7 @@
     "noPg": "Choose your PG.",
     "noDate": "Choose the day you moved in, or will move in.",
     "badDate": "Choose a day after 2014, and not more than 6 months from now.",
+    "afterEnd": "You gave notice or moved out on {{date}}. Choose a day before that.",
     "h2": "How much deposit did you pay?",
     "h2Text": "Write what you really gave, also if the receipt says something else.",
     "deposit": "Deposit in rupees",
@@ -870,7 +881,7 @@
     "afterLeaving_one": "{{count}} day after leaving",
     "afterLeaving_other": "{{count}} days after leaving",
     "paid": "Deposit",
-    "youRunIt": "This account runs that PG here, so it cannot also be its student.",
+    "youRunIt": "This account has claimed this PG, so it cannot also be its student.",
     "locked": "Your stay was already checked, so the PG and the date stay as they are.",
     "editTitle": "Change your record with {{name}}",
     "saveLeave": "Save and leave",
@@ -1215,6 +1226,8 @@
     "detailsText": "They make your proof stronger. A checker compares them with the screenshot.",
     "paidOn": "Paid on",
     "method": "How you paid",
+    "chooseMethod": "UPI, bank or cash",
+    "badMethod": "Choose how you paid.",
     "payee": "Paid to",
     "payeeHint": "The UPI ID or the account name",
     "transaction": "Transaction ID",

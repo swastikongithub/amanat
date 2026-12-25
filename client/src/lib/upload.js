@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from '../components/Toast.jsx'
 import { ApiError, api } from './api.js'
 
 const PART = 256 * 1024
@@ -39,12 +41,18 @@ export async function sendFile(stay, { file, type, area, lastDay }, onProgress) 
   }
 }
 
-export function useUpload(stay) {
+// Its state is shown where it started. unseen: that place is still there, but in a sheet that is closed.
+export function useUpload(stay, unseen = false) {
+  const { t } = useTranslation()
   const client = useQueryClient()
+  const seen = useRef(true)
+  useEffect(() => { seen.current = !unseen; return () => { seen.current = false } }, [unseen])
   const [progress, setProgress] = useState(null)
   const send = useMutation({
     networkMode: 'always',
     mutationFn: (chosen) => { setProgress({ percent: 0 }); return sendFile(stay, chosen, setProgress) },
+    // Someone who has gone on would never see that it failed.
+    onError: (_, { type, area }) => { if (!seen.current) toast(t('upload.away', { name: t(area ? `rooms.${area}.name` : `proof.types.${type}`) })) },
     onSettled: () => { setProgress(null); return client.invalidateQueries({ queryKey: ['stays'] }) },
   })
   return { progress, start: send.mutate, name: send.variables?.name, file: send.variables?.file, error: send.error, isPending: send.isPending, onlyPhotos: send.variables?.type === 'room_photo' }
