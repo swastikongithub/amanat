@@ -35,6 +35,7 @@ describe('the words of a card on a phone', () => {
 
 it('says from when a saved list is: the time today, the day before that', () => {
   const at = Date.parse('2026-12-25T05:12:00Z') // 10:42 in India
-  expect(savedWords(i18n.t, at, at + 3_600_000)).toBe('No internet. This list is from 10:42 am')
-  expect(savedWords(i18n.t, at, at + 14 * 3_600_000)).toBe('No internet. This list is from 25 December')
+  expect(savedWords(i18n.t, at, true, at + 3_600_000)).toBe('No internet. This list is from 10:42 am')
+  expect(savedWords(i18n.t, at, true, at + 14 * 3_600_000)).toBe('No internet. This list is from 25 December')
+  expect(savedWords(i18n.t, at, false, at + 3_600_000)).toBe('Not up to date. This list is from 10:42 am')
 })

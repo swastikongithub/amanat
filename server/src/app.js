@@ -6,7 +6,7 @@ import { errorHandler, notFound } from './middleware/errors.js'
 import { createLogger, requestLog } from './middleware/logger.js'
 import { headers, limiter, sameOrigin } from './middleware/security.js'
 import { createStore, sessions } from './middleware/session.js'
-import { authRoutes } from './routes/auth.js'
+import { CALLBACK, authRoutes, callbackFailed } from './routes/auth.js'
 import { checkRoutes } from './routes/check.js'
 import { fileRoutes } from './routes/files.js'
 import { meRoutes } from './routes/me.js'
@@ -49,6 +49,7 @@ export function createApp({
   api.use('/staff/check', checkRoutes(deps))
   api.use('/staff', adminRoutes(deps))
   api.use((req, res, next) => next(notFound()))
+  api.use(`/auth${CALLBACK}`, callbackFailed(env))
   api.use(errorHandler)
 
   app.use('/api', api)

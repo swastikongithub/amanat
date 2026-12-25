@@ -13,6 +13,8 @@ const NONE = { tier: 'none', disputed: 0 }
 export async function publishedFor(ids, { short } = {}) {
   const newest = await RatingSnapshot.findOne({}, 'month').sort('-month').lean()
   const found = newest ? await RatingSnapshot.find({ subject: { $in: ids }, month: newest.month }, short && '-record.lines').lean() : []
+  // Months that were published before may still hold a wait below 0 days.
+  for (const { record } of found) if (record?.wait < 0) record.wait = 0
   const map = new Map(found.map((s) => [String(s.subject), s]))
   return (id) => { const { record = NONE, cost, better, replies } = map.get(String(id)) ?? {}; return { record, cost, better, replies } }
 }

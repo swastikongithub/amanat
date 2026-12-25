@@ -27,7 +27,8 @@ export function useDraft(value, onChange) {
     setDraft((now) => ({ ...now, ...part }))
     clearTimeout(waiting.current.timer)
     waiting.current = { part: { ...waiting.current.part, ...part }, timer: pause && setTimeout(send, pause) }
-    if (!pause) send()
+    // The choice is painted first, and then the page behind it: on a slow phone that takes a moment longer.
+    if (!pause) requestAnimationFrame(() => setTimeout(send))
   }
   return [draft, set, send]
 }

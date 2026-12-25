@@ -9,6 +9,7 @@ import { PhoneBar } from './components/PhoneBar.jsx'
 import { State } from './components/State.jsx'
 import { StudentTabs } from './components/StudentTabs.jsx'
 import { Toast } from './components/Toast.jsx'
+import { laterWords } from './lib/i18n.js'
 import { chooseRecord } from './lib/record.js'
 import { useMe } from './lib/session.js'
 import { cssSky, isLight } from './lib/skies.js'
@@ -80,7 +81,8 @@ function Crash() {
   )
 }
 
-const page = (load, props) => { const View = lazy(load); return <View {...props} /> }
+// The code of a page and its words are asked for at the same moment.
+const page = (load, props) => { const View = lazy(() => Promise.all([load(), laterWords()]).then(([view]) => view)); return <View {...props} /> }
 
 export const router = createBrowserRouter([{
   element: <Frame><Outlet /><ScrollRestoration /></Frame>,

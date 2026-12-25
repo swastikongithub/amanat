@@ -13,6 +13,7 @@ const good = {
   S3_SECRET_ACCESS_KEY: 'secret',
   EMAIL_API_KEY: 'key',
   EMAIL_FROM: 'Amanat <hello@example.test>',
+  TRUST_PROXY: '1',
 }
 
 describe('settings', () => {
@@ -52,6 +53,13 @@ describe('settings', () => {
 
   it('needs https on the live site', () => {
     expect(() => loadEnv({ ...good, APP_URL: 'http://amanat.example' })).toThrow('APP_URL')
+  })
+
+  it('refuses a live site where nobody could sign in, because it does not know about its proxy', () => {
+    for (const TRUST_PROXY of ['0', '', undefined]) expect(() => loadEnv({ ...good, TRUST_PROXY })).toThrow(/TRUST_PROXY: must be 1 or more/)
+    expect(loadEnv({ ...good, TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2)
+    // On a computer there is no proxy.
+    expect(loadEnv({ ...good, NODE_ENV: 'development', TRUST_PROXY: undefined }).TRUST_PROXY).toBe(0)
   })
 
   it('reads the staff lists without caring about spaces or capitals', () => {

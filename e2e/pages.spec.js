@@ -92,7 +92,8 @@ test('every link on every public page leads to a page that exists', async ({ pag
     await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toHaveCount(0)
     const links = await page.locator('a[href^="/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')))
-    queue.push(...links)
+    // "Sign in" takes the page they come from along. It is one page all the same.
+    queue.push(...links.map((to) => to.replace(/^\/signin\?.*/, '/signin')))
   }
   expect(seen.size).toBeGreaterThan(8)
   expect([...seen].filter((p) => p.startsWith('/staff'))).toEqual([])

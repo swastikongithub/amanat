@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { RULES } from '../src/config/rules.js'
+import { Case } from '../src/models/Case.js'
 import { OwnerWords } from '../src/models/OwnerWords.js'
 import { RatingSnapshot } from '../src/models/RatingSnapshot.js'
 import { Stay } from '../src/models/Stay.js'
@@ -99,6 +100,46 @@ describe('changing and taking down', () => {
     expect((await shown(s)).list).toEqual([])
     await pass(s)
     expect((await shown(s)).list[0].text).toContain('changed my mind')
+  })
+
+  it('a waiting review that comes back is checked, also when the student took back their case meanwhile', async () => {
+    const s = await newStay()
+    const status = async () => (await Stay.findById(s.stay)).verification.status
+    await s.call('post', '/review', words)
+    await s.call('delete', '/review')
+    await Stay.updateOne({ _id: s.stay }, { verification: { status: 'none' } })
+    expect((await s.call('post', '/review/restore')).status).toBe(200)
+    expect(await status()).toBe('asked')
+    // What a checker refused is asked again only when the student says so.
+    await s.call('delete', '/review')
+    await Stay.updateOne({ _id: s.stay }, { verification: { status: 'refused' } })
+    await s.call('post', '/review/restore')
+    expect(await status()).toBe('refused')
+  })
+
+  it('deleting a waiting review ends the check of the stay, unless a case waits for the same proof', async () => {
+    const s = await newStay()
+    const status = async () => (await Stay.findById(s.stay)).verification.status
+    await s.call('post', '/review', words)
+    await checker.post(`/api/staff/check/stays/${s.stay}/declare`).set('Origin', ORIGIN).send({ free: true })
+    expect([await status(), (await checker.get(`/api/staff/check/stays/${s.stay}`)).status]).toEqual(['asked', 200])
+    await s.call('delete', '/review')
+    // Nobody opens the papers of this student any more.
+    expect([await status(), (await checker.get(`/api/staff/check/stays/${s.stay}`)).status]).toEqual(['none', 404])
+    await s.call('post', '/review/restore')
+    expect(await status()).toBe('asked')
+    // What a checker decided already stays.
+    for (const decided of ['proven', 'refused']) {
+      await Stay.updateOne({ _id: s.stay }, { verification: { status: decided } })
+      await s.call('delete', '/review')
+      expect(await status()).toBe(decided)
+      await s.call('post', '/review/restore')
+    }
+    // A case that was sent still needs it.
+    await Stay.updateOne({ _id: s.stay }, { verification: { status: 'asked', askedAt: new Date(clock) } })
+    await Case.updateOne({ stay: s.stay }, { submittedAt: new Date(clock) })
+    await s.call('delete', '/review')
+    expect(await status()).toBe('asked')
   })
 
   it('a deleted review can come back for a day, then it is gone', async () => {

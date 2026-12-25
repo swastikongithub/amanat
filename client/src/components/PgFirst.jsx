@@ -78,7 +78,8 @@ function Rated({ record, says, narrow, onOpen, style }) {
   const early = tier === 'early'
   const press = (words) => <Pane arrow="next" aria-haspopup="dialog" onClick={onOpen}>{words}</Pane>
   if (narrow) return <p className="mt-3">{press(rating == null ? t('pg.aboutRecord') : t(early ? 'pg.ratedEarly' : 'pg.rated', { rating: rating.toFixed(1) }))}</p>
-  const more = rating == null ? t(says ? 'pg.aboutReply' : 'pg.aboutRecord') : t(says ? 'pg.seeReply' : 'pg.seeDeposits', { count: cases })
+  // Below 5 cases, and as long as only a list has told about this PG, there are no single deposits to see.
+  const more = record.lines ? t(says ? 'pg.seeReply' : 'pg.seeDeposits', { count: cases }) : t(says ? 'pg.aboutReply' : 'pg.aboutRecord')
   return (
     <div className="pg-proof in-water" style={style}>
       <p>{rating == null ? t('record.noRating') : t(early ? 'record.early' : 'record.rating', { rating: rating.toFixed(1) })}</p>
@@ -122,12 +123,13 @@ export function PgFirst({ pg, coming, savedAt, sky: name, start, links, sections
     const end = Math.max(top - 6, wide && nav ? nav.offsetTop + names.length * nav.firstChild.offsetHeight - 12 : 0)
     return { panes, size: { width, height }, top, end, ...sceneOf({ width, height, top, under, side: parseFloat(getComputedStyle(above.current).paddingLeft), wide, letter, larger, count: panes?.length ?? 0, ...rooms }) }
   }, [seen, names.length])
-  // While new content is being measured, the last scene stays. The glass waits if its panes are new.
+  // While new content is being measured, the last scene stays, with its own panes: a browser ends the movement from the list
+  // as soon as the glass leaves the page. It is never the scene of another PG, because each PG is a page of its own, see Pg.jsx.
   const last = useRef(null)
   useLayoutEffect(() => { if (measured) last.current = measured }, [measured])
   const scene = measured ?? last.current
   const size = scene?.size
-  const place = useMemo(() => scene && placeOf(panes, { ...scene, height: size.height }, scale), [scene, panes, scale])
+  const place = useMemo(() => scene && placeOf(scene.panes, { ...scene, height: size.height }, scale), [scene, scale])
   const ready = scene?.panes === panes
 
   // How far down the sky text stands, and how much light of the panes reaches it. Beside the panes that is little.
@@ -163,9 +165,9 @@ export function PgFirst({ pg, coming, savedAt, sky: name, start, links, sections
           {problem ? <p className="pg-sub">{problem.text}</p> : <Under pg={pg} record={record} together={together} narrow={narrow} savedAt={savedAt} says={touched == null ? null : say(touched)} />}
         </div>
       ) : <Coming ref={above} answer={title} />}
-      {place && ready && drawn && (
+      {place && drawn && (
         <Glass
-          key={lights ? 'panes' : 'sheet'} panes={panes} sky={sky} place={place} soon rise={arrives ? undefined : `pg-${pg?.id}`} style={{ viewTransitionName: GLASS }} className={pg || problem ? '' : 'opacity-70'}
+          key={scene.panes ? 'panes' : 'sheet'} panes={scene.panes} sky={sky} place={place} soon rise={arrives ? undefined : `pg-${pg?.id}`} style={{ viewTransitionName: GLASS }} className={pg || problem ? '' : 'opacity-70'}
           label={lights ? t('record.bar', record) : undefined} pick={say && { value: at, onChange: setAt, label: t('pg.students'), text: (i) => say(i).join('. ') }}
         />
       )}

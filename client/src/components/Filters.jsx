@@ -24,7 +24,12 @@ export function FilterSheet({ ask, filters, total, onChange, onClose }) {
   return (
     <Sheet title={kind ? t(`find.ask.${kind}`) : ''} open={!!ask} onClose={close}>
       <form onSubmit={(e) => { e.preventDefault(); close() }}>
-        {kind === 'q' && <Field className="mt-5" label={t('find.name')} type="search" data-first enterKeyHint="search" autoComplete="off" maxLength={100} placeholder={t('find.anyName')} value={draft.q} onChange={(e) => set({ q: e.target.value }, PAUSE)} />}
+        {kind === 'q' && (
+          <Field
+            className="mt-5" label={t('find.name')} type="search" data-first enterKeyHint="search" autoComplete="off" maxLength={100}
+            placeholder={t('find.anyName')} value={draft.q} onChange={(e) => set({ q: e.target.value }, PAUSE)}
+          />
+        )}
         {kind === 'who' && <><p className="s mt-1">{t('find.coLiving')}</p><Choices {...pick} options={[['', t('find.anyone')], ...WHO.map((v) => [v, t(`type.${v}`)])]} /></>}
         {kind === 'area' && <Choices {...pick} options={[['', t('find.bothAreas')], ...AREAS.map((a) => [a, a])]} />}
         {kind === 'max' && <Cost {...pick} mine={amount} pgs={pgs.filter((pg) => fits(pg, { ...draft, max: '' }))} />}

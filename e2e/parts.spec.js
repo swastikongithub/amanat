@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { addStay, daysAgo, leave, newStudent, signIn } from './helpers.js'
 
@@ -280,5 +281,72 @@ test.describe('the shared parts', () => {
     await expect(save.locator('.lit')).toHaveCSS('color', INK)
     await expect(save).not.toHaveAttribute('aria-busy', 'true')
     await expect(save.locator('.lit')).toHaveCount(0)
+  })
+
+  test('a day shows that someone is in it, at every stop of the Tab key, also on the calendar sign', async ({ page }) => {
+    await open(page)
+    for (const name of ['The day you left', 'A day']) {
+      const field = page.getByLabel(name, { exact: true }).last()
+      await field.focus()
+      await page.keyboard.press('Shift+Tab')
+      let stops = 0
+      for (await page.keyboard.press('Tab'); await field.evaluate((el) => el === document.activeElement); await page.keyboard.press('Tab')) {
+        const { back, around } = await look(field)
+        expect([name, ++stops, back, around, await field.evaluate((el) => getComputedStyle(el).opacity)]).toEqual([name, stops, 'rgb(255, 249, 238)', `${INK} 0px 0px 0px 1.5px inset`, '1'])
+      }
+      // Day, month, year and the sign.
+      expect([name, stops]).toEqual([name, 4])
+    }
+  })
+
+  test('two answers are never cut, on the smallest phone and with text at 200%', async ({ page }) => {
+    // The words of each answer, and the pane that they stand in.
+    const cut = (answers) => answers.evaluateAll((all) => all.map((el) => {
+      const [pane, words] = [el.getBoundingClientRect(), el.lastElementChild.getBoundingClientRect()]
+      return words.left < pane.left + 6 || words.right > pane.right - 6 || words.top < pane.top || words.bottom > pane.bottom || pane.right > innerWidth
+    }))
+    for (const [width, size] of [[390, 100], [320, 100], [390, 200], [320, 200]]) {
+      await page.setViewportSize({ width, height: 640 })
+      await open(page)
+      await page.evaluate((s) => { document.documentElement.style.fontSize = `${s}%` }, size)
+      const equal = place(page, 'On white').getByRole('group', { name: 'Is it as it was?' }).locator('label')
+      const pair = place(page, 'On white').getByRole('radiogroup', { name: 'Keep my files longer' }).locator('label')
+      expect([width, size, await cut(equal), await cut(pair)]).toEqual([width, size, [false, false], [false, false]])
+      const [first, second] = await equal.evaluateAll((all) => all.map((el) => el.offsetWidth))
+      expect([width, size, Math.abs(first - second) <= 1]).toEqual([width, size, true])
+    }
+  })
+
+  for (const how of ['mouse', 'finger']) {
+    test.describe(`with a ${how}`, () => {
+      if (how === 'finger') test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true })
+      test('a press on its words chooses one of several, and takes it back', async ({ page }) => {
+        await open(page)
+        const laundry = place(page, 'On white').getByRole('checkbox', { name: 'Laundry' })
+        const words = laundry.locator('xpath=../span')
+        for (const now of [true, false, true]) {
+          await words.scrollIntoViewIfNeeded()
+          const { x, y, width, height } = await words.boundingBox()
+          await (how === 'finger' ? page.touchscreen.tap(x + width / 2, y + height / 2) : page.mouse.click(x + width / 2, y + height / 2))
+          await expect(laundry).toBeChecked({ checked: now })
+        }
+      })
+    })
+  }
+
+  test('a table that scrolls sideways shows with its first line that the arrow keys move it', async ({ page }) => {
+    await open(page)
+    const table = page.getByRole('region', { name: 'Test payments' })
+    const head = table.getByRole('columnheader', { name: 'Month' })
+    expect((await look(head)).back).not.toBe(INK)
+    await tabTo(page, table)
+    expect(await look(head)).toMatchObject({ back: INK, words: WARM, around: `${INK} -12px 0px 0px 0px` })
+    expect(await look(table)).toMatchObject({ around: 'none', outline: 'rgba(0, 0, 0, 0)' })
+  })
+
+  test('every named part of the page has a name of its own', async ({ page }) => {
+    await open(page)
+    const { violations } = await new AxeBuilder({ page }).withRules(['landmark-unique']).analyze()
+    expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join()))).toEqual([])
   })
 })

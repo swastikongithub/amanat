@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { still, whenIdle } from '../lib/motion.js'
+import { whenIdle } from '../lib/motion.js'
 import { useOwnerPgs } from '../lib/owner.js'
-import { usePgList } from '../lib/pgList.js'
 import { useMe, useSignOut } from '../lib/session.js'
 import { Button } from './Button.jsx'
 import { Icon } from './Icon.jsx'
@@ -13,22 +12,6 @@ import { onDeposit } from './StudentTabs.jsx'
 const STAFF = { reviewer: [['/staff', 'queue']], admin: [['/staff', 'queue'], ['/staff/pgs', 'pgList'], ['/staff/messages', 'messages'], ['/staff/log', 'log']] }
 // Staff pages without a link of their own belong to the queue.
 const CHECK = /^\/staff\/(cases|stays|reviews|words|answers|claims)\//
-
-// On a phone, Find a PG has the way down to its list here. Its number follows the filters.
-function ToList() {
-  const { t } = useTranslation()
-  const { list } = usePgList()
-  const total = list.data?.total
-  // Nothing to go down to.
-  if (total === 0 || (list.isError && !list.data)) return null
-  const go = (e) => {
-    e.preventDefault()
-    const target = document.getElementById('list')
-    target?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' })
-    target?.focus({ preventScroll: true })
-  }
-  return <a className="only-phone" href="#list" onClick={go}>{total ? t('nav.all', { count: total }) : t('nav.allPgs')}</a>
-}
 
 export function Header({ staff, owner }) {
   const { t } = useTranslation()
@@ -66,7 +49,6 @@ export function Header({ staff, owner }) {
             {page('/compare', 'compare', wide)}
             {page('/me', 'deposit', { ...wide, now: onDeposit(pathname) })}
             {me?.owner && page('/owner', 'yourPg', wide)}
-            {pathname === '/pgs' && <ToList />}
             {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page(signIn, 'signIn', here === '/pgs' ? wide : {})}
           </nav>
         )}

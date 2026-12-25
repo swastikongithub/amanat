@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_FILTERS, chosenWords, costSteps, fits, marked, narrow, readFilters, waysOut } from './find.js'
+import { NO_FILTERS, chosenWords, costSteps, fits, marked, narrow, readFilters, recall, waysOut } from './find.js'
 import i18n from './i18n.js'
 
 const pg = (area, type, rent, cost) => ({ area, type, rent, ...(cost && { cost: { total: cost } }) })
@@ -16,6 +16,28 @@ it('narrows the whole list like the server, also by name and area', () => {
   const names = (change) => narrow(list, want(change)).pgs.map((p) => p.name)
   expect([names({}), names({ q: 'p g 1' }), names({ q: 'green TEST' }), names({ who: 'boys' }), names({ q: 'zzz' })]).toEqual([['Test P.G. 1', 'Test PG 2'], ['Test P.G. 1'], ['Test PG 2'], ['Test P.G. 1'], []])
   expect(narrow(list, want({ who: 'boys' }))).toMatchObject({ total: 1, sort: 'cost' })
+})
+
+describe('the list of the last visit', () => {
+  const LAST = { total: 4, at: 5, pgs: [
+    { ...LIST[0], name: 'Test PG 1', walkMinutes: 7, record: { tier: 'stars', rating: 3.6, cases: 12, full: 9 }, reviews: { score: 3.8 } },
+    { ...LIST[1], name: 'Test PG 2', walkMinutes: 12, record: { tier: 'early', rating: 4.6, cases: 5, full: 5 }, reviews: { count: 0 } },
+    { ...LIST[2], name: 'Test PG 3', walkMinutes: 5, record: { tier: 'counts', cases: 4, full: 3 }, reviews: { score: 4.1 } },
+    { ...LIST[3], name: 'Test PG 4', record: { tier: 'none' }, reviews: { count: 0 } },
+  ] }
+  const names = (list, sort, change) => recall(list, want(change), sort).pgs.map((p) => p.name.slice(-1)).join('')
+
+  it('stands in the order that is asked for, like on the server, with what nobody knows at the end', () => {
+    const on = { ...LAST, sort: 'cost' }
+    expect([names(on, ''), names(on, 'deposit'), names(on, 'walk'), names(on, 'cost'), names(on, 'reviews')]).toEqual(['2134', '2134', '3124', '2134', '3124'])
+    expect(recall(on, want({}), '')).toMatchObject({ sort: 'deposit', total: 4 })
+    expect(names(on, 'walk', { area: 'Law Gate' })).toBe('31')
+  })
+  it('goes by the walk while ratings are switched off, whatever an old address asks for', () => {
+    const off = { ...LAST, pgs: LAST.pgs.map(({ record, reviews, ...p }) => p) }
+    expect([names(off, ''), names(off, 'deposit'), names(off, 'reviews'), names(off, 'cost')]).toEqual(['3124', '3124', '3124', '2134'])
+    expect(recall(off, want({}), 'deposit')).not.toHaveProperty('sort')
+  })
 })
 
 it('reads only filters that exist from the address', () => {

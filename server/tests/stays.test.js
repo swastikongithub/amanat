@@ -39,6 +39,24 @@ describe('a stay', () => {
     }
   })
 
+  it('never begins after the notice or the last day', async () => {
+    const student = await signIn(app, 'student4')
+    const { body: { id } } = await post(student, '/api/stays', { building: pg.id, movedIn: '2026-01-04' })
+    const put = (path, on) => student.put(`/api/stays/${id}/${path}`).set('Origin', ORIGIN).send({ on })
+    await patch(student, id, { deposit: 1400000, finished: true })
+    const wrong = { code: 'invalid', fields: [{ field: 'movedIn', problem: 'range' }] }
+    expect((await put('notice', '2026-10-01')).status).toBe(200)
+    expect((await patch(student, id, { movedIn: '2026-10-02' })).body.error).toEqual(wrong)
+    expect((await patch(student, id, { movedIn: '2026-10-01' })).status).toBe(200)
+    expect((await put('moved-out', '2026-10-31')).status).toBe(200)
+    await student.delete(`/api/stays/${id}/notice`).set('Origin', ORIGIN)
+    expect((await patch(student, id, { movedIn: '2026-11-01', room: '7' })).body.error).toEqual(wrong)
+    // Nothing of a refused change is saved.
+    expect((await student.get(`/api/stays/${id}`)).body.stay).toMatchObject({ movedIn: '2026-10-01', case: { movedOutOn: '2026-10-31' } })
+    expect((await Stay.findById(id)).room).toBeUndefined()
+    expect((await patch(student, id, { movedIn: '2026-10-31' })).status).toBe(200)
+  })
+
   it('allows a refund time that was never agreed', async () => {
     const student = await signIn(app, 'student2')
     const { body: { id } } = await post(student, '/api/stays', { building: pg.id, movedIn: '2026-12-01' })

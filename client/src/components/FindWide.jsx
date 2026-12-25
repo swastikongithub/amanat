@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { hasLights, savedWords } from '../lib/facts.js'
+import { hasLights } from '../lib/facts.js'
 import { NO_FILTERS } from '../lib/find.js'
 import { SECONDS, loadGsap } from '../lib/motion.js'
 import { usePicks } from '../lib/picks.js'
@@ -70,7 +70,9 @@ function useMovingCards(grid, pgs, wanted) {
 }
 
 // Find a PG on a computer: one sky with the PGs as light on the water, and a white list of all of them below it. See design/light/find-computer.
-export default function FindWide({ pgs, skies, filters, filtered, sort, orders, ratings, total, loading, error, trying, retry, offline, savedAt, ways, onChange }) {
+export default function FindWide(find) {
+  const { pgs, skies, filters, filtered, sort, orders, ratings, total } = find
+  const { loading, error, trying, retry, offline, note, ways, onChange } = find
   const { t } = useTranslation()
   const picks = usePicks()
   const [ask, setAsk] = useState(null)
@@ -83,17 +85,25 @@ export default function FindWide({ pgs, skies, filters, filtered, sort, orders, 
   const instead = () => {
     if (error) {
       const [title, text] = offline ? ['common.offline', 'common.offlineText'] : ['find.failed', error.status === 429 ? 'common.tooMany' : 'common.ourFault']
-      return <Instead role="alert" title={t(title)} text={`${t(text)} ${t('find.keptFilters')}`}><Button busy={trying} onClick={retry}>{t('common.tryAgain')}</Button></Instead>
+      return (
+        <Instead role="alert" title={t(title)} text={`${t(text)} ${t('find.keptFilters')}`}>
+          <Button busy={trying} onClick={retry}>{t('common.tryAgain')}</Button>
+        </Instead>
+      )
     }
     if (!filtered) return <Instead title={t('find.empty')} text={t('find.emptyText')}><Link className="btn" to="/pgs/new">{t('find.tell')}</Link></Instead>
     const [way] = ways
-    return <Instead title={t('find.none')} text={way?.why}><button type="button" className="btn" onClick={() => change(way?.change ?? NO_FILTERS)}>{way?.action ?? t('find.clear')}</button></Instead>
+    return (
+      <Instead title={t('find.none')} text={way?.why}>
+        <button type="button" className="btn" onClick={() => change(way?.change ?? NO_FILTERS)}>{way?.action ?? t('find.clear')}</button>
+      </Instead>
+    )
   }
   return (
     <Page title={t('find.title')} className={loading ? 'min-h-svh' : ''}>
       <FirstScreen
         pgs={row} skies={skies} chosen={chosen} onChoose={(i) => lastPg.set(row[i].id)} value={filters} total={total} loading={loading} launch={!ratings} onOpen={setAsk}
-        note={savedAt && <p className="saved" role="status">{savedWords(t, savedAt)}</p>}
+        note={note && <p className="saved" role="status">{note}</p>}
       >
         {loading ? <Coming /> : instead()}
       </FirstScreen>

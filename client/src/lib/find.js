@@ -25,6 +25,27 @@ export function narrow(list, filters) {
   return { ...list, pgs, total: pgs.length }
 }
 
+// The orders of the server: lowest first, unknown last, then by name.
+const TIERS = { stars: 0, early: 0, counts: 1, few: 2, none: 3 }
+const ORDERS = {
+  deposit: ({ record: { tier, rating, full, cases } }) => TIERS[tier] * 10 - (rating ?? (cases ? full / cases : 0)),
+  cost: costOf,
+  walk: (pg) => pg.walkMinutes,
+  reviews: (pg) => (pg.reviews.score ? -pg.reviews.score : undefined),
+}
+// Without ratings, nobody can ask for these.
+const WITH_RATINGS = ['deposit', 'reviews']
+export const usualOrder = (ratings) => (ratings ? 'deposit' : 'walk')
+export const ordersOf = (ratings) => (ratings ? ['deposit', 'walk', 'cost', 'reviews'] : ['walk', 'cost'])
+
+// A list that this browser saved, as the server would answer now. The server names the order only while ratings are switched on.
+export function recall(saved, filters, sort) {
+  const list = narrow(saved, filters)
+  const used = sort && (saved.sort || !WITH_RATINGS.includes(sort)) ? sort : usualOrder(!!saved.sort)
+  const value = (pg) => ORDERS[used](pg) ?? Infinity
+  return { ...list, ...(saved.sort && { sort: used }), pgs: list.pgs.toSorted((a, b) => value(a) - value(b) || a.name.localeCompare(b.name)) }
+}
+
 // Only what the page knows. An address can be typed by hand.
 export const readFilters = (params) => {
   const read = (key, known) => { const value = params.get(key) ?? ''; return known(value) ? value : '' }
