@@ -1,1 +1,176 @@
-# amanat
+# Amanat
+
+**Amanat helps students get their deposit back, and shows the next student which PGs give it back.**
+
+![Looking through PGs. Each bar of light is one student. Warm light means that the money came back.](docs/find.gif)
+
+*Amanat* (अमानत, ਅਮਾਨਤ) is a word for something that you give to a person to keep safe, and that must come back to you. A deposit is exactly that.
+
+> Every PG, person, number and paper in these pictures is made up. The site is not open to the public yet.
+
+## What is this about?
+
+A **PG** (paying guest house) is a place where students rent a room or a bed. Before moving in, they pay a **deposit**. The PG keeps it while they live there, and should give it back when they leave.
+
+Sometimes it comes back late, or only a part of it, or not at all. Then two things are missing:
+
+1. **The student has no proof ready.** The agreement, the receipts and the photos of the room are hard to find when they are needed.
+2. **The next student cannot know.** Nobody told them how this PG treats deposits.
+
+Amanat helps with both. It is a website for students near LPU, in the areas Law Gate and Green Valley.
+
+## How to read the lights
+
+**Each light is one student who left that PG.**
+
+![The page of one PG: 9 of 12 students got all of their deposit back](docs/one-pg.jpg)
+
+| The light | What happened to that student's deposit |
+|---|---|
+| Full and warm | All of it came back, on time |
+| Full and blue | All of it came back, but late |
+| Half full | Only a part came back |
+| Empty | Nothing came back |
+
+So one look at this page is enough: 7 on time, 2 late, 1 in part, 2 nothing. You can also see what students really paid each month, not only the advertised rent.
+
+## How it works, step by step
+
+### 1. Find a PG that fits
+
+Choose who it is for, where, and how much it may cost. No account is needed for this.
+
+<p align="center"><img src="docs/filter.gif" width="300" alt="On a phone: choosing Girls and Law Gate, then opening one of the 3 PGs that fit"></p>
+
+### 2. Save your proof while you live there
+
+Once a month, save your rent with a screenshot of the payment. It takes a few taps, and one more light fills up. You can cover private numbers on the photo before it is saved.
+
+The agreement, the deposit receipt and photos of the room are kept in the same place.
+
+<p align="center"><img src="docs/rent.gif" width="300" alt="On a phone: saving the rent of December with a screenshot. The fifth light fills up"></p>
+
+### 3. Get your money back
+
+When you leave, Amanat counts the days for you. If the money is late, it shows what to do next, and it can put your dates, payments, photos and messages into one PDF. You send every message yourself. Amanat never contacts the PG to ask for money.
+
+When the money is back, all the lights fill up.
+
+<p align="center"><img src="docs/back.gif" width="300" alt="On a phone: the deposit is 3 days late. The student saves that it came back, and the sky turns bright"></p>
+
+The first screen always gives the answer. You do not have to search for it:
+
+| Living there | It is late | It came back |
+|:---:|:---:|:---:|
+| <img src="docs/living.jpg" width="240" alt="14,000 rupees. They have it. 4 months of rent saved, December is next"> | <img src="docs/late.jpg" width="240" alt="3 days late. They still have your 14,000 rupees"> | <img src="docs/came-back.jpg" width="240" alt="14,000 rupees. It came back. All of it"> |
+
+### 4. Tell the next student
+
+If you want, send your finished case. A person checks the proof, and the owner can reply. Only then does it become a light on the page of that PG.
+
+![The page for checkers: a made-up receipt, and beside it what the student typed and what the computer read](docs/checking.jpg)
+
+A program can help the checker by reading the photo and pointing at differences. It never decides anything. A person does. This helper is an experiment: it is switched off, and it runs only on a developer's own computer.
+
+## Why you can trust a rating
+
+| What the student got back | Points |
+|---|---|
+| All of it, on time | 100 |
+| All of it, but late | 70 |
+| A part of it | A share of 70 |
+| Nothing, 30 days after it was due | 0 |
+
+The average of all cases becomes a score out of 5.
+
+- **No proof, no effect.** A stay counts only when it is proven, with papers or by an owner whom we have checked.
+- **Nobody can type in a deposit rating,** and no PG can pay to change one.
+- **Few cases, no score.** With 1 or 2 cases the page says "Not enough records yet". With 3 or 4 it shows only the counts.
+- **The owner is asked first,** and has 7 days to reply.
+- **If both sides have good proof that does not match,** the case does not count.
+
+## How private papers stay private
+
+- Nobody else can open a student's files except the people who check the case. An owner sees only what a checker chooses to share, and the student sees that first.
+- The student sees each time a checker opens a file.
+- A link to a file works for 5 minutes.
+- Checkers and owners see a copy of a photo without its location data.
+- Students can download their data and delete it.
+- There are no advertising trackers.
+
+## What is ready, and what is not
+
+| Part | Today |
+|---|---|
+| Finding and comparing PGs | Works |
+| Saving rent, papers and room photos | Works |
+| Leaving, refund and the PDF | Works |
+| Pages for owners and for checkers | Works |
+| Ratings and reviews | Built, but switched off until there are enough real, checked cases and a lawyer has read the rules |
+| Messages to ask for the money | Waiting for a lawyer. Until then, students get the facts and write in their own words |
+| Hindi and Punjabi | Planned. The site is in English today |
+| The live website | Not open yet |
+
+## Try it on your own computer
+
+You need [Node.js](https://nodejs.org) 22.22 or newer, and [Git](https://git-scm.com). Nothing else: no account, no password, no settings.
+
+**1. Get the code.** Open a terminal and run these lines, one after another:
+
+```
+git clone https://github.com/swastikongithub/amanat.git
+cd amanat
+npm install
+```
+
+**2. Start it.** Use the line for your computer. It starts the site with made-up records and ratings:
+
+| Your computer | Command |
+|---|---|
+| Windows (PowerShell) | `$env:PUBLIC_RATINGS='true'; npm run dev` |
+| Mac or Linux | `PUBLIC_RATINGS=true npm run dev` |
+
+The first start takes longer, because it downloads a small test database.
+
+**3. Open** http://localhost:5173
+
+**4. Look around.** You can look at PGs without signing in. To try the rest:
+
+- **As a student:** open "Sign in", press "Start my record" and answer the question. On the next page, scroll down to "Test users" and choose `student1`. Then open any PG and press "I’m moving in". Google sign-in does not work here, and you do not need it.
+- **As a checker:** open http://localhost:5173/staff/signin and choose `admin`.
+
+To stop, press `Ctrl` and `C` in the terminal.
+
+> While it runs, other people on the same Wi-Fi can open it too. Use only made-up names and papers.
+
+## For developers
+
+| Part | Made with |
+|---|---|
+| What you see | React, Vite, Tailwind CSS, GSAP, and ShaderGradient for the sky |
+| The server | Node.js and Express, with Zod to check every request |
+| The database | MongoDB with Mongoose |
+| Tests | Vitest, Supertest and Playwright |
+
+| Folder | What is in it |
+|---|---|
+| `client/` | The website |
+| `server/` | The server. The rules for ratings and proof are in `server/src/domain/`, and every number that may change is in `server/src/config/rules.js` |
+| `e2e/` | Tests that use the site in a real browser |
+| `design/` | Pictures of every screen, drawn before it was built |
+| `docs/` | The pictures on this page |
+
+**Run the tests.** Once, download the test browser:
+
+| Your computer | Command |
+|---|---|
+| Windows (PowerShell) | `$env:PLAYWRIGHT_BROWSERS_PATH=0; npx playwright install --only-shell chromium` |
+| Mac or Linux | `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install --only-shell chromium` |
+
+Then run `npm test` in the same terminal, or `npm run test:unit` for only the quick ones. Making the PDF of a case needs this browser too.
+
+**Read more:** [PROJECT_BRIEF.md](PROJECT_BRIEF.md) explains every feature and rule. [DESIGN_PLAN.md](DESIGN_PLAN.md) and [CRAFT.md](CRAFT.md) explain how it looks. [.env.example](.env.example) lists the settings of a live site.
+
+## Who makes this
+
+Amanat is made by [Swastik Singh](https://github.com/swastikongithub).
