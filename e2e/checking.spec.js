@@ -25,7 +25,7 @@ test('a case goes from the student to two checkers, and the student sees every s
   // An admin checks the stay. Nothing opens before the question about a link to the PG.
   const admin = await staffPage(browser, 'admin')
   await admin.goto('/staff')
-  await admin.getByRole('link', { name: 'Check: Deposit case, nothing returned, Test PG 4' }).click()
+  await admin.getByRole('link', { name: /^Deposit case, nothing returned.*Test PG 4,/ }).click()
   await expect(admin.getByText('Did you ever live in Test PG 4')).toBeVisible()
   await expect(admin.getByText('₹14,000')).toHaveCount(0)
   await admin.getByRole('button', { name: 'No, I have no link to it' }).click()
@@ -33,19 +33,26 @@ test('a case goes from the student to two checkers, and the student sees every s
   const address = new URL(admin.url()).pathname
   await admin.getByRole('link', { name: 'Check the stay' }).click()
 
+  // Nothing is chosen and nothing is marked before a person presses.
+  await expect(admin.getByRole('radio', { checked: true })).toHaveCount(1)
+  await expect(admin.getByRole('radio', { name: 'Rent agreement' })).toBeChecked()
+  await expect(admin.getByRole('button', { name: /^(Looks right|On a paper)/ })).toHaveCount(4)
+  await expect(admin.getByRole('button', { pressed: true })).toHaveCount(0)
   await admin.getByRole('radio', { name: 'The stay is proven' }).check()
   await admin.getByRole('button', { name: 'Save decision' }).click()
-  await expect(admin.getByRole('alert')).toContainText('Tick a paper that names the student')
+  await expect(admin.getByRole('alert')).toContainText('Mark a paper that names the student')
   await admin.getByRole('button', { name: 'Open the file: Rent agreement' }).click()
   await expect(admin.getByRole('img', { name: 'Rent agreement' })).toBeVisible()
-  await admin.getByLabel('Rent agreement: name, PG and dates are right').check()
-  for (const box of await admin.getByRole('checkbox', { name: /^The payment for/ }).all()) await box.check()
-  await admin.getByLabel('It is printed on a paper of this PG').check()
+  await admin.getByRole('button', { name: 'Looks right: Rent agreement' }).click()
+  for (const month of await admin.getByRole('button', { name: /^Looks right: the payment for/ }).all()) await month.click()
+  await admin.getByRole('button', { name: /^On a paper of this PG: .*@upi/ }).click()
+  await expect(admin.getByRole('button', { pressed: true })).toHaveCount(4)
   await admin.getByRole('button', { name: 'Save decision' }).click()
   await expect(admin.getByText('This stay is proven.')).toBeVisible()
 
   // The owner cannot be reached twice, so the case goes on with two checkers.
   await admin.goto(address)
+  await admin.getByRole('radio', { name: 'Phone call' }).check()
   for (const time of ['first', 'second']) {
     await admin.getByLabel('What happened').fill(`Nobody answered the ${time} call`)
     await admin.getByRole('button', { name: 'I could not reach them' }).click()
@@ -84,13 +91,13 @@ test('a checker with a link to the PG never sees it again', async ({ page, brows
   await sendCase(page, { pg: 'Test PG 3' })
   const checker = await staffPage(browser, 'reviewer')
   await checker.goto('/staff')
-  await checker.getByRole('link', { name: 'Check: Proof of a stay, Test PG 3' }).first().click()
+  await checker.getByRole('link', { name: /^Proof of a stay.*Test PG 3,/ }).first().click()
   await checker.getByRole('button', { name: 'Yes, I have a link' }).click()
   await expect(checker.getByText('You have a link to this PG, so other checkers look after it.')).toBeVisible()
   await checker.getByRole('link', { name: 'Back to the list' }).click()
   await expect(checker.getByRole('heading', { level: 1, name: 'To check' })).toBeVisible()
   await expect(checker.getByRole('status', { name: /Loading/ })).toHaveCount(0)
-  await expect(checker.getByRole('cell', { name: 'Test PG 3' })).toHaveCount(0)
+  await expect(checker.getByRole('link', { name: /Test PG 3,/ })).toHaveCount(0)
   // A checker has no list of PGs, messages or log.
   await expect(checker.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['To check'])
   await checker.context().close()

@@ -1,17 +1,18 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Page } from '../components/Page.jsx'
+import { State } from '../components/State.jsx'
 
 export default function NotFound() {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
   return (
-    <Page title={t('missing.title')} className="w pt-18 pb-18">
-      <h1>{t('missing.title')}</h1>
-      <p className="lead mt-3">{t('missing.text')}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
+    <Page title={t('missing.title')}>
+      {/* Staff pages have no skies. */}
+      <State as="h1" small={pathname.startsWith('/staff')} title={t('missing.title')} text={t('missing.text')}>
         <Link className="btn" to="/pgs">{t('nav.find')}</Link>
         <Link className="btn2" to="/help">{t('missing.help')}</Link>
-      </div>
+      </State>
     </Page>
   )
 }

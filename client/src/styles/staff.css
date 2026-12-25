@@ -1,0 +1,17 @@
+/* Staff, owners, and the public pages with text. Every value comes from tokens.css. */
+@layer components {
+  /* Rows whose end is a sentence, not a word. Beside the title it stands in a column of its own, on a phone below it. */
+  .long-end a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
+  .long-end .go-end{justify-content:space-between;gap:20px;color:inherit}
+  @media (max-width:760px){
+    .long-end a{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
+    .long-end .go-end{display:contents}
+    .long-end .go-end>span{grid-area:2/1}
+    .long-end .go-end>span:empty{display:none}
+    .long-end .go-end>.ic{grid-area:1/2/3/3}
+  }
+
+  /* A table that scrolls sideways can be reached with the Tab key, to move it with the arrow keys. Its first line turns to dark glass. */
+  .wide-t:focus-visible thead :is(th,td){background:var(--focus);color:var(--focus-on)}
+  .night .li:last-child{border-bottom:0;padding-bottom:0}
+}

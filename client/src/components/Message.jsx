@@ -27,7 +27,7 @@ export function Message({ stay, type, onSent }) {
       {error && <Problem small title={t('message.failed')} error={error} retry={refetch} />}
       {data?.status === 'approved' && (
         <>
-          <p lang={language} className="note mt-4 whitespace-pre-wrap">{data.text}</p>
+          <p lang={language} className="notice mt-4 whitespace-pre-wrap">{data.text}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className="btn" onClick={copy}><span aria-live="polite">{t(copied ? 'message.copied' : 'message.copy')}</span></button>
             <a className="btn2" href={`https://wa.me/?text=${encodeURIComponent(data.text)}`} target="_blank" rel="noreferrer">{t('message.whatsapp')}</a>
@@ -37,7 +37,7 @@ export function Message({ stay, type, onSent }) {
       )}
       {data?.status === 'awaiting_review' && (
         <>
-          <div className="note mt-4">
+          <div className="mt-5">
             <p className="font-semibold">{t('message.waiting')}</p>
             <p className="mt-1">{t('message.waitingText')}</p>
             <dl className="kv mt-4 max-w-110">

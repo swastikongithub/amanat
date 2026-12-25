@@ -23,7 +23,7 @@ test('an owner claims a PG: the form survives signing in, and only the code from
   const admin = await (await browser.newContext()).newPage()
   await signIn(admin, 'admin', { staff: true })
   await admin.goto('/staff')
-  await admin.getByRole('link', { name: 'Check: Owner claim, Test PG 5' }).click()
+  await admin.getByRole('link', { name: /^Owner claim.*Test PG 5,/ }).click()
   await admin.getByLabel('Number you called').fill('+91 90000 00001')
   await admin.getByLabel('Where the number comes from').fill('Test board at the gate')
   await admin.getByRole('button', { name: 'Show the code' }).click()

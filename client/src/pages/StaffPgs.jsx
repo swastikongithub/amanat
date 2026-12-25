@@ -5,6 +5,7 @@ import { EditPg } from '../components/EditPg.jsx'
 import { ImportButton, ImportResult, useImport } from '../components/ImportCsv.jsx'
 import { Lines, Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { useLast } from '../components/Sheet.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
@@ -32,7 +33,7 @@ function List({ pgs, onEdit }) {
           <tbody>
             {pgs.map((pg) => (
               <tr key={pg.id}>
-                <th scope="row" className="wrap-anywhere"><button className="lnk -my-2.25 font-semibold" onClick={() => onEdit(pg)}>{pg.name}</button></th>
+                <th scope="row" className="wrap-anywhere"><Pane quiet arrow="next" className="-my-2.25" aria-haspopup="dialog" onClick={() => onEdit(pg)}>{pg.name}</Pane></th>
                 <td>{pg.area}</td>
                 <td>{pg.rent ? inr(pg.rent) : t('common.notKnown')}</td>
                 <td>{pg.checkedOn ? showDate(pg.checkedOn) : t('common.notKnown')}</td>

@@ -7,6 +7,7 @@ import { showDay } from '../lib/format.js'
 import { Button } from './Button.jsx'
 import { Field } from './Field.jsx'
 import { Lines, Shapes } from './Loading.jsx'
+import { Pane } from './Pane.jsx'
 import { Problem } from './Problem.jsx'
 import { Sheet, useLast } from './Sheet.jsx'
 
@@ -29,9 +30,9 @@ function Suggestion({ item, act, busy }) {
       <td>{t(`add.${item.howKnown}`)}</td>
       <td>{showDay(item.createdAt)}</td>
       <td>
-        <div className="-my-2 flex flex-wrap items-center gap-x-5">
-          <Button className="btn2" busy={busy} notYet={!area && t('suggested.areaFirst')} aria-label={t('suggested.addLabel', { name: item.name })} onClick={() => act({ item, to: 'add', body: { area } })}>{t('suggested.add')}</Button>
-          <button type="button" className="lnk" aria-label={t('suggested.declineLabel', { name: item.name })} onClick={() => act({ item, to: 'ask' })}>{t('suggested.decline')}</button>
+        <div className="-my-2 flex flex-wrap items-center gap-2">
+          <Pane busy={busy} notYet={!area && t('suggested.areaFirst')} aria-label={t('suggested.addLabel', { name: item.name })} onClick={() => act({ item, to: 'add', body: { area } })}>{t('suggested.add')}</Pane>
+          <Pane arrow="next" aria-haspopup="dialog" aria-label={t('suggested.declineLabel', { name: item.name })} onClick={() => act({ item, to: 'ask' })}>{t('suggested.decline')}</Pane>
         </div>
       </td>
     </tr>
@@ -60,7 +61,7 @@ export function Suggestions() {
     <section className="mt-18">
       <h2>{t('suggested.title')}</h2>
       <p className="mt-2">{t('suggested.text')}</p>
-      <p role="status" className={decide.isSuccess ? 'note mt-5' : undefined}>
+      <p role="status" className={decide.isSuccess ? 'mt-5 font-semibold' : undefined}>
         {decide.isSuccess && t(decide.variables.to === 'add' ? 'suggested.added' : 'suggested.declined', { name: decide.variables.item.name })}
       </p>
       {decide.isError && <p role="alert" className="err mt-5">{t(decide.error.code === 'already_listed' ? 'edit.already_listed' : 'suggested.failed')}</p>}

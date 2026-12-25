@@ -1,14 +1,15 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
 import { Button } from '../components/Button.jsx'
-import { Field } from '../components/Field.jsx'
-import { Icon } from '../components/Icon.jsx'
+import { Choices, Field } from '../components/Field.jsx'
 import { Money } from '../components/Money.jsx'
+import { Night } from '../components/Night.jsx'
 import { OwnerOnly } from '../components/OwnerOnly.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { Replies } from '../components/Replies.jsx'
 import { LoadingPage, useLoading } from '../components/Loading.jsx'
@@ -54,9 +55,7 @@ function ReplyForm({ c }) {
     <form noValidate onSubmit={submit}>
       <h2>{t(appeal ? 'ownerCase.appeal' : 'ownerCase.words')}</h2>
       {appeal && <p className="mt-3">{t('ownerCase.appealText')}</p>}
-      <div className="mt-3" role="radiogroup" aria-label={t('ownerCase.words')}>
-        {KINDS.map((k) => <label key={k} className="tick"><input className="ck" type="radio" name="kind" checked={kind === k} onChange={() => { setKind(k); setAsked(false) }} /><span>{t(`ownerCase.kinds.${k}`)}</span></label>)}
-      </div>
+      <Choices className="mt-4" quiet label={t('ownerCase.words')} options={KINDS.map((k) => [k, t(`ownerCase.kinds.${k}`)])} value={kind} onChange={(k) => { setKind(k); setAsked(false) }} />
       {kind === 'returned' && (
         <div className="g2 mt-5">
           <Field label={t('ownerCase.amount')} as={Money} value={form.amount} onChange={(e) => set({ amount: e.target.value })} />
@@ -67,7 +66,7 @@ function ReplyForm({ c }) {
       {wantsFile && (
         <div className="file mt-5">
           <div><h3>{t(kind === 'returned' ? 'ownerCase.receipt' : 'ownerCase.bills')}</h3><p className="s">{t(kind === 'returned' ? 'ownerCase.receiptText' : 'ownerCase.billsText')}</p></div>
-          {file ? <div className="flex items-center gap-4"><p className="font-semibold" role="status">{t('ownerCase.added')}</p><button type="button" className="lnk" onClick={() => setFile(null)}>{t('refund.remove')}</button></div>
+          {file ? <div className="flex items-center gap-4"><p className="font-semibold" role="status">{t('ownerCase.added')}</p><Pane onClick={() => setFile(null)}>{t('refund.remove')}</Pane></div>
             : <AddProof type="receipt" upload={upload} onSaved={({ id }) => setFile(id)} className="btn2">{t('review.addFile')}</AddProof>}
         </div>
       )}
@@ -84,8 +83,8 @@ function SharedFile({ id, file }) {
   const name = t(`proof.types.${file.type}`)
   const open = useMutation({ mutationFn: () => api(`/owner/cases/${id}/files/${file.id}/link`) })
   return (
-    <li className="li">
-      {open.data ? <a className="lnk" href={open.data.url} target="_blank" rel="noreferrer">{t('ownerCase.show', { name })}</a> : <Button className="lnk" busy={open.isPending} onClick={() => open.mutate()}>{name}</Button>}
+    <li>
+      {open.data ? <Pane arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('ownerCase.show', { name })}</Pane> : <Pane busy={open.isPending} onClick={() => open.mutate()}>{name}</Pane>}
       {open.isError && <p role="alert" className="bad">{t('proof.linkFailed')}</p>}
     </li>
   )
@@ -103,7 +102,7 @@ function CaseView({ id }) {
   const mayReply = c.canReply && (!c.replies.length || c.state === 'counted' || c.replies.at(-1).kind === 'will_pay')
   return (
     <Page title={title} className="w pt-4 pb-18">
-      <Link className="lnk back" to="/owner"><Icon name="back" /><span>{c.pg}</span></Link>
+      <Pane quiet arrow="back" to="/owner">{c.pg}</Pane>
       <h1 className="mt-2">{title}</h1>
       <p className="lead mt-3">{lead}</p>
       <div className="two mt-10">
@@ -112,7 +111,7 @@ function CaseView({ id }) {
           {c.replies.length > 0 && <section><h2>{t('ownerCase.said')}</h2><div className="mt-4"><Replies replies={c.replies} /></div></section>}
           {mayReply && <ReplyForm key={c.replies.length} c={c} />}
         </div>
-        <aside className="side">
+        <Night label={t('ownerCase.showed')}>
           <h2 className="text-part">{t('ownerCase.showed')}</h2>
           <dl className="kv mt-3">
             <dt>{t('share.stay')}</dt><dd>{t('share.range', { from: showMonth(c.from), to: showMonth(c.to) })}</dd>
@@ -121,9 +120,9 @@ function CaseView({ id }) {
             <dt>{t('share.returned')}</dt><dd>{c.returned ? inr(c.returned) : t('share.nothing')}</dd>
             <dt>{t('ownerCase.wasDue')}</dt><dd>{showDate(c.dueOn)}</dd>
           </dl>
-          {c.files.length > 0 && <ul className="mt-4">{c.files.map((f) => <SharedFile key={f.id} id={c.id} file={f} />)}</ul>}
+          {c.files.length > 0 && <ul className="mt-5 grid gap-2">{c.files.map((f) => <SharedFile key={f.id} id={c.id} file={f} />)}</ul>}
           <p className="s mt-4">{t('ownerCase.chosen')}</p>
-        </aside>
+        </Night>
       </div>
     </Page>
   )

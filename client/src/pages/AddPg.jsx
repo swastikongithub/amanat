@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '../components/Button.jsx'
-import { ErrorSummary, Field } from '../components/Field.jsx'
+import { Choices, ErrorSummary, Field } from '../components/Field.jsx'
 import { Page } from '../components/Page.jsx'
 import { api } from '../lib/api.js'
 import { AREAS } from '../lib/find.js'
@@ -27,7 +27,7 @@ export default function AddPg() {
   })
   const field = (key) => ({ id: key, value: form[key], onChange: (e) => draft.set({ ...form, [key]: e.target.value }) })
   const errors = attempt && !form.name.trim() ? { name: t('add.noName') } : {}
-  const choices = (keys) => keys.map((k) => [k, t(`add.${k}`)])
+  const pick = (key) => ({ value: form[key], onChange: (value) => draft.set({ ...form, [key]: value }) })
 
   const submit = (e) => {
     e.preventDefault()
@@ -54,12 +54,10 @@ export default function AddPg() {
               <p role="alert" className="err">{send.error.status === 429 ? t('common.tooMany') : t('add.failed')} {send.error.status === 0 && t('common.offlineSend')}</p>
             )}
             <Field label={t('add.name')} maxLength={120} error={errors.name} {...field('name')} />
-            <div className="g2">
-              <Field label={t('add.area')} as="select" options={[...AREAS.map((a) => [a, a]), ['other', t('area.other')]]} {...field('area')} />
-              <Field label={t('add.who')} as="select" options={[['boys', t('type.boys')], ['girls', t('type.girls')], ['co-living', t('add.both')]]} {...field('type')} />
-            </div>
+            <Choices label={t('add.area')} options={[...AREAS.map((a) => [a, a]), ['other', t('area.other')]]} {...pick('area')} />
+            <Choices label={t('add.who')} options={[['boys', t('type.boys')], ['girls', t('type.girls')], ['co-living', t('add.both')]]} {...pick('type')} />
             <Field label={t('add.landmark')} maxLength={200} {...field('landmark')} />
-            <Field label={t('add.how')} as="select" options={choices(['lives_there', 'lived_there', 'visited', 'advert'])} {...field('howKnown')} />
+            <Choices label={t('add.how')} options={['lives_there', 'lived_there', 'visited', 'advert'].map((k) => [k, t(`add.${k}`)])} {...pick('howKnown')} />
             <div>
               <Button className="btn" busy={send.isPending}>{t('add.send')}</Button>
               {me && !me.user && <p className="s mt-3">{t('add.signInFirst')}</p>}
