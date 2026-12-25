@@ -53,6 +53,23 @@ test('one step away from it, today keeps its name on the line, and the keyboard 
   await expect(page.locator('.dep-water .btn')).toBeFocused()
 })
 
+test('the keyboard goes on at the new button, also when that one comes after the sheet has closed', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(100) })
+  await page.clock.install()
+  await page.goto('/me')
+  const save = page.locator('.dep-water button.btn')
+  await save.press('Enter')
+  await expect(page.getByRole('dialog', { name: /rent/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(save).toBeFocused()
+  // This month is saved somewhere else, and the page hears of it when it looks again.
+  await request(page, 'PUT', `/stays/${stay}/rent/${daysAgo(0).slice(0, 7)}`, { rent: 700000, method: 'cash' })
+  await page.clock.fastForward(60_000)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await expect(page.locator('.dep-water a.btn')).toBeFocused()
+})
+
 test('the edge of an arrow is the arrow, and not the end of the line', async ({ page }) => {
   await newStudent(page)
   await addStay(page, { movedIn: daysAgo(100) })

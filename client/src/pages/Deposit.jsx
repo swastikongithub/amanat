@@ -104,12 +104,13 @@ function Overview({ stay, user, rules }) {
   const [back, skip] = useComesBack(stay, now)
   // Another deposit that is late stands before the dates of this one.
   const otherLate = all?.stays.some((s) => s.id !== stay.id && placeOf(s, today) === 5)
-  // What a sheet saved can take away the button that opened it. Closing it then leaves the focus inside it, and the keyboard goes on at the new button.
+  // What a sheet saved can take away the button that opened it, just before the sheet closes or just after. The focus is then
+  // inside the closed sheet or nowhere, and the keyboard goes on at the new button.
   const opened = useRef(false)
   useEffect(() => {
     if (sheet) opened.current = true
     else if (opened.current && document.activeElement.matches('body, dialog:not([open]), dialog:not([open]) *')) main.current?.focus({ preventScroll: true })
-  }, [sheet])
+  }, [sheet, here.to])
 
   const at = phone ? now : picked ?? now
   const shown = back === 'before' ? 5 : at
