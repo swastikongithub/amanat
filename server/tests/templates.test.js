@@ -22,7 +22,7 @@ describe('messages', () => {
     const text = 'Test request for {{owed}} from {{pg}}, due {{due}}.'
     expect((await put(admin, 'staff/templates/first_request/en', { text })).status).toBe(200)
     const res = await message('first_request')
-    expect(res.body).toMatchObject({ status: 'awaiting_review', facts: { pg: 'Test PG Words', owed: '₹14,000', due: '30 June 2027' } })
+    expect(res.body).toMatchObject({ status: 'awaiting_review', languages: [], facts: { pg: 'Test PG Words', owed: '₹14,000', due: '30 June 2027' } })
     expect(res.text).not.toContain('Test request')
     // Sending it is refused too. Words of their own are always fine.
     expect((await post(student, `/api/stays/${stay}/messages/first_request/sent`, { language: 'en', own: false })).status).toBe(409)
@@ -35,6 +35,8 @@ describe('messages', () => {
     expect((await post(admin, '/api/staff/templates/first_request/en/approve', { version: 1, approvedBy: '' })).status).toBe(400)
     expect((await post(admin, '/api/staff/templates/first_request/en/approve', { version: 1, approvedBy: 'Test Lawyer' })).status).toBe(200)
     expect((await message('first_request')).body).toMatchObject({ status: 'approved', text: 'Test request for ₹14,000 from Test PG Words, due 30 June 2027.' })
+    // The page offers a choice of languages only when there is one.
+    expect((await message('first_request', 'pa')).body).toMatchObject({ status: 'awaiting_review', languages: ['en'] })
     await post(student, `/api/stays/${stay}/messages/first_request/sent`, { language: 'en', own: false })
     expect((await Case.findOne({ stay }).lean()).sent.at(-1)).toMatchObject({ text: 'Test request for ₹14,000 from Test PG Words, due 30 June 2027.', version: 1 })
   })

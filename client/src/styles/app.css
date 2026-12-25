@@ -370,6 +370,12 @@
     .either,.either.alone{display:grid;grid-template-columns:minmax(0,1fr)}
     .pair{grid-template-columns:repeat(2,minmax(min-content,1fr))}
     .sheet .t :is(th,td){padding-right:12px}
+    /* Three long answers do not fit side by side: they stand below each other. */
+    .t.stack thead{@apply sr-only}
+    .t.stack tbody :is(tr,th,td){display:block}
+    .t.stack tbody :is(th,td){padding:0;border:0}
+    .t.stack tbody tr{padding:16px 0;border-bottom:1px solid var(--line)}
+    .t.stack td:last-child{color:var(--soft)}
     .sec{padding:32px 0}
     /* A button on its own takes the whole width. Give it w-auto or flex-1 to put two side by side. */
     :where(main) :is(.btn,.btn2):not(.short){width:100%}

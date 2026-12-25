@@ -32,9 +32,12 @@ test('the headings of My deposit stay where they are when someone goes from Refu
   await addStay(page)
   const left = async () => (await page.getByRole('heading', { level: 1 }).boundingBox()).x
   await page.goto('/me/refund')
+  // Both pages show their title while they load, and then draw it again: measure only the finished page.
+  await expect(page.getByRole('link', { name: 'Plan my leaving date' })).toBeVisible()
   const before = await left()
   await page.getByRole('link', { name: 'My reviews' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'My reviews' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Write a review' })).toBeVisible()
   expect(await left()).toBe(before)
 })
 

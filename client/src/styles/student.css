@@ -16,7 +16,7 @@
   .facts-of dt{color:var(--soft)}
   .facts-of dd{min-width:0;text-align:right;overflow-wrap:break-word}
   :is(.sayings,.set) .pane{flex:none}
-  .dated li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 20px}
+  .dated li{display:grid;grid-template-columns:176px minmax(0,1fr);gap:0 20px}
   .way li{display:grid;grid-template-columns:10px 104px minmax(0,1fr) auto;align-items:center;gap:0 20px}
 
   /* A file on its way: one light that fills, and the number beside it */

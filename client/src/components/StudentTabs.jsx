@@ -14,8 +14,8 @@ export function useStudentPages() {
 // These pages have no tab of their own.
 const PARENT = { '/me/last-day': '/me/leaving', '/me/case-file': '/me/refund', '/me/share': '/me/refund' }
 
-// Settings and the five steps belong to the account, not to one stay.
-export const onDeposit = (pathname) => pathname.startsWith('/me') && !['/me/settings', '/me/start'].includes(pathname)
+// Settings belong to the account, not to one stay.
+export const onDeposit = (pathname) => pathname.startsWith('/me') && pathname !== '/me/settings'
 
 export function StudentTabs() {
   const { t } = useTranslation()

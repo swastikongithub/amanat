@@ -11,7 +11,7 @@ export default function Legal() {
       <div className="text mt-10 max-w-160">
         <section className="sec">
           <h2>{t('legal.keep')}</h2>
-          <table className="t mt-4">
+          <table className="t stack mt-4">
             <thead><tr>{['what', 'why', 'long'].map((k) => <th key={k} scope="col">{t(`legal.${k}`)}</th>)}</tr></thead>
             <tbody>
               {t('legal.rows', { returnObjects: true }).map(([what, why, long]) => <tr key={what}><th scope="row">{what}</th><td>{why}</td><td>{long}</td></tr>)}

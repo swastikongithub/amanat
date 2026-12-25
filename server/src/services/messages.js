@@ -30,7 +30,10 @@ export async function messageFor({ type, language, stay, pgName, c, today }) {
   }
   // Only what fits this message. `reply_by` and `owed` mean nothing before moving out.
   const useful = Object.fromEntries(Object.entries(facts).filter(([key]) => (type === 'notice' ? !['owed', 'reply_by'].includes(key) : key !== 'notice_days')))
-  const approved = usable(await Template.find({ type, language }).lean())
-  if (!approved) return { status: 'awaiting_review', facts: useful }
-  return { status: 'approved', facts: useful, version: approved.version, text: fillTemplate(approved.text, facts) }
+  const templates = await Template.find({ type }).lean()
+  const inLanguage = (l) => usable(templates.filter((x) => x.language === l))
+  const approved = inLanguage(language)
+  const common = { facts: useful, languages: Object.keys(LOCALES).filter(inLanguage) }
+  if (!approved) return { status: 'awaiting_review', ...common }
+  return { status: 'approved', ...common, version: approved.version, text: fillTemplate(approved.text, facts) }
 }

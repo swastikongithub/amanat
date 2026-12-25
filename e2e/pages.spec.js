@@ -72,6 +72,17 @@ test('staff, before a case opens: fits at every width and is accessible', async 
   await fitsEverywhere(page, await openCheck(page, 'case', { declare: false }), { expected: /status of 403/ })
 })
 
+test('what we keep: on a phone every answer has the whole width', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/privacy')
+  const row = page.locator('tbody tr').first()
+  await expect(row).toBeVisible()
+  const boxes = await row.locator('th,td').evaluateAll((cells) => cells.map((c) => { const { x, y, width } = c.getBoundingClientRect(); return { x, y, width } }))
+  expect(new Set(boxes.map((b) => b.x)).size).toBe(1)
+  expect(boxes.every((b, i) => b.width > 300 && (!i || b.y > boxes[i - 1].y))).toBe(true)
+  await expect(page.getByRole('columnheader', { name: 'How long' })).toHaveCount(1)
+})
+
 test('the site opens on the PG list, and the logo leads there', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveURL('/pgs')

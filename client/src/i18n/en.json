@@ -1379,7 +1379,10 @@
   "message": {
     "language": "Language",
     "copy": "Copy the message",
+    "copyFacts": "Copy the facts",
     "copied": "Copied",
+    "copyFailed": "Your browser did not copy it. Press and hold the message to copy it.",
+    "copyFactsFailed": "Your browser did not copy it. Press and hold the facts to copy them.",
     "whatsapp": "Open in WhatsApp",
     "sent": "I sent it",
     "own": "I sent it in my own words",

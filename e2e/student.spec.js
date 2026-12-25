@@ -391,6 +391,7 @@ test('“Finish later” keeps every field that is right, also when another one 
   await newStudent(page)
   const { id } = await request(page, 'POST', '/stays', { building: await pgNamed(page, 'Test PG 1'), movedIn: daysAgo(10) })
   await page.goto('/me/start')
+  await expect(page.getByRole('link', { name: 'My deposit' }).first()).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Deposit in rupees').fill('9000')
   await page.getByRole('radio', { name: 'Cash' }).check()
   await page.getByRole('button', { name: 'Finish later' }).click()

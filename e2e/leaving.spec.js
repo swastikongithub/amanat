@@ -16,13 +16,48 @@ test('picking a last day works out the notice date, and notice in own words is s
   // No lawyer has approved the words yet, so only the facts are shown.
   await expect(page.getByText('Awaiting legal review')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy the message' })).toHaveCount(0)
-  await page.getByRole('radio', { name: 'ਪੰਜਾਬੀ' }).click()
-  await expect(page.getByText('Awaiting legal review')).toBeVisible()
+  // Without approved words in any language there is nothing to choose.
+  await expect(page.getByRole('radio', { name: 'ਪੰਜਾਬੀ' })).toHaveCount(0)
   await page.getByRole('button', { name: 'I sent it in my own words' }).click()
   await expect(page.getByText(`You gave notice on ${long(daysAgo(0))}.`)).toBeVisible()
   expect(await caseOf(page, stay)).toMatchObject({ state: 'notice_given', noticeOn: daysAgo(0) })
   await page.getByRole('button', { name: 'That is wrong, undo it' }).click()
   await expect(page.getByText('Awaiting legal review')).toBeVisible()
+})
+
+test('the facts for a message can be copied, line by line', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await newStudent(page)
+  await leave(page, await addStay(page, { movedIn: daysAgo(300) }), 33)
+  await page.goto('/me/refund')
+  await page.getByRole('button', { name: 'Copy the facts' }).click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  const lines = (await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/)
+  expect(lines).toEqual(['PG: Test PG 1', 'Deposit: ₹14,000', 'Still owed: ₹14,000', `Moved in: ${long(daysAgo(300))}`, `Last day: ${long(daysAgo(33))}`, `Refund due: ${long(daysAgo(3))}`, `Ask for an answer by: ${long(daysAgo(-7))}`])
+})
+
+// A browser inside another app, or a page without https, has no clipboard for a page. In a sheet everything outside it is out of reach.
+test('the facts can be copied without the clipboard of the browser, also in a sheet', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined })
+    window.addEventListener('copy', (e) => { window.got = e.clipboardData.getData('text/plain') })
+  })
+  await newStudent(page)
+  await leave(page, await addStay(page, { movedIn: daysAgo(300) }), 33)
+  await page.goto('/me')
+  await page.getByRole('button', { name: 'Open the message' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('button', { name: 'Copy the facts' }).click()
+  // The look of the Tab key never comes from a mouse or a finger.
+  await expect(sheet.getByRole('button', { name: 'Copied' })).toBeFocused()
+  expect(await sheet.getByRole('button', { name: 'Copied' }).evaluate((el) => el.matches(':focus-visible'))).toBe(false)
+  expect(await page.evaluate(() => window.got)).toContain('PG: Test PG 1\nDeposit: ₹14,000')
+  await expect(page.locator('dialog > span')).toHaveCount(0)
+  // When the browser refuses, the page says so and names another way.
+  await page.evaluate(() => { document.execCommand = () => false })
+  await sheet.getByRole('button', { name: 'Copied' }).click()
+  await expect(sheet.getByRole('alert')).toHaveText('Your browser did not copy it. Press and hold the facts to copy them.')
+  await expect(sheet.getByRole('button', { name: 'Copy the facts' })).toBeVisible()
 })
 
 test('the last day: photos side by side, cuts, and the 30 days start', async ({ page }) => {
@@ -114,6 +149,9 @@ test('the case file downloads as a PDF, with only the parts that were chosen', a
   await leave(page, await addStay(page, { movedIn: daysAgo(300) }), 33)
   await page.goto('/me/case-file')
   await expect(page.getByRole('heading', { name: 'Deposit not returned' })).toBeVisible()
+  // The longest date there is stands on one line.
+  const when = page.locator('.dated .when').first()
+  expect(await when.evaluate((el) => { el.textContent = '1 May 2026'; const one = el.offsetHeight; el.textContent = '26 September 2026'; return el.offsetHeight === one })).toBe(true)
   await page.getByRole('checkbox', { name: 'What happened, by date' }).press('Space')
   await expect(page.getByRole('heading', { name: 'What happened' })).toHaveCount(0)
   const asked = page.waitForRequest((r) => r.url().includes('/case-file?'))
@@ -150,6 +188,10 @@ test('a message can be used only after the staff page says that a lawyer approve
   await page.reload()
   await expect(page.getByText(`TEST ONLY: ₹14,000 by ${long(daysAgo(-29))}.`)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=TEST%20ONLY/)
+  // Now there is something to choose. A language without approved words still gives the facts, and the way back stays.
+  await page.getByRole('radio', { name: 'हिन्दी' }).check()
+  await expect(page.getByText('Awaiting legal review')).toBeVisible()
+  await page.getByRole('radio', { name: 'English' }).check()
   await page.getByRole('button', { name: 'I sent it', exact: true }).click()
   await expect(page.getByRole('button', { name: /First request.*Sent$/ })).toBeVisible()
   // Exactly one list of steps, also after it changed.

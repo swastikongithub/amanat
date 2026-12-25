@@ -11,7 +11,7 @@ function WordsView({ base, data: w }) {
   return (
     <div className="two mt-8">
       <div>
-        <p className="lead whitespace-pre-line wrap-anywhere">{w.text}</p>
+        <p className="max-w-[38em] whitespace-pre-line wrap-anywhere">{w.text}</p>
         {(w.review ?? w.question) && <section className="mt-10"><h2>{t(w.question ? 'check.asked' : 'check.under')}</h2><p className="mt-3 whitespace-pre-line wrap-anywhere">{w.review ?? w.question}</p></section>}
       </div>
       <Night label={t(w.status === 'waiting' ? 'check.decision' : 'check.decided')}>
