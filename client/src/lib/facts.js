@@ -26,5 +26,16 @@ export function factsOf(t, pg) {
   ].filter(Boolean)
 }
 
+// The facts on a PG's own page, in the same order for every PG. short: the words for a phone. gate: without lights there is room for the gate too.
+export function pageFactsOf(t, pg, { short, gate }) {
+  const cost = costOf(pg)
+  return [
+    cost && ['cost', inr(cost), t(pg.cost ? 'find.reallyPaid' : 'find.advertised')],
+    pg.deposit && ['deposit', inr(pg.deposit), t('pg.deposit')],
+    pg.walkMinutes != null && ['walk', t(short ? 'find.min' : 'find.minutes', { count: pg.walkMinutes }), t(short ? 'find.onFoot' : 'find.toLpu')],
+    gate && !hasLights(pg) && pg.gateCloses && pg.gateCloses.length <= LONGEST_TIME && ['gate', pg.gateCloses, t('find.gate')],
+  ].filter(Boolean)
+}
+
 // One PG in one sentence, for screen readers.
 export const sentenceOf = (t, pg) => [pg.name, statusOf(t, pg), !hasLights(pg) && answerOf(t, pg), ...factsOf(t, pg).map(([, value, meaning]) => `${value} ${meaning}`)].filter(Boolean).join('. ')

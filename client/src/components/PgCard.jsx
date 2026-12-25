@@ -4,6 +4,7 @@ import { answerOf, hasLights, statusOf } from '../lib/facts.js'
 import { costOf } from '../lib/find.js'
 import { inr } from '../lib/format.js'
 import { panesOf } from '../lib/light.js'
+import { grow, useGrows } from '../lib/pressed.js'
 import { usePicker } from './CompareTray.jsx'
 import { Lights } from './Lights.jsx'
 
@@ -15,9 +16,9 @@ export function PgCard({ pg, sky, picked }) {
   const about = [t(`type.${pg.type}`), pg.area, pg.walkMinutes != null && t('find.min', { count: pg.walkMinutes })].filter(Boolean).join(', ')
   return (
     <li className="card" data-flip-id={pg.id}>
-      <Lights sky={sky} panes={panesOf(pg.record)} label={hasLights(pg) ? t('record.bar', pg.record) : undefined} className="h-59 rounded-pic" />
+      <Lights sky={sky} panes={panesOf(pg.record)} label={hasLights(pg) ? t('record.bar', pg.record) : undefined} className="h-59 rounded-pic" style={useGrows('card', pg.id)} />
       <div className="card-top">
-        <h3><Link to={`/pgs/${pg.id}`} state={{ sky }}>{pg.name}</Link></h3>
+        <h3><Link to={`/pgs/${pg.id}`} state={{ sky, list: true }} {...grow('card', pg.id)}>{pg.name}</Link></h3>
         <label className="pick"><input className="ck" type="checkbox" checked={picked} onChange={() => pick(pg)} aria-label={t('find.compareLabel', { name: pg.name })} />{t('find.compare')}</label>
       </div>
       <p>{answerOf(t, pg)}</p>

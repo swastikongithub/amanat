@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { play, seconds } from '../lib/motion.js'
+import { useGrows } from '../lib/pressed.js'
 import { glide, landing, resist, slide } from '../lib/row.js'
 import { Glass } from './Lights.jsx'
 
@@ -9,6 +10,9 @@ const DRAG = 6 // px. Less is a tap
 const FRESH = 80 // ms of the way of a finger that count for its speed
 
 const mix = (from, to, part) => from + (to - from) * part
+
+// The large glass of one PG. It grows into the page of that PG.
+const Large = ({ id, place, ...glass }) => <Glass {...glass} place={place} style={{ top: -place.tall, ...useGrows('row', id) }} soon />
 
 // The PGs on the waterline. The chosen one is large. Tap one, drag, swipe, or use the arrow keys.
 // items: { id, panes, big, small, slot, name, note } where big and small are places from placeOf(). `row` comes from rowOf().
@@ -23,7 +27,9 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
   const pull = useRef(0) // px past the first or the last PG
   const stop = useRef(() => {})
   const [middle, setMiddle] = useState(chosen)
-  const [first] = useState(items[chosen]?.id)
+  // The light of the first PG rises. While the list loads there is none yet.
+  const [first, setFirst] = useState()
+  if (first === undefined && !still) setFirst(items[chosen]?.id)
 
   const draw = () => {
     for (const [i, el] of shown.current) {
@@ -158,7 +164,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
         return (
           <div key={id} ref={(el) => { if (el) shown.current.set(i, el); return () => { if (shown.current.get(i) === el) shown.current.delete(i) } }} className="one-pg" aria-hidden="true">
             <div className="stands" style={{ top: stage.ground }}>
-              {i >= middle - 1 && i <= middle + 2 && <Glass panes={items[i].panes} sky={sky} place={big} style={{ top: -big.tall }} soon rise={id === first ? 'find' : undefined} />}
+              {i >= middle - 1 && i <= middle + 2 && <Large id={id} panes={items[i].panes} sky={sky} place={big} rise={id === first ? 'find' : undefined} />}
             </div>
             <div className="stands" style={{ top: stage.ground }}>{small && <Glass panes={items[i].panes} sky={sky} place={small} style={{ top: -small.tall }} />}</div>
             {small && <p style={{ top: stage.words }}><b>{name}</b><span>{note}</span></p>}

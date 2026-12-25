@@ -5,21 +5,20 @@ import { CompareTray } from '../components/CompareTray.jsx'
 import { FilterSheet, OrderSheet, useWayOut } from '../components/Filters.jsx'
 import { FirstScreen } from '../components/FirstScreen.jsx'
 import { Icon } from '../components/Icon.jsx'
-import { Shapes, useLoading } from '../components/Loading.jsx'
+import { ON_SKY, Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { LoadingCards, PgCard } from '../components/PgCard.jsx'
 import { hasLights } from '../lib/facts.js'
 import { narrow } from '../lib/find.js'
 import { showDay } from '../lib/format.js'
 import { SECONDS, loadGsap } from '../lib/motion.js'
-import { lastSearch, useAllPgs, usePgList } from '../lib/pgList.js'
+import { lastSearch, savedList, useAllPgs, usePgList } from '../lib/pgList.js'
 import { usePicks } from '../lib/picks.js'
 import { byWalk, startOf } from '../lib/row.js'
 import { useMe } from '../lib/session.js'
-import { skiesOf } from '../lib/skies.js'
+import { keepSkies, skiesOf } from '../lib/skies.js'
 import { stored, useOnline } from '../lib/stored.js'
 
-const saved = stored('amanat.list', null)
 const lastPg = stored('amanat.chosen', null, 'sessionStorage')
 const NONE = []
 
@@ -30,7 +29,7 @@ function Instead({ title, text, role, children }) {
 
 // Shapes in the places of the name, the facts and the button.
 const Coming = () => (
-  <Shapes className="coming">
+  <Shapes first={ON_SKY} className="coming">
     <div className="first-name"><b className="sk" /></div>
     <div className="facts"><b className="sk" /><b className="sk" /></div>
     <div className="first-act"><b className="sk" /></div>
@@ -77,18 +76,18 @@ export default function FindPg() {
   const { data: me } = useMe()
   const picks = usePicks()
   const online = useOnline()
-  const lastList = saved.use()
+  const lastList = savedList.use()
   const { filters, sort, list, whole, known, change: set } = usePgList()
   const { search } = useLocation()
   const [ask, setAsk] = useState(null)
 
-  useEffect(() => { if (whole.data) saved.set({ at: whole.dataUpdatedAt, ...whole.data }) }, [whole.data])
+  useEffect(() => { if (whole.data) savedList.set({ at: whole.dataUpdatedAt, ...whole.data }) }, [whole.data])
   useEffect(() => { lastSearch.set(search) }, [search])
 
   const offline = !online || list.error?.status === 0
   const kept = useMemo(() => lastList && narrow(lastList, filters), [lastList, JSON.stringify(filters)])
   const shown = offline && !known ? kept : list.data
-  const loading = useLoading(!shown && list.isPending && online)
+  const loading = useLoading(!shown && list.isPending && online, ON_SKY)
   const failed = !shown && !loading
   const filtered = Object.values(filters).some(Boolean)
   const ratings = me?.ratings ?? !!shown?.sort
@@ -99,6 +98,7 @@ export default function FindPg() {
   const change = (part) => { keep(); set(part) }
   const row = useMemo(() => byWalk(pgs), [pgs])
   const skies = useMemo(() => { const own = skiesOf(pgs.map((pg) => pg.id)); return new Map(pgs.map((pg, i) => [pg.id, own[i]])) }, [pgs])
+  useEffect(() => keepSkies(skies), [skies])
   const chosen = startOf(row, lastPg.use())
 
   const nothing = !!shown && !loading && !pgs.length
@@ -131,7 +131,7 @@ export default function FindPg() {
             {!loading && <button type="button" className="choice" aria-haspopup="dialog" aria-describedby="ask-sort" onClick={() => setAsk('sort')}><u>{t(`find.order.${sort || shown.sort || 'walk'}`)}</u><Icon name="down" /></button>}
           </div>
           {pgs.some(hasLights) && <Key />}
-          {loading ? <Shapes label={t('find.loading')}><ul className="cards"><LoadingCards /></ul></Shapes>
+          {loading ? <Shapes first={ON_SKY} label={t('find.loading')}><ul className="cards"><LoadingCards /></ul></Shapes>
             : <ul ref={grid} className="cards">{pgs.map((pg) => <PgCard key={pg.id} pg={pg} sky={skies.get(pg.id)} picked={picks.some((p) => p.id === pg.id)} />)}</ul>}
           {total > pgs.length && <p className="mt-10">{t('find.firstOnes', { shown: pgs.length, count: total })}</p>}
           <p className="missing">{t('find.missing')} <Link className="lnk" to="/pgs/new">{t('find.tell')}</Link></p>

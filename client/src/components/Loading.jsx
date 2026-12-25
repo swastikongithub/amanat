@@ -6,27 +6,29 @@ import { pickSky } from '../lib/sky.js'
 import { useTopSky } from '../lib/top.js'
 import { Page } from './Page.jsx'
 
-const FIRST = 200 // ms before grey shapes appear. The same as .shapes in app.css
+const FIRST = 200 // ms before grey shapes appear
+// A page that opens with its sky and clear glass shows something already, so its shapes wait longer. On a slow phone the answer often comes in between.
+export const ON_SKY = 400
 const LEAST = 400 // ms that they stay, once someone has seen them
 
 let lastSeen = -Infinity
 // Grey shapes in the places of what is coming. They wait a moment, because most answers are faster than that.
 // One loading page often follows another. Then the shapes go on, and do not blink.
-export function Shapes({ label, className = '', children }) {
+export function Shapes({ label, className = '', first = FIRST, children }) {
   const { t } = useTranslation()
   const [again] = useState(() => performance.now() - lastSeen < 100)
   const from = useRef(performance.now())
-  useEffect(() => () => { if (again || performance.now() - from.current > FIRST) lastSeen = performance.now() }, [again])
-  return <div role="status" aria-label={label ?? t('common.loading')} className={`shapes ${again ? 'at-once' : ''} ${className}`}>{children}</div>
+  useEffect(() => () => { if (again || performance.now() - from.current > first) lastSeen = performance.now() }, [again])
+  return <div role="status" aria-label={label ?? t('common.loading')} className={`shapes ${again ? 'at-once' : ''} ${className}`} style={{ '--first': `${first}ms` }}>{children}</div>
 }
 
 // True while something loads, and a little longer when its shapes have only just appeared.
-export function useLoading(pending) {
+export function useLoading(pending, first = FIRST) {
   const [held, setHeld] = useState(false)
   useEffect(() => {
     if (!pending) return
     let seen
-    const wait = setTimeout(() => { seen = performance.now(); setHeld(true) }, FIRST)
+    const wait = setTimeout(() => { seen = performance.now(); setHeld(true) }, first)
     return () => { clearTimeout(wait); if (seen) setTimeout(() => setHeld(false), LEAST - (performance.now() - seen)) }
   }, [pending])
   return pending || held

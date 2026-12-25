@@ -1,24 +1,29 @@
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { ComparePick } from '../components/CompareTray.jsx'
 import { Icon } from '../components/Icon.jsx'
-import { Shapes, useLoading } from '../components/Loading.jsx'
+import { ON_SKY, Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
-import { PgRecord } from '../components/PgRecord.jsx'
-import { PgQuestions, PgReviews } from '../components/PgReviews.jsx'
-import { Problem } from '../components/Problem.jsx'
-import { api } from '../lib/api.js'
-import { inr, showDate } from '../lib/format.js'
+import { PgBar } from '../components/PgBar.jsx'
+import { PgBefore, PgCost, PgRules } from '../components/PgFacts.jsx'
+import { PgFirst } from '../components/PgFirst.jsx'
+import { PgQuestions } from '../components/PgQuestions.jsx'
+import { RecordSheet } from '../components/PgRecord.jsx'
+import { PgReviews } from '../components/PgReviews.jsx'
+import { hasLights } from '../lib/facts.js'
+import { usePg } from '../lib/pg.js'
 import { lastSearch } from '../lib/pgList.js'
-import { togglePick, usePicks } from '../lib/picks.js'
+import { growing } from '../lib/pressed.js'
+import { useSections } from '../lib/sections.js'
+import { shownSky } from '../lib/skies.js'
 import NotFound from './NotFound.jsx'
 
 function Share({ name }) {
   const { t } = useTranslation()
   const [text, setText] = useState('pg.share')
   const share = async () => {
-    const link = { title: name, url: window.location.href }
+    const link = { title: name, url: window.location.origin + window.location.pathname }
     try {
       // Phones have their own share menu, with WhatsApp in it.
       if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share(link)
@@ -28,111 +33,82 @@ function Share({ name }) {
       if (err.name !== 'AbortError') setText('pg.copyFailed')
     }
   }
-  return <button className="btn2" onClick={share}><span aria-live="polite">{t(text)}</span></button>
+  return <button type="button" onClick={share}><span aria-live="polite">{t(text)}</span></button>
 }
 
-function Loading() {
+// To the list with its choices. Someone who came from there goes back to the same place in it.
+function Back() {
   const { t } = useTranslation()
-  return (
-    <Page title={t('common.loading')} className="w pt-4 pb-18 min-h-svh">
-      <Shapes>
-        <b className="sk w-20" /><b className="sk mt-8 h-10 w-72 max-w-full" /><b className="sk w-80 max-w-full" />
-        <div className="two mt-18">
-          <div>{[1, 2, 3].map((n) => <div key={n} className="sec"><b className="sk h-7 w-72 max-w-full" /><b className="sk h-5 w-full" /></div>)}</div>
-          <div className="side"><b className="sk h-5 w-40" /><b className="sk" /><b className="sk" /><b className="sk" /></div>
-        </div>
-      </Shapes>
-    </Page>
-  )
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const go = (e) => {
+    if (!state?.list || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    navigate(-1 - (state.steps ?? 0))
+  }
+  return <Link className="pg-back" to={`/pgs${lastSearch.get()}`} aria-label={t('pg.back')} title={t('pg.back')} onClick={go}><Icon name="back" /></Link>
 }
 
-export default function Pg() {
+// Grey shapes in the places of the sections that a list knows nothing about.
+const Rest = () => <Shapes className="py-10">{[1, 2, 3].map((n) => <div key={n} className="mb-14"><b className="sk h-7! w-72 max-w-full" /><b className="sk" /><b className="sk w-3/4" /></div>)}</Shapes>
+
+function OnePg({ id }) {
   const { t } = useTranslation()
-  const { id } = useParams()
-  const picks = usePicks()
-  const { data, error, isPending, refetch } = useQuery({ queryKey: ['pg', id], queryFn: () => api(`/pgs/${id}`) })
-  if (useLoading(isPending)) return <Loading />
+  const { state } = useLocation()
+  const [open, setOpen] = useState(false)
+  const [arrives] = useState(() => !!state?.list && growing())
+  const { data, known, savedAt, whole, error, isPending, refetch } = usePg(id)
+  const loading = useLoading(isPending && !known, ON_SKY)
+  const pg = loading ? undefined : known
+  // The words come first. The sky, the glass and the sections further down follow a frame later: together they take a slow phone a third of a second.
+  const something = !!(pg || error)
+  const [drawn, setDrawn] = useState(something)
+  useEffect(() => {
+    if (drawn) return
+    const wait = setTimeout(() => setDrawn(true), something ? 0 : ON_SKY)
+    return () => clearTimeout(wait)
+  }, [something, drawn])
+  const all = whole && !loading && drawn
+  const names = ['deposit', 'cost', ...(pg?.reviews && (whole || pg.reviews.count > 0) ? ['reviews'] : []), 'rules', ...(data?.pg.questions ? ['questions'] : [])]
+  const { now, past } = useSections(names, all)
   if (error?.status === 404) return <NotFound />
-  if (error) return <Page title={t('pg.failed')}><Problem as="h1" title={t('pg.failed')} error={error} retry={refetch} /></Page>
 
-  const { pg } = data
-  const picked = picks.some((p) => p.id === pg.id)
-  const about = [t('pg.sub', { type: t(`type.${pg.type}`), area: pg.area }), pg.walkMinutes != null && t('pg.walk', { count: pg.walkMinutes })].filter(Boolean).join(', ')
-  const start = `/me/start?pg=${pg.id}`
-  const tabs = [['deposit', 'tabDeposit'], ['reviews', 'tabReviews'], ['cost', 'tabCost'], ['rules', 'tabRules'], ...(pg.questions ? [['questions', 'tabQuestions']] : [])]
+  const start = `/me/start?pg=${id}`
+  const offline = error?.status === 0
+  const problem = error && !pg && !loading && {
+    title: t(offline ? 'common.offline' : 'pg.failed'),
+    text: t(offline ? 'common.offlineText' : error.status === 429 ? 'common.tooMany' : 'common.ourFault'),
+    action: <button type="button" className="btn" onClick={() => refetch()}>{t('common.tryAgain')}</button>,
+  }
+  const links = <><Back />{pg && <div className="pg-tools nav"><Share name={pg.name} /><ComparePick pg={pg} /></div>}</>
   return (
-    <Page title={pg.name} className="w pt-4 pb-18">
-      <Link className="lnk back" to={`/pgs${lastSearch.get()}`}><Icon name="back" /><span>{t('pg.back')}</span></Link>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
-          <h1 className="wrap-anywhere">{pg.name}</h1>
-          <p className="mt-2">{about}{pg.operator && (pg.record ? <>. {t('pg.runByOnly')} <Link className="lnk min-h-6.5" to={`/owners/${pg.operator.id}`}>{pg.operator.name}</Link></> : `. ${t('pg.runBy', { name: pg.operator.name })}`)}</p>
-          {pg.earlierNames.length > 0 && <p className="s">{t('pg.earlier', { names: pg.earlierNames.join(', ') })}</p>}
-        </div>
-        <div className="flex gap-3">
-          <button className="btn2" aria-pressed={picked} onClick={() => togglePick(pg)}>{t(picked ? 'pg.added' : 'pg.compare')}</button>
-          <Share name={pg.name} />
-        </div>
-      </div>
-      <nav aria-label={t('pg.onPage')} className="tabs mt-4 mb-8">
-        {tabs.map(([to, key]) => <a key={to} href={`#${to}`}>{t(`pg.${key}`)}</a>)}
-      </nav>
-      {pg.status !== 'confirmed' && <p className="note mb-4">{t(`pg.${pg.status}`)}</p>}
-      <p className="note mb-10">{t('pg.noPhotos')}</p>
-      <div className="two">
-        <div>
-          <section className="sec" id="deposit">
-            <h2>{t('pg.deposit')}</h2>
-            {pg.record ? <><PgRecord record={pg.record} operator={pg.operator} />{pg.says && <div className="note mt-6"><h3>{t('pg.ownerSays')}</h3><p className="mt-1 whitespace-pre-line wrap-anywhere">{pg.says}</p></div>}</> : <><p className="lead mt-3">{t('pg.noRecord')}</p><Link className="lnk mt-3" to="/how">{t('pg.method')}</Link></>}
-          </section>
-          {pg.reviews ? <PgReviews pg={pg} /> : (
-            <section className="sec" id="reviews">
-              <h2>{t('pg.reviews')}</h2>
-              <p className="lead mt-3">{t('pg.noReviews')}</p>
-            </section>
-          )}
-          <section className="sec" id="cost">
-            <h2>{t('pg.cost')}</h2>
-            {pg.cost ? (
-              <>
-                <p className="lead mt-3">{pg.rent ? t('pg.realCost', { amount: inr(pg.cost.total), advertised: inr(pg.rent) }) : t('pg.realCostOnly', { amount: inr(pg.cost.total) })} {t('pg.average', { count: pg.cost.students })}</p>
-                <dl className="kv mt-6 max-w-110">
-                  {Object.entries(pg.cost.parts).filter(([, v]) => v).map(([key, v]) => <div key={key} className="contents"><dt>{t(`rent.${key}`)}</dt><dd className="font-normal">{inr(v)}</dd></div>)}
-                  <dt className="-mr-6 border-t border-line pt-2 font-semibold">{t('rent.total')}</dt><dd className="border-t border-line pt-2">{inr(pg.cost.total)}</dd>
-                </dl>
-              </>
-            ) : <p className="lead mt-3">{pg.rent ? t('pg.advertised', { amount: inr(pg.rent) }) : t('pg.noRent')}</p>}
-            {pg.rentDate && <p className="s mt-2">{t('pg.advertisedOn', { amount: inr(pg.rent), date: showDate(pg.rentDate) })}</p>}
-          </section>
-          <section className={pg.questions ? 'sec' : 'sec pb-0'} id="rules">
-            <h2>{t('pg.rules')}</h2>
-            <dl className="fact mt-5">
-              {Object.entries(t('facts', { returnObjects: true })).map(([key, name]) => (
-                <div key={key}><dt>{name}</dt><dd>{pg.facts[key] ?? <span className="text-soft">{t('common.notKnownYet')}</span>}</dd></div>
-              ))}
-            </dl>
-          </section>
-          {pg.questions && <PgQuestions pg={pg} />}
-        </div>
-        <aside className="side" aria-label={t('pg.beforeAside')}>
-          <h3>{t('pg.moving')}</h3>
-          <dl className="kv mt-3">
-            <dt>{t('pg.month')}</dt><dd>{pg.cost || pg.rent ? inr(pg.cost?.total ?? pg.rent) : t('common.notKnownYet')}</dd>
-            <dt>{t('pg.once')}</dt><dd>{pg.deposit ? inr(pg.deposit) : t('common.notKnownYet')}</dd>
-            <dt>{t('pg.due')}</dt><dd>{t('pg.dueValue')}</dd>
-          </dl>
-          <p className="s mt-3">{t('pg.dueNote')}</p>
-          <Link className="btn wide-only mt-5 w-full" to={start}>{t('pg.movingIn')}</Link>
-          <p className="s mt-3">{t('pg.free')}</p>
-          <h3 className="mt-7">{t('pg.before')}</h3>
-          <ul className="mt-1">
-            {t('checks', { returnObjects: true }).map((text) => (
-              <li key={text}><label className="flex gap-3 py-2.5"><input className="ck mt-0.5" type="checkbox" /><span>{text}</span></label></li>
-            ))}
-          </ul>
-        </aside>
-      </div>
-      <div className="stick"><Link className="btn w-full" to={start}>{t('pg.movingIn')}</Link></div>
+    <Page title={pg?.name ?? problem?.title ?? t('common.loading')} className={pg ? 'pg' : 'pg min-h-svh'}>
+      <PgFirst
+        pg={pg} coming={!whole && !error} savedAt={savedAt} sky={shownSky(state, id)} start={start} links={links} problem={problem} arrives={arrives} drawn={drawn} onRecord={() => setOpen(true)}
+        sections={{ names, now, past }}
+      />
+      {pg && (
+        <>
+          <PgBar pg={pg} names={names} now={now} shown={past} start={start} />
+          <div className="w two pg-white">
+            <PgCost pg={pg} whole={whole} failed={!!error} />
+            <PgBefore start={start} alone={!past} />
+            <div className="pg-rest">
+              {all ? <>{pg.reviews && <PgReviews pg={pg} />}<PgRules pg={pg} />{pg.questions && <PgQuestions pg={pg} />}</>
+                : error ? <div role="alert" className="note"><p>{t(offline ? 'common.offline' : 'pg.restFailed')}. {offline && t('pg.rest')}</p><button type="button" className="lnk" onClick={() => refetch()}>{t('common.tryAgain')}</button></div>
+                  : <Rest />}
+            </div>
+          </div>
+          <div className="stick"><Link className="btn w-full" to={start}>{t('pg.movingIn')}</Link></div>
+          {hasLights(pg) && <RecordSheet pg={pg} open={open} onClose={() => setOpen(false)} />}
+        </>
+      )}
     </Page>
   )
+}
+
+// Another PG is another page: nothing that was open or touched stays.
+export default function Pg() {
+  const { id } = useParams()
+  return <OnePg key={id} id={id} />
 }

@@ -7,6 +7,9 @@ import { stored } from './stored.js'
 // Where someone was on Find a PG, in this tab. Links back to it keep the choices.
 export const lastSearch = stored('amanat.find', '', 'sessionStorage')
 
+// The last list that this browser saw, and when. It is what we still know without internet.
+export const savedList = stored('amanat.list', null)
+
 const ORDERS = ['deposit', 'cost', 'walk', 'reviews']
 const load = (filters) => {
   const query = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString()

@@ -4,6 +4,8 @@ const PARTS = [['onTime', 'bg-act'], ['late', 'bg-cool-3'], ['part', 'bg-warm-3'
 // More blocks than this no longer fit a list on a phone, so each kind becomes one long block.
 const MOST_BLOCKS = 40
 
+export const hasCounts = (record) => record?.cases > 0
+
 // One block for each student.
 export function RecordBar({ record }) {
   const { t } = useTranslation()

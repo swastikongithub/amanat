@@ -42,7 +42,7 @@ export function useSize(ref) {
   return size
 }
 
-function Card({ panes, sky, label, className = '' }) {
+function Card({ panes, sky, label, className = '', style }) {
   const box = useRef(null)
   const size = useSize(box)
   const scale = useScale()
@@ -63,7 +63,7 @@ function Card({ panes, sky, label, className = '' }) {
     watch.observe(box.current)
     return () => { watch.disconnect(); stop() }
   }, [panes, sky, size, scale])
-  return <div ref={box} role={label && 'img'} aria-label={label} aria-hidden={!label || undefined} className={`lights ${className}`} style={{ background: cssSky(SKIES[sky], CARD_GROUND) }}><canvas className="layer" /></div>
+  return <div ref={box} role={label && 'img'} aria-label={label} aria-hidden={!label || undefined} className={`lights ${className}`} style={{ background: cssSky(SKIES[sky], CARD_GROUND), ...style }}><canvas className="layer" /></div>
 }
 
 // Pictures whose light has risen already in this visit.
@@ -110,7 +110,7 @@ export function Glass({ panes, sky, place, label, rise, pick, lasts = 'slow', so
   const [glow, mirror] = [glowSize(place), reflectionSize(place)]
   return (
     <div className={`glass ${className}`} style={{ left: place.left, top: place.top, width: place.width, height: place.tall, ...style }}>
-      <div role="img" aria-label={label}>
+      <div role={label && 'img'} aria-label={label} aria-hidden={!label || undefined}>
         {panes && <canvas ref={air} className="soft-light" style={glow} />}
         <canvas ref={water} className="soft-light" style={{ ...mirror, top: place.tall }} />
         <canvas ref={glass} className="layer" />

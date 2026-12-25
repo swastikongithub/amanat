@@ -15,6 +15,7 @@ import { cssSky } from './lib/skies.js'
 import { useStays } from './lib/stays.js'
 import { useSkyOnTop } from './lib/top.js'
 import FindPg from './pages/FindPg.jsx'
+import Pg from './pages/Pg.jsx'
 
 // Which parts of the frame a page has. The rules come from the design.
 function frame(pathname, me) {
@@ -88,7 +89,8 @@ export const router = createBrowserRouter([{
     { path: '/', element: <Navigate to="/pgs" replace /> },
     { path: '/pgs', element: <FindPg /> },
     { path: '/pgs/new', element: page(() => import('./pages/AddPg.jsx')) },
-    { path: '/pgs/:id', element: page(() => import('./pages/Pg.jsx')) },
+    // Most links from WhatsApp lead here, so its code comes with the first file. It shares nearly all of it with Find a PG.
+    { path: '/pgs/:id', element: <Pg /> },
     { path: '/pgs/:id/review', element: page(() => import('./pages/WriteReview.jsx')) },
     { path: '/owners/:id', element: page(() => import('./pages/Owner.jsx')) },
     { path: '/owners', element: page(() => import('./pages/Claim.jsx')) },

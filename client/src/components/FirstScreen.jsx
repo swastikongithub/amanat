@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { answerOf, countsOf, factsOf, hasLights, sentenceOf, statusOf } from '../lib/facts.js'
 import { MOST_PANES, nearGlow, panesOf } from '../lib/light.js'
-import { usePicks } from '../lib/picks.js'
 import { usePhone } from '../lib/phone.js'
+import { grow } from '../lib/pressed.js'
 import { rowOf, stageOf } from '../lib/row.js'
 import { SKIES, readable } from '../lib/skies.js'
 import { useTopSky } from '../lib/top.js'
-import { usePicker } from './CompareTray.jsx'
+import { AddLight } from './AddLight.jsx'
+import { ComparePick } from './CompareTray.jsx'
 import { Horizon } from './Horizon.jsx'
 import { Icon } from './Icon.jsx'
 import { placeOf, useSize } from './Lights.jsx'
@@ -103,12 +104,6 @@ function Arrows({ stage, chosen, last, onChoose, className }) {
   return <div className={className}>{arrow('before', 'back', chosen - 1, stage?.arrows?.back)}{arrow('next', 'next', chosen + 1, stage?.arrows?.next)}</div>
 }
 
-// The way to give a PG its first record, or one more.
-function AddLight({ pg }) {
-  const { t } = useTranslation()
-  return <Link className="add-light" to={`/me/start?pg=${pg.id}`}>{t(pg.record?.tier === 'few' ? 'find.addLight' : 'find.firstLight')}</Link>
-}
-
 // What the glass means, or that there is no record yet. Once the site shows ratings, a phone leaves the gate out: it stands on the PG's page.
 function Meaning({ pg, counts, link, className, style }) {
   const { t } = useTranslation()
@@ -121,16 +116,6 @@ function Meaning({ pg, counts, link, className, style }) {
       {!lights && link && <AddLight pg={pg} />}
     </div>
   )
-}
-
-function Compare({ pg }) {
-  const { t } = useTranslation()
-  const picks = usePicks()
-  const pick = usePicker()
-  const picked = picks.some((p) => p.id === pg.id)
-  // Two or three are picked, so the next step is to see them.
-  if (picked && picks.length > 1) return <Link className="btn2 first-pick" to="/compare">{t('find.comparePicked', { count: picks.length })}</Link>
-  return <button type="button" className="btn2 first-pick" aria-pressed={picked} aria-label={t('find.compareLabel', { name: pg.name })} onClick={() => pick(pg, { first: true })}>{picked && <Icon name="check" />}{t('find.compare')}</button>
 }
 
 function ChosenPg({ pg, sky, launch, phone, children }) {
@@ -149,8 +134,8 @@ function ChosenPg({ pg, sky, launch, phone, children }) {
         {children}
       </div>
       <div className="first-act">
-        <Link className="btn" to={`/pgs/${pg.id}`} state={{ sky }} aria-label={t('find.seeLabel', { name: pg.name })}>{t('find.see')}</Link>
-        {phone && <Compare pg={pg} />}
+        <Link className="btn" to={`/pgs/${pg.id}`} state={{ sky, list: true }} {...grow('row', pg.id)} aria-label={t('find.seeLabel', { name: pg.name })}>{t('find.see')}</Link>
+        {phone && <ComparePick pg={pg} className="btn2 first-pick" />}
       </div>
     </>
   )

@@ -1,3 +1,5 @@
+import { stored } from './stored.js'
+
 // The skies of the site. Values: DESIGN_PLAN.md, section 3.
 // `above` runs from the top of the sky (0) to the waterline (1), `below` from the waterline to the bottom of the water.
 export const SKIES = {
@@ -24,8 +26,12 @@ export const skiesOf = (ids) => ids.reduce((shown, id) => {
   return [...shown, own === shown.at(-1) ? PG_SKIES[(PG_SKIES.indexOf(own) + 1) % PG_SKIES.length] : own]
 }, [])
 
+// Where a list gave a PG another sky than its own, this browser remembers it, also for a page that opens in a new tab.
+const other = stored('amanat.skies', {})
+export const keepSkies = (shown) => { if (shown.size) other.set(Object.fromEntries([...shown].filter(([id, sky]) => sky !== skyOf(id)))) }
+
 // A link carries the sky that was shown, state={{ sky }}, so that nothing changes on the way to the PG's page.
-export const shownSky = (state, id) => (PG_SKIES.includes(state?.sky) ? state.sky : skyOf(id))
+export const shownSky = (state, id) => [state?.sky, other.get()[id]].find((sky) => PG_SKIES.includes(sky)) ?? skyOf(id)
 
 const WHITE = '#FFFFFF'
 const NIGHT = '#0B1634'
