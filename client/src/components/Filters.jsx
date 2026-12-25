@@ -1,18 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { PAUSE, useChoosing, useDraft, useOnOpen } from '../lib/filters.js'
-import { AREAS, NO_FILTERS, WHO, costSteps, fits } from '../lib/find.js'
-import { inr } from '../lib/format.js'
+import { AREAS, NO_FILTERS, WHO, fits } from '../lib/find.js'
+import { Cost } from './Cost.jsx'
 import { Choices, Field } from './Field.jsx'
 import { Sheet, useLast } from './Sheet.jsx'
-
-// Any cost, and two or three amounts that make a difference for these PGs. mine: the amount that was chosen before.
-// Until the PGs are there, nobody can say that their cost is not known.
-export function Cost({ pgs, value, mine, most, onChange, ...choices }) {
-  const { t } = useTranslation()
-  const steps = costSteps(pgs ?? [], mine, most)
-  if (pgs && !steps.length) return <p className="s mt-2">{t(pgs.some((pg) => fits(pg, { max: Infinity })) ? 'find.oneCost' : 'find.way.unknown')}</p>
-  return <Choices {...choices} value={value} onChange={onChange} options={[['', t('find.anyCost')], ...steps.map((amount) => [amount, inr(amount * 100)])]} />
-}
 
 // On computers: one choice of the sentence. The button says how many PGs it will show.
 // ask: q, who, area, max, or null when no sheet is open.
