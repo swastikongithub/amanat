@@ -117,10 +117,11 @@ function Controls() {
   const [parts, setParts] = useState(['meals', 'wifi'])
   const [remind, setRemind] = useState('5')
   const [longer, setLonger] = useState(null)
+  const [same, setSame] = useState(null)
   const [right, setRight] = useState(false)
   const [score, setScore] = useState(4)
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn w-auto!">Main</button><button className="btn2 w-auto!">Quiet</button>
         <Pane>Compare</Pane><Pane to="/parts" arrow="next">See all 12 deposits</Pane><Pane arrow="down">English</Pane>
@@ -132,6 +133,7 @@ function Controls() {
       <div className="flex flex-wrap gap-2"><Pane current aria-current="true">You are here</Pane><Pane current={false}>Reviews</Pane><Pane current={false}>Rules</Pane></div>
       <Choices label="How?" options={WAYS} value={way} onChange={setWay} />
       <Choices label="What is in the rent?" several options={PARTS} value={parts} onChange={setParts} />
+      <Choices label="Is it as it was?" equal options={[['same', 'Looks the same'], ['diff', 'Something changed']]} value={same} onChange={setSame} />
       <TwoAnswers label="Remind me about rent" hint="By email" options={[['5', 'On the 5th'], [null, 'Never']]} value={remind} onChange={setRemind} />
       <TwoAnswers label="Keep my files longer" options={[[true, 'Keep longer'], [false, 'Delete after 24 months']]} value={longer} onChange={setLonger} />
       <Field label="Name of the PG" placeholder="Any PG" />
@@ -156,7 +158,7 @@ const Places = () => (
     <section aria-label="On white"><Controls /></section>
     <section aria-label="On a sky" className="on-sky rounded-pic p-7" style={{ '--on': 'white', background: cssSky(flatSky(SKY.Dusk)) }}><Controls /></section>
     <section aria-label="On a light sky" className="on-sky light-sky rounded-pic p-7" style={{ '--on': 'var(--night)', background: cssSky(flatSky(SKY['Soft morning'])) }}><Controls /></section>
-    <section aria-label="On a piece of the night"><Night label="Before you pay"><Controls /></Night></section>
+    <section aria-label="On a piece of the night"><Night label="The same controls at night"><Controls /></Night></section>
   </div>
 )
 
@@ -178,6 +180,7 @@ function Inputs() {
   const [amount, setAmount] = useState('140000')
   const [deposit, setDeposit] = useState('125000')
   const [day, setDay] = useState(todayInIndia())
+  const [left, setLeft] = useState('')
   const [way, setWay] = useState('upi')
   const [kinds, setKinds] = useState(['meals', 'wifi'])
   const text = (value) => ({ defaultValue: value })
@@ -199,6 +202,7 @@ function Inputs() {
       </div>
       <div className="mt-8 grid max-w-160 gap-7">
         <Field label="The one question of a step" as={Money} size="question" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
+        <Field label="The day you left" type="date" max={todayInIndia()} value={left} onChange={(e) => setLeft(e.target.value)} />
         <Field label="A day" as={Days} max={todayInIndia()} value={day} onChange={(e) => setDay(e.target.value)} />
         {WORDS.slice(1).map(([lang, save, how]) => <div key={lang} lang={lang}><Field label={how} {...text(save)} /></div>)}
       </div>
@@ -313,6 +317,13 @@ export default function Parts() {
           <button className="btn mt-5 w-full">I’m moving in here</button>
           <p className="s mt-3">Free. We help you save proof</p>
         </Night>
+      </div>
+      <Title>A table that scrolls sideways where it does not fit</Title>
+      <div className="wide-t max-w-120" role="region" aria-label="Test payments" tabIndex={0}>
+        <table className="t">
+          <thead><tr><th scope="col">Month</th><th scope="col">Rent</th><th scope="col">Paid by</th></tr></thead>
+          <tbody>{['November', 'December'].map((month) => <tr key={month}><th scope="row">{month}</th><td>₹7,850</td><td className="whitespace-nowrap">UPI, with a screenshot that a checker has read</td></tr>)}</tbody>
+        </table>
       </div>
       <Title>Nothing found, a fault, no internet, and loading</Title>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] items-start gap-8">

@@ -98,7 +98,7 @@
     .quiet:hover .arrow{transform:translateX(3px)}
     .quiet:hover .arrow.before{transform:translateX(-3px)}
     .lnk:hover{text-decoration-thickness:2px}
-    .in:hover:not(:focus,[aria-invalid=true]){box-shadow:inset 0 0 0 1px var(--ink)}
+    .in:hover:not(:focus-within,[aria-invalid=true]){box-shadow:inset 0 0 0 1px var(--ink)}
     .ck:hover{border-color:var(--ink)}
   }
   :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):active:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
@@ -132,8 +132,9 @@
   .in{@apply text-body;display:block;width:100%;min-height:54px;padding:14px 16px;border:0;border-radius:var(--radius-btn);background:var(--color-white);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink)}
   .in::placeholder{color:var(--soft);opacity:1}
   /* Writing: warm light inside, an ink edge. The edges are shadows inside the field, so that no letter moves. */
-  .in:focus{outline:4px solid transparent;outline-offset:0;background-color:var(--warm-1);box-shadow:inset 0 0 0 1.5px var(--ink)}
-  .in[aria-invalid=true]:not(:focus){background-color:var(--bad-wash);box-shadow:inset 0 0 0 1.5px var(--bad)}
+  /* :focus-within, because the calendar sign of a date is a Tab stop inside the field. */
+  .in:focus-within{outline:4px solid transparent;outline-offset:0;background-color:var(--warm-1);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .in[aria-invalid=true]:not(:focus-within){background-color:var(--bad-wash);box-shadow:inset 0 0 0 1.5px var(--bad)}
   .in:disabled{background-color:var(--fill);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);opacity:1}
   textarea.in{min-height:128px;field-sizing:content;resize:vertical}
   select.in{appearance:none;padding-right:44px;background:var(--color-white) var(--down) right 14px center/20px no-repeat;text-overflow:ellipsis}
@@ -153,10 +154,10 @@
   .rupee.huge,.rupee.huge>.in{font-size:3.875rem;line-height:4.375rem;font-weight:500;letter-spacing:-.05em}
   .rupee.huge>.in{min-height:92px;padding-block:11px}
   .choices{display:flex;flex-wrap:wrap;gap:8px}
-  .choices.equal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .chip{@apply text-menu;display:inline-grid;align-items:center;justify-items:center;min-height:48px;padding:12px 18px;border:0;border-radius:var(--radius-pane);background-color:var(--pane);box-shadow:var(--pane-edge);color:var(--pane-on);text-align:center;cursor:pointer;transition:var(--turn),transform var(--fast) var(--ease)}
   .chip.has-mark{padding-inline:22px}
-  .equal>.chip{min-height:54px;border-radius:var(--radius-btn);font-weight:550}
+  /* Two side by side, and below each other as soon as a word of one does not fit into its half. */
+  .equal>.chip{flex:1 1 calc(50% - 4px);min-width:min-content;min-height:54px;border-radius:var(--radius-btn);font-weight:550}
   :is(.chip,.half)>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
   /* The bold words are always there, unseen, so that nothing moves when a choice is made. */
   :is(.chip,.half)>span{display:grid;text-wrap:balance}
@@ -169,7 +170,7 @@
   .either{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 24px}
   .either.alone{display:inline-grid;grid-template-columns:auto}
   .pair{display:inline-grid;grid-template-columns:auto auto;border-radius:var(--radius-pane);background:var(--pane);box-shadow:var(--pane-edge)}
-  .half{@apply text-menu;display:grid;place-items:center;min-height:44px;padding:9px 16px;color:var(--half-on);text-align:center;cursor:pointer;transition:color var(--fast)}
+  .half{@apply text-menu;display:grid;place-items:center;min-height:44px;padding:9px min(16px,3vw);color:var(--half-on);text-align:center;cursor:pointer;transition:color var(--fast)}
   /* Round only at the ends of the pane: the piece that glides crosses the middle. */
   .half:first-child{border-radius:var(--radius-pane) 0 0 var(--radius-pane)}
   .half:last-child{border-radius:0 var(--radius-pane) var(--radius-pane) 0}
@@ -181,8 +182,8 @@
   .half:has(>input:disabled:checked)::after{background:color-mix(in srgb,currentColor 16%,transparent)}
   .either>.bad{grid-column:1/-1}
   /* Someone who types a date sees the browser's own field, someone who taps sees only the words. */
-  .day>input:focus-visible{opacity:1;padding:0 14px;border:0;outline:4px solid transparent;border-radius:inherit;background:var(--warm-1);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
-  .day:has(>input:focus-visible){min-width:172px}
+  .day>input:is(:focus-visible,:focus-within:not(:focus)){opacity:1;padding:0 14px;border:0;outline:4px solid transparent;border-radius:inherit;background:var(--warm-1);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+  .day:has(>input:is(:focus-visible,:focus-within:not(:focus))){min-width:172px}
   .ck{appearance:none;flex:none;width:24px;height:24px;margin:0;border:1.5px solid var(--edge);border-radius:7px;background:var(--color-white) center/16px no-repeat;transition:background-color var(--fast),border-color var(--fast)}
   .ck:checked{border-color:var(--act);background-color:var(--act);background-image:var(--tick)}
   .ck[type=radio]{border-radius:50%}
@@ -392,7 +393,7 @@
     .toast{width:100%}
     /* The question, and under it two answers that are equally wide. */
     .either,.either.alone{display:grid;grid-template-columns:minmax(0,1fr)}
-    .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pair{grid-template-columns:repeat(2,minmax(min-content,1fr))}
     .sheet .t :is(th,td){padding-right:12px}
     .key ul{display:grid;grid-template-columns:auto auto}
     .sec{padding:32px 0}
@@ -450,6 +451,8 @@
 :is(.chip:not(.day), .half, .lamp):has(>input:focus-visible) { z-index: 1; border-radius: var(--radius-pane); outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
 .pair:has(:focus-visible) .half::after { transition: none; }
 .half:has(>input:focus-visible)::after { background: none; }
+/* A table that scrolls sideways can be reached too, for the arrow keys. Its first line turns to dark glass. */
+.wide-t:focus-visible thead :is(th, td) { background: var(--focus); color: var(--focus-on); }
 /* The edge of a picture that opens something, without a gap. .picture is the link or button itself. */
 .picture:focus-visible, .swatch:focus-visible > span, .card:has(h3 a:focus-visible) .lights, .panes input:focus-visible ~ .one, .horizon > input:focus-visible ~ i { outline: 4px solid transparent; outline-offset: 0; box-shadow: 0 0 0 4px var(--focus); }
 

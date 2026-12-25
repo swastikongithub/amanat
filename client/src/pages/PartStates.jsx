@@ -14,7 +14,7 @@ import { SKIES, cssSky, flatSky } from '../lib/skies.js'
 // Development only, for /parts: every shared part in every state, on white and on a sky, side by side.
 // A mouse, a finger and the Tab key are not here to press them, so each rule of the site that waits for one of them is copied once
 // with a class instead. What stands here is therefore always what the site really does.
-const WAITS = [[/:focus-visible/g, '.is-tab'], [/:focus(?![-\w])/g, '.is-writing'], [/:hover/g, '.is-touched'], [/:active/g, '.is-pressed']]
+const WAITS = [[/:focus-visible/g, '.is-tab'], [/:focus-within/g, '.is-writing'], [/:focus(?![-\w])/g, '.is-writing'], [/:hover/g, '.is-touched'], [/:active/g, '.is-pressed']]
 const HALFWAY = `
   .is-rising::before{transform:scaleY(.42)!important}
   .on-sky .is-rising{color:inherit!important}
