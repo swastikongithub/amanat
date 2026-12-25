@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { savedWords } from '../lib/facts.js'
 import { NO_FILTERS, chosenWords } from '../lib/find.js'
 import { MOST_PANES } from '../lib/light.js'
 import { whenIdle } from '../lib/motion.js'
@@ -46,7 +45,7 @@ const Instead = ({ sky, title, text, role, children }) => (
 // Find a PG on a phone: one question, "Which one?". A few words, one field that says what is chosen, and one large picture for each PG. See design/light/find-phone.
 export function FindPhone(find) {
   const { pgs, skies, filters, filtered, sort, asked, usual, orders, total, whole, lights } = find
-  const { loading, error, trying, retry, offline, savedAt, ways, onChange } = find
+  const { loading, error, trying, retry, offline, note, ways, onChange } = find
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   useEffect(() => { opened ||= pgs.length > 0 }, [pgs])
@@ -59,7 +58,7 @@ export function FindPhone(find) {
   const title = none && filtered ? t(`find.noFit.${chosen}`) : total ? t('find.near', { count: total }) : t('find.nearAll')
   // The line under the title. It is empty where there is nothing to say, such as the order of one PG, and keeps its place.
   const say = () => {
-    if (savedAt) return savedWords(t, savedAt)
+    if (note) return note
     if (error && filtered) return t('find.kept')
     if (none && filtered) return whole && t('find.inAll', { count: whole })
     if (one) return t('find.light')
@@ -89,7 +88,7 @@ export function FindPhone(find) {
     <Page title={t('find.title')} className="find-phone min-h-svh">
       <header className="find-top">
         <h1 aria-live="polite">{title}</h1>
-        <p role={savedAt ? 'status' : undefined}>{line || '\u00a0'}</p>
+        <p role={note ? 'status' : undefined}>{line || '\u00a0'}</p>
         <SearchButton />
         <Pane className="find-field" aria-haspopup="dialog" aria-describedby="find-field-is" onClick={() => setOpen(true)}>
           <span>{chosenWords(t, filters)}</span><Icon name="filters" />

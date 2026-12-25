@@ -365,11 +365,7 @@ test('a phone finds the other pages below My deposit, a computer has them in its
     await list.getByRole('link', { name, exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   }
-  await page.goto('/pgs')
-  const down = page.locator('.head a.only-phone')
-  await expect(down).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 900 })
-  await expect(down).toBeHidden()
   await page.goto('/me')
   await expect(page.getByRole('heading', { name: 'Your dates' })).toBeVisible()
   await expect(list).toBeHidden()

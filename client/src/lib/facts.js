@@ -27,8 +27,8 @@ export function cardWords(t, pg, mixed) {
   return [answerOf(t, pg), [statusOf(t, pg), about].filter(Boolean).join('. ')]
 }
 
-// From when the list of the last visit is: a time if that was today, otherwise the day.
-export const savedWords = (t, at, now = Date.now()) => t('find.offline', { date: showDay(at) === showDay(now) ? showTime(at) : showDay(at, { day: 'numeric', month: 'long' }) })
+// From when a saved list is: a time if that was today, otherwise the day. offline: whose fault it is that there is no newer one.
+export const savedWords = (t, at, offline, now = Date.now()) => t(offline ? 'find.offline' : 'find.older', { date: showDay(at) === showDay(now) ? showTime(at) : showDay(at, { day: 'numeric', month: 'long' }) })
 
 // The large facts beside the name: [key, value, what it means]. One that nobody knows is left out.
 export function factsOf(t, pg) {

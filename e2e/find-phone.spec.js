@@ -67,6 +67,14 @@ test('Back returns to the same card at the same place, with the same choices', a
   await expect(title(page)).toHaveText('3 PGs near LPU')
   await expect.poll(place).toBe(before)
   await expect(field(page, 'Anyone, Law Gate, any cost')).toBeAttached()
+  // Also when the page of the PG was loaded again, and the list has to come from the server once more.
+  await card(page, 'Test PG 5').evaluate((el) => el.click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await page.goBack()
+  await expect(title(page)).toHaveText('3 PGs near LPU')
+  await expect.poll(place).toBe(before)
 })
 
 test('one sheet holds every filter and the order, and its button follows at once', async ({ page }) => {
