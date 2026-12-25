@@ -420,7 +420,7 @@
   .cost-slide:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px var(--ink)}
   .cost-ends{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--soft)}
   .cost-ends b{font-size:1.375rem;line-height:1.75rem;color:var(--ink)}
-  .found{display:flex;align-items:center;gap:16px;padding:12px 0;overflow-wrap:anywhere}
+  .found{display:flex;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
   .found>span{min-width:0}
 
   /* One PG, components/PgFirst.jsx: its own sky, the answer beside the panes, and the facts in the water. The sky ends early,
