@@ -1,7 +1,8 @@
+import { inr } from './format.js'
+
 // What Find a PG works out by itself. The rules for area, type and cost are the same as on the server, in routes/pgs.js.
 export const AREAS = ['Law Gate', 'Green Valley']
 export const WHO = ['boys', 'girls']
-export const COSTS = [8000, 9000]
 export const NO_FILTERS = { q: '', area: '', who: '', max: '' }
 
 // What a month costs, in paise: what students really paid, or else the advertised rent.
@@ -35,42 +36,58 @@ export const readFilters = (params) => {
   }
 }
 
-const STEP = 500
-const MOST_BARS = 16
-
-// How many PGs cost how much, for the bars above the slider. Rupees. null when no cost is known.
-export function costBars(pgs) {
-  const costs = pgs.map(costOf).filter(Boolean).map((paise) => paise / 100)
-  if (!costs.length) return null
-  const from = Math.floor(Math.min(...costs) / 1000) * 1000
-  const high = Math.max(...costs)
-  const step = Math.max(1, Math.ceil((high - from) / STEP / MOST_BARS)) * STEP
-  const count = Math.max(2, Math.ceil((high - from) / step))
-  const bars = Array(count).fill(0)
-  for (const cost of costs) bars[Math.max(0, Math.ceil((cost - from) / step) - 1)]++
-  return { from, to: from + count * step, step, bars }
+// The choices in words, as they stand in the field of a phone: "Girls, Law Gate, up to ₹6,000".
+export function chosenWords(t, { q, who, area, max }) {
+  const words = [q && t('find.typed', { name: q }), t(`find.whoSay.${who || 'any'}`), area || t('find.areaSay'), max ? t('find.upToSay', { amount: inr(max * 100) }) : t('find.costSay')]
+  const all = words.filter(Boolean).join(', ')
+  return all[0].toUpperCase() + all.slice(1)
 }
 
-// Nothing fits: which filter is in the way, and the smallest change that helps. `all` are the PGs with this name, without other filters.
+const ROUND = [1000, 500] // rupees. The finer one only where the PGs cost nearly the same
+const MOST_STEPS = 3
+
+// The amounts to choose from for the cost at most, in rupees, as in the address. Each one shows other PGs than the one before, never none and never all of them.
+// chosen: an amount that has to be there, because someone has it now.
+export function costSteps(pgs, chosen) {
+  const costs = pgs.map(costOf).filter(Boolean).map((paise) => paise / 100)
+  const shown = (amount) => costs.filter((cost) => cost <= amount).length
+  const [round, finer] = ROUND.map((step) => [...new Set(costs.map((cost) => Math.ceil(cost / step) * step))].filter((amount) => shown(amount) < costs.length))
+  let steps = round.length > 1 ? round : finer
+  if (steps.length > MOST_STEPS) {
+    // Those that come nearest to a quarter, half and three quarters of the PGs.
+    const free = new Set(steps)
+    const far = (amount, part) => Math.abs(shown(amount) - part * costs.length)
+    steps = [1, 2, 3].map((n) => { const best = [...free].reduce((a, b) => (far(b, n / 4) < far(a, n / 4) ? b : a)); free.delete(best); return best })
+  }
+  const mine = Number(chosen)
+  if (mine && !steps.includes(mine)) {
+    const nearest = steps.length === MOST_STEPS && steps.reduce((a, b) => (Math.abs(b - mine) < Math.abs(a - mine) ? b : a))
+    steps = [...steps.filter((amount) => amount !== nearest), mine]
+  }
+  return steps.toSorted((a, b) => a - b).map(String)
+}
+
+// Nothing fits: every single change that helps, the most likely one first. `all` are the PGs with this name, without other filters.
 // change: what to set, count: how many PGs it shows, lowest: the lowest cost among them, in paise.
-export function wayOut(all, filters) {
+export function waysOut(all, filters) {
+  const ways = []
   const without = (key) => all.filter((pg) => fits(pg, { ...filters, [key]: '' }))
   if (filters.max) {
     const near = without('max')
     const costs = near.map(costOf).filter(Boolean)
     if (costs.length) {
       const lowest = Math.min(...costs)
-      const max = String(Math.ceil(lowest / 100 / STEP) * STEP)
-      return { key: 'max', change: { max }, count: near.filter((pg) => fits(pg, { max })).length, lowest }
-    }
-    if (near.length) return { key: 'unknown', change: { max: '' }, count: near.length }
+      const max = String(Math.ceil(lowest / 100 / ROUND[1]) * ROUND[1])
+      ways.push({ key: 'max', change: { max }, count: near.filter((pg) => fits(pg, { max })).length, lowest })
+    } else if (near.length) ways.push({ key: 'unknown', change: { max: '' }, count: near.length })
   }
   for (const key of ['area', 'who']) {
     const count = filters[key] ? without(key).length : 0
-    if (count) return { key, change: { [key]: '' }, count }
+    if (count) ways.push({ key, change: { [key]: '' }, count })
   }
+  if (ways.length) return ways
   // The name fits nobody, or more than one filter is in the way.
-  return all.length ? { key: 'several', change: { area: '', who: '', max: '' }, count: all.length } : { key: 'q', change: { q: '' } }
+  return [all.length ? { key: 'several', change: { area: '', who: '', max: '' }, count: all.length } : { key: 'q', change: { q: '' } }]
 }
 
 // The name in pieces, [text, found]: the letters that someone typed stand out.

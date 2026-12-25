@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CARD_GROUND, drawCard, drawGlow, drawPanes, drawReflection, drawSheet, fit, glowSize, nearGlow, reflectionSize } from '../lib/light.js'
+import { cardRoom, drawCard, drawGlow, drawPanes, drawReflection, drawSheet, fit, glowSize, nearGlow, reflectionSize } from '../lib/light.js'
 import { climb, play } from '../lib/motion.js'
 import { SKIES, TEXT_UNTIL, cssSky, readable } from '../lib/skies.js'
 import { useTopSky } from '../lib/top.js'
@@ -42,14 +42,18 @@ export function useSize(ref) {
   return size
 }
 
-function Card({ panes, sky, label, className = '', style }) {
+// place(width, height) says where the panes stand, see cardRoom().
+function Card({ panes, sky: own, place = cardRoom, label, className = '', style }) {
   const box = useRef(null)
   const size = useSize(box)
   const scale = useScale()
+  const sky = typeof own === 'string' ? SKIES[own] : own
+  const room = size?.width && size.height ? place(size.width, size.height) : null
+  const where = JSON.stringify(room)
   useLayoutEffect(() => {
-    if (!size?.width || !size.height) return
+    if (!room) return
     const target = box.current.firstChild
-    const key = JSON.stringify([panes, sky, size, scale])
+    const key = JSON.stringify([panes, sky, size, scale, room])
     const show = (picture) => { Object.assign(target, { width: picture.width, height: picture.height }).getContext('2d').drawImage(picture, 0, 0); keep(key, picture) }
     if (kept.has(key)) show(kept.get(key))
     let stop = () => {}
@@ -58,12 +62,12 @@ function Card({ panes, sky, label, className = '', style }) {
       stop()
       if (!entry.isIntersecting) target.width = 0
       else if (kept.has(key)) show(kept.get(key))
-      else stop = inTurn(() => { const picture = document.createElement('canvas'); drawCard(picture, { ...size, scale }, panes, SKIES[sky]); show(picture) })
+      else stop = inTurn(() => { const picture = document.createElement('canvas'); drawCard(picture, { ...size, scale }, panes, sky, room); show(picture) })
     }, { rootMargin: '500px 0px' })
     watch.observe(box.current)
     return () => { watch.disconnect(); stop() }
-  }, [panes, sky, size, scale])
-  return <div ref={box} role={label && 'img'} aria-label={label} aria-hidden={!label || undefined} className={`lights ${className}`} style={{ background: cssSky(SKIES[sky], CARD_GROUND), ...style }}><canvas className="layer" /></div>
+  }, [panes, sky, size, scale, where])
+  return <div ref={box} role={label && 'img'} aria-label={label} aria-hidden={!label || undefined} className={`lights ${className}`} style={{ background: cssSky(sky, room ? room.ground / size.height : 0.79), ...style }}><canvas className="layer" /></div>
 }
 
 // Pictures whose light has risen already in this visit.

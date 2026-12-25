@@ -3,16 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { answerOf, countsOf, factsOf, hasLights, sentenceOf, statusOf } from '../lib/facts.js'
 import { MOST_PANES, nearGlow, panesOf } from '../lib/light.js'
-import { usePhone } from '../lib/phone.js'
 import { grow } from '../lib/pressed.js'
 import { rowOf, stageOf } from '../lib/row.js'
 import { SKIES, readable } from '../lib/skies.js'
 import { useTopSky } from '../lib/top.js'
 import { AddLight } from './AddLight.jsx'
-import { ComparePick } from './CompareTray.jsx'
 import { Horizon } from './Horizon.jsx'
 import { Icon } from './Icon.jsx'
 import { placeOf, useSize } from './Lights.jsx'
+import { Pane } from './Pane.jsx'
 import { Sky, useScale } from './Sky.jsx'
 
 const LETTER = 0.49 // rem, the mean letter of a note. Good enough to keep two names apart
@@ -30,14 +29,14 @@ function useRow(pgs, stage) {
     if (!stage) return null
     const { ground, height } = stage
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    const place = (panes, size) => ({ ...placeOf(panes, { ...size, left: -size.room / 2, width: size.room, ground, height }, scale), mirror: stage.phone ? 0.45 : 1 })
+    const place = (panes, size) => ({ ...placeOf(panes, { ...size, left: -size.room / 2, width: size.room, ground, height }, scale) })
     const items = pgs.map((pg, i) => {
       const panes = pg ? panesOf(pg.record) : null
-      const [big, small] = [place(panes, stage.big), stage.small && place(panes, stage.small)]
+      const [big, small] = [place(panes, stage.big), place(panes, stage.small)]
       const name = pg?.name ?? ''
       const walk = pg && (pg.walkMinutes != null ? t('find.min', { count: pg.walkMinutes }) : t('find.noWalk'))
       const note = pg?.record?.tier === 'none' ? t('find.noRecords') : walk ?? ''
-      return { id: pg?.id ?? i, panes, big, small, name, note, slot: small ? slotOf(small, rem, name, note) : big.width }
+      return { id: pg?.id ?? i, panes, big, small, name, note, slot: slotOf(small, rem, name, note) }
     })
     return { items, row: rowOf(items.map(({ big, slot }) => ({ wide: big.width, slot })), stage) }
   }, [pgs, stage, scale, t])
@@ -61,7 +60,7 @@ function Say({ value, total, loading, onOpen }) {
         if (part === 'n') return <b key={i}>{count}</b>
         if (!words[part]) return <span key={i}>{part}</span>
         const key = part === 'cost' ? 'max' : part
-        return <button key={i} type="button" aria-haspopup="dialog" aria-describedby={`ask-${key}`} onClick={() => onOpen(key)}><u>{words[part]}</u><Icon name="down" /></button>
+        return <Pane key={i} arrow="down" aria-haspopup="dialog" aria-describedby={`ask-${key}`} onClick={() => onOpen(key)}>{words[part]}</Pane>
       })}
     </h1>
   )
@@ -95,63 +94,53 @@ function Name({ children: name }) {
   return <div ref={box} className="first-name"><h2 className="text-name">{name}</h2></div>
 }
 
-function Arrows({ stage, chosen, last, onChoose, className }) {
+// One arrow on each side of the large PG.
+function Arrows({ stage, chosen, last, onChoose }) {
   const { t } = useTranslation()
-  const arrow = (key, icon, to, left) => {
+  return [['before', 'back', chosen - 1, stage.arrows.back], ['next', 'next', chosen + 1, stage.arrows.next]].map(([key, icon, to, left]) => {
     const none = to < 0 || to > last
-    return <button type="button" className="round" style={left === undefined ? undefined : { left, top: stage.arrows.top }} aria-label={t(`find.${key}`)} aria-disabled={none || undefined} onClick={() => none || onChoose(to)}><Icon name={icon} /></button>
-  }
-  return <div className={className}>{arrow('before', 'back', chosen - 1, stage?.arrows?.back)}{arrow('next', 'next', chosen + 1, stage?.arrows?.next)}</div>
+    return <Pane key={key} className="square beside" style={{ left, top: stage.arrows.top }} aria-label={t(`find.${key}`)} aria-disabled={none || undefined} onClick={() => none || onChoose(to)}><Icon name={icon} /></Pane>
+  })
 }
 
-// What the glass means, or that there is no record yet. Once the site shows ratings, a phone leaves the gate out: it stands on the PG's page.
-function Meaning({ pg, counts, link, className, style }) {
+// What the glass means, or that there is no record yet.
+function Meaning({ pg, style }) {
   const { t } = useTranslation()
   const lights = hasLights(pg)
   const what = lights ? (pg.record.cases > MOST_PANES ? t('find.lightShare', { count: pg.record.cases }) : t('find.light')) : answerOf(t, pg)
   return (
-    <div className={`meaning ${className}`} style={style}>
+    <div className="meaning" style={style}>
       <p>{[what, statusOf(t, pg)].filter(Boolean).join('. ')}</p>
-      {lights && counts && <p className="font-normal">{countsOf(t, pg.record)}</p>}
-      {!lights && link && <AddLight pg={pg} />}
+      {lights ? <p className="font-normal">{countsOf(t, pg.record)}</p> : <AddLight pg={pg} />}
     </div>
   )
 }
 
-function ChosenPg({ pg, sky, launch, phone, children }) {
+function ChosenPg({ pg, sky }) {
   const { t } = useTranslation()
   return (
     <>
       <Name>{pg.name}</Name>
-      <div className={launch ? 'facts launch' : 'facts'}>
-        {/* It takes the line that "9 of 12 got all of it back" has on the other PGs, so that the name and the arrows stay where they are. */}
-        {phone && !launch && !hasLights(pg) && <p className="known answer"><AddLight pg={pg} /></p>}
-        {factsOf(t, pg).map(([key, value, meaning]) => (
-          <p key={key} className={`known ${key}`}>
-            {phone && key === 'gate' ? t('find.gateAt', { time: value }) : phone && key === 'walk' ? <><b>{t('find.min', { count: pg.walkMinutes })}</b> <span>{t('find.onFoot')}</span></> : <><b>{value}</b> <span>{meaning}</span></>}
-          </p>
-        ))}
-        {children}
+      <div className="facts">
+        {factsOf(t, pg).map(([key, value, meaning]) => <p key={key} className={`known ${key}`}><b>{value}</b> <span>{meaning}</span></p>)}
       </div>
       <div className="first-act">
         <Link className="btn" to={`/pgs/${pg.id}`} state={{ sky, list: true }} {...grow('row', pg.id)} aria-label={t('find.seeLabel', { name: pg.name })}>{t('find.see')}</Link>
-        {phone && <ComparePick pg={pg} className="btn2 first-pick" />}
       </div>
     </>
   )
 }
 
-// The first screen of Find a PG: one sky, the PGs as light on the water, and the one that is chosen. See design/light/find-*.
+// The first screen of Find a PG on a computer: one sky, the PGs as light on the water, and the one that is chosen. See design/light/find-*.
 // pgs: in the order of the row. Without any, one clear sheet stands there, and `children` say why. skies: the sky of each PG, by id.
 export function FirstScreen({ pgs, skies, chosen, onChoose, value, total, loading, launch, onOpen, note, children }) {
   const { t } = useTranslation()
   const [box, above, below] = [useRef(null), useRef(null), useRef(null)]
   const [size, top, under] = [useSize(box), useSize(above), useSize(below)]
-  const phone = usePhone()
   const some = pgs.length > 0
   const list = some ? pgs : loading ? COMING : NOBODY
   const at = some ? chosen : loading ? 2 : 0
-  const words = phone ? 10 : size?.height < 700 ? 84 : 96 // the room between the waterline and the words below
+  const words = size?.height < 700 ? 84 : 96 // the room between the waterline and the words below
   const stage = useMemo(() => size?.width && top && under && stageOf({ ...size, top: top.height, under: under.height + words, sheets: launch }), [size, top?.height, under?.height, words, launch])
   const lined = useRow(list, stage || null)
 
@@ -165,22 +154,14 @@ export function FirstScreen({ pgs, skies, chosen, onChoose, value, total, loadin
   // Said aloud after a finger or an arrow moved the row. The slider says it by itself.
   const [speaks, setSpeaks] = useState(false)
   const choose = (i) => { setSpeaks(document.activeElement?.type !== 'range'); onChoose(i) }
-  const arrows = pgs.length > 1 && { chosen, last: pgs.length - 1, onChoose: choose, stage }
   return (
-    <section ref={box} className="first on-sky" data-bar="white" style={{ color: sky.on }} aria-label={t('find.title')}>
-      {stage && <Sky sky={sky} width={size.width} height={size.height} ground={stage.ground} middle={phone ? size.width * 0.46 : size.width * 0.528} />}
+    <section ref={box} className="first on-sky" style={{ color: sky.on }} aria-label={t('find.title')}>
+      {stage && <Sky sky={sky} width={size.width} height={size.height} ground={stage.ground} middle={size.width * 0.528} />}
       <div ref={above} className="first-top"><Say value={value} total={total} loading={loading} onOpen={onOpen} />{note}</div>
       {lined && <Horizon {...lined} stage={stage} sky={sky} chosen={at} onChoose={choose} label={t('find.row')} say={(i) => sentenceOf(t, pgs[i])} still={!some} />}
-      {arrows && !phone && stage && <Arrows {...arrows} className="beside" />}
-      {pg && !phone && stage && <Meaning pg={pg} counts link className="under" style={{ left: stage.centre, top: stage.words }} />}
-      <div ref={below} className={launch ? 'first-end in-water launch' : 'first-end in-water'}>
-        {pg ? (
-          <>
-            {phone && <Meaning pg={pg} link={launch} className="over" />}
-            <ChosenPg pg={pg} sky={skies.get(pg.id)} launch={launch} phone={phone}>{arrows && phone && <Arrows {...arrows} stage={null} className="arrows" />}</ChosenPg>
-          </>
-        ) : children}
-      </div>
+      {pgs.length > 1 && stage && <Arrows stage={stage} chosen={chosen} last={pgs.length - 1} onChoose={choose} />}
+      {pg && stage && <Meaning pg={pg} style={{ left: stage.centre, top: stage.words }} />}
+      <div ref={below} className="first-end in-water">{pg ? <ChosenPg pg={pg} sky={skies.get(pg.id)} /> : children}</div>
       <p className="sr-only" role="status">{speaks && pg && sentenceOf(t, pg)}</p>
     </section>
   )

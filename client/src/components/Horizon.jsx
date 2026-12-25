@@ -40,7 +40,6 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
       el.style.transform = `translateX(${x + pull.current}px)`
       const grown = Math.max(0, 1 - Math.abs(i - at.current))
       const [near, far, name] = el.children
-      if (stage.phone) { near.style.opacity = mix(0.8, 1, grown); continue }
       // The large glass and the small one have the same size while one takes over from the other.
       const { big, small } = one
       const [wide, tall] = [mix(small.width, big.width, grown), mix(small.tall, big.tall, grown)]
@@ -97,7 +96,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
       const { stage: { ground }, items: all, row: { x: middleOf } } = now.current
       const [i, resting] = [nearest(x), Math.round(at.current)]
       const { big, small, slot } = all[i]
-      const [wide, tall] = i === resting || !small ? [big.width, big.tall] : [slot, small.tall]
+      const [wide, tall] = i === resting ? [big.width, big.tall] : [slot, small.tall]
       return Math.abs(middleOf(i, at.current) - x) < wide / 2 + 12 && y > ground - tall - 12 && y < ground + 64 ? i : resting
     }
     const place = (e) => { const { left, top } = box.current.getBoundingClientRect(); return [e.clientX - left, e.clientY - top] }
@@ -108,7 +107,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
       // A finger catches the row wherever it is.
       const caught = onRow || !e.target.closest('a, button')
       if (caught) { stop.current(); speed.current = 0 }
-      finger = { id: e.pointerId, x: e.clientX, from: at.current, goal: goal.current, onRow, caught, trail: [] }
+      finger = { id: e.pointerId, x: e.clientX, from: at.current, onRow, caught, trail: [] }
     }
     const move = (e) => {
       if (e.pointerId !== finger?.id) return
@@ -129,7 +128,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
     }
     const up = (e) => {
       if (e.pointerId !== finger?.id) return
-      const { held, trail, onRow, caught, goal: before } = finger
+      const { held, trail, onRow, caught } = finger
       finger = null
       if (held === undefined) {
         if (!caught) return
@@ -141,7 +140,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
       const last = trail.at(-1)
       const start = trail.find((p) => e.timeStamp - p.time < FRESH)
       speed.current = start && last.time > start.time ? ((last.at - start.at) / (last.time - start.time)) * 1000 : 0
-      const to = landing(at.current, speed.current, now.current.row.last, now.current.stage.phone ? before : undefined)
+      const to = landing(at.current, speed.current, now.current.row.last)
       if (to !== goal.current) choose(to)
       now.current.go(to)
     }
@@ -152,7 +151,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
 
   const inSight = (i) => [middle, Math.min(row.last, middle + 1)].some((k) => {
     const x = row.x(i, k)
-    const half = (items[i].small ?? items[i].big).width / 2 + 80
+    const half = items[i].small.width / 2 + 80
     return x !== undefined && x > -half && x < stage.width + half
   })
   const around = Array.from({ length: 2 * FAR + 2 }, (_, n) => middle - FAR + n).filter((i) => items[i] && inSight(i))
@@ -166,8 +165,8 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
             <div className="stands" style={{ top: stage.ground }}>
               {i >= middle - 1 && i <= middle + 2 && <Large id={id} panes={items[i].panes} sky={sky} place={big} rise={id === first ? 'find' : undefined} />}
             </div>
-            <div className="stands" style={{ top: stage.ground }}>{small && <Glass panes={items[i].panes} sky={sky} place={small} style={{ top: -small.tall }} />}</div>
-            {small && <p style={{ top: stage.words }}><b>{name}</b><span>{note}</span></p>}
+            <div className="stands" style={{ top: stage.ground }}><Glass panes={items[i].panes} sky={sky} place={small} style={{ top: -small.tall }} /></div>
+            <p style={{ top: stage.words }}><b>{name}</b><span>{note}</span></p>
           </div>
         )
       })}

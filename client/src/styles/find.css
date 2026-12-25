@@ -1,0 +1,169 @@
+/* Find a PG and Compare. Values: tokens.css, design/light/find-*, filter-sheet-phone, states-phone and compare-computer. */
+@layer components {
+  /* On a phone, components/FindPhone.jsx: a white page with its own title. The header of the site is not shown there. */
+  .am:has(.find-phone) .head{display:none}
+  .find-phone{padding-bottom:40px}
+  .find-top{position:relative;padding:22px var(--side) 0}
+  .find-top h1{padding-right:48px;text-wrap:wrap}
+  .find-top p{@apply text-menu;margin-top:2px;color:var(--soft)}
+  .find-search{--pane:transparent;position:absolute;right:calc(var(--side) - 11px);top:16px}
+  .find-search .ic{width:26px;height:26px}
+  .find-field{@apply text-body;justify-content:space-between;gap:12px;width:100%;min-height:54px;margin-top:18px;padding:12px 18px;border-radius:var(--radius-btn);font-weight:400;text-align:left}
+  .find-field span{min-width:0;overflow-wrap:anywhere}
+  .find-field .ic{width:22px;height:22px}
+  .find-more{margin:28px var(--side) 0}
+
+  /* One PG: the whole card is one link. It fills the screen under the title, and the next one looks in at the bottom, also on a low phone. */
+  .big-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;padding:20px var(--side) 0}
+  .big-card{--round:26px;min-width:0;transition:transform var(--fast) var(--ease)}
+  .big-card:has(a:active){transform:scale(.98);transition-duration:0s}
+  div.big-card{padding:20px var(--side) 0}
+  /* 148 is the least room between the name and the words: air, the shortest panes, and the water above the words. */
+  .big-scene{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:148px;min-height:max(20rem,min(26.5rem,100svh - 16.5rem));border-radius:var(--round);color:var(--on)}
+  .big-pic{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+  .big-scene h2{padding:20px 22px 0;font-size:1.625rem;line-height:calc(2rem*var(--tall));font-weight:500;letter-spacing:-.022em;overflow-wrap:anywhere}
+  .big-scene :is(h2 a,.words){position:relative}
+  .big-scene h2 a{position:static}
+  .big-scene h2 span{position:relative}
+  .big-scene .picture{position:absolute;inset:0;border-radius:inherit}
+  .big-scene>p{position:relative;padding:0 22px 20px;pointer-events:none}
+  .big-scene>p>*{display:block}
+  .big-scene b{font-size:1.25rem;line-height:calc(1.6875rem*var(--tall));font-weight:500;letter-spacing:-.012em}
+  .big-scene>p span{@apply text-menu;line-height:calc(1.4375rem*var(--tall));opacity:.86}
+  .big-coming .sk{position:absolute;left:22px;margin:0}
+  .big-coming .sk:first-child{top:24px;width:150px;height:26px}
+  .big-coming .sk:nth-child(2){bottom:50px;width:220px;height:22px}
+  .big-coming .sk:nth-child(3){bottom:24px;width:160px;height:18px}
+
+  .find-instead{padding:20px var(--side) 0}
+  .find-instead .lights{height:180px;border-radius:26px}
+  .find-instead h2{margin-top:24px}
+  .find-instead p{margin-top:8px;color:var(--soft)}
+  .find-instead .btn{margin-top:24px}
+  .find-instead .btn2{margin-top:12px}
+
+  /* All filters in one sheet. */
+  .fit fieldset,.fit form>.s{margin-top:24px}
+  .fit .fl{font-size:1.125rem;line-height:calc(1.625rem*var(--tall));margin-bottom:12px}
+  .fit .sheet-two{margin-top:0}
+  /* Two lines fit into it, so that "No PG fits" moves nothing. */
+  .fit .sheet-two .btn{padding:4px 16px;line-height:1.375rem}
+
+  /* The sheets of the sentence, and the way out */
+  .sheet-two{display:flex;gap:12px;margin-top:28px}
+  .sheet .sheet-two .btn{flex:1;width:auto}
+  .sheet .sheet-two .btn2{flex:none;width:auto}
+  .one-each .choices{display:grid}
+  .one-each .chip{justify-items:start}
+
+  /* The first screen on a computer, components/FirstScreen.jsx and Horizon.jsx. The sky leaves room for the next heading, so everyone sees that a list follows. */
+  .first{display:flex;flex-direction:column;gap:216px;min-height:min(100svh - 88px,1100px);touch-action:pan-y}
+  .first-top,.first-end{position:relative;z-index:2;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
+  .first-top{padding-top:6.25rem}
+  .say{@apply text-filter;line-height:3rem;text-wrap:wrap}
+  .say b{font-weight:500}
+  .say>span{opacity:.76}
+  .say .pane{min-height:44px;margin-inline:2px;padding:0 11px 0 15px;font:inherit;font-weight:500;line-height:1.25;letter-spacing:inherit;vertical-align:middle;white-space:nowrap}
+  .say .arrow{width:18px;height:18px;opacity:1}
+  .saved{@apply text-menu;margin-top:8px}
+  .first-end{display:flex;align-items:flex-end;margin-top:auto;padding-bottom:48px}
+  .first-name{display:flex;flex:1 1 0;align-items:flex-end;min-width:0;min-height:var(--text-name--line-height);margin-right:32px}
+  .first-name h2{width:100%;margin-left:-.04em;overflow-wrap:anywhere;text-wrap:balance}
+  .facts{display:flex;margin-bottom:8px}
+  .facts .known{min-width:clamp(140px,13.75vw,198px);padding-right:12px;white-space:nowrap}
+  .facts .known.cost{min-width:clamp(150px,14.72vw,212px)}
+  .facts .known.walk{min-width:clamp(134px,12.85vw,185px)}
+  .first-act{display:flex;flex:none;gap:12px;margin-bottom:8px}
+  .meaning{@apply text-menu;position:absolute;z-index:2;width:max-content;max-width:30rem;transform:translateX(-50%);font-weight:500;text-align:center;color:white}
+  /* The arrows stand on the brightest part of the sky, so their glass is dark. */
+  .beside{--pane:color-mix(in srgb,var(--night) 58%,transparent);--pane-on:white;position:absolute;z-index:2}
+  .beside .ic{width:22px;height:22px}
+  .beside[aria-disabled]{opacity:.45}
+  .instead{display:flex;flex:1;align-items:flex-end;justify-content:space-between;gap:24px 40px}
+  .instead h2{@apply text-answer;text-wrap:balance}
+  .instead p{max-width:34em;margin-top:8px}
+  .coming{display:flex;flex:1;align-items:flex-end}
+  .coming .sk{margin:0}
+  .coming .first-name .sk{width:min(400px,80%);height:72px}
+  .coming .facts .sk{width:120px;height:44px;margin-right:56px}
+  .coming .first-act .sk{width:150px;height:54px;border-radius:var(--radius-btn)}
+
+  .horizon{position:absolute;inset:0 0 auto;overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none}
+  .horizon.moves{cursor:grabbing}
+  .horizon.still{cursor:auto}
+  .horizon.still .one-pg{opacity:.7}
+  .one-pg{position:absolute;left:0;top:0;width:0}
+  .stands{position:absolute;left:0;width:0;height:0;transform-origin:0 0}
+  .moves :is(.one-pg,.stands){will-change:transform}
+  .one-pg>p{@apply text-note;position:absolute;left:0;width:max-content;max-width:15.6rem;line-height:1.25rem;text-align:center;text-wrap:balance;color:white;transform:translateX(-50%)}
+  .one-pg>p>*{display:block}
+  .one-pg>p>b{font-weight:500;overflow-wrap:anywhere}
+  .one-pg>p>span{opacity:.8}
+
+  /* The white list below it */
+  .list{max-width:1440px;margin-inline:auto;padding:28px var(--side) 56px}
+  .list-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+  .cards{display:grid;gap:40px 24px;margin-top:24px}
+  .card{@apply text-menu;position:relative;min-width:0}
+  .card-pic{height:236px;border-radius:var(--radius-pic);transition:transform var(--mid) var(--ease)}
+  .card:has(h3 a:active) .card-pic{transform:scale(.985)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px}
+  .card h3{@apply text-body;min-width:0;line-height:1.375rem;font-weight:550;letter-spacing:0;overflow-wrap:anywhere}
+  .card-top .pane{z-index:1;flex:none;margin-bottom:-22px}
+  .missing{margin-top:56px}
+  @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  /* It belongs to the bottom edge, like the water. */
+  .tray{position:sticky;bottom:0;z-index:3;border-top:1px solid var(--line);background:var(--color-white)}
+  .tray[hidden]{display:none}
+  .tray>div{display:flex;align-items:center;gap:8px 12px;max-width:1440px;min-height:76px;margin-inline:auto;padding:12px var(--side)}
+  .tray p{@apply text-menu;flex:1;min-width:0;overflow-wrap:anywhere}
+  .tray p>*{display:block}
+  .tray p span{@apply text-note;color:var(--soft)}
+
+  /* Compare. The columns of the sky and of the table are the same, and lib/compare.js knows them too. */
+  .compare-grid{display:grid;grid-template-columns:27.4% repeat(3,minmax(0,1fr));column-gap:20px}
+  .compare-sky{display:flex;flex-direction:column;justify-content:space-between;gap:200px;min-height:clamp(420px,100svh - 280px,620px)}
+  .compare-top,.compare-names,.compare-white{position:relative;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
+  .compare-top{padding-top:104px}
+  .compare-names{padding-bottom:49px}
+  .compare-names .compare-grid>:first-child{grid-column-start:2}
+  .compare-names h2{font-size:1.375rem;line-height:calc(1.625rem*var(--tall));letter-spacing:-.008em;overflow-wrap:anywhere}
+  .compare-names p{@apply text-menu;line-height:1.5625rem;opacity:.9}
+  .compare-names>p{max-width:34em;margin-bottom:16px;opacity:1}
+  .compare-white{padding-block:32px 72px}
+  .compare-rows>.compare-grid{padding:15px 0;border-bottom:1px solid var(--line)}
+  .compare-rows [role=rowheader],.compare-rows [role=cell]>span{color:var(--soft)}
+  .compare-rows [role=cell]{min-width:0;overflow-wrap:anywhere}
+  .compare-acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
+  .compare-acts>:only-child{margin-left:auto}
+  .compare-same{margin-bottom:12px}
+  .turned .arrow{transform:rotate(180deg)}
+  .pick-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .pick-row p{min-width:0;overflow-wrap:anywhere}
+  .pick-row span{@apply text-note;display:block;color:var(--soft)}
+  .pick-row .pane{flex:none;min-width:104px}
+
+  @media (max-height:799px) and (min-width:761px){.first-end{padding-bottom:32px}}
+  @media (max-width:1040px){
+    .first-end:has(.first-name){flex-wrap:wrap;row-gap:16px}
+    .first-name{flex-basis:100%;margin-right:0}
+    .first-act{margin-left:auto}
+    .coming{flex-wrap:wrap;row-gap:16px}
+  }
+  @media (max-width:760px){
+    /* Two PGs beside each other. The question stands above its two answers. */
+    .compare-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+    .compare-sky{gap:172px;min-height:clamp(400px,100svh - var(--dock) - 180px,480px)}
+    .compare-top{padding-top:80px}
+    .compare-names{padding-bottom:20px}
+    .compare-names .compare-grid>:first-child{grid-column-start:1}
+    .compare-names h2{@apply text-part}
+    .compare-names p{line-height:1.375rem}
+    .compare-white{padding-block:12px 56px}
+    .compare-rows [role=rowheader]{@apply text-note;grid-column:1/-1;margin-bottom:4px}
+    .compare-acts{display:grid;gap:12px}
+    .compare-acts>:only-child{margin-left:0}
+  }
+}
