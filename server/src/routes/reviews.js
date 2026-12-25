@@ -54,12 +54,16 @@ export function ownReviewRoutes(router, { env, now }) {
     res.json({ ok: true })
   })
   router.delete('/:stay/review', async (req, res) => {
-    await (await mine(req)).set('deletedAt', at()).save()
+    const review = await (await mine(req)).set('deletedAt', at()).save()
+    // Nobody looks at the proof any more, unless a case that was sent waits for it. What was decided already stays.
+    if (review.status === 'waiting' && !await Case.exists({ stay: req.stay._id, submittedAt: { $ne: null } })) {
+      await Stay.updateOne({ _id: req.stay._id, 'verification.status': 'asked' }, { verification: { status: 'none' } })
+    }
     res.json({ ok: true })
   })
   router.post('/:stay/review/restore', async (req, res) => {
     const review = await (await mine(req, {})).set('deletedAt', undefined).save()
-    // Taking back a case ends the check of the stay. A review that waits needs it again.
+    // Deleting the review, or taking back a case, ends the check of the stay. A review that waits needs it again.
     if (review.status === 'waiting' && req.stay.verification.status === 'none') await askForProof(req.stay)
     res.json({ ok: true })
   })
