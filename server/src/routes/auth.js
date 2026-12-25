@@ -22,16 +22,26 @@ const devUser = z.string().regex(/^((student|owner)\d{1,5}|reviewer2?|admin)$/).
 }))
 
 // Only a path on our own site, or nothing. The URL parser catches the tricks: "//", "/\" and hidden tabs.
+// It also works out the dots, and "/.//other.site" becomes "//other.site". A browser reads that as another site.
 function safePath(env, path) {
   if (!path?.startsWith('/')) return null
   const url = URL.parse(path, env.APP_URL)
-  return url?.origin === env.APP_URL ? url.pathname + url.search + url.hash : null
+  return url?.origin === env.APP_URL && !url.pathname.startsWith('//') ? url.pathname + url.search + url.hash : null
 }
 
 // The sign-in page says what went wrong, and still knows the page they came from.
 function problemPage(env, intent, problem) {
   const next = safePath(env, intent?.returnTo)
   return `${intent?.staff ? '/staff/signin' : '/signin'}?problem=${problem}${next ? `&next=${encodeURIComponent(next)}` : ''}`
+}
+
+export const CALLBACK = '/google/callback'
+
+// Google sends a person to this address, not our own code. So whatever goes wrong there opens the sign-in again, in words.
+export const callbackFailed = (env) => (err, req, res, next) => {
+  if (req.method !== 'GET' || res.headersSent) return next(err)
+  if (!(err instanceof HttpError)) req.log.error({ err }, 'a sign-in failed')
+  res.redirect(problemPage(env, req.intent ?? req.session?.attempt?.intent, 'google'))
 }
 
 export function authRoutes({ env, google, limits, now }) {
@@ -70,8 +80,9 @@ export function authRoutes({ env, google, limits, now }) {
     res.json({ url: google.authUrl({ state: attempt.state, nonce: attempt.nonce, challenge }) })
   })
 
-  router.get('/google/callback', async (req, res) => {
+  router.get(CALLBACK, async (req, res) => {
     const { attempt } = req.session
+    req.intent = attempt?.intent
     delete req.session.attempt
     const stop = (problem) => res.redirect(problemPage(env, attempt?.intent, problem))
     if (!attempt || req.query.state !== attempt.state) return stop('expired')
