@@ -85,9 +85,11 @@ test('the last day: photos side by side, cuts, and the 30 days start', async ({ 
   await page.getByRole('button', { name: 'Save and start the 30 days' }).click()
   await expect(page.getByText(`You moved out on ${long(daysAgo(2))}.`)).toBeVisible()
   // The student may still change their mind.
+  // The page shows the answer at once, so wait until it is saved too.
+  const saved = page.waitForResponse((r) => r.url().endsWith('/cuts') && r.request().method() === 'PUT')
   await page.getByRole('group', { name: 'Cleaning' }).getByRole('radio', { name: 'Not fair' }).check()
   await expect(owed).toHaveText('₹14,000')
-  await page.waitForLoadState('networkidle')
+  expect((await saved).ok()).toBe(true)
   expect(await caseOf(page, stay)).toMatchObject({ state: 'moved_out', dueOn: daysAgo(-28), owed: 1400000, checks: [{ area: 'wall', changed: true, note: 'Damp from outside' }] })
   await page.goto('/me')
   await says(page, 'They have 28 days left to return it.')
@@ -213,8 +215,9 @@ test('reminder emails can be switched off', async ({ page }) => {
   const answer = (question, name) => page.getByRole('radiogroup', { name: question }).getByRole('radio', { name })
   // The days come from the rules of the server.
   await expect(answer('Remind me about rent', 'On the 5th')).toBeChecked()
+  const saved = page.waitForResponse((r) => r.request().method() !== 'GET' && r.url().includes('/api/me'))
   await answer('Remind me about rent', 'Never').check()
-  await page.waitForLoadState('networkidle')
+  expect((await saved).ok()).toBe(true)
   await page.reload()
   await expect(answer('Remind me about rent', 'Never')).toBeChecked()
   await expect(answer('Remind me to give notice', '7 days before')).toBeChecked()

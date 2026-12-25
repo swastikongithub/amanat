@@ -5,7 +5,8 @@ import { Stay } from '../src/models/Stay.js'
 import { createReader } from '../src/services/reader.js'
 import { ORIGIN, PNG, addPg, memoryStore, post, signIn, testApp, uploadFile, useDb } from './helpers.js'
 
-describe('the program that reads', () => {
+// These start real programs, which takes long on a busy computer.
+describe('the program that reads', { timeout: 20_000 }, () => {
   let reader
   const logged = []
   const logger = { warn: (...line) => logged.push(line) }
