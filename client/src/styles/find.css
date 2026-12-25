@@ -111,6 +111,8 @@
   .card:has(h3 a:active) .card-pic{transform:scale(.985)}
   .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px}
   .card h3{@apply text-body;min-width:0;line-height:1.375rem;font-weight:550;letter-spacing:0;overflow-wrap:anywhere}
+  /* The link lies over the whole card, and only the pane beside the name stands above it. */
+  .card h3 a::after{content:'';position:absolute;inset:0}
   .card-top .pane{z-index:1;flex:none;margin-bottom:-22px}
   .missing{margin-top:56px}
   @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

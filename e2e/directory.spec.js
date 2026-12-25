@@ -45,6 +45,21 @@ test('a choice shows its result at once, also when the server is slow', async ({
   await expect(page.locator('.cards h3')).toHaveText(['Test PG 2', 'Test PG 4'])
 })
 
+test('in the white list the picture and the words of a PG open it, not only its name', async ({ page }) => {
+  await page.goto('/pgs')
+  const name = page.getByRole('heading', { level: 1, name: 'Test PG 3' })
+  for (const y of [100, -8]) {
+    const box = await card(page, 'Test PG 3').boundingBox()
+    await card(page, 'Test PG 3').click({ position: { x: 40, y: y > 0 ? y : box.height + y } })
+    await expect(name).toBeVisible()
+    await page.goBack()
+    await expect(all(page, 'All 5 PGs')).toBeVisible()
+  }
+  await card(page, 'Test PG 3').getByRole('button', { name: /^Compare/ }).click()
+  await expect(card(page, 'Test PG 3').getByRole('button', { pressed: true })).toBeVisible()
+  await expect(page).toHaveURL(/\/pgs$/)
+})
+
 test('the link back from a PG keeps the choices', async ({ page }) => {
   await page.goto('/pgs?area=Law+Gate')
   await page.getByRole('link', { name: 'Test PG 1', exact: true }).click()

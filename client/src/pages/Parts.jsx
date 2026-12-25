@@ -137,8 +137,8 @@ function Controls() {
       <TwoAnswers label="Remind me about rent" hint="By email" options={[['5', 'On the 5th'], [null, 'Never']]} value={remind} onChange={setRemind} />
       <TwoAnswers label="Keep my files longer" options={[[true, 'Keep longer'], [false, 'Delete after 24 months']]} value={longer} onChange={setLonger} />
       <Field label="Name of the PG" placeholder="Any PG" />
-      <div className="flex items-center gap-2">
-        {SCORE.map((word, i) => <button key={word} aria-label={word} className="grid h-14 w-9 place-items-center" onClick={() => setScore(i + 1)}><Light size="score" fill={i < score ? 1 : 0} /></button>)}
+      <div className="flex items-center">
+        {SCORE.map((word, i) => <button key={word} aria-label={word} className="grid h-14 w-11 place-items-center" onClick={() => setScore(i + 1)}><Light size="score" fill={i < score ? 1 : 0} /></button>)}
         <span className="ml-2">{SCORE[score - 1]}</span>
       </div>
     </div>
