@@ -10,7 +10,7 @@ export function StaffOnly({ title, roles, children }) {
   const { t } = useTranslation()
   const { data: me, isPending, error, refetch } = useMe()
   if (useLoading(isPending)) return <LoadingPage title={title} />
-  if (error) return <Page title={title}><h1>{title}</h1><Problem small title={t('common.notLoaded')} error={error} retry={refetch} /></Page>
+  if (!me) return <Page title={title}><h1>{title}</h1><Problem small title={t('common.notLoaded')} error={error} retry={refetch} /></Page>
   if (roles.includes(me.staff?.role)) return children
   return (
     <Page title={title}>
