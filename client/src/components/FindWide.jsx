@@ -38,7 +38,7 @@ const KINDS = [['onTime', 1], ['late', 1], ['part', 0.5], ['none', 0]]
 const Key = () => {
   const { t } = useTranslation()
   return (
-    <div className="key">
+    <div className="lights-key">
       <ul>{KINDS.map(([kind, fill]) => <li key={kind}><Light size="step" kind={kind} fill={fill} />{t(`find.key.${kind}`)}</li>)}</ul>
       <Pane quiet arrow="next" to="/how">{t('pg.method')}</Pane>
     </div>

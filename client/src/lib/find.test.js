@@ -50,6 +50,10 @@ describe('the amounts to choose from', () => {
       for (const n of counts) { expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(list.length) }
     }
   })
+  it('are two on a phone, where they stand in one line', () => {
+    expect(costSteps(costs(5500, 6400, 7400, 9500, 11000), '', 2)).toEqual(['7000', '8000'])
+    expect(costSteps(costs(5500, 6400, 7400, 9500, 11000), '9500', 2)).toEqual(['7000', '9500'])
+  })
   it('are finer when the PGs cost nearly the same', () => {
     expect(costSteps(costs(7100, 7450, 7900))).toEqual(['7500'])
   })

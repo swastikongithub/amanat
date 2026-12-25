@@ -6,8 +6,8 @@
   .find-top{position:relative;padding:22px var(--side) 0}
   .find-top h1{padding-right:48px;text-wrap:wrap}
   .find-top p{@apply text-menu;margin-top:2px;color:var(--soft)}
-  .find-search{--pane:transparent;position:absolute;right:calc(var(--side) - 11px);top:16px}
-  .find-search .ic{width:26px;height:26px}
+  .find-top .find-search{--pane:transparent;position:absolute;right:calc(var(--side) - 11px);top:16px}
+  .find-search .ic{width:24px;height:24px;stroke-width:1.5}
   .find-field{@apply text-body;justify-content:space-between;gap:12px;width:100%;min-height:54px;margin-top:18px;padding:12px 18px;border-radius:var(--radius-btn);font-weight:400;text-align:left}
   .find-field span{min-width:0;overflow-wrap:anywhere}
   .find-field .ic{width:22px;height:22px}
@@ -15,18 +15,13 @@
 
   /* One PG: the whole card is one link. It fills the screen under the title, and the next one looks in at the bottom, also on a low phone. */
   .big-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;padding:20px var(--side) 0}
-  .big-card{--round:26px;min-width:0;transition:transform var(--fast) var(--ease)}
+  .big-card{min-width:0;transition:transform var(--fast) var(--ease)}
   .big-card:has(a:active){transform:scale(.98);transition-duration:0s}
-  div.big-card{padding:20px var(--side) 0}
   /* 148 is the least room between the name and the words: air, the shortest panes, and the water above the words. */
-  .big-scene{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:148px;min-height:max(20rem,min(26.5rem,100svh - 16.5rem));border-radius:var(--round);color:var(--on)}
-  .big-pic{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+  .big-scene{--round:26px;position:relative;z-index:0;display:flex;flex-direction:column;justify-content:space-between;gap:148px;min-height:max(20rem,min(26.5rem,100svh - 16.5rem));border-radius:var(--round)}
+  .big-pic{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden}
   .big-scene h2{padding:20px 22px 0;font-size:1.625rem;line-height:calc(2rem*var(--tall));font-weight:500;letter-spacing:-.022em;overflow-wrap:anywhere}
-  .big-scene :is(h2 a,.words){position:relative}
-  .big-scene h2 a{position:static}
-  .big-scene h2 span{position:relative}
-  .big-scene .picture{position:absolute;inset:0;border-radius:inherit}
-  .big-scene>p{position:relative;padding:0 22px 20px;pointer-events:none}
+  .big-scene>p{padding:0 22px 20px}
   .big-scene>p>*{display:block}
   .big-scene b{font-size:1.25rem;line-height:calc(1.6875rem*var(--tall));font-weight:500;letter-spacing:-.012em}
   .big-scene>p span{@apply text-menu;line-height:calc(1.4375rem*var(--tall));opacity:.86}
@@ -76,7 +71,7 @@
   .first-act{display:flex;flex:none;gap:12px;margin-bottom:8px}
   .meaning{@apply text-menu;position:absolute;z-index:2;width:max-content;max-width:30rem;transform:translateX(-50%);font-weight:500;text-align:center;color:white}
   /* The arrows stand on the brightest part of the sky, so their glass is dark. */
-  .beside{--pane:color-mix(in srgb,var(--night) 58%,transparent);--pane-on:white;position:absolute;z-index:2}
+  .first .beside{--pane:color-mix(in srgb,var(--night) 58%,transparent);--pane-on:white;position:absolute;z-index:2}
   .beside .ic{width:22px;height:22px}
   .beside[aria-disabled]{opacity:.45}
   .instead{display:flex;flex:1;align-items:flex-end;justify-content:space-between;gap:24px 40px}
@@ -99,10 +94,16 @@
   .one-pg>p>*{display:block}
   .one-pg>p>b{font-weight:500;overflow-wrap:anywhere}
   .one-pg>p>span{opacity:.8}
+  .horizon>input{position:absolute;inset:40% 0 auto;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}
+  .horizon>i{position:absolute;border-radius:6px;pointer-events:none}
 
   /* The white list below it */
   .list{max-width:1440px;margin-inline:auto;padding:28px var(--side) 56px}
   .list-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+  .lights-key{@apply text-note;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-top:20px;color:var(--soft)}
+  .lights-key ul{display:flex;flex-wrap:wrap;gap:4px 24px}
+  .lights-key li{display:flex;align-items:center;gap:8px}
+  .lights-key .quiet{color:var(--ink)}
   .cards{display:grid;gap:40px 24px;margin-top:24px}
   .card{@apply text-menu;position:relative;min-width:0}
   .card-pic{height:236px;border-radius:var(--radius-pic);transition:transform var(--mid) var(--ease)}

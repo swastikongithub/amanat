@@ -22,7 +22,7 @@ export function FitSheet({ open, filters, sort, orders, total, onChange, onClose
         {ask('who', [['', t('find.anyone')], ...WHO.map((who) => [who, t(`type.${who}`)])], { hint: t('find.coLiving') })}
         {ask('area', [['', t('find.fit.both')], ...AREAS.map((area) => [area, area])])}
         {/* All amounts for this name, whatever else is chosen, so that they stay where they are. */}
-        <Cost label={t('find.fit.max')} pgs={pgs} value={draft.max} onChange={(max) => set({ max })} />
+        <Cost label={t('find.fit.max')} pgs={pgs} most={2} value={draft.max} onChange={(max) => set({ max })} />
         {ask('sort', orders.map((order) => [order, t(`find.first.${order}`)]), { value: sort })}
         <p role="status" className="sr-only">{way?.why}</p>
         <div className="sheet-end">

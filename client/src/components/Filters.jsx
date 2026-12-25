@@ -6,9 +6,9 @@ import { Choices, Field } from './Field.jsx'
 import { Sheet, useLast } from './Sheet.jsx'
 
 // Any cost, and two or three amounts that make a difference for these PGs.
-export function Cost({ pgs, value, onChange, ...choices }) {
+export function Cost({ pgs, value, most, onChange, ...choices }) {
   const { t } = useTranslation()
-  const steps = costSteps(pgs, value)
+  const steps = costSteps(pgs, value, most)
   if (!steps.length) return <p className="s mt-2">{t(pgs.some((pg) => fits(pg, { max: Infinity })) ? 'find.oneCost' : 'find.way.unknown')}</p>
   return <Choices {...choices} value={value} onChange={onChange} options={[['', t('find.anyCost')], ...steps.map((amount) => [amount, inr(amount * 100)])]} />
 }

@@ -44,24 +44,28 @@ export function chosenWords(t, { q, who, area, max }) {
 }
 
 const ROUND = [1000, 500] // rupees. The finer one only where the PGs cost nearly the same
-const MOST_STEPS = 3
 
 // The amounts to choose from for the cost at most, in rupees, as in the address. Each one shows other PGs than the one before, never none and never all of them.
-// chosen: an amount that has to be there, because someone has it now.
-export function costSteps(pgs, chosen) {
+// chosen: an amount that has to be there, because someone has it now. most: how many amounts there is room for.
+export function costSteps(pgs, chosen, most = 3) {
   const costs = pgs.map(costOf).filter(Boolean).map((paise) => paise / 100)
   const shown = (amount) => costs.filter((cost) => cost <= amount).length
   const [round, finer] = ROUND.map((step) => [...new Set(costs.map((cost) => Math.ceil(cost / step) * step))].filter((amount) => shown(amount) < costs.length))
   let steps = round.length > 1 ? round : finer
-  if (steps.length > MOST_STEPS) {
-    // Those that come nearest to a quarter, half and three quarters of the PGs.
+  if (steps.length > most) {
+    // Those that part the PGs most evenly: with three, nearest to a quarter, half and three quarters of them.
     const free = new Set(steps)
     const far = (amount, part) => Math.abs(shown(amount) - part * costs.length)
-    steps = [1, 2, 3].map((n) => { const best = [...free].reduce((a, b) => (far(b, n / 4) < far(a, n / 4) ? b : a)); free.delete(best); return best })
+    steps = Array.from({ length: most }, (_, i) => {
+      const part = (i + 1) / (most + 1)
+      const best = [...free].reduce((a, b) => (far(b, part) < far(a, part) ? b : a))
+      free.delete(best)
+      return best
+    })
   }
   const mine = Number(chosen)
   if (mine && !steps.includes(mine)) {
-    const nearest = steps.length === MOST_STEPS && steps.reduce((a, b) => (Math.abs(b - mine) < Math.abs(a - mine) ? b : a))
+    const nearest = steps.length === most && steps.reduce((a, b) => (Math.abs(b - mine) < Math.abs(a - mine) ? b : a))
     steps = [...steps.filter((amount) => amount !== nearest), mine]
   }
   return steps.toSorted((a, b) => a - b).map(String)
