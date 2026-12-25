@@ -116,19 +116,7 @@ Found on 25 December 2026. Fix each one everywhere, then delete its old style. W
 
 | In the code | Where | Becomes |
 |---|---|---|
-| `:focus-visible` with `outline:3px`, and all its copies | `app.css`: base, `.chip`, `.ck`, `.panes`, `.horizon`, `.card`, `.cost-slide`, `.star`, `.toast` | Section 5 |
-| `.lnk`, `.add-light`, `.say u`, `.choice u`, `.back span`, `[aria-current]` with an underline, `.rupee.huge>.in:focus` | `app.css`. 71 lines in the pages use `.lnk` | Pane, or words with an arrow |
-| `.ck`, `.tick`, `.ticks` | `CaseFile`, `Settings`, `Share`, `StaffStay`, `Start`, `WriteReview`, `SignIn`, `PgCard` | `PHONE.md`, part 3 |
-| `.chip` with `--wash` and a blue edge, `.swatch` with a blue ring | `Field`, `Settings` | Choices, and a name on dark glass |
-| `--s1`, `--s2`, `.side`, `.box`, `.paper`, `.tray` | `tokens.css`, `app.css`, the pages with something at the side | No shadow. `.side` is a piece of the night, or no box. `.tray` belongs to the bottom edge |
-| `.pg-before .ic` in blue | `PgFacts` | Sentences with lines between them |
-| `.cat i`, `.meter` | `PgReviews`, `UploadStatus` | Numbers. One pane that fills |
-| `.round` with `border-radius:50%` | `FirstScreen` | Square pane |
-| `.cost-bars`, `.cost-slide` | `Filters` | Any, and two or three real amounts from the data |
-| `.star`, `.rate`, `.st` | `WriteReview`, `PgReviews` | Five small lights. In a review: "4.0 of 5" |
-| `.note` | 45 places | A sentence. A box only for something that can cost money or a deadline |
-| `[aria-busy]::after`, the short line under the words | `app.css` | Light that fills the button |
-| `.leg`, `.seg`, `.now`, `.rail` of the old pages | `app.css`, "not redesigned yet" | They go with their page |
+| `.now`, `.rail` of the old My deposit | `Deposit.jsx`, `app.css`, "My deposit is not redesigned yet", and two exceptions in `look.test.js` | They go with their page |
 
 ## 7. Before you show it
 

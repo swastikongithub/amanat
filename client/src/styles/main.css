@@ -13,6 +13,8 @@
 @import './signin.css';
 @import './student.css';
 @import './pg.css';
+/* The bad examples in look.test.js would become real classes. */
+@source not '../**/*.test.js';
 
 /* Shown until Host Grotesk arrives. Its letters are as wide as those of Host Grotesk, measured over every word of the site, so that nothing moves. */
 @font-face {

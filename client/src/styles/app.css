@@ -301,13 +301,13 @@
   .found{display:flex;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
   .found>span{min-width:0}
 
-  /* Pages that are not redesigned yet. Take each group out with its page. */
-  .sky{position:absolute;inset:0;background:var(--sky)}
   /* Forms and records */
   .g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sum{font-size:min(2.5rem,10vw);line-height:1.1;font-weight:500;letter-spacing:-.03em}
-  /* My deposit */
+
+  /* My deposit is not redesigned yet. Take this group out with the page, and its lines in the media queries below. */
+  .sky{position:absolute;inset:0;background:var(--sky)}
   .now{background:var(--sky)}
   .now-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr auto auto;column-gap:72px;min-height:min(100svh,780px);padding:168px var(--side) 28px}
   .now h1{@apply text-part;grid-column:1/-1}
