@@ -6,19 +6,19 @@
   /* One class for each role: text-title sets size, line, weight and letter spacing.
      Phone values at 390 px, computer values from 1440 px on, and a smooth line between them. */
   --text-*: initial;
-  --text-amount: clamp(4.9667rem, 2.5286rem + 12.1905vw, 13.5rem);
-  --text-amount--line-height: calc(clamp(5.1667rem, 3.0714rem + 10.4762vw, 12.5rem) * var(--tall));
+  --text-amount: clamp(4.7rem, 2.1857rem + 12.5714vw, 13.5rem);
+  --text-amount--line-height: calc(clamp(5.3rem, 3.2429rem + 10.2857vw, 12.5rem) * var(--tall));
   --text-amount--font-weight: 400;
   --text-amount--letter-spacing: -.065em;
   --text-name: clamp(3.4333rem, 2.5571rem + 4.381vw, 6.5rem);
   --text-name--line-height: calc(clamp(3.4667rem, 2.7429rem + 3.619vw, 6rem) * var(--tall));
   --text-name--font-weight: 400;
   --text-name--letter-spacing: -.045em;
-  --text-answer: clamp(3.0167rem, 2.5214rem + 2.4762vw, 4.75rem);
-  --text-answer--line-height: calc(clamp(3.0833rem, 2.6071rem + 2.381vw, 4.75rem) * var(--tall));
+  --text-answer: clamp(2.75rem, 2.1786rem + 2.8571vw, 4.75rem);
+  --text-answer--line-height: calc(clamp(2.8833rem, 2.35rem + 2.6667vw, 4.75rem) * var(--tall));
   --text-answer--font-weight: 400;
   --text-answer--letter-spacing: -.042em;
-  --text-number: clamp(3.5167rem, 3.0214rem + 2.4762vw, 5.25rem);
+  --text-number: clamp(3.3833rem, 2.85rem + 2.6667vw, 5.25rem);
   --text-number--line-height: calc(clamp(3.6167rem, 3.0071rem + 3.0476vw, 5.75rem) * var(--tall));
   --text-number--font-weight: 500;
   --text-number--letter-spacing: -.05em;
@@ -26,8 +26,8 @@
   --text-title--line-height: calc(clamp(2.125rem, 2.0321rem + .381vw, 2.375rem) * var(--tall));
   --text-title--font-weight: 550;
   --text-title--letter-spacing: -.024em;
-  --text-question: clamp(1.3125rem, 1.2196rem + .381vw, 1.5625rem);
-  --text-question--line-height: calc(clamp(1.6875rem, 1.5946rem + .381vw, 1.9375rem) * var(--tall));
+  --text-question: clamp(1.4292rem, 1.3911rem + .1905vw, 1.5625rem);
+  --text-question--line-height: calc(clamp(1.8708rem, 1.8518rem + .0952vw, 1.9375rem) * var(--tall));
   --text-question--font-weight: 550;
   --text-question--letter-spacing: -.018em;
   --text-part: 1.1875rem;
@@ -50,6 +50,7 @@
   --radius-pic: 20px;
   --radius-sheet: 28px;
   --radius-btn: 14px;
+  --radius-pane: 12px;
   --radius-small: 10px;
   --shadow-s1: var(--s1);
   --shadow-s2: var(--s2);
@@ -78,11 +79,11 @@
 }
 
 :root {
-  --ink: #12161D; --soft: #5F6672;
+  --ink: #12161D;
   --act: #1D3FBF; --act-2: #17339B; --wash: #EEF2FD;
-  --fill: #F4F5F7; --line: #E4E6EA; --edge: #8A91A0;
+  --edge: #8A91A0;
   --bad: #B42318; --bad-wash: #FDF2F1;
-  --night: #0B1634; --glass: #56648A;
+  --night: #0B1634; --glass: #3A4C7C;
   --warm-1: #FFF9EE; --warm-2: #FFE6BE; --warm-3: #FFC987;
   --cool-1: #EEF5FF; --cool-2: #BFD6FF; --cool-3: #8FB2F5;
 
@@ -92,9 +93,11 @@
 
   /* The same lengths as in lib/motion.js. */
   --ease: cubic-bezier(.2, 0, 0, 1); --fast: .15s; --mid: .25s; --slow: .45s;
+  /* How long the light takes to fill a button that works: quick at first, then slower and slower. */
+  --fills: 1.2s;
 
   /* The left and right edge of everything on a sky, and of everything on a white page. */
-  --side: max(22px, env(safe-area-inset-left), env(safe-area-inset-right)); --side-page: var(--side);
+  --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); --side-page: var(--side);
   /* The height of the bar at the bottom of a phone. */
   --dock: 62px;
   --tall: 1;
@@ -107,3 +110,28 @@
 @media (min-width: 1041px) { :root { --side: 56px; --side-page: clamp(56px, 8.89vw, 128px); } }
 /* Hindi and Punjabi letters stand taller. */
 :root:is(:lang(hi), :lang(pa)) { --tall: 1.1; }
+
+/* What glass, its light and its focus look like depends on the place. A part asks for these names and never for the place.
+   White: the page, a sheet (also one that a sky opens) and the inside of an input. */
+:root, .sheet, .in { --soft: #5F6672; --fill: #F4F5F7; --line: #E4E6EA; }
+:root, .sheet {
+  --main: var(--act); --main-over: color-mix(in srgb, var(--act) 94%, black); --main-down: var(--act-2); --main-on: white;
+  --pane: var(--fill); --pane-edge: none; --pane-on: var(--ink); --here: var(--fill);
+  --light: var(--warm-2); --light-on: var(--ink);
+  --chosen: var(--ink); --chosen-on: white; --half-on: var(--soft); --not-yet: var(--soft);
+  --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad);
+}
+/* A sky, the water, and the night. */
+.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .dock.clear, .night, .toast {
+  --main: white; --main-over: color-mix(in srgb, white 94%, var(--night)); --main-down: color-mix(in srgb, white 88%, var(--night)); --main-on: var(--night);
+  --pane: rgb(255 255 255/.14); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.2), inset 0 1px rgb(255 255 255/.28); --pane-on: currentColor; --here: rgb(255 255 255/.14);
+  --light: color-mix(in srgb, var(--warm-2) 85%, transparent); --light-on: var(--night);
+  --chosen: white; --chosen-on: var(--night); --half-on: currentColor; --not-yet: color-mix(in srgb, currentColor 72%, transparent);
+  --focus: var(--warm-2); --focus-on: var(--night); --unlit: rgb(255 255 255/.16); --wrong: var(--bad-wash);
+}
+.night, .toast { --soft: rgb(255 255 255/.76); --fill: rgb(255 255 255/.14); --line: rgb(255 255 255/.16); --half-on: var(--soft); }
+/* A light sky with dark words: what is chosen or reached is dark glass, as on white. */
+.on-sky.light-sky, .light-sky > :is(.head, .stu, .skip), .light-sky .on-sky:not(.night) {
+  --pane: rgb(255 255 255/.32); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.5), inset 0 1px rgb(255 255 255/.6); --here: rgb(11 22 52/.09);
+  --light-on: var(--ink); --chosen: var(--ink); --chosen-on: white; --focus: var(--ink); --focus-on: var(--warm-2); --unlit: rgb(11 22 52/.16); --wrong: color-mix(in srgb, var(--bad) 72%, black);
+}
