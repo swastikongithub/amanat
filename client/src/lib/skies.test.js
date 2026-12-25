@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { BY_DATE, pickSky } from './sky.js'
-import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, isLight, lit, ownSky, ramp, readable, shownSky, skiesOf, skyClass, skyOf, skyVars, cssSky, flatSky } from './skies.js'
+import { GLOW, GLOW_REACH, PG_SKIES, SKIES, TEXT_UNTIL, WATER_TEXT, contrast, fade, isLight, lit, ownSky, ramp, readable, shownSky, skiesOf, skyClass, skyOf, cssSky, flatSky } from './skies.js'
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
@@ -35,6 +35,15 @@ it('keeps text readable on 300 random skies', () => {
     // Pages that are not redesigned have text all the way down.
     const flat = flatSky(ownSky(picked))
     for (const shade of cssSky(flat).match(/#\w{6}/g)) expect(contrast(rgb(shade), rgb(flat.on)), picked.join()).toBeGreaterThanOrEqual(4.49)
+  }
+})
+
+it('always gives a sky, also where no change makes the text read everywhere', () => {
+  for (const name of PG_SKIES) {
+    for (const until of [0, 0.5, 0.9, 1]) for (const near of [0, 0.3, 1]) {
+      const { above, below, on } = readable(SKIES[name], until, near)
+      expect([above.length > 1, below.length > 1, on.length], `${name} ${until} ${near}`).toEqual([true, true, 7])
+    }
   }
 })
 

@@ -6,7 +6,7 @@ const next = (page, name) => page.getByRole('button', { name, exact: true }).cli
 
 test('from a PG page to a finished record, with a break in the middle', async ({ page, browser }) => {
   await page.goto(`/pgs/${await pgNamed(page, 'Test PG 2')}`)
-  await page.locator('aside').getByRole('link', { name: 'I’m moving in here' }).click()
+  await page.locator('aside').getByRole('link', { name: 'I’m moving in' }).click()
   await expect(page).toHaveURL(/\/signin\?next=/)
   const student = 'student7701'
   // The page only offers a few test users, so this one signs in the same way the buttons do.

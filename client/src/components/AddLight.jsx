@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Pane } from './Pane.jsx'
 
-// The way to give a PG its first record, or one more.
-export function AddLight({ pg }) {
+// The way to give a PG its first record, or one more. short: the words for a phone.
+export function AddLight({ pg, short }) {
   const { t } = useTranslation()
-  return <Link className="add-light" to={`/me/start?pg=${pg.id}`}>{t(pg.record?.tier === 'few' ? 'find.addLight' : 'find.firstLight')}</Link>
+  return <Pane arrow="next" to={`/me/start?pg=${pg.id}`}>{t(pg.record?.tier === 'few' ? 'find.addLight' : short ? 'pg.beFirst' : 'find.firstLight')}</Pane>
 }

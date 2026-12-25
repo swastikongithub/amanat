@@ -110,6 +110,8 @@ function soften(stops, { now, from, ...where }) {
     const found = tries(from[0]) || (tries(from.at(-1)) && from.reduce((one, was) => one || tries(was), false))
     if (found) return found
   }
+  // Nothing reads everywhere, for example text at 200% that runs down into the light. The deepest colours are the best there is.
+  return { stops: stops.map(([p, c]) => [p, blend(c, where.text === WHITE ? '#000000' : WHITE, 0.7)]), changed: 3 }
 }
 
 // Where text stands: on the sky from the top down to here, and in the water from here on.
