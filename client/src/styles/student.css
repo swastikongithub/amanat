@@ -11,9 +11,10 @@
   /* Lists: a name and its value, sentences, dates, and the steps on a way. */
   .facts-of>div,.sayings li,.dated li,.way li{padding:12px 0;border-bottom:1px solid var(--line)}
   .night :is(.facts-of>div,.sayings li):last-child{border-bottom:0}
-  .facts-of>div{display:flex;justify-content:space-between;gap:24px}
+  /* A short value, such as an amount, gets the width that it needs. A long one gets at most two thirds. */
+  .facts-of>div{display:grid;grid-template-columns:minmax(0,1fr) fit-content(66%);gap:0 24px}
   .facts-of dt{color:var(--soft)}
-  .facts-of dd{min-width:0;margin-left:auto;text-align:right;overflow-wrap:break-word}
+  .facts-of dd{min-width:0;text-align:right;overflow-wrap:break-word}
   :is(.sayings,.set) .pane{flex:none}
   .dated li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 20px}
   .way li{display:grid;grid-template-columns:10px 104px minmax(0,1fr) auto;align-items:center;gap:0 20px}
@@ -107,7 +108,8 @@
   }
   /* Very large text on a phone: things go below each other, no number breaks in two, and the bar of the steps no longer covers half of the page. */
   @media (max-width:19em){
-    .facts-of>div,.months>.file,.sayings li{flex-wrap:wrap;row-gap:0}
+    .facts-of>div{grid-template-columns:minmax(0,1fr)}
+    .months>.file,.sayings li{flex-wrap:wrap;row-gap:0}
     .both,.shots,.mix{grid-template-columns:minmax(0,1fr)}
     .shots .wide{grid-column:auto}
     .begin-bar{position:static}

@@ -106,12 +106,25 @@ async function nothingSpills(page) {
   expect(spills).toEqual([])
 }
 
+// An amount of money that stands on two lines, such as "₹14,00" and "0".
+async function noBrokenAmount(page) {
+  const broken = await page.evaluate(() => {
+    const found = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange()
+    while (words.nextNode()) for (const amount of words.currentNode.data.matchAll(/₹[\d,]+/g)) {
+      range.setStart(words.currentNode, amount.index); range.setEnd(words.currentNode, amount.index + amount[0].length)
+      if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) found.push(`${amount[0]} in ${words.currentNode.data.slice(0, 60)}`)
+    }
+    return found
+  })
+  expect(broken).toEqual([])
+}
+
 export async function accessible(page, { resize = true } = {}) {
   // Show the whole page at once, so that a bar at the bottom of the screen does not cover anything.
   const { width } = page.viewportSize()
   await page.waitForLoadState('networkidle')
   if (resize) await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) })
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const { violations } = await new AxeBuilder({ page }).options({ rules: { 'heading-order': { enabled: true } } }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }
 
@@ -127,6 +140,7 @@ export async function fitsEverywhere(page, path, { expected } = {}) {
     await expect(page.getByRole('status', { name: /Loading/ })).toHaveCount(0)
     await noSidewaysScroll(page)
     await nothingSpills(page)
+    await noBrokenAmount(page)
     if (width === 390 || width === 1440) await accessible(page)
   }
   expect([...new Set(problems)]).toEqual([])

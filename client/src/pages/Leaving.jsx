@@ -35,7 +35,7 @@ function Plan({ stay }) {
           <LockedNote stay={stay} />
           <section className="mt-8">
             <h2>{t('leaving.pick')}</h2>
-            <Field className="mt-4 max-w-80" label={t('leaving.when')} type="date" min={stay.movedIn} value={day} onChange={pick} disabled={!!c.movedOutOn} error={wrong ? t('leaving.badDate') : undefined} />
+            <Field className="mt-4 sm:max-w-80" label={t('leaving.when')} type="date" min={stay.movedIn} value={day} onChange={pick} disabled={!!c.movedOutOn} error={wrong ? t('leaving.badDate') : undefined} />
             {change.isError && <p role="alert" className="bad mt-2">{t('leaving.failed')}</p>}
             {c.noticeBy && !c.movedOutOn && (
               <p className="notice mt-5" aria-live="polite">

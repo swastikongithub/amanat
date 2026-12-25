@@ -5,8 +5,8 @@ import { Field } from '../components/Field.jsx'
 import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
-import { useLoading } from '../components/Loading.jsx'
-import { LoadingColumn, StudentOnly } from '../components/StudentOnly.jsx'
+import { LoadingPage, useLoading } from '../components/Loading.jsx'
+import { StudentOnly } from '../components/StudentOnly.jsx'
 import { toast } from '../components/Toast.jsx'
 import { WriteBox } from '../components/WriteBox.jsx'
 import { averageOf, useChangeReview, useMyReviews } from '../lib/reviews.js'
@@ -65,10 +65,10 @@ function List({ reviews, questions, stays }) {
   const { t } = useTranslation()
   const open = stays.filter((s) => !reviews.some((r) => r.stay === s.id))
   return (
-    <div className="mt-8">
+    <div className="mt-8 max-w-160">
       {reviews.length > 0 && <ul className="grid gap-8">{reviews.map((r) => <Mine key={r.stay} review={r} />)}</ul>}
       {!reviews.length && <p className="lead">{t(open.length ? 'myReviews.none' : 'myReviews.noStay')}</p>}
-      {open.map((s) => <WriteBox key={s.id} stay={s} />)}
+      {open.map((s) => <WriteBox key={s.id} stay={s} as="h2" />)}
       {!open.length && !reviews.length && <Pane className="mt-6" arrow="next" to="/pgs">{t('myReviews.find')}</Pane>}
       {questions.length > 0 && (
         <section className="part"><h2>{t('myReviews.questions')}</h2><p className="lead">{t('myReviews.questionsText')}</p><ul className="mt-5">{questions.map((q) => <Question key={q.id} question={q} />)}</ul></section>
@@ -81,10 +81,10 @@ function View() {
   const { t } = useTranslation()
   const mine = useMyReviews()
   const stays = useStays()
-  if (useLoading(mine.isPending || stays.isPending)) return <LoadingColumn title={t('myReviews.title')} />
+  if (useLoading(mine.isPending || stays.isPending)) return <LoadingPage title={t('myReviews.title')} />
   const failed = [mine, stays].find((q) => !q.data)
   return (
-    <Page title={t('myReviews.title')} className="w col page">
+    <Page title={t('myReviews.title')}>
       <h1>{t('myReviews.title')}</h1>
       {failed ? <Problem title={t('myReviews.failed')} error={failed.error} retry={() => { mine.refetch(); stays.refetch() }} /> : <List {...mine.data} stays={stays.data.stays} />}
     </Page>
@@ -95,5 +95,5 @@ export default function MyReviews() {
   const { t } = useTranslation()
   const { data: me } = useMe()
   if (me && !me.ratings) return <NotFound />
-  return <StudentOnly title={t('myReviews.title')} loading={<LoadingColumn title={t('myReviews.title')} />}>{() => <View />}</StudentOnly>
+  return <StudentOnly title={t('myReviews.title')}>{() => <View />}</StudentOnly>
 }

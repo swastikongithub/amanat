@@ -2093,6 +2093,10 @@
       "refused": "The student was asked for better proof."
     },
     "goesLive": "Goes live",
+    "when": {
+      "after": "After the student moves out",
+      "now": "As soon as the stay is proven"
+    },
     "reports": "Reports",
     "aboutReport": "What about the report?",
     "report": {

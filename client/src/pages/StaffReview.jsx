@@ -17,7 +17,7 @@ function ReviewView({ base, data: r }) {
     <div className="two mt-8">
       <div>
         <p className="lead whitespace-pre-line wrap-anywhere">{r.text}</p>
-        <Facts rows={[...names.map((name, i) => [name, t('review.outOf', { n: r.scores[i] })]), [t('check.goesLive'), t(`review.when.${r.when}`)], [t('check.rules.proven'), t(r.proven ? 'check.yes' : 'check.notYet')]]} />
+        <Facts rows={[...names.map((name, i) => [name, t('review.outOf', { n: r.scores[i] })]), [t('check.goesLive'), t(`check.when.${r.when}`)], [t('check.rules.proven'), t(r.proven ? 'check.yes' : 'check.notYet')]]} />
         {r.reports.length > 0 && <section className="mt-10"><h2>{t('check.reports')}</h2><ul className="mt-4">{r.reports.map((x, i) => <li key={i} className="li wrap-anywhere">{x.reason}<span className="s block">{showDay(x.at)}</span></li>)}</ul></section>}
       </div>
       <Night label={title}>

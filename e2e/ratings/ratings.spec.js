@@ -15,6 +15,7 @@ const PAGES = {
   'write a review': async (page) => { await newStudent(page); await provable(page, { left: 0 }); return `/pgs/${await pgNamed(page, 'Test PG 1')}/review` },
   'my reviews': async (page) => { await newStudent(page); await review(page, { left: 0 }); return '/me/reviews' },
   'my reviews, none yet': async (page) => { await newStudent(page); return '/me/reviews' },
+  'my reviews, a stay and no review': async (page) => { await newStudent(page); await addStay(page); return '/me/reviews' },
   'My deposit with a review box': async (page) => { await newStudent(page); await addStay(page); return '/me' },
   'an owner’s page with a record and reviews': async (page) => { await newOwner(page, 'Test PG 1'); return '/owner' },
   'staff, words of an owner': async (page) => {
@@ -25,6 +26,25 @@ const PAGES = {
   'staff, one review': async (page) => { await newStudent(page); await review(page); return openCheck(page, 'review') },
 }
 for (const [name, path] of Object.entries(PAGES)) test(`${name}: fits at every width and is accessible`, async ({ page }) => fitsEverywhere(page, await path(page)))
+
+test('the headings of My deposit stay where they are when someone goes from Refund to My reviews', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page)
+  const left = async () => (await page.getByRole('heading', { level: 1 }).boundingBox()).x
+  await page.goto('/me/refund')
+  const before = await left()
+  await page.getByRole('link', { name: 'My reviews' }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'My reviews' })).toBeVisible()
+  expect(await left()).toBe(before)
+})
+
+test('staff read when a review goes live in words about the student', async ({ page }) => {
+  await newStudent(page)
+  await review(page)
+  await page.goto(await openCheck(page, 'review'))
+  await expect(page.getByText('After the student moves out')).toBeVisible()
+  await expect(page.getByText('After I move out')).toHaveCount(0)
+})
 
 test('the list shows counts and real costs, most deposits returned first', async ({ page }) => {
   await page.goto('/pgs')
