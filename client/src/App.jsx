@@ -11,7 +11,7 @@ import { StudentTabs } from './components/StudentTabs.jsx'
 import { Toast } from './components/Toast.jsx'
 import { chooseRecord } from './lib/record.js'
 import { useMe } from './lib/session.js'
-import { cssSky } from './lib/skies.js'
+import { cssSky, isLight } from './lib/skies.js'
 import { useStays } from './lib/stays.js'
 import { useSkyOnTop } from './lib/top.js'
 import FindPg from './pages/FindPg.jsx'
@@ -55,7 +55,7 @@ function Frame({ children }) {
   const top = sky?.above[0][1] ?? '#FFFFFF'
   useEffect(() => { document.querySelector('meta[name=theme-color]').content = top }, [top])
   return (
-    <div className={['am', sky && 'airy', dock && 'docked'].filter(Boolean).join(' ')} style={sky ? { '--on': sky.on, '--sky': cssSky(sky) } : undefined}>
+    <div className={['am', sky && 'airy', sky && isLight(sky) && 'light-sky', dock && 'docked'].filter(Boolean).join(' ')} style={sky ? { '--on': sky.on, '--sky': cssSky(sky) } : undefined}>
       <a className="btn skip" href="#main">{t('nav.skip')}</a>
       <Header staff={staff} owner={owner} />
       {tabs && <StudentTabs />}
@@ -124,8 +124,8 @@ export const router = createBrowserRouter([{
     { path: '/staff/signin', element: page(() => import('./pages/StaffSignIn.jsx')) },
     { path: '/staff/pgs', element: page(() => import('./pages/StaffPgs.jsx')) },
     { path: '/staff/messages', element: page(() => import('./pages/StaffMessages.jsx')) },
-    // All shared parts with all their states. The live build leaves this out.
-    ...(import.meta.env.DEV ? [{ path: '/parts', element: page(() => import('./pages/Parts.jsx')) }] : []),
+    // All shared parts with all their states. The live build leaves this out, see vite.config.js.
+    ...(__PARTS__ ? [{ path: '/parts', element: page(() => import('./pages/Parts.jsx')) }] : []),
     { path: '*', element: page(() => import('./pages/NotFound.jsx')) },
   ],
 }])
