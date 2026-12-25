@@ -99,7 +99,7 @@ test('an owner replies to a case, and sees a file only after the student agreed'
   await student.goto('/me/share')
   await expect(student.getByText('They kept some or all of it.')).toBeVisible()
   await expect(student.getByText('Nothing is shown until you say yes.')).toBeVisible()
-  await student.getByRole('button', { name: 'Show it' }).click()
+  await student.getByRole('radio', { name: 'Show it' }).check()
   await expect(student.getByText('The owner can see it.')).toBeVisible()
 
   await page.reload()
@@ -110,7 +110,7 @@ test('an owner replies to a case, and sees a file only after the student agreed'
   await student.goto('/me/proof')
   await expect(student.getByText(/^The owner opened your file “Rent agreement”/)).toBeVisible()
   await student.goto('/me/share')
-  await student.getByRole('button', { name: 'Keep it private' }).click()
+  await student.getByRole('radio', { name: 'Keep it private' }).check()
   await expect(student.getByText('The owner cannot see it.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

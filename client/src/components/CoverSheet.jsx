@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from './Button.jsx'
+import { Pane } from './Pane.jsx'
 import { Sheet } from './Sheet.jsx'
 
 const inside = (v, most = 1) => Math.max(0, Math.min(most, v))
@@ -24,6 +26,7 @@ export function CoverSheet({ file, open, onDone, onClose }) {
   const [url, setUrl] = useState()
   const [boxes, setBoxes] = useState([])
   const [broken, setBroken] = useState(false)
+  const [saving, setSaving] = useState(false)
   const area = useRef(null)
   const from = useRef(null)
 
@@ -65,10 +68,13 @@ export function CoverSheet({ file, open, onDone, onClose }) {
     e.preventDefault()
   }
   const save = async () => {
+    setSaving(true)
     try {
       onDone(boxes.length ? await paint(file, boxes) : file)
     } catch {
       setBroken(true)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -86,13 +92,13 @@ export function CoverSheet({ file, open, onDone, onClose }) {
           ))}
         </div>
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-6">
-        <button type="button" className="lnk" onClick={() => setBoxes((all) => [...all, START])}>{t('cover.addBox')}</button>
-        {boxes.length > 0 && <button type="button" className="lnk" onClick={() => setBoxes((all) => all.slice(0, -1))}>{t('cover.undo')}</button>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Pane onClick={() => setBoxes((all) => [...all, START])}>{t('cover.addBox')}</Pane>
+        {boxes.length > 0 && <Pane onClick={() => setBoxes((all) => all.slice(0, -1))}>{t('cover.undo')}</Pane>}
       </div>
       <div className="sheet-end">
         {broken ? <p role="alert" className="err">{t('cover.failed')}</p>
-          : <button type="button" className="btn" onClick={save}>{boxes.length === 0 ? t('cover.none') : boxes.length === 1 ? t('cover.saveOne') : t('cover.save', { count: boxes.length })}</button>}
+          : <Button type="button" busy={saving} onClick={save}>{boxes.length === 0 ? t('cover.none') : boxes.length === 1 ? t('cover.saveOne') : t('cover.save', { count: boxes.length })}</Button>}
       </div>
     </Sheet>
   )

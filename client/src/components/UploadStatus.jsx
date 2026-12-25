@@ -1,17 +1,18 @@
 import { useTranslation } from 'react-i18next'
+import { Light } from './Light.jsx'
 
+// How far a file is: one pane that fills with light from below, and the number beside it. Or why it was not saved.
 export function UploadStatus({ upload, label }) {
   const { t } = useTranslation()
   const { progress, error, file, onlyPhotos } = upload
   if (progress) {
     return (
-      <div className="mt-5">
-        <div className="flex justify-between gap-4">
-          <span>{label}</span>
-          <span role="status">{progress.waiting ? t('upload.waiting') : t('upload.percent', { percent: progress.percent })}</span>
+      <div className="up" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
+        <Light size="score" fill={progress.percent / 100} />
+        <div>
+          <p className="font-semibold" role="status">{progress.waiting ? t('upload.waiting') : t('upload.percent', { percent: progress.percent })}</p>
+          <p className="s">{t('upload.carryOn')}</p>
         </div>
-        <div className="meter" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}><i style={{ transform: `scaleX(${progress.percent / 100})` }} /></div>
-        <p className="s mt-2">{t('upload.carryOn')}</p>
       </div>
     )
   }

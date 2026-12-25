@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Button } from '../components/Button.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { PrivateImage } from '../components/PrivateImage.jsx'
 import { RoomPhotoList } from '../components/RoomPhotoList.jsx'
 import { Sheet } from '../components/Sheet.jsx'
@@ -19,9 +20,9 @@ function Shots({ stay }) {
     <Page title={t('photos.title')}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1>{t('photos.title')}</h1>
-        <button className="btn" onClick={() => setAdding(true)}>{t('photos.add')}</button>
+        <Button onClick={() => setAdding(true)}>{t('photos.add')}</Button>
       </div>
-      <p className={photos.length ? 'mt-3' : 'lead mt-3'} aria-live="polite">{photos.length ? t('photos.text', { count: photos.length }) : t('photos.empty')}</p>
+      <p className="lead mt-2" aria-live="polite">{photos.length ? t('photos.text', { count: photos.length }) : t('photos.empty')}</p>
       {photos.length > 0 && (
         <ul className="shots mt-8">
           {photos.map((file, i) => {
@@ -35,7 +36,10 @@ function Shots({ stay }) {
           })}
         </ul>
       )}
-      <div className="note mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><p>{t('photos.lastDay')}</p><Link className="btn2" to="/me/leaving">{t('photos.plan')}</Link></div>
+      <div className="mt-12">
+        <p className="lead">{t('photos.lastDay')}</p>
+        <Pane className="mt-4" arrow="next" to="/me/leaving">{t('photos.plan')}</Pane>
+      </div>
       <Sheet title={t('photos.add')} open={adding} onClose={() => setAdding(false)}><RoomPhotoList stay={stay} areas={ORDER} /></Sheet>
     </Page>
   )
