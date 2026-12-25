@@ -126,3 +126,132 @@ test('a page that cannot load without internet says so, and blames nobody', asyn
   await expect(page.getByRole('heading', { level: 1, name: 'You are offline' })).toBeVisible()
   await expect(page.getByText('Connect to the internet, then try again.')).toBeVisible()
 })
+
+// Every shared part stands at /parts. It is only there when PARTS=true was set for the build, see vite.config.js.
+test.describe('the shared parts', () => {
+  const INK = 'rgb(18, 22, 29)'
+  const NIGHT = 'rgb(11, 22, 52)'
+  const WARM = 'rgb(255, 230, 190)'
+  const open = async (page) => {
+    await page.goto('/parts')
+    await expect(page.getByRole('heading', { level: 1, name: /^Light on glass/ })).toBeVisible()
+  }
+  const place = (page, name) => page.getByRole('region', { name, exact: true })
+  const look = (thing) => thing.evaluate((el) => {
+    const { backgroundColor, color, boxShadow, outlineColor, outlineOffset } = getComputedStyle(el)
+    return { back: backgroundColor, words: color, around: boxShadow, outline: outlineColor, gap: outlineOffset }
+  })
+  // The key that goes to the next control, from the one before it: that is how a keyboard arrives.
+  const tabTo = async (page, thing) => { await thing.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); await expect(thing).toBeFocused() }
+
+  test('the Tab key turns a control to dark glass on white and to light on a sky, without a ring', async ({ page }) => {
+    await open(page)
+    const looks = { 'On white': [INK, WARM], 'On a sky': [WARM, NIGHT], 'On a light sky': [INK, WARM], 'On a piece of the night': [WARM, NIGHT] }
+    for (const [name, [back, words]] of Object.entries(looks)) {
+      for (const control of [['button', 'Main'], ['button', 'Quiet'], ['button', 'Compare'], ['link', 'See all 12 deposits']]) {
+        const thing = place(page, name).getByRole(control[0], { name: control[1], exact: true })
+        await tabTo(page, thing)
+        // At once: no waiting here.
+        expect([name, control[1], await look(thing)]).toEqual([name, control[1], { back, words, around: `${back} 0px 0px 0px 4px`, outline: 'rgba(0, 0, 0, 0)', gap: '0px' }])
+      }
+    }
+  })
+
+  test('words with an arrow, a row and a chosen answer show the same dark glass', async ({ page }) => {
+    await open(page)
+    const white = place(page, 'On white')
+    const words = white.getByRole('link', { name: 'What we keep' })
+    await tabTo(page, words)
+    expect(await look(words)).toMatchObject({ back: INK, words: WARM, around: `${INK} 0px 0px 0px 8px` })
+    const row = page.getByRole('link', { name: /^Nothing came back/ })
+    const list = await row.locator('xpath=..').boundingBox()
+    await tabTo(page, row)
+    expect(await look(row)).toMatchObject({ back: INK, words: WARM })
+    const box = await row.boundingBox()
+    expect([Math.round(list.x - box.x), Math.round(box.width - list.width)]).toEqual([12, 24])
+    const chosen = white.getByRole('radio', { name: 'UPI' })
+    await tabTo(page, chosen)
+    expect(await look(chosen.locator('xpath=..'))).toMatchObject({ back: INK, words: WARM, around: `${INK} 0px 0px 0px 4px` })
+  })
+
+  test('a mouse and a finger never show the look of the keyboard', async ({ page }) => {
+    await open(page)
+    const white = place(page, 'On white')
+    for (const name of ['Main', 'Quiet', 'Compare']) {
+      const thing = white.getByRole('button', { name, exact: true })
+      await thing.click()
+      await expect(thing).toBeFocused()
+      expect([name, (await look(thing)).back === INK]).toEqual([name, false])
+    }
+    await white.getByRole('radio', { name: 'Bank' }).click()
+    await expect.poll(() => white.getByRole('radio', { name: 'Bank' }).locator('xpath=..').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)')
+  })
+
+  test('while someone writes, a field has an ink edge and nothing in it moves', async ({ page }) => {
+    await open(page)
+    const field = place(page, 'On white').getByLabel('Name of the PG')
+    await field.scrollIntoViewIfNeeded()
+    const before = await field.boundingBox()
+    await field.click()
+    const { backgroundColor, boxShadow, outlineColor } = await field.evaluate((el) => ({ ...Object.fromEntries(['backgroundColor', 'boxShadow', 'outlineColor'].map((key) => [key, getComputedStyle(el)[key]])) }))
+    expect([backgroundColor, outlineColor]).toEqual(['rgb(255, 249, 238)', 'rgba(0, 0, 0, 0)'])
+    expect(boxShadow).toBe(`${INK} 0px 0px 0px 1.5px inset`)
+    expect(await field.boundingBox()).toEqual(before)
+  })
+
+  test('two answers work with the arrow keys, and the dark half stands under the chosen one', async ({ page }) => {
+    await open(page)
+    const both = page.getByRole('radiogroup', { name: 'Remind me about rent' }).first()
+    const [on, never] = [both.getByRole('radio', { name: 'On the 5th' }), both.getByRole('radio', { name: 'Never' })]
+    const half = (answer) => answer.evaluate((el) => new DOMMatrix(getComputedStyle(el.parentElement, '::after').transform).e)
+    await expect(on).toBeChecked()
+    await tabTo(page, on)
+    await page.keyboard.press('ArrowRight')
+    await expect(never).toBeChecked()
+    // With the keyboard it is there at once.
+    expect([await half(never), await half(on) > 40]).toEqual([0, true])
+    await page.keyboard.press('ArrowLeft')
+    await expect(on).toBeChecked()
+    await never.click()
+    await expect(never).toBeChecked()
+    await expect.poll(() => half(never)).toBe(0)
+  })
+
+  test('on a phone both answers are equally wide, under their question', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 })
+    await open(page)
+    const both = page.getByRole('radiogroup', { name: 'Keep my files longer' }).first()
+    const [question, first, second] = await Promise.all([both.getByText('Keep my files longer'), both.locator('label').first(), both.locator('label').last()].map((x) => x.boundingBox()))
+    expect(Math.abs(first.width - second.width)).toBeLessThan(1)
+    expect(Math.min(first.height, second.height)).toBeGreaterThanOrEqual(44)
+    expect(first.y).toBeGreaterThan(question.y + question.height)
+    expect(first.width + second.width).toBeGreaterThan(345)
+  })
+
+  test('nothing gets wider when it is chosen', async ({ page }) => {
+    await open(page)
+    const white = place(page, 'On white')
+    const sizes = () => white.locator('.choices label, [role=radiogroup] label, button[aria-pressed]').evaluateAll((all) => all.map((el) => el.offsetWidth))
+    const before = await sizes()
+    for (const answer of [['radio', 'Bank'], ['checkbox', 'Laundry'], ['radio', 'Never']]) await white.getByRole(answer[0], { name: answer[1] }).click()
+    await white.getByRole('button', { name: 'Looks right' }).click()
+    await expect(white.getByRole('checkbox', { name: 'Laundry' })).toBeChecked()
+    expect(await sizes()).toEqual(before)
+  })
+
+  test('a button that works keeps its name and its size, and cannot be pressed twice', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page)
+    const save = page.getByRole('button', { name: 'Save my rent' })
+    await save.scrollIntoViewIfNeeded()
+    const before = await save.boundingBox()
+    await save.click()
+    await expect(save).toHaveAttribute('aria-busy', 'true')
+    expect(await save.boundingBox()).toEqual(before)
+    // Without motion it is simply filled.
+    await expect(save.locator('.lit')).toHaveCSS('clip-path', 'inset(0px)')
+    await expect(save.locator('.lit')).toHaveCSS('color', INK)
+    await expect(save).not.toHaveAttribute('aria-busy', 'true')
+    await expect(save.locator('.lit')).toHaveCount(0)
+  })
+})
