@@ -4,6 +4,7 @@ import { Activity } from '../src/models/Activity.js'
 import { Case } from '../src/models/Case.js'
 import { CaseEvent } from '../src/models/CaseEvent.js'
 import { Stay } from '../src/models/Stay.js'
+import { StudentReview } from '../src/models/StudentReview.js'
 import { checkRoutes } from '../src/routes/check.js'
 import { moveCases } from '../src/services/checking.js'
 import { ORIGIN, PNG, addPg, post, signIn, testApp, uploadFile, useDb } from './helpers.js'
@@ -152,7 +153,12 @@ describe('a case, from sending to counting', () => {
     expect(await state(c.id)).toBe('owner_notified')
     await free(one, 'cases', c.id)
     expect((await decide(one, c.id, 'counted')).body.error.code).toBe('too_early')
+    // "Reply by 7 August": that whole day still belongs to the owner.
     await day('2027-08-07')
+    expect(await state(c.id)).toBe('owner_notified')
+    await free(one, 'cases', c.id)
+    expect((await decide(one, c.id, 'counted')).body.error.code).toBe('too_early')
+    await day('2027-08-08')
     expect(await state(c.id)).toBe('in_review')
     expect((await decide(one, c.id, 'counted', 'ok')).status).toBe(400)
     expect((await decide(one, c.id, 'counted')).body).toEqual({ state: 'counted' })
@@ -165,7 +171,7 @@ describe('a case, from sending to counting', () => {
     await day('2027-08-10')
     const c = await newCase()
     await prove(c); await notify(c.id)
-    await day('2027-08-17')
+    await day('2027-08-18')
     await free(one, 'cases', c.id); await free(two, 'cases', c.id)
     expect((await decide(one, c.id, 'counted')).body).toEqual({ state: 'in_review', waitingFor: 1 })
     expect((await decide(one, c.id, 'counted')).body).toEqual({ state: 'in_review', waitingFor: 1 })
@@ -206,6 +212,46 @@ describe('a case, from sending to counting', () => {
     expect((await c.call('post', '/case', { true: true })).status).toBe(200)
     await Case.updateOne({ _id: c.id }, { state: 'counted', points: 100 })
     expect((await c.call('delete', '/case')).status).toBe(409)
+  })
+
+  it('ends the check of the stay when it is taken back, so that the move-in date can be put right', async () => {
+    const c = await newCase({ returned: 1400000 })
+    const status = async () => (await Stay.findById(c.stay)).verification.status
+    await free(one, 'stays', c.stay)
+    expect([await status(), (await at(one, 'get', `stays/${c.stay}`)).status]).toEqual(['asked', 200])
+    expect((await c.call('patch', '', { movedIn: '2026-08-05' })).body.error.code).toBe('locked')
+    expect((await c.call('delete', '/case')).status).toBe(200)
+    expect([await status(), (await at(one, 'get', `stays/${c.stay}`)).status, (await at(one, 'get', `stays/${c.stay}/files/${c.file}/link`)).status]).toEqual(['none', 404, 404])
+    expect((await at(one, 'get', '')).body.items.map((i) => i.id)).not.toContain(c.stay)
+    expect((await c.call('patch', '', { movedIn: '2026-08-05' })).status).toBe(200)
+    // Sent again, it is checked again.
+    expect((await c.call('post', '/case', { true: true })).status).toBe(200)
+    expect(await status()).toBe('asked')
+  })
+
+  it('keeps what a checker decided about the stay when it is taken back', async () => {
+    const c = await newCase({ returned: 1400000 })
+    for (const status of ['proven', 'refused']) {
+      await Stay.updateOne({ _id: c.stay }, { verification: { status, reason: 'Test reason', askedAt: new Date(clock) } })
+      expect((await c.call('delete', '/case')).status).toBe(200)
+      expect((await Stay.findById(c.stay)).verification).toMatchObject({ status, reason: 'Test reason' })
+      await c.call('post', '/case', { true: true })
+    }
+  })
+
+  it('goes on with the check of the stay while a review waits for the same proof', async () => {
+    const c = await newCase({ returned: 1400000 })
+    const { student, building } = await Stay.findById(c.stay)
+    await StudentReview.create({ stay: c.stay, student, building, scores: [3, 4, 4, 4, 5], text: 'Rooms are fine. Dinner repeats every three days.', when: 'now', sentAt: new Date(clock) })
+    expect((await c.call('delete', '/case')).status).toBe(200)
+    expect((await Stay.findById(c.stay)).verification.status).toBe('asked')
+    // A review that is deleted, or decided, waits for nothing.
+    for (const change of [{ deletedAt: new Date(clock) }, { deletedAt: null, status: 'refused' }]) {
+      await c.call('post', '/case', { true: true })
+      await StudentReview.updateOne({ stay: c.stay }, change)
+      expect((await c.call('delete', '/case')).status).toBe(200)
+      expect((await Stay.findById(c.stay)).verification.status).toBe('none')
+    }
   })
 
   it('can be sent only with a result, only as true, and only once', async () => {

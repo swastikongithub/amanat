@@ -23,6 +23,7 @@ import { ownReviewRoutes } from './reviews.js'
 
 const paise = z.number().int().min(100).max(100_000_000)
 const days = z.number().int().min(0).max(365)
+const wrongStart = () => new HttpError(400, 'invalid', { fields: [{ field: 'movedIn', problem: 'range' }] })
 const home = { building: z.string().regex(/^[0-9a-f]{24}$/), movedIn: calendarDate, room: optionalText(40) }
 const create = z.strictObject(home)
 const change = z.strictObject({
@@ -95,11 +96,11 @@ export function stayRoutes(deps) {
 
   const checkHome = async ({ building, movedIn }, user) => {
     if (movedIn && (movedIn < RULES.earliestStay || movedIn > addDays(todayInIndia(now()), RULES.daysAhead))) {
-      throw new HttpError(400, 'invalid', { fields: [{ field: 'movedIn', problem: 'range' }] })
+      throw wrongStart()
     }
     if (building && !await Building.exists({ _id: building, status: { $ne: 'hidden' } })) throw new HttpError(404, 'no_such_pg')
-    // Whoever runs a PG cannot also be its tenant here. Otherwise they could fill their own record.
-    if (building && await OwnerClaim.exists({ user, building, status: 'verified' })) throw new HttpError(409, 'you_run_it')
+    // Whoever runs a PG, or says so, cannot also be its tenant here. Otherwise they could fill their own record.
+    if (building && await OwnerClaim.exists({ user, building, status: { $in: ['new', 'called', 'verified'] } })) throw new HttpError(409, 'you_run_it')
   }
 
   // Which of these PGs have a verified owner, other than the student?
@@ -145,6 +146,9 @@ export function stayRoutes(deps) {
     const moves = body.building && !req.stay.building.equals(body.building), dates = body.movedIn && body.movedIn !== req.stay.movedIn
     if ((moves && status !== 'none') || (dates && ['asked', 'proven'].includes(status)) || ((moves || dates) && req.stay.ownerAsk?.at)) throw new HttpError(409, 'locked')
     await checkHome(body, req.user._id)
+    // Nobody gives notice or leaves before they moved in.
+    const left = dates && await Case.findOne({ stay: req.stay._id }, 'noticeOn movedOutOn').lean()
+    if (left && [left.noticeOn, left.movedOutOn].some((day) => day < body.movedIn)) throw wrongStart()
     for (const [key, value] of Object.entries(body)) req.stay.set(key, value ?? undefined)
     if (req.stay.finished && !req.stay.deposit) throw new HttpError(400, 'deposit_missing')
     // The due date and the amount owed may follow from what changed here. A case that was sent is locked.

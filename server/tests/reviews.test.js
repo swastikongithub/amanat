@@ -101,6 +101,21 @@ describe('changing and taking down', () => {
     expect((await shown(s)).list[0].text).toContain('changed my mind')
   })
 
+  it('a waiting review that comes back is checked, also when the student took back their case meanwhile', async () => {
+    const s = await newStay()
+    const status = async () => (await Stay.findById(s.stay)).verification.status
+    await s.call('post', '/review', words)
+    await s.call('delete', '/review')
+    await Stay.updateOne({ _id: s.stay }, { verification: { status: 'none' } })
+    expect((await s.call('post', '/review/restore')).status).toBe(200)
+    expect(await status()).toBe('asked')
+    // What a checker refused is asked again only when the student says so.
+    await s.call('delete', '/review')
+    await Stay.updateOne({ _id: s.stay }, { verification: { status: 'refused' } })
+    await s.call('post', '/review/restore')
+    expect(await status()).toBe('refused')
+  })
+
   it('a deleted review can come back for a day, then it is gone', async () => {
     const s = await newStay({ proven: true })
     await s.call('post', '/review', words); await pass(s)
