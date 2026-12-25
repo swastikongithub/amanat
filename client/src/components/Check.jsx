@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '../lib/api.js'
+import { useFileLink } from '../lib/fileLink.js'
 import { fileName } from '../lib/files.js'
 import NotFound from '../pages/NotFound.jsx'
 import { Button } from './Button.jsx'
@@ -58,7 +59,7 @@ export function Check({ base, title, children }) {
       <h1 className="mt-2 wrap-anywhere">{name}</h1>
       {error?.code === 'declare_first' ? <Declare base={base} pg={pg} />
         : error?.code === 'conflict' ? <><p className="lead mt-3">{t('check.conflict')}</p><Link className="btn2 mt-6" to="/staff">{t('check.toQueue')}</Link></>
-          : error ? <Problem small title={t('check.failed')} error={error} retry={refetch} /> : children(data)}
+          : data ? children(data) : <Problem small title={t('check.failed')} error={error} retry={refetch} />}
     </Page>
   )
 }
@@ -66,7 +67,7 @@ export function Check({ base, title, children }) {
 // One saved file. Opening it is written down, with the name of the checker.
 function StaffFile({ base, file, name }) {
   const { t } = useTranslation()
-  const open = useMutation({ mutationFn: () => api(`/staff/check/${base}/files/${file.id}/link`) })
+  const open = useFileLink(`/staff/check/${base}/files/${file.id}/link`, file.kind === 'image')
   return (
     <li className="file">
       <div><h3>{file.area ? t(`rooms.${file.area}.name`) : name}</h3>{file.about && <p className="s">{file.about}</p>}{file.lastDay && <p className="s">{t('check.lastDay')}</p>}</div>

@@ -78,12 +78,16 @@ export function leavingRoutes(router, deps, loadStay) {
 
   router.param('refund', checkId)
   router.post('/:stay/refunds', async (req, res) => {
-    const body = onDay.extend({ amount: paise }).parse(req.body)
+    // The page makes the ID once for each opened form. If the answer was lost, the same refund comes again and counts once.
+    const { id, ...body } = onDay.extend({ amount: paise, id: z.string().regex(/^[0-9a-f]{24}$/).optional() }).parse(req.body)
     await change(req, 'refund', (doc) => {
       movedOut(doc)
+      const saved = id && doc.refunds.id(id)
+      if (saved && (saved.amount !== body.amount || saved.on !== body.on)) throw new HttpError(409, 'changed')
+      if (saved) return false
       if (body.on < req.stay.movedIn || body.on > today()) throw wrongDate()
       if (doc.refunds.reduce((sum, r) => sum + r.amount, body.amount) > req.stay.deposit) throw new HttpError(400, 'invalid', { fields: [{ field: 'amount', problem: 'range' }] })
-      doc.refunds.push(body)
+      doc.refunds.push({ ...body, ...(id && { _id: id }) })
     })
     ok(res)
   })

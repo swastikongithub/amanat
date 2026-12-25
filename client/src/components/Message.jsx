@@ -24,7 +24,7 @@ export function Message({ stay, type, onSent }) {
     <div>
       <Choices quiet label={t('message.language')} options={LANGUAGES.map((k) => [k, t(`languages.${k}`), k])} value={language} onChange={(k) => { setLanguage(k); setCopied(false) }} />
       {isPending && <Shapes className="mt-4"><b className="sk h-24" /></Shapes>}
-      {error && <Problem small title={t('message.failed')} error={error} retry={refetch} />}
+      {error && !data && <Problem small title={t('message.failed')} error={error} retry={refetch} />}
       {data?.status === 'approved' && (
         <>
           <p lang={language} className="notice mt-4 whitespace-pre-wrap">{data.text}</p>

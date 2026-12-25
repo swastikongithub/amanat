@@ -12,7 +12,7 @@ import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { addDays, daysBetween, todayInIndia } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
 import { isBack } from '../lib/place.js'
-import { isAmount, toPaise, useCase } from '../lib/stays.js'
+import { isAmount, newId, toPaise, useCase } from '../lib/stays.js'
 
 const REPLY_DAYS = 7
 const short = { day: 'numeric', month: 'long' }
@@ -79,6 +79,8 @@ function CameBack({ stay, today }) {
   const [amount, setAmount] = useState(missing ? String(missing / 100) : '')
   const [on, setOn] = useState(today)
   const [asked, setAsked] = useState(false)
+  // The same ID until it is saved: pressing again after a lost answer does not count the money twice.
+  const [id, setId] = useState(newId)
   const save = useCase(stay.id)
   const about = useId()
   const badAmount = !isAmount(amount) || toPaise(amount) + c.returned > stay.deposit
@@ -89,7 +91,7 @@ function CameBack({ stay, today }) {
   const send = (e) => {
     e.preventDefault()
     setAsked(true)
-    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { amount: toPaise(amount), on } }, { onSuccess: () => { setAsked(false); setAmount('') } })
+    if (!badAmount && !badDay) save.mutate({ method: 'POST', path: 'refunds', body: { id, amount: toPaise(amount), on } }, { onSuccess: () => { setAsked(false); setAmount(''); setId(newId()) } })
   }
   return (
     <section id="came" className="scroll-mt-6">
@@ -102,7 +104,7 @@ function CameBack({ stay, today }) {
             return (
               <li key={r.id} className="flex items-center justify-between gap-4">
                 <span>{line}</span>
-                <Pane aria-label={t('refund.removeLabel', { line })} busy={save.isPending && save.variables.path === `refunds/${r.id}`} onClick={() => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` })}>{t('refund.remove')}</Pane>
+                {!c.submittedAt && <Pane aria-label={t('refund.removeLabel', { line })} busy={save.isPending && save.variables.path === `refunds/${r.id}`} onClick={() => save.mutate({ method: 'DELETE', path: `refunds/${r.id}` })}>{t('refund.remove')}</Pane>}
               </li>
             )
           })}

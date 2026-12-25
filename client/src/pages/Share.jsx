@@ -60,7 +60,9 @@ function Sent({ stay }) {
   const c = stay.case
   const back = useCase(stay.id)
   const decided = ['counted', 'disputed', 'excluded'].includes(c.state)
-  const at = decided ? 4 : { submitted: 0, owner_notified: 1, in_review: 2 }[c.state]
+  // A case that was left out or is disputed never comes to the last step.
+  const done = c.state === 'counted' ? 4 : decided ? 3 : { submitted: 0, owner_notified: 1, in_review: 2 }[c.state]
+  const now = decided ? null : done
   const steps = ['proof', 'owner', 'both', 'counts']
   return (
     <>
@@ -80,14 +82,14 @@ function Sent({ stay }) {
       )}
       <ol className="way mt-10">
         {steps.map((key, i) => (
-          <li key={key} aria-current={i === at ? 'step' : undefined}>
-            <Light size="date" kind="onTime" fill={i < at ? 1 : i === at ? 0.5 : 0} />
+          <li key={key} aria-current={i === now ? 'step' : undefined}>
+            <Light size="date" kind="onTime" fill={i < done ? 1 : i === now ? 0.5 : 0} />
             <span className="when">{t(`share.steps.${key}.when`)}</span>
             <div>
               <p className="font-semibold">{t(`share.steps.${key}.title`)}</p>
               <p className="s">{key === 'owner' && c.replyBy ? t('share.replyBy', { date: showDate(c.replyBy) }) : t(`share.steps.${key}.text`)}</p>
             </div>
-            <span className={i === at ? 's font-semibold text-ink' : 's'}>{i < at ? t('share.done') : i === at ? t('share.now') : ''}</span>
+            <span className={i === now ? 's font-semibold text-ink' : 's'}>{i < done ? t('share.done') : i === now ? t('share.now') : ''}</span>
           </li>
         ))}
       </ol>

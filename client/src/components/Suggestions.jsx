@@ -66,7 +66,7 @@ export function Suggestions() {
       </p>
       {decide.isError && <p role="alert" className="err mt-5">{t(decide.error.code === 'already_listed' ? 'edit.already_listed' : 'suggested.failed')}</p>}
       {list.isPending && <Shapes className="mt-6"><Lines n={2} /></Shapes>}
-      {list.isError && <Problem small title={t('suggested.loadFailed')} error={list.error} retry={() => list.refetch()} />}
+      {list.isError && !items && <Problem small title={t('suggested.loadFailed')} error={list.error} retry={() => list.refetch()} />}
       {items?.length === 0 && <p className="lead mt-6">{t('suggested.none')}</p>}
       {items?.length > 0 && (
         <div className="wide-t" role="region" aria-label={t('suggested.title')} tabIndex={0}>

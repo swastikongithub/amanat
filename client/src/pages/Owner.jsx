@@ -17,7 +17,7 @@ export default function Owner() {
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['owner', id], queryFn: () => api(`/operators/${id}`) })
   if (useLoading(isPending)) return <LoadingPage title={t('owner.loading')} />
   if (error?.status === 404) return <NotFound />
-  if (error) return <Page title={t('owner.failed')}><Problem as="h1" title={t('owner.failed')} error={error} retry={refetch} /></Page>
+  if (!data) return <Page title={t('owner.failed')}><Problem as="h1" title={t('owner.failed')} error={error} retry={refetch} /></Page>
   const { operator: o } = data
   const { record } = o
   const renamed = [o, ...o.pgs].filter((one) => one.earlierNames.length)

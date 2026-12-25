@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { AddProof } from '../components/AddProof.jsx'
@@ -28,7 +28,7 @@ import { useUpload } from '../lib/upload.js'
 import NotFound from './NotFound.jsx'
 
 const EMPTY = { scores: [0, 0, 0, 0, 0], text: '' }
-// Kept in this tab, one for each PG, so that a reload does not lose what they wrote.
+// Kept in this tab, one for each stay, so that a reload does not lose what they wrote, and the next person never reads it.
 const drafts = stored('amanat.review', {}, 'sessionStorage')
 
 // Five small lights and a word. Real radio buttons lie unseen over the lights.
@@ -51,8 +51,9 @@ function Score({ name, value, onChange, id }) {
   )
 }
 
-// Someone without a record here first says when they stayed. That starts their record.
-function StayForm({ pg }) {
+// Someone without a record here first says when they stayed. That starts their record, in three steps for the server.
+// If one of them fails, the form stays, and the next press goes on with the same record: `stay` as soon as the page knows it, or `made`.
+function StayForm({ pg, stay, onStart, onDone }) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const today = todayInIndia()
@@ -64,18 +65,21 @@ function StayForm({ pg }) {
     ...(!form.still && (!form.to || form.to > today || form.to < form.from) && { to: t('review.badTo') }),
     ...(!isAmount(form.deposit) && { deposit: t('review.badDeposit') }),
   } : {}
+  const made = useRef(null)
+  const lookAgain = () => client.invalidateQueries({ queryKey: ['stays'] })
   const save = useMutation({
     mutationFn: async () => {
-      const { id } = await api('/stays', { method: 'POST', body: { building: pg.id, movedIn: form.from } })
-      await api(`/stays/${id}`, { method: 'PATCH', body: { deposit: toPaise(form.deposit), step: 5, finished: true } })
-      if (!form.still) await api(`/stays/${id}/moved-out`, { method: 'PUT', body: { on: form.to } })
+      made.current ??= stay?.id ?? (await api('/stays', { method: 'POST', body: { building: pg.id, movedIn: form.from } })).id
+      await api(`/stays/${made.current}`, { method: 'PATCH', body: { movedIn: form.from, deposit: toPaise(form.deposit), step: 5, finished: true } })
+      if (!form.still) await api(`/stays/${made.current}/moved-out`, { method: 'PUT', body: { on: form.to } })
     },
-    onSettled: () => client.invalidateQueries({ queryKey: ['stays'] }),
+    onSuccess: async () => { await lookAgain(); onDone() },
+    onError: () => { lookAgain() },
   })
   const field = (id, label, more) => <Field className="mt-6" id={id} label={label} error={errors[id]} value={form[id]} onChange={(e) => set({ [id]: e.target.value })} {...more} />
   const good = form.from && form.from <= today && (form.still || (form.to && form.to <= today && form.to >= form.from)) && isAmount(form.deposit)
   return (
-    <form className="max-w-180" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) save.mutate() }}>
+    <form className="max-w-180" noValidate onSubmit={(e) => { e.preventDefault(); setAttempt(attempt + 1); if (good) { onStart(); save.mutate() } }}>
       <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
       <section className="mt-6 first:mt-0">
         <h2>{t('review.stay')}</h2>
@@ -129,8 +133,8 @@ function Form({ pg, stay, old, onSent }) {
   const names = t('reviews.parts', { returnObjects: true })
   const left = stay.case.movedOutOn
   const start = { ...(old ? { scores: old.scores, text: old.text, when: old.when } : { ...EMPTY, when: left ? 'now' : 'after' }) }
-  const draft = drafts.use()[pg.id] ?? start
-  const set = (part) => drafts.set((all) => ({ ...all, [pg.id]: { ...draft, ...part } }))
+  const draft = drafts.use()[stay.id] ?? start
+  const set = (part) => drafts.set((all) => ({ ...all, [stay.id]: { ...draft, ...part } }))
   const [attempt, setAttempt] = useState(0)
   const send = useChangeReview()
   const { scores, text, when } = draft
@@ -146,7 +150,7 @@ function Form({ pg, stay, old, onSent }) {
     e.preventDefault()
     setAttempt(attempt + 1)
     if (Object.keys(missing).length) return
-    send.mutate({ path: `/stays/${stay.id}/review`, method: old ? 'PUT' : 'POST', body: { scores, text: text.trim(), when } }, { onSuccess: () => { drafts.set(({ [pg.id]: _, ...rest }) => rest); onSent(when) } })
+    send.mutate({ path: `/stays/${stay.id}/review`, method: old ? 'PUT' : 'POST', body: { scores, text: text.trim(), when } }, { onSuccess: () => { drafts.set(({ [stay.id]: _, ...rest }) => rest); onSent(when) } })
   }
   return (
     <form className="two split mt-8" noValidate onSubmit={submit}>
@@ -199,6 +203,7 @@ function View({ id }) {
   const stays = useStays()
   const mine = useMyReviews()
   const [sent, setSent] = useState(null)
+  const [starting, setStarting] = useState(false)
   const all = [page, stays, mine]
   if (useLoading(all.some((q) => q.isPending))) return <LoadingPage title={t('reviews.write')} />
   if (page.error?.status === 404) return <NotFound />
@@ -222,7 +227,8 @@ function View({ id }) {
       ) : old?.status === 'removed' ? <p className="lead mt-2">{t('myReviews.note.removed')} {t('myReviews.reason', { reason: old.reason })}</p> : (
         <>
           <p className="lead mt-2">{t(old ? 'review.editLead' : 'review.lead')}</p>
-          {stay ? <Form pg={pg} stay={stay} old={old} onSent={setSent} /> : <div className="mt-10"><StayForm pg={pg} /></div>}
+          {stay && !starting ? <Form pg={pg} stay={stay} old={old} onSent={setSent} />
+            : <div className="mt-10"><StayForm pg={pg} stay={stay} onStart={() => setStarting(true)} onDone={() => setStarting(false)} /></div>}
         </>
       )}
     </Page>

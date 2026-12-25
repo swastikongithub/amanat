@@ -27,8 +27,13 @@ export function useCase(stay) {
   return useMutation({
     mutationFn: ({ method, path, body }) => api(`/stays/${stay}/${path}`, { method, body }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['stays'] }),
+    // Only the answer may be lost, so look at what is really saved. The page says at once that it does not know.
+    onError: () => { client.invalidateQueries({ queryKey: ['stays'] }) },
   })
 }
+
+// 24 letters, like every other ID here. crypto.randomUUID is missing on an address without https, such as a phone in a test.
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('')
 
 export const toPaise = (rupees) => Math.round(Number(rupees) * 100)
 export const isAmount = (text) => /^\d{1,6}(\.\d{1,2})?$/.test(text) && Number(text) > 0

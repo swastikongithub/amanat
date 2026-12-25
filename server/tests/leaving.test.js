@@ -87,6 +87,29 @@ describe('leaving, step by step', () => {
     expect((await call('post', `${id}/refunds`, { amount: 1400100, on: '2027-05-31' })).status).toBe(400)
   })
 
+  it('counts a refund once when its answer was lost and it is sent again', async () => {
+    day('2027-05-31')
+    const id = await newStay()
+    await call('put', `${id}/moved-out`, { on: '2027-05-31' })
+    const send = (refund) => call('post', `${id}/refunds`, { amount: 500000, on: '2027-05-31', ...refund })
+    const [first, second, third] = ['a', 'b', 'c'].map((letter) => letter.repeat(24))
+    for (let i = 0; i < 2; i++) expect((await send({ id: first })).status).toBe(200)
+    expect(await read(id)).toMatchObject({ returned: 500000, refunds: [{ id: first, amount: 500000, on: '2027-05-31' }] })
+    // The same money cannot be another amount. The page shows what is saved.
+    expect((await send({ id: first, amount: 600000 })).status).toBe(409)
+    // Another refund of the same amount on the same day is real.
+    expect((await send({ id: second })).status).toBe(200)
+    expect((await read(id)).returned).toBe(1000000)
+    // Both at the same moment.
+    await Promise.all([send({ id: third, amount: 100000 }), send({ id: third, amount: 100000 })])
+    expect(await read(id)).toMatchObject({ returned: 1100000, refunds: [{ id: first }, { id: second }, { id: third }] })
+    const { _id } = await Case.findOne({ stay: id })
+    expect(await CaseEvent.countDocuments({ case: _id, action: 'refund' })).toBe(3)
+    const other = await signIn(app, 'student2')
+    expect((await other.post(`/api/stays/${id}/refunds`).set('Origin', ORIGIN).send({ id: first, amount: 500000, on: '2027-05-31' })).status).toBe(404)
+    expect((await send({ id: 'not an id' })).status).toBe(400)
+  })
+
   it('lets a student take back an accepted cut, and correct a refund', async () => {
     const id = await newStay()
     await call('put', `${id}/moved-out`, { on: '2027-05-31', cuts: [{ reason: 'Cleaning', amount: 50000, response: 'accepted' }] })

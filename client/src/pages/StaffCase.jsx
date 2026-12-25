@@ -1,4 +1,3 @@
-import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
@@ -9,7 +8,7 @@ import { Night } from '../components/Night.jsx'
 import { Pane } from '../components/Pane.jsx'
 import { Replies } from '../components/Replies.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
-import { api } from '../lib/api.js'
+import { useFileLink } from '../lib/fileLink.js'
 import { fileName } from '../lib/files.js'
 import { inr, showDate } from '../lib/format.js'
 import { useMe } from '../lib/session.js'
@@ -40,7 +39,7 @@ function TellOwner({ base, phone }) {
 
 function OwnerReceipt({ base, file }) {
   const { t } = useTranslation()
-  const open = useMutation({ mutationFn: () => api(`/staff/check/${base}/owner-files/${file}/link`) })
+  const open = useFileLink(`/staff/check/${base}/owner-files/${file}/link`)
   return (
     <>
       {open.data ? <Pane className="mt-3" arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('check.showReceipt')}</Pane>
