@@ -212,6 +212,52 @@ test('a refund cannot be removed after the case was sent, so nothing offers it',
   await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(0)
 })
 
+test('after a lost answer another refund can be typed, and it is saved with one or two presses', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(300) })
+  await leave(page, stay, 10)
+  await page.goto('/me/refund')
+  const amount = page.getByLabel('Amount in rupees')
+  const save = page.getByRole('button', { name: 'Save what came back' })
+  await expect(save).toBeVisible()
+  await page.route('**/refunds', async (r) => { await r.fetch(); await r.abort() }, { times: 1 })
+  // The page cannot look at the list either, so it does not know that ₹5,000 is saved.
+  await page.route('**/api/stays', (r) => r.abort())
+  await amount.fill('5000')
+  await save.click()
+  await expect(page.getByRole('alert')).toHaveText('It was not saved. Try again.')
+  await amount.fill('3000')
+  await page.unroute('**/api/stays')
+  const [first] = await Promise.all([page.waitForResponse('**/refunds'), save.click()])
+  await expect(page.getByRole('button', { name: /^Remove ₹5,000/ })).toBeVisible()
+  if (!first.ok()) {
+    // What they typed is still there for the second press.
+    await expect(amount).toHaveValue('3,000')
+    await save.click()
+  }
+  await expect(page.getByRole('button', { name: /^Remove ₹3,000/ })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect((await caseOf(page, stay)).returned).toBe(800000)
+})
+
+test('a second press after a lost answer never saves the rest of the deposit', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(300) })
+  await leave(page, stay, 10)
+  await page.goto('/me/refund')
+  const save = page.getByRole('button', { name: 'Save what came back' })
+  await expect(save).toBeVisible()
+  await page.route('**/refunds', async (r) => { await r.fetch(); await r.abort() }, { times: 1 })
+  await page.getByLabel('Amount in rupees').fill('5000')
+  await save.click()
+  // The list comes, and nothing says any more that it was not saved.
+  await expect(page.getByRole('button', { name: /^Remove ₹5,000/ })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await save.click()
+  await expect(page.getByRole('alert')).toContainText('Type the amount as a number')
+  expect((await caseOf(page, stay)).returned).toBe(500000)
+})
+
 test('someone who has not moved out yet keeps the cuts that they wrote down', async ({ page }) => {
   await newStudent(page)
   const stay = await addStay(page, { movedIn: daysAgo(200) })
@@ -303,4 +349,24 @@ test('a photo that was not saved says so once, also when the student has moved o
   await page.getByRole('radio', { name: 'Bed', exact: true }).check()
   fail()
   await expect(away).toBeVisible()
+})
+
+test('removing a refund fills in what is missing now, but never over an amount that was typed', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(300) })
+  await leave(page, stay, 10)
+  await request(page, 'POST', `/stays/${stay}/refunds`, { amount: 500000, on: daysAgo(2) })
+  await page.goto('/me/refund')
+  const amount = page.getByLabel('Amount in rupees')
+  await expect(amount).toHaveValue('9,000')
+  await page.getByRole('button', { name: /^Remove ₹5,000/ }).click()
+  await expect(amount).toHaveValue('14,000')
+
+  await amount.fill('5000')
+  await page.getByRole('button', { name: 'Save what came back' }).click()
+  await expect(amount).toHaveValue('9,000')
+  await amount.fill('3000')
+  await page.getByRole('button', { name: /^Remove ₹5,000/ }).click()
+  await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(0)
+  await expect(amount).toHaveValue('3,000')
 })

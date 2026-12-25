@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addStay, daysAgo, newOwner, newStudent, otherStudent, request, signIn, toldCase } from './helpers.js'
+import { addStay, daysAgo, newOwner, newStudent, otherStudent, pgNamed, request, signIn, toldCase } from './helpers.js'
 
 test('an owner claims a PG: the form survives signing in, and only the code from our call opens it', async ({ page, browser }) => {
   await page.goto('/owners')
@@ -128,4 +128,51 @@ test('more came back than was owed: the reply starts with an amount that can be 
   })
   await page.goto(`/owner/cases/${id}`)
   await expect(page.getByLabel('Amount returned, in rupees')).toHaveValue('13,500')
+})
+
+test('an account that also has a student record at the PG reads why its code is refused', async ({ page }) => {
+  await signIn(page, 'owner78')
+  await request(page, 'POST', '/owner/claims', { building: await pgNamed(page, 'Test PG 4'), name: 'Test Owner', role: 'owner' })
+  await page.goto('/owners')
+  await page.getByLabel('Code from the call').fill('123456')
+  // Only an older record leads here, because a new one is refused while the claim is open.
+  await page.route('**/code', (r) => r.fulfill({ status: 409, json: { error: { code: 'lived_here' } } }))
+  await page.getByRole('button', { name: 'Confirm this code' }).click()
+  await expect(page.getByRole('alert')).toHaveText('This account has a student record at this PG. Use another account to claim it.')
+})
+
+test('a claim is sent, not lost, when the page learns late who is signed in', async ({ page }) => {
+  await signIn(page, 'owner79')
+  await page.goto('/owners')
+  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 4, Green Valley' })
+  await page.getByLabel('Your name').fill('Test Owner')
+  // On a busy computer or a slow phone.
+  await page.route('**/api/me', async (r) => { await new Promise((go) => setTimeout(go, 1200)); await r.continue() })
+  await page.goto('/owners')
+  await expect(page.getByLabel('Your name')).toHaveValue('Test Owner')
+  await page.getByRole('button', { name: 'Send my claim' }).click()
+  await expect(page.getByRole('heading', { name: 'We will call Test PG 4' })).toBeVisible()
+})
+
+test('the form to claim a PG is there and works when the page cannot learn who is signed in', async ({ page }) => {
+  await signIn(page, 'owner81')
+  let fails = true
+  await page.route('**/api/me', (r) => (fails ? r.fulfill({ status: 500, json: { error: { code: 'server' } } }) : r.continue()))
+  await page.goto('/owners')
+  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 4, Green Valley' })
+  await page.getByLabel('Your name').fill('Test Owner')
+  fails = false
+  await page.getByRole('button', { name: 'Send my claim' }).click()
+  await expect(page.getByRole('heading', { name: 'We will call Test PG 4' })).toBeVisible()
+})
+
+test('the claim page says when the claims of this person did not load', async ({ page }) => {
+  await signIn(page, 'owner80')
+  await page.route('**/api/owner/claims', (r) => r.fulfill({ status: 500, json: { error: { code: 'server' } } }))
+  await page.goto('/owners')
+  await expect(page.getByRole('alert')).toContainText('This page did not load')
+  await page.unroute('**/api/owner/claims')
+  await page.getByRole('button', { name: 'Try now' }).click()
+  await expect(page.getByRole('button', { name: 'Send my claim' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })

@@ -196,10 +196,12 @@ export const needed = (doc, today) => peopleNeeded({ points: pointsToday(doc, do
 // An admin told the owner, or tried to. After two tries that failed, the case goes on without them.
 export async function tellOwner({ doc, staff, body, now }) {
   mustBeProven(doc.stay)
+  // The answer was lost and the same call came again: it is written down already.
+  if (body.id && doc.notices.some((n) => n.call === body.id)) return
   if (doc.state !== 'submitted') throw new HttpError(409, 'wrong_state')
   const today = todayInIndia(now())
   await together(async (session) => {
-    doc.notices.push({ how: body.how, reached: body.reached, note: body.note, on: today, by: staff.user._id })
+    doc.notices.push({ how: body.how, reached: body.reached, note: body.note, on: today, by: staff.user._id, call: body.id })
     const step = { who: staff.user._id, now, session }
     if (body.reached) {
       doc.set({ notifiedOn: today, replyBy: addDays(today, RULES.ownerDays) })

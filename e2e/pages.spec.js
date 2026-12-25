@@ -117,7 +117,7 @@ test('pages do not jump while they load, even when the answers are slow', async 
     window.moved = 0
     new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.moved += e.value }).observe({ type: 'layout-shift', buffered: true })
   })
-  for (const path of ['/pgs', `/pgs/${await firstPg(page)}`, '/compare', '/me', '/me/rent', '/me/proof', '/me/settings', '/me/start']) {
+  for (const path of ['/pgs', `/pgs/${await firstPg(page)}`, '/compare', '/me', '/me/rent', '/me/proof', '/me/settings', '/me/start', '/owners']) {
     await page.goto(path, { waitUntil: 'networkidle' })
     // Google calls less than 0.1 good.
     expect([path, await page.evaluate(() => window.moved < 0.1 || window.moved)]).toEqual([path, true])

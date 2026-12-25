@@ -87,7 +87,7 @@ function StayForm({ pg, stay, onStart, onDone }) {
         <Choices className="mt-6" equal label={t('review.stillAsk')} options={[[true, t('review.still')], [false, t('review.left')]]} value={form.still} onChange={(still) => set({ still })} />
         {!form.still && field('to', t('review.to'), { type: 'date', min: form.from, max: today })}
         {field('deposit', t('review.deposit'), { as: Money, hint: t('review.depositHint') })}
-        {save.isError && <p role="alert" className="err mt-4">{t('review.stayFailed')}</p>}
+        {save.isError && <p role="alert" className="err mt-4">{t(save.error.code === 'you_run_it' ? 'start.youRunIt' : 'review.stayFailed')}</p>}
         <Button className="btn mt-6" busy={save.isPending}>{t('review.next')}</Button>
       </section>
     </form>

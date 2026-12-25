@@ -120,7 +120,8 @@ test('the queue says how much waits, and shows one kind at a time', async ({ pag
 
 test('a student can take a case back, and change things again', async ({ page }) => {
   await newStudent(page)
-  await sendCase(page)
+  // A PG of its own: other tests look through all cases of Test PG 1, and this one disappears.
+  await sendCase(page, { pg: 'Test PG 5' })
   await page.goto('/me/last-day')
   await expect(page.getByText('You sent your case, so your dates, cuts and files stay as they are.')).toBeVisible()
   await page.getByRole('link', { name: 'See where my case is' }).click()
@@ -186,4 +187,32 @@ test('a checker keeps the marks when a refresh fails, and never gets a link that
   await page.clock.runFor(4 * 60_000)
   await expect(open).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open the PDF' })).toHaveCount(0)
+})
+
+test('a call to the owner whose answer was lost is one try, not two', async ({ page }) => {
+  await newStudent(page)
+  const stay = await sendCase(page)
+  await signIn(page, 'admin', { staff: true })
+  const { items } = await request(page, 'GET', '/staff/check')
+  let id
+  for (const i of items.filter((x) => x.kind === 'case' && x.pg === 'Test PG 1')) {
+    await request(page, 'POST', `/staff/check/cases/${i.id}/declare`, { free: true })
+    if ((await request(page, 'GET', `/staff/check/cases/${i.id}`)).stay === stay) id = i.id
+  }
+  const { files, payments } = await request(page, 'GET', `/staff/check/stays/${stay}`)
+  await request(page, 'PUT', `/staff/check/stays/${stay}`, {
+    decision: 'proven', papers: [files.find((f) => f.type === 'agreement').id], months: payments.map((p) => p.month), receipts: [], payees: [{ name: payments[0].payee, onDocument: true }], reason: '',
+  })
+  await page.goto(`/staff/cases/${id}`)
+  await page.getByRole('radio', { name: 'Phone call' }).check()
+  await page.getByLabel('What happened').fill('Nobody answered the first call')
+  await page.route('**/notify', async (r) => { await r.fetch(); await r.abort() }, { times: 1 })
+  const tried = page.getByRole('button', { name: 'I could not reach them' })
+  await tried.click()
+  await expect(page.getByRole('alert')).toHaveText('It was not saved. Try again.')
+  await tried.click()
+  await expect(page.getByText('Nobody answered the first call')).toHaveCount(1)
+  // The owner still has a second try, and the next press needs new words.
+  await expect(page.getByLabel('What happened')).toHaveValue('')
+  expect((await request(page, 'GET', `/staff/check/cases/${id}`)).state).toBe('submitted')
 })

@@ -202,6 +202,20 @@ describe('a case, from sending to counting', () => {
     expect((await decide(two, c.id, 'counted')).body.state).toBe('counted')
   })
 
+  it('writes one call down once when its answer was lost, so the owner is not passed over', async () => {
+    const c = await newCase({ returned: 1400000 })
+    await prove(c)
+    const call = { id: 'a'.repeat(24), reached: false, note: 'Nobody answered' }
+    for (let i = 0; i < 2; i++) expect((await notify(c.id, call)).status).toBe(200)
+    expect(await state(c.id)).toBe('submitted')
+    expect((await Case.findById(c.id)).notices).toHaveLength(1)
+    // A second real call still counts, and a repeat after it changes nothing either.
+    const next = { ...call, id: 'b'.repeat(24) }
+    for (let i = 0; i < 2; i++) expect((await notify(c.id, next)).status).toBe(200)
+    expect(await Case.findById(c.id)).toMatchObject({ state: 'in_review', ownerUnreached: true })
+    expect((await Case.findById(c.id)).notices).toHaveLength(2)
+  })
+
   it('cannot count without proof of the stay, and can be taken back until it counts', async () => {
     const c = await newCase({ returned: 1400000 })
     await Case.updateOne({ _id: c.id }, { state: 'in_review' })
