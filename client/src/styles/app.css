@@ -189,10 +189,7 @@
   .ck:disabled{border-color:var(--line);background-color:var(--fill)}
   .tick{display:flex;gap:12px;min-height:44px;padding:9px 0}
   .tick .ck{margin-top:1px}
-  .ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
   .err{padding:14px 16px;border-radius:var(--radius-btn);background:var(--bad-wash)}
-  .meter{height:6px;margin-top:8px;border-radius:3px;background:var(--line);overflow:hidden}
-  .meter i{display:block;height:100%;background:var(--act);transform-origin:0 50%;transition:transform var(--mid) linear}
   /* The small light, components/Light.jsx: for a date, a score, a step, and one kind of record. It fills from below. */
   .light{position:relative;display:inline-block;flex:none;width:10px;height:34px;border-radius:2px;background:var(--unlit);overflow:hidden}
   .light::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--warm-2),var(--warm-3));transform:translateY(calc(100% - 100%*var(--part)));transition:transform var(--slow) var(--ease)}
@@ -543,35 +540,7 @@
   /* Forms and records */
   .g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:4px 0}
-  .rate span+span{display:flex}
-  .star{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
-  .star svg{width:26px;height:26px;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
-  .rate .star:last-child{margin-right:-9px}
-  .box{padding:26px;border-radius:var(--radius-pic);background:var(--color-white);box-shadow:var(--s2)}
-  .panel{padding:28px;border-radius:var(--radius-pic)}
   .sum{font-size:2.5rem;line-height:2.75rem;font-weight:500;letter-spacing:-.03em}
-  .cover{display:grid;place-items:center;padding:8px;border-radius:var(--radius-btn);background:var(--fill)}
-  .cover-in{position:relative;touch-action:none;cursor:crosshair;user-select:none}
-  .cover img{display:block;max-width:100%;max-height:46vh;border-radius:6px;pointer-events:none}
-  .cover button{position:absolute;min-width:4px;min-height:4px;padding:0;border:0;border-radius:2px;background:var(--ink);cursor:default}
-  .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-  .shots .pic{aspect-ratio:4/3}
-  .shots p{@apply text-menu;margin-top:8px}
-  .shots .wide{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
-  .shots .wide .pic{flex:1;height:0;aspect-ratio:auto}
-  .fold{display:grid;grid-template-columns:150px minmax(0,1fr) auto;column-gap:24px;align-items:baseline;width:100%;padding:20px 0;border:0;background:none;text-align:left}
-  .inner{padding:0 0 28px 174px}
-  .paper{padding:40px;border-radius:var(--radius-pic);box-shadow:var(--s2)}
-  .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
-  .swatch{@apply text-menu;padding:0;border:0;background:none;text-align:left}
-  .swatch>span{position:relative;display:flex;height:104px;border-radius:var(--radius-btn);overflow:hidden}
-  .swatch>span>i{position:relative;flex:1}
-  .swatch b{display:block;margin-top:8px;font-weight:400}
-  .swatch[aria-pressed=true]>span{outline:2px solid var(--act);outline-offset:3px}
-  .swatch[aria-pressed=true] b{font-weight:550}
-  .mix{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
-  .mix input{display:block;width:96px;height:54px;margin-top:8px;padding:4px;border:1px solid var(--edge);border-radius:var(--radius-btn);background:var(--color-white)}
   /* My deposit */
   .now{background:var(--sky)}
   .now-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr auto auto;column-gap:72px;min-height:min(100svh,780px);padding:168px var(--side) 28px}
@@ -594,7 +563,7 @@
   .rail::-webkit-slider-runnable-track{height:60px;background:transparent}
   .rail::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
   .rail::-moz-range-thumb{width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
-  :is(.only-phone,.nav a.only-phone),.tight{display:none}
+  .only-phone,.nav a.only-phone,.tight{display:none}
 
   @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -731,13 +700,13 @@
     /* A button on its own takes the whole width. Give it w-auto or flex-1 to put two side by side. */
     :where(main) :is(.btn,.btn2):not(.short){width:100%}
     :is(.file,.t,.tray) :is(.btn,.btn2){width:auto}
-    .ticks,.g2,.g3{grid-template-columns:minmax(0,1fr)}
+    .g2,.g3{grid-template-columns:minmax(0,1fr)}
     .step{grid-template-columns:minmax(0,1fr) auto}
     .step>:first-child{grid-column:1/-1}
     .wide-t .t{min-width:760px}
     .stick{display:block;position:sticky;bottom:0;z-index:3;padding:var(--foot-air) var(--side) calc(var(--foot-air) + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--color-white)}
     .only-phone{display:block}
-    :is(.nav a,.lnk).only-phone{display:inline-flex}
+    :is(.nav a,.pane).only-phone{display:inline-flex}
     .nav .ic{display:none}
 
     .sheet,.sheet.wide{width:100%;max-height:calc(92dvh - var(--covered,0px));margin:auto 0 var(--covered,0px);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:0 80px 0 var(--color-white);opacity:1;transform:translateY(100%);transition-duration:var(--leave,.2s);transition-timing-function:var(--curve,var(--ease))}
@@ -750,16 +719,6 @@
     .sheet-end{margin-bottom:calc(-24px - env(safe-area-inset-bottom))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
     .leg{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .rate{grid-template-columns:minmax(0,1fr);gap:0}
-    .rate .star:first-child{margin-left:-9px}
-    .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .shots .wide{grid-row:auto}
-    .shots .wide .pic{flex:none;height:auto;aspect-ratio:4/3}
-    .panel,.paper{padding:20px 16px}
-    .fold{grid-template-columns:minmax(0,1fr) auto}
-    .fold .when{grid-column:1/-1}
-    .inner{padding-left:0}
-    .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
     .now-in{display:flex;flex-direction:column;min-height:calc(min(100svh,844px) - var(--dock));padding:86px var(--side) 24px}
     .now-top{min-height:44px}
     .cash{align-self:flex-start;margin-top:32px;font-size:min(96px,calc((100vw - 44px) / (var(--n) * .56)))}
@@ -767,7 +726,6 @@
     .now-say h2{font-size:2rem;line-height:2.25rem}
     .now-rail{order:1;margin-top:auto;padding-top:32px}
     .now-act{order:2;margin-top:12px;align-items:stretch}
-    .now-act .lnk{justify-content:center}
   }
   @media (max-width:760px) and (max-height:740px){
     .first-top{padding-top:4.125rem}
@@ -819,10 +777,9 @@
 /* No light behind dark glass. */
 :is(a, button, summary, .chip, .half):is(:focus-visible, :has(>input:focus-visible))::before { visibility: hidden; transition: none; }
 /* The real control lies unseen under these. A day shows the browser's own field instead. */
-:is(.chip:not(.day), .half, .star):has(>input:focus-visible) { z-index: 1; border-radius: var(--radius-pane); outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
+:is(.chip:not(.day), .half, .lamp):has(>input:focus-visible) { z-index: 1; border-radius: var(--radius-pane); outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); transition: none; }
 .pair:has(:focus-visible) .half::after { transition: none; }
 .half:has(>input:focus-visible)::after { background: none; }
-.star:has(:focus-visible) svg { stroke: var(--focus-on); }
 /* A picture that opens something keeps its colours and gets a dark edge, without a gap. .picture is the link or button itself. */
 :is(.picture, .swatch, .card h3 a):focus-visible { background: none; color: inherit; box-shadow: none; }
 .picture:focus-visible, .swatch:focus-visible > span, .card:has(h3 a:focus-visible) .lights, .panes input:focus-visible ~ .one, .horizon > input:focus-visible ~ i { outline: 4px solid transparent; outline-offset: 0; box-shadow: 0 0 0 4px var(--focus); }

@@ -47,7 +47,7 @@ function Files({ stay }) {
   const files = stay.files.filter((f) => f.type !== 'room_photo')
   return (
     <Page title={t('proof.title')}>
-      <div className="split">
+      <div className="two split">
         <div>
           <h1>{t('proof.title')}</h1>
           <LockedNote stay={stay} />

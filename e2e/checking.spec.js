@@ -15,10 +15,10 @@ test('a case goes from the student to two checkers, and the student sees every s
   await page.goto('/me/refund')
   await page.getByRole('link', { name: 'Add my result' }).click()
   await expect(page.getByText('One more student got nothing back from Test PG 4')).toBeVisible()
-  await page.getByRole('button', { name: 'Send my case' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Tick the box to send your case.')
-  await page.getByLabel('This is true, and these are my own records').check()
-  await page.getByRole('button', { name: 'Send my case' }).click()
+  // Nothing is sent before the button that says it is true.
+  await expect(page.getByText('By sending it you say that this is true, and that these are your own records.')).toBeVisible()
+  await expect(page.getByText('You sent your case about Test PG 4.')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Everything here is true. Send my case' }).click()
   await expect(page.getByText('You sent your case about Test PG 4.')).toBeVisible()
   await expect(page.getByText('Records are not public yet.')).toBeVisible()
 

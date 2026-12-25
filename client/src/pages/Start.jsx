@@ -86,7 +86,7 @@ function SoFar({ stay, form, pg }) {
   return (
     <section className="part">
       <h2 className="text-part">{t('start.soFar')}</h2>
-      <dl className="facts-of on-white">{lines.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      <dl className="facts-of">{lines.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
       <div className="mt-5"><DeleteRecord stay={stay} /></div>
     </section>
   )

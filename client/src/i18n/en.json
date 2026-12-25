@@ -1385,7 +1385,6 @@
     "today": "{{amount}} is due today.",
     "late_one": "{{amount}} was due on {{date}}. It is {{count}} day late.",
     "late_other": "{{amount}} was due on {{date}}. It is {{count}} days late.",
-    "allBack": "All of it came back.",
     "nothingOwed": "You accepted cuts for the whole deposit, so nothing is owed.",
     "steps": {
       "first_request": "First request",
@@ -1415,6 +1414,7 @@
     "general": "This is general information, not legal advice.",
     "came": "Did some of it come back?",
     "cameText": "Save it, also if it is only a part.",
+    "cameBack": "What came back",
     "amount": "Amount in rupees",
     "date": "Date",
     "save": "Save what came back",

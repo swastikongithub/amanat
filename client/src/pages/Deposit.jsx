@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { LoadingDeposit } from '../components/Loading.jsx'
 import { MovingSky } from '../components/MovingSky.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { Message } from '../components/Message.jsx'
 import { OtherRecords } from '../components/OtherRecords.jsx'
 import { Row } from '../components/Row.jsx'
@@ -43,19 +44,19 @@ function Overview({ stay, user }) {
         <div className="now-in">
           <div className="now-top">
             <h1 className="wrap-anywhere">{t('deposit.with', { name: stay.pg.name })}</h1>
-            <Link className="lnk only-phone shrink-0" to="/me/proof">{t('deposit.saved')}</Link>
+            <Pane className="only-phone shrink-0" to="/me/proof">{t('deposit.saved')}</Pane>
           </div>
           <p className="cash" style={{ '--n': amount.length }}>{amount}</p>
           <div className="now-say" aria-live="polite"><h2>{here.title}</h2><p>{here.text}</p></div>
           <div className="now-act">
             {here.to && <Link className="btn" to={here.to}>{here.button}</Link>}
             {here.sheet && <button className="btn" onClick={() => setSheet(here.sheet)}>{here.button}</button>}
-            {here.more && <Link className="lnk" to={here.more.to}>{here.more.button}</Link>}
+            {here.more && <Pane arrow="next" to={here.more.to}>{here.more.button}</Pane>}
           </div>
           <div className="now-rail">
             <div className="ends">
               <span className="font-semibold">{here.date}</span>
-              {at === now ? <span><span className="roomy">{t(now === 6 ? 'deposit.behind' : 'deposit.ahead')}</span><span className="tight">{t(now === 6 ? 'deposit.behindShort' : 'deposit.aheadShort')}</span></span> : <button className="lnk" onClick={() => setPicked(null)}>{t('deposit.backToday')}</button>}
+              {at === now ? <span><span className="roomy">{t(now === 6 ? 'deposit.behind' : 'deposit.ahead')}</span><span className="tight">{t(now === 6 ? 'deposit.behindShort' : 'deposit.aheadShort')}</span></span> : <Pane onClick={() => setPicked(null)}>{t('deposit.backToday')}</Pane>}
             </div>
             <div className="rail-box">
               <i />
@@ -69,7 +70,7 @@ function Overview({ stay, user }) {
         <OtherRecords stay={stay} />
         <div className="two">
           <section>
-            <div className="flex min-h-12 items-center justify-between gap-4"><h2>{t('deposit.dates')}</h2><Link className="lnk" to={`/me/start?edit=${stay.id}`}>{t('deposit.change')}</Link></div>
+            <div className="flex min-h-12 items-center justify-between gap-4"><h2>{t('deposit.dates')}</h2><Pane arrow="next" to={`/me/start?edit=${stay.id}`}>{t('deposit.change')}</Pane></div>
             <ol className="mt-4">
               {steps.map((s) => (
                 <li key={s.title} className="step">
@@ -81,7 +82,7 @@ function Overview({ stay, user }) {
             </ol>
           </section>
           <aside>
-            <div className="flex items-center justify-between gap-4"><h2>{t('deposit.saved')}</h2><Link className="btn2 w-auto!" to="/me/proof">{t('deposit.addProof')}</Link></div>
+            <div className="flex items-center justify-between gap-4"><h2>{t('deposit.saved')}</h2><Pane arrow="next" to="/me/proof">{t('deposit.addProof')}</Pane></div>
             <ul className="mt-4">{proof.map(([k, v]) => <li key={k} className="li flex items-baseline justify-between gap-4"><span>{k}</span><span className="s">{v}</span></li>)}</ul>
             <p className="s mt-2">{t(stay.verification.status === 'none' ? 'deposit.onlyYou' : 'deposit.checkers')}</p>
             <nav className="only-phone mt-8" aria-label={t('deposit.open')}>

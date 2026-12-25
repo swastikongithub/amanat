@@ -10,6 +10,7 @@ import { Sheet } from '../components/Sheet.jsx'
 import { StudentOnly } from '../components/StudentOnly.jsx'
 import { TwoAnswers } from '../components/TwoAnswers.jsx'
 import { api } from '../lib/api.js'
+import { useAtOnce } from '../lib/atOnce.js'
 import { useMe, useSaveSettings, useSignOut } from '../lib/session.js'
 import { PG_SKIES, ownSky, readable } from '../lib/skies.js'
 
@@ -61,9 +62,9 @@ function Skies({ user }) {
     <section className="mt-8">
       <h2 id={title} className="text-part">{t('settings.background')}</h2>
       <p className="lead mt-1">{t('settings.backgroundText')}</p>
-      <div className="skies" role="group" aria-labelledby={title}>
+      <div className="swatches" role="group" aria-labelledby={title}>
         {CHOICES.map((choice) => (
-          <button key={choice} type="button" className="one-sky" aria-pressed={choice === name} onClick={() => pick(choice)}>
+          <button key={choice} type="button" className="swatch" aria-pressed={choice === name} onClick={() => pick(choice)}>
             <span>
               {choice === 'By date' ? DATES.map((sky, i) => <Lights key={sky} sky={sky} panes={ONE} style={{ clipPath: `inset(0 ${75 - 25 * i}% 0 ${25 * i}%)` }} />)
                 : choice === OWN ? <OwnSky colours={colours ?? FIRST_MIX} /> : <Lights sky={choice} panes={THREE_OF_FOUR} />}
@@ -88,14 +89,15 @@ const Setting = ({ ask, text, children }) => <li className="set"><div><p classNa
 function Reminders({ user, rules }) {
   const { t } = useTranslation()
   const save = useSaveSettings()
-  const change = (key) => (value) => save.mutate({ reminders: { ...user.reminders, [key]: value } })
+  const [on, show] = useAtOnce(user.reminders)
+  const change = (key) => (value) => { const reminders = { ...on, [key]: value }; show(reminders, save.mutateAsync({ reminders })) }
   const when = { rent: { count: rules.rentDay, ordinal: true }, notice: { count: rules.daysBefore }, refund: { count: rules.daysBefore } }
   return (
     <>
       {Object.entries(when).map(([key, day]) => (
         <li key={key} className="set">
           <TwoAnswers
-            label={t(`settings.reminders.${key}.ask`)} hint={t(`settings.reminders.${key}.text`)} value={user.reminders[key]} onChange={change(key)}
+            label={t(`settings.reminders.${key}.ask`)} hint={t(`settings.reminders.${key}.text`)} value={on[key]} onChange={change(key)}
             options={[[true, t(`settings.reminders.${key}.yes`, day)], [false, t('settings.never')]]}
           />
         </li>
@@ -108,10 +110,11 @@ function Reminders({ user, rules }) {
 function KeepProof({ user, rules }) {
   const { t } = useTranslation()
   const save = useSaveSettings()
+  const [keep, show] = useAtOnce(user.keepProof)
   return (
     <li className="set">
       <TwoAnswers
-        label={t('settings.keepProof')} hint={t('settings.keepProofText')} error={save.isError ? t('settings.failed') : undefined} value={user.keepProof} onChange={(keepProof) => save.mutate({ keepProof })}
+        label={t('settings.keepProof')} hint={t('settings.keepProofText')} error={save.isError ? t('settings.failed') : undefined} value={keep} onChange={(keepProof) => show(keepProof, save.mutateAsync({ keepProof }))}
         options={[[false, t('settings.keepShort', { count: rules.keepMonths })], [true, t('settings.keepLong')]]}
       />
     </li>

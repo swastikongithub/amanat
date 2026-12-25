@@ -48,7 +48,7 @@ function Preview({ stay, include }) {
     <div className="mt-12">
       <h2>{w(`title.${TITLES[c.result ?? c.state] ?? 'notBack'}`)}</h2>
       <p className="lead mt-1 wrap-anywhere">{stay.pg.name}, {stay.pg.area}. {showDate(today)}.</p>
-      <dl className="facts-of on-white mt-4">{money.map(([name, amount]) => <div key={name}><dt>{name}</dt><dd>{inr(amount)}</dd></div>)}</dl>
+      <dl className="facts-of mt-4">{money.map(([name, amount]) => <div key={name}><dt>{name}</dt><dd>{inr(amount)}</dd></div>)}</dl>
       {include.includes('timeline') && (
         <>
           <h3 className="mt-12">{w('timeline')}</h3>
@@ -59,7 +59,7 @@ function Preview({ stay, include }) {
       {include.includes('photos') && pair.length > 0 && (
         <>
           <h3 className="mt-12">{w('photos')}</h3>
-          <div className="pair mt-3">{pair.map(([file, day]) => <figure key={day}><PrivateImage stay={stay.id} file={file} alt={`${t(`rooms.${area}.name`)}, ${w(day)}`} className="pic aspect-4/3" /><figcaption className="s mt-1">{t(`rooms.${area}.name`)}, {w(day)}</figcaption></figure>)}</div>
+          <div className="both mt-3">{pair.map(([file, day]) => <figure key={day}><PrivateImage stay={stay.id} file={file} alt={`${t(`rooms.${area}.name`)}, ${w(day)}`} className="pic aspect-4/3" /><figcaption className="s mt-1">{t(`rooms.${area}.name`)}, {w(day)}</figcaption></figure>)}</div>
         </>
       )}
       <p className="s mt-6">{w('attached')}</p>
@@ -74,15 +74,16 @@ function CaseFileView({ stay }) {
   return (
     <Page title={t('caseFile.page')}>
       <Pane quiet arrow="back" to="/me/refund">{t('caseFile.back')}</Pane>
-      <div className="split mt-4">
+      <div className="two split mt-4">
         <div>
           <h1>{t('caseFile.page')}</h1>
           <p className="lead mt-2">{t('caseFile.preview')}</p>
           <Preview stay={stay} include={include} />
         </div>
         <Night label={t('caseFile.include')}>
+          <h2 className="text-part">{t('caseFile.include')}</h2>
           <Choices
-            several label={t('caseFile.include')} options={PARTS.map((part) => [part, t(`caseFile.parts.${part}`)])}
+            className="mt-4" quiet several label={t('caseFile.include')} options={PARTS.map((part) => [part, t(`caseFile.parts.${part}`)])}
             value={include} onChange={(now) => setInclude(PARTS.filter((part) => now.includes(part)))}
           />
           <Button className="btn mt-6 w-full" busy={get.isPending} onClick={() => get.mutate({ id: stay.id, include })}>{t('caseFile.download')}</Button>

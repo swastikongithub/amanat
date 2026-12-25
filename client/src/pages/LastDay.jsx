@@ -12,6 +12,7 @@ import { PrivateImage } from '../components/PrivateImage.jsx'
 import { LockedNote } from '../components/ProofState.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
+import { useAtOnce } from '../lib/atOnce.js'
 import { todayInIndia } from '../lib/days.js'
 import { inr, showDate, showDay } from '../lib/format.js'
 import { DEFAULT_DAYS } from '../lib/moments.js'
@@ -26,7 +27,7 @@ function Shot({ stay, file, name, label, date, children }) {
   return (
     <figure>
       {file ? <PrivateImage stay={stay.id} file={file} alt={`${name}, ${label}`} className="pic aspect-4/3" /> : <div className="no-shot">{children}</div>}
-      <figcaption className="mt-2"><span className="font-semibold">{label}</span>{date && `, ${date}`}</figcaption>
+      <figcaption className="mt-2"><span className="block font-semibold">{label}</span>{date && <span className="s">{date}</span>}</figcaption>
     </figure>
   )
 }
@@ -41,10 +42,8 @@ function ComparePhoto({ stay, area }) {
   const photos = stay.files.filter((f) => f.area === area)
   const before = photos.findLast((f) => !f.lastDay)
   const after = photos.find((f) => f.lastDay)
-  const put = (changed, text) => save.mutate({ method: 'PUT', path: `checks/${area}`, body: { changed, ...(text && { note: text }) } })
-  const change = (answer) => (answer === 'diff' ? put(true, note.trim()) : put(false))
-  // What was just pressed shows at once, and goes back by itself if it was not saved.
-  const changed = save.isPending ? save.variables.body.changed : check?.changed
+  const [changed, show] = useAtOnce(check?.changed)
+  const answer = (now) => show(now, save.mutateAsync({ method: 'PUT', path: `checks/${area}`, body: { changed: now, ...(now && note.trim() && { note: note.trim() }) } }))
   const add = (
     <FileButton accept={PHOTOS} busy={upload.isPending} label={`${t(after ? 'lastDay.again' : 'lastDay.addLast')}: ${name}`} onFile={(file) => upload.start({ file, type: 'room_photo', area, lastDay: true })}>
       {t(after ? 'lastDay.again' : 'lastDay.addLast')}
@@ -52,18 +51,17 @@ function ComparePhoto({ stay, area }) {
   )
   return (
     <>
-      <div className="pair mt-6">
+      <div className="both mt-6">
         <Shot stay={stay} file={before} name={name} label={t('lastDay.first')} date={before && showDay(before.uploadedAt)}><p>{t('lastDay.noFirst')}</p></Shot>
         <Shot stay={stay} file={after} name={name} label={t('lastDay.last')} date={after && showDay(after.uploadedAt)}>{add}</Shot>
       </div>
       <UploadStatus upload={upload} label={name} />
       {after && <div className="mt-4">{add}</div>}
       <Choices
-        className="mt-6" equal label={t('lastDay.changed')} options={[['same', t('lastDay.same')], ['diff', t('lastDay.diff')]]}
-        value={changed === undefined ? null : changed ? 'diff' : 'same'} onChange={change}
+        className="mt-6" equal label={t('lastDay.changed')} options={[[false, t('lastDay.same')], [true, t('lastDay.diff')]]} value={changed} onChange={answer}
       />
       {check?.changed && (
-        <form className="mt-5 flex max-w-146 flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); put(true, note.trim()) }}>
+        <form className="mt-5 flex max-w-146 flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); answer(true) }}>
           <Field className="flex-[1_1_260px]" label={t('lastDay.what')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           <Button className="btn2" busy={save.isPending} notYet={note.trim() === (check.note ?? '') && t(check.note ? 'lastDay.noteSaved' : 'lastDay.noteFirst')}>{t('lastDay.saveNote')}</Button>
         </form>
@@ -73,7 +71,7 @@ function ComparePhoto({ stay, area }) {
   )
 }
 
-function Cuts({ cuts, onChange, busy }) {
+function Cuts({ cuts, onChange }) {
   const { t } = useTranslation()
   const about = useId()
   const [adding, setAdding] = useState(false)
@@ -102,8 +100,8 @@ function Cuts({ cuts, onChange, busy }) {
             <li key={i} className="file">
               <div><h3 className="wrap-anywhere">{c.reason}</h3><p className="s">{inr(c.amount)}</p></div>
               <div className="flex flex-wrap items-center gap-2">
-                <Choices quiet label={c.reason} options={[['accepted', t('lastDay.fair')], ['refused', t('lastDay.unfair')]]} value={c.response} disabled={busy} onChange={(response) => answer(i, response)} />
-                <Pane aria-label={t('lastDay.removeLabel', { reason: c.reason })} busy={busy} onClick={() => onChange(cuts.filter((_, j) => j !== i))}>{t('lastDay.remove')}</Pane>
+                <Choices quiet label={c.reason} options={[['accepted', t('lastDay.fair')], ['refused', t('lastDay.unfair')]]} value={c.response} onChange={(response) => answer(i, response)} />
+                <Pane aria-label={t('lastDay.removeLabel', { reason: c.reason })} onClick={() => onChange(cuts.filter((_, j) => j !== i))}>{t('lastDay.remove')}</Pane>
               </div>
             </li>
           ))}
@@ -133,17 +131,18 @@ function LastDayView({ stay }) {
   const save = useCase(stay.id)
   const today = todayInIndia()
   const [on, setOn] = useState(c.movedOutOn ?? (c.leaveOn && c.leaveOn <= today ? c.leaveOn : today))
-  const cuts = c.movedOutOn ? c.cuts : typed
+  const [saved, show] = useAtOnce(c.cuts)
+  const cuts = c.movedOutOn ? saved : typed
   const accepted = cuts.filter((x) => x.response === 'accepted').reduce((sum, x) => sum + x.amount, 0)
   const refundDays = stay.refundDays ?? DEFAULT_DAYS
   const wrong = !on || on > today || on < stay.movedIn
   // Before the last day is saved, cuts wait in this tab. After it, each change is saved at once.
-  const changeCuts = (next) => (c.movedOutOn ? save.mutate({ method: 'PUT', path: 'cuts', body: { cuts: next } }) : draft.set(next))
+  const changeCuts = (next) => (c.movedOutOn ? show(next, save.mutateAsync({ method: 'PUT', path: 'cuts', body: { cuts: next } })) : draft.set(next))
   const leave = () => save.mutate({ method: 'PUT', path: 'moved-out', body: { on, cuts } }, { onSuccess: () => draft.clear() })
   const sums = [[t('lastDay.deposit'), inr(stay.deposit)], [t('lastDay.accepted'), inr(accepted)], ...(c.dueOn ? [[t('lastDay.due'), showDate(c.dueOn)]] : [])]
   return (
     <Page title={t('lastDay.title')}>
-      <div className="split">
+      <div className="two split">
         <div>
           <h1>{t('lastDay.title')}</h1>
           <LockedNote stay={stay} />
@@ -153,7 +152,7 @@ function LastDayView({ stay }) {
             <Choices className="mt-4" quiet label={t('lastDay.photo')} options={list.map((a) => [a, t(`rooms.${a}.name`)])} value={area} onChange={setArea} />
             <ComparePhoto key={area} stay={stay} area={area} />
           </section>
-          <Cuts cuts={cuts} onChange={changeCuts} busy={save.isPending} />
+          <Cuts cuts={cuts} onChange={changeCuts} />
         </div>
         <Night label={t('lastDay.owe')}>
           <h2 className="text-part">{t('lastDay.owe')}</h2>

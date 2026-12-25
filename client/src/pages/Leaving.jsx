@@ -28,7 +28,7 @@ function Plan({ stay }) {
   const dates = [[t('leaving.noticeBy'), c.noticeBy], [t('leaving.last'), last], [t('leaving.due'), due]]
   return (
     <Page title={t('leaving.title')}>
-      <div className="split">
+      <div className="two split">
         <div>
           <h1>{t('leaving.title')}</h1>
           {c.movedOutOn && <p className="lead mt-2" role="status">{t('leaving.gone', { date: showDate(c.movedOutOn) })}</p>}

@@ -128,15 +128,15 @@ test('someone without a record writes a review from start to end', async ({ page
   await page.getByRole('button', { name: 'Save and go on' }).click()
   await expect(page.getByRole('alert')).toContainText('Choose the day you moved in')
   await page.getByLabel('Moved in').fill(daysAgo(200))
-  await page.getByLabel('I still live here').check()
+  await page.getByRole('radio', { name: 'I still live there' }).check()
   await page.getByLabel('Deposit you paid, in rupees').fill('14000')
   await page.getByRole('button', { name: 'Save and go on' }).click()
 
   await page.getByRole('button', { name: 'Send for checking' }).click()
   const needed = page.getByRole('alert')
   await expect(needed).toContainText('A paper with your name and the PG’s name')
-  await expect(needed).toContainText('Stars for Food, Cleanliness, Wi-Fi and power, Owner and staff, Safety')
-  await needed.getByRole('link', { name: /^Stars for/ }).click()
+  await expect(needed).toContainText('A score for Food, Cleanliness, Wi-Fi and power, Owner and staff, Safety')
+  await needed.getByRole('link', { name: /^A score for/ }).click()
   await expect(page.getByRole('radiogroup', { name: 'Food' }).getByRole('radio', { name: '1 out of 5' })).toBeFocused()
 
   // The files, through the API: the upload itself has its own tests.

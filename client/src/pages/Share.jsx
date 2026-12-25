@@ -8,6 +8,7 @@ import { Pane } from '../components/Pane.jsx'
 import { AskOwner, ProofState } from '../components/ProofState.jsx'
 import { Replies } from '../components/Replies.jsx'
 import { StayPage, StudentOnly } from '../components/StudentOnly.jsx'
+import { useAtOnce } from '../lib/atOnce.js'
 import { daysBetween } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
 import { useMe } from '../lib/session.js'
@@ -22,6 +23,21 @@ function resultLine(stay, t) {
   return t(c.result === 'refunded_part' ? 'share.result.part' : 'share.result.nothing', { name: stay.pg.name })
 }
 
+function SharedFile({ file: { file, type, agreed: saved }, say }) {
+  const { t } = useTranslation()
+  const [agreed, show] = useAtOnce(saved)
+  const name = t(`proof.types.${type}`)
+  return (
+    <li className="file">
+      <div><h3>{name}</h3><p className="s" role="status">{t(agreed === undefined ? 'shared.open' : agreed ? 'shared.yes' : 'shared.no')}</p></div>
+      <Choices
+        quiet label={name} options={[[true, t('shared.show')], [false, t('shared.hide')]]} value={agreed}
+        onChange={(yes) => show(yes, say.mutateAsync({ method: 'PUT', path: `shared/${file}`, body: { agreed: yes } }))}
+      />
+    </li>
+  )
+}
+
 // A checker would like the owner to see some files. Nothing is shown before the student says yes to each of them.
 function SharedFiles({ stay }) {
   const { t } = useTranslation()
@@ -32,20 +48,7 @@ function SharedFiles({ stay }) {
     <section className="part">
       <h2>{t('shared.title')}</h2>
       <p className="lead">{t('shared.text')}</p>
-      <ul className="mt-4">
-        {shared.map(({ file, type, agreed }) => {
-          const name = t(`proof.types.${type}`)
-          return (
-            <li key={file} className="file">
-              <div><h3>{name}</h3><p className="s" role="status">{t(agreed === undefined ? 'shared.open' : agreed ? 'shared.yes' : 'shared.no')}</p></div>
-              <Choices
-                quiet label={name} options={[[true, t('shared.show')], [false, t('shared.hide')]]} value={agreed} disabled={say.isPending}
-                onChange={(yes) => say.mutate({ method: 'PUT', path: `shared/${file}`, body: { agreed: yes } })}
-              />
-            </li>
-          )
-        })}
-      </ul>
+      <ul className="mt-4">{shared.map((file) => <SharedFile key={file.file} file={file} say={say} />)}</ul>
       {say.isError && <p role="alert" className="bad mt-3">{t('settings.failed')}</p>}
     </section>
   )
@@ -108,7 +111,7 @@ function Send({ stay }) {
       <section className="mt-10"><h2>{t('share.everyone')}</h2><p className="lead mt-2">{resultLine(stay, t)}</p></section>
       <section className="part">
         <h2>{t('share.owner')}</h2>
-        <dl className="facts-of on-white">{seen.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        <dl className="facts-of">{seen.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
         <p className="s mt-3">{t('share.guess')}</p>
       </section>
       <div className="part">
@@ -140,7 +143,7 @@ function ShareView({ stay }) {
   return (
     <Page title={t('share.title')}>
       <Pane quiet arrow="back" to="/me">{t('deposit.title')}</Pane>
-      <div className="split mt-4">
+      <div className="two split mt-4">
         <div>
           <h1>{t(c.submittedAt ? 'share.sentTitle' : 'share.title')}</h1>
           {c.submittedAt ? <Sent stay={stay} /> : canSend ? <Send stay={stay} /> : (

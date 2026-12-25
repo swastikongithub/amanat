@@ -122,13 +122,13 @@ function Months({ stay }) {
   const proofOf = (p) => (stay.files.some((f) => f.id === p.file) ? t(`rent.proofs.${p.method}`) : t('rent.noProof'))
   return (
     <Page title={t('rent.title')}>
-      <div className="split">
+      <div className="two split">
         <div>
           <h1>{t('rent.title')}</h1>
           {open && <div className="mt-8"><MonthForm key={open} stay={stay} month={open} onDone={() => { setDone(true); setPicked(null) }} onCancel={() => setPicked(null)} /></div>}
           <section className={open ? 'part' : 'mt-8'}>
             <h2>{t('rent.months')}</h2>
-            <ul>
+            <ul className="months">
               {months.map((month) => {
                 const p = paymentOf(month)
                 const name = showMonth(month)
