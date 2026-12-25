@@ -51,7 +51,7 @@ export function Check({ base, title, children }) {
   if (useLoading(isPending)) return <LoadingPage title={t('queue.title')} />
   if (error?.status === 404) return <NotFound />
   const pg = data?.pg ?? error?.details?.pg
-  const name = title(pg ?? '')
+  const name = pg ? title(pg) : t('queue.title')
   return (
     <Page title={name} className="w pt-4 pb-18">
       <Pane quiet arrow="back" to="/staff">{t('queue.title')}</Pane>

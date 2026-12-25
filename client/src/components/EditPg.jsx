@@ -89,7 +89,12 @@ export function EditPg({ pg, open, onClose }) {
         </div>
         {field('from', t('edit.source'), { hint: t('edit.sourceHint'), maxLength: 300 })}
         {field('checkedOn', t('edit.checked'), { type: 'date', max: todayInIndia() })}
-        {pg.owners?.length > 0 && <div><p className="fl">{t('edit.owners')}</p><ul className="grid justify-items-start gap-2">{pg.owners.map((o) => <li key={o.id} className="max-w-full"><Pane arrow="next" to={`/staff/claims/${o.id}`}>{o.name}, {t(`claim.roles.${o.role}`)}</Pane></li>)}</ul></div>}
+        {pg.owners?.length > 0 && (
+          <div>
+            <p className="fl">{t('edit.owners')}</p>
+            <ul className="grid justify-items-start gap-2">{pg.owners.map((o) => <li key={o.id}><Pane arrow="next" to={`/staff/claims/${o.id}`}>{o.name}, {t(`claim.roles.${o.role}`)}</Pane></li>)}</ul>
+          </div>
+        )}
         <div className="sheet-end">
           {save.isError && <p role="alert" className="err">{t(save.error.code === 'already_listed' ? 'edit.already_listed' : 'edit.failed')}</p>}
           <Button busy={save.isPending}>{t('edit.save')}</Button>

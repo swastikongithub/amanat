@@ -15,8 +15,12 @@ function WordsView({ base, data: w }) {
         {(w.review ?? w.question) && <section className="mt-10"><h2>{t(w.question ? 'check.asked' : 'check.under')}</h2><p className="mt-3 whitespace-pre-line wrap-anywhere">{w.review ?? w.question}</p></section>}
       </div>
       <Night label={t(w.status === 'waiting' ? 'check.decision' : 'check.decided')}>
-        {w.status === 'waiting' ? <><Decision save={save} choices={['passed', 'refused'].map((k) => [k, t(`check.review.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} /><p className="s mt-4">{t(w.question ? 'check.answerRule' : 'check.wordsRule')}</p></>
-          : <Told now title={t('check.decided')} text={t(`check.wordsDone.${w.status}`)} />}
+        {w.status === 'waiting' ? (
+          <>
+            <Decision save={save} choices={['passed', 'refused'].map((k) => [k, t(`check.review.${k}`)])} onSave={(decision, reason) => save.mutate({ path: '/decide', body: { decision, reason } })} />
+            <p className="s mt-4">{t(w.question ? 'check.answerRule' : 'check.wordsRule')}</p>
+          </>
+        ) : <Told now title={t('check.decided')} text={t(`check.wordsDone.${w.status}`)} />}
       </Night>
     </div>
   )

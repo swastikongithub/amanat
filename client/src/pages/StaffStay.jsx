@@ -27,6 +27,7 @@ function Payee({ payee, value, onChange }) {
 function Payment({ payment: p, marked, onMark }) {
   const { t } = useTranslation()
   const cash = p.method === 'cash'
+  const name = t(cash ? 'check.seenReceipt' : 'check.seenPayment', { month: showMonth(p.month) })
   const facts = [
     p.paidOn && t('check.paidOn', { date: showDate(p.paidOn) }), p.payee ? t('check.paidTo', { payee: p.payee }) : t('check.noPayee'),
     cash ? t('check.inCash') : p.transactionId ? t('check.paidId', { id: p.transactionId }) : t('check.noId'),
@@ -34,7 +35,7 @@ function Payment({ payment: p, marked, onMark }) {
   return (
     <li className="file">
       <div><h3>{t('check.payment', { month: showMonth(p.month), amount: inr(p.total) })}</h3><p className="s wrap-anywhere">{facts.filter(Boolean).join(' ')}</p></div>
-      {p.file ? <Mark on={marked} label={t('check.rightLabel', { name: t(cash ? 'check.seenReceipt' : 'check.seenPayment', { month: showMonth(p.month) }) })} onChange={onMark}>{t('check.right')}</Mark> : <p className="s">{t('rent.noProof')}</p>}
+      {p.file ? <Mark on={marked} label={t('check.rightLabel', { name })} onChange={onMark}>{t('check.right')}</Mark> : <p className="s">{t('rent.noProof')}</p>}
     </li>
   )
 }

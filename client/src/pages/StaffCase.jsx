@@ -43,7 +43,8 @@ function OwnerReceipt({ base, file }) {
   const open = useMutation({ mutationFn: () => api(`/staff/check/${base}/owner-files/${file}/link`) })
   return (
     <>
-      {open.data ? <Pane className="mt-3" arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('check.showReceipt')}</Pane> : <Pane className="mt-3" busy={open.isPending} onClick={() => open.mutate()}>{t('check.openReceipt')}</Pane>}
+      {open.data ? <Pane className="mt-3" arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('check.showReceipt')}</Pane>
+        : <Pane className="mt-3" busy={open.isPending} onClick={() => open.mutate()}>{t('check.openReceipt')}</Pane>}
       {open.isError && <p role="alert" className="bad">{t('proof.linkFailed')}</p>}
     </>
   )
@@ -63,7 +64,14 @@ function Sharing({ base, files, shared }) {
         {list.map((f) => {
           const asked = shared.find((s) => s.file === f.id)
           const name = fileName(f, files, t)
-          return <li key={f.id} className="file"><h3>{name}</h3>{asked ? <p className="s">{t(asked.agreed === undefined ? 'check.shareAsked' : asked.agreed ? 'check.shareYes' : 'check.shareNo')}</p> : <Pane busy={ask.isPending && ask.variables.body.files.includes(f.id)} aria-label={`${t('check.shareAsk')}: ${name}`} onClick={() => ask.mutate({ path: '/share', body: { files: [f.id] } })}>{t('check.shareAsk')}</Pane>}</li>
+          const waits = ask.isPending && ask.variables.body.files.includes(f.id)
+          return (
+            <li key={f.id} className="file">
+              <h3>{name}</h3>
+              {asked ? <p className="s">{t(asked.agreed === undefined ? 'check.shareAsked' : asked.agreed ? 'check.shareYes' : 'check.shareNo')}</p>
+                : <Pane busy={waits} aria-label={`${t('check.shareAsk')}: ${name}`} onClick={() => ask.mutate({ path: '/share', body: { files: [f.id] } })}>{t('check.shareAsk')}</Pane>}
+            </li>
+          )
         })}
       </ul>
       {ask.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
