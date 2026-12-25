@@ -19,6 +19,7 @@ export function StudentOnly({ title, loading = <LoadingPage title={title} />, ch
   const { pathname, search } = useLocation()
   const { data: me, isPending, error, refetch } = useMe()
   if (useLoading(isPending)) return loading
+  // Once we know who this is, a later question that fails takes nothing off the page.
   if (!me) return <Page title={title}><h1>{title}</h1><Problem title={t('common.notLoaded')} error={error} retry={refetch} /></Page>
   if (!me.user) return <Navigate to={`/signin?next=${encodeURIComponent(pathname + search)}`} replace />
   return children(me.user)

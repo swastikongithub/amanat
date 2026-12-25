@@ -108,7 +108,7 @@ test('every problem has its words, and is gone with the next step', async ({ pag
   const says = {
     expired: 'That sign-in took too long, or was opened twice. Please start again.',
     cancelled: 'You closed the Google page before it finished. Nothing was saved.',
-    google: 'Google could not confirm who you are. Please try again.',
+    google: 'Signing in did not work. Please try again.',
     blocked: 'This account is closed. Write to us from the Help page if that is a mistake.',
   }
   for (const [problem, words] of Object.entries(says)) {

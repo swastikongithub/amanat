@@ -62,6 +62,7 @@
     .keep .enter-water{padding-top:28px}
     .enter-lead{@apply text-body;margin-top:0;max-width:none}
     .enter-facts{margin-top:0}
+    .enter-lead+.enter-facts{margin-top:20px}
     .enter-words>.quiet{margin:20px 0 16px}
     .enter-act{display:grid;gap:12px;margin-top:24px}
     .keep .enter-act{margin-top:0}
