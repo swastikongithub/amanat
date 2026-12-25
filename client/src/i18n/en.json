@@ -1543,8 +1543,9 @@
     "earlier": "Earlier names",
     "wasCalled": "{{name}} was called {{names}} before.",
     "oldCount": "Old cases still count under the new name.",
-    "noEarlier": "We do not know of any.",
-    "replies": "They have answered {{full}} of {{count}} students."
+    "noEarlier": "We do not know of any earlier names.",
+    "replies_one": "They have answered {{full}} of {{count}} case.",
+    "replies_other": "They have answered {{full}} of {{count}} cases."
   },
   "share": {
     "title": "Add your case to the record",

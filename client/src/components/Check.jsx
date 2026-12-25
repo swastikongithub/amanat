@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '../lib/api.js'
+import { fileName } from '../lib/files.js'
 import NotFound from '../pages/NotFound.jsx'
 import { Button } from './Button.jsx'
 import { Choices, Field } from './Field.jsx'
@@ -15,13 +16,6 @@ const REASON = 10
 
 // "In another account" already says that it is in another stay.
 export const flagWords = (kinds, t) => (kinds.length ? kinds.filter((k) => k !== 'same_file' || !kinds.includes('shared_by_accounts')).map((k) => t(`queue.flags.${k}`)).join('. ') : t('queue.noFlags'))
-
-// Two papers of the same kind get a number, or nobody knows which one was opened or marked.
-export function fileName(file, files, t) {
-  const name = t(`proof.types.${file.type}`)
-  const same = files.filter((f) => f.type === file.type)
-  return file.area || file.about || same.length < 2 ? name : `${name}, ${same.findIndex((f) => f.id === file.id) + 1}`
-}
 
 // Sends something about one check, then reads that check and the queue again.
 export function useCheck(base) {
@@ -38,7 +32,7 @@ function Declare({ base, pg }) {
   const answer = (free) => () => say.mutate({ path: '/declare', body: { free } })
   return (
     <div className="mt-6 max-w-160">
-      <p className="lead">{t('check.link', { pg })}</p>
+      <h2 className="wrap-anywhere">{t('check.link', { pg })}</h2>
       <p className="mt-3">{t('check.linkWhy')}</p>
       {/* Both look the same, so that neither is suggested. */}
       <div className="mt-6 flex flex-wrap gap-3">

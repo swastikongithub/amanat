@@ -18,7 +18,7 @@ function Suggestion({ item, act, busy }) {
     <tr>
       <th scope="row" className="wrap-anywhere">
         {item.name}
-        <span className="s block font-normal">{[t(`type.${item.type}`), item.landmark && t('suggested.near', { landmark: item.landmark })].filter(Boolean).join(', ')}</span>
+        <span className="s block font-normal">{[t(`type.${item.type}`), item.landmark && t('suggested.near', { landmark: item.landmark })].filter(Boolean).join('. ')}</span>
         {item.similar.map((p) => <span key={`${p.name}${p.address}`} className="s block font-normal">{t('suggested.like', { like: `${p.name}, ${p.address || t('staff.noAddress')}` })}</span>)}
       </th>
       <td>

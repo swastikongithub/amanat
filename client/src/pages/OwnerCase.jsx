@@ -16,6 +16,7 @@ import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
 import { ApiError, api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
+import { fileName } from '../lib/files.js'
 import { inr, showDate, showMonth } from '../lib/format.js'
 import { useOwnerSend } from '../lib/owner.js'
 import { isAmount, toPaise } from '../lib/stays.js'
@@ -78,9 +79,8 @@ function ReplyForm({ c }) {
   )
 }
 
-function SharedFile({ id, file }) {
+function SharedFile({ id, file, name }) {
   const { t } = useTranslation()
-  const name = t(`proof.types.${file.type}`)
   const open = useMutation({ mutationFn: () => api(`/owner/cases/${id}/files/${file.id}/link`) })
   return (
     <li>
@@ -99,6 +99,11 @@ function CaseView({ id }) {
   const c = data.case
   const title = caseTitle(c, t)
   const lead = c.appealing ? t('myPg.appealing') : c.state === 'owner_notified' ? t('ownerCase.replyBy', { date: showDate(c.replyBy) }) : c.state === 'in_review' ? t(c.replies.length ? 'myPg.reading' : 'myPg.canStill') : t(`myPg.states.${c.state}`)
+  const showed = [
+    [t('share.stay'), t('share.range', { from: showMonth(c.from), to: showMonth(c.to) })], [t('share.deposit'), inr(c.deposit)],
+    ...(c.owed !== c.deposit ? [[t('ownerCase.owed'), inr(c.owed)]] : []),
+    [t('share.returned'), c.returned ? inr(c.returned) : t('share.nothing')], [t('ownerCase.wasDue'), showDate(c.dueOn)],
+  ]
   const mayReply = c.canReply && (!c.replies.length || c.state === 'counted' || c.replies.at(-1).kind === 'will_pay')
   return (
     <Page title={title} className="w pt-4 pb-18">
@@ -113,14 +118,8 @@ function CaseView({ id }) {
         </div>
         <Night label={t('ownerCase.showed')}>
           <h2 className="text-part">{t('ownerCase.showed')}</h2>
-          <dl className="kv mt-3">
-            <dt>{t('share.stay')}</dt><dd>{t('share.range', { from: showMonth(c.from), to: showMonth(c.to) })}</dd>
-            <dt>{t('share.deposit')}</dt><dd>{inr(c.deposit)}</dd>
-            {c.owed !== c.deposit && <><dt>{t('ownerCase.owed')}</dt><dd>{inr(c.owed)}</dd></>}
-            <dt>{t('share.returned')}</dt><dd>{c.returned ? inr(c.returned) : t('share.nothing')}</dd>
-            <dt>{t('ownerCase.wasDue')}</dt><dd>{showDate(c.dueOn)}</dd>
-          </dl>
-          {c.files.length > 0 && <ul className="mt-5 grid gap-2">{c.files.map((f) => <SharedFile key={f.id} id={c.id} file={f} />)}</ul>}
+          <dl className="pairs mt-2">{showed.map(([what, value]) => <div key={what}><dt>{what}</dt><dd>{value}</dd></div>)}</dl>
+          {c.files.length > 0 && <ul className="mt-5 grid gap-2">{c.files.map((f) => <SharedFile key={f.id} id={c.id} file={f} name={fileName(f, c.files, t)} />)}</ul>}
           <p className="s mt-4">{t('ownerCase.chosen')}</p>
         </Night>
       </div>

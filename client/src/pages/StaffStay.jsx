@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { Check, Decision, Files, Mark, Told, fileName, flagWords, useCheck } from '../components/Check.jsx'
+import { Check, Decision, Files, Mark, Told, flagWords, useCheck } from '../components/Check.jsx'
 import { Field } from '../components/Field.jsx'
 import { Night } from '../components/Night.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
+import { fileName } from '../lib/files.js'
 import { inr, showDate, showMonth } from '../lib/format.js'
 
 const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])

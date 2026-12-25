@@ -10,6 +10,7 @@ import { Pane } from '../components/Pane.jsx'
 import { Replies } from '../components/Replies.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
 import { api } from '../lib/api.js'
+import { fileName } from '../lib/files.js'
 import { inr, showDate } from '../lib/format.js'
 import { useMe } from '../lib/session.js'
 
@@ -25,7 +26,7 @@ function TellOwner({ base, phone }) {
       <h2 className="text-part">{t('check.tell')}</h2>
       <p className="mt-1">{t('check.tellText')}</p>
       <p className="mt-3">{phone ? t('check.phone', { phone }) : t('check.noPhone')}</p>
-      <Choices className="mt-5" label={t('check.how')} value={how} onChange={setHow} options={['phone', 'other'].map((k) => [k, t(`check.ways.${k}`)])} />
+      <Choices className="below mt-5" label={t('check.how')} value={how} onChange={setHow} options={['phone', 'other'].map((k) => [k, t(`check.ways.${k}`)])} />
       <Field className="mt-5" label={t('check.said')} as="textarea" maxLength={500} hint={t('check.saidHint')} value={note} onChange={(e) => setNote(e.target.value)} />
       {/* Both wait for the same words. The reason is shown once, under them, and read out at each. */}
       <div className="mt-5 grid gap-3 [&>p:first-of-type]:sr-only">
@@ -61,7 +62,7 @@ function Sharing({ base, files, shared }) {
       <ul className="mt-4">
         {list.map((f) => {
           const asked = shared.find((s) => s.file === f.id)
-          const name = t(`proof.types.${f.type}`)
+          const name = fileName(f, files, t)
           return <li key={f.id} className="file"><h3>{name}</h3>{asked ? <p className="s">{t(asked.agreed === undefined ? 'check.shareAsked' : asked.agreed ? 'check.shareYes' : 'check.shareNo')}</p> : <Pane busy={ask.isPending && ask.variables.body.files.includes(f.id)} aria-label={`${t('check.shareAsk')}: ${name}`} onClick={() => ask.mutate({ path: '/share', body: { files: [f.id] } })}>{t('check.shareAsk')}</Pane>}</li>
         })}
       </ul>
