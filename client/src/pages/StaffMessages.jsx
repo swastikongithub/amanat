@@ -61,7 +61,7 @@ function Messages() {
       {error && <Problem small title={t('templates.loadFailed')} error={error} retry={refetch} />}
       {!pending && data && (
         <div className="wide-t" role="region" aria-label={t('templates.title')} tabIndex={0}>
-          <table className="t mt-8">
+          <table className="t with-controls mt-8">
             <thead><tr><th scope="col" className="w-34/100">{t('templates.message')}</th>{LANGUAGES.map((l) => <th key={l} scope="col" className="w-22/100">{t(`templates.names.${l}`)}</th>)}</tr></thead>
             <tbody>
               {TYPES.map((type) => (
@@ -72,7 +72,7 @@ function Messages() {
                     const status = t(`templates.status.${x.status}`)
                     return (
                       <td key={language}>
-                        <Pane quiet arrow="next" className="-my-2.25" aria-haspopup="dialog" aria-label={t('templates.open', { message: t(`templates.types.${type}`), language: t(`templates.names.${language}`), status })} onClick={() => setOpen(x)}>{status}</Pane>
+                        <Pane quiet arrow="next" aria-haspopup="dialog" aria-label={t('templates.open', { message: t(`templates.types.${type}`), language: t(`templates.names.${language}`), status })} onClick={() => setOpen(x)}>{status}</Pane>
                         {x.usedVersion && x.usedVersion !== x.version && <span className="s block">{t('templates.older', { version: x.usedVersion })}</span>}
                       </td>
                     )

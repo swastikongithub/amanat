@@ -2075,7 +2075,6 @@
       "onTime": "A student says {{amount}} came back on time"
     },
     "reply": "Reply",
-    "see": "See it",
     "replyBy_one": "Reply by {{date}}. {{count}} day left.",
     "replyBy_other": "Reply by {{date}}. {{count}} days left.",
     "replyToday": "Reply today. After that, the case can count without your side.",

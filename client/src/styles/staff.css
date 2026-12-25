@@ -1,17 +1,31 @@
 /* Staff, owners, and the public pages with text. Every value comes from tokens.css. */
 @layer components {
+  /* Staff and owners work here, so the page begins where the name of the site begins, and is as wide as its menu. */
+  .head:has(.many)~main{--side-page:var(--side)}
+
   /* Rows whose end is a sentence, not a word. Beside the title it stands in a column of its own, on a phone below it. */
   .long-end a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
-  .long-end .go-end{justify-content:space-between;gap:20px;color:inherit}
+  .long-end .go-end{justify-content:space-between;color:inherit}
+
+  /* Rows with something to mark: the pane stays at the right, also on a phone, where the thumb finds it at the same place in every row. */
+  .marks .file{flex-wrap:nowrap}
+  .marks .file>:first-child{flex:1}
+  .marks .file>:last-child{flex:none}
+
+  /* A choice of a few long answers in a narrow place: below each other, equally wide. */
+  .below .choices{display:grid}
+
+  .with-controls :is(th,td){padding-block:8px;vertical-align:middle}
+  .night .li:last-child{border-bottom:0;padding-bottom:0}
+  /* A table that scrolls sideways can be reached with the Tab key, to move it with the arrow keys. Its first line turns to dark glass. */
+  .wide-t:focus-visible thead :is(th,td){background:var(--focus);color:var(--focus-on)}
+
   @media (max-width:760px){
     .long-end a{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
     .long-end .go-end{display:contents}
     .long-end .go-end>span{grid-area:2/1}
     .long-end .go-end>span:empty{display:none}
     .long-end .go-end>.ic{grid-area:1/2/3/3}
+    .marks .file{gap:12px}
   }
-
-  /* A table that scrolls sideways can be reached with the Tab key, to move it with the arrow keys. Its first line turns to dark glass. */
-  .wide-t:focus-visible thead :is(th,td){background:var(--focus);color:var(--focus-on)}
-  .night .li:last-child{border-bottom:0;padding-bottom:0}
 }

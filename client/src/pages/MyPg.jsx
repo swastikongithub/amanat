@@ -26,7 +26,7 @@ function CaseRow({ c }) {
   const left = c.replyBy ? daysBetween(todayInIndia(), c.replyBy) : 0
   const note = c.state === 'owner_notified' ? (left > 0 ? t('myPg.replyBy', { date: showDate(c.replyBy), count: left }) : t('myPg.replyToday'))
     : c.appealing ? t('myPg.appealing') : c.state === 'in_review' ? t(c.replies.length ? 'myPg.reading' : 'myPg.canStill') : t(`myPg.states.${c.state}`)
-  return <Row to={`/owner/cases/${c.id}`} title={caseTitle(c, t)} text={note} end={<span>{t(waits(c) ? 'myPg.reply' : 'myPg.see')}</span>} />
+  return <Row to={`/owner/cases/${c.id}`} title={caseTitle(c, t)} text={note} end={waits(c) && <span>{t('myPg.reply')}</span>} />
 }
 
 function StayRow({ stay }) {
@@ -102,7 +102,7 @@ function PgView({ pg }) {
             {hasCounts(record) ? (
               <>
                 <p className="lead mt-3">{t('record.lead', { full: record.full, count: record.cases })}</p>
-                <RecordCounts record={record} />
+                <RecordCounts className="mt-6 max-w-110" record={record} />
               </>
             ) : <p className="lead mt-3">{t(record.tier === 'few' ? 'record.few' : 'myPg.noRecord')}</p>}
             <h3 className="mt-10">{t('myPg.says')}</h3>

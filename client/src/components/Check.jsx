@@ -125,7 +125,7 @@ export function Decision({ title, choices, save, onSave, problem, free }) {
   return (
     <form noValidate onSubmit={send}>
       <h2 className="text-part">{title ?? t('check.decision')}</h2>
-      <Choices className="mt-4" quiet label={title ?? t('check.decision')} options={choices} value={kind} onChange={setKind} />
+      <Choices className="below mt-4" quiet label={title ?? t('check.decision')} options={choices} value={kind} onChange={setKind} />
       {asked && !kind && <p role="alert" className="bad mt-2">{t('check.choose')}</p>}
       <Field className="mt-5" label={t('check.reason')} as="textarea" maxLength={1000} hint={t('check.reasonHint')} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={(asked && short) || undefined} />
       {asked && short && <p role="alert" className="bad mt-2">{t('check.reasonShort')}</p>}

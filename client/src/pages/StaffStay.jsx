@@ -64,7 +64,7 @@ function StayView({ base, data: s }) {
             <h2>{t('check.papers')}</h2>
             <p className="mt-2">{t('check.papersText')}</p>
             {proofs.length ? (
-              <ul className="mt-2">
+              <ul className="marks mt-2">
                 {proofs.map((f) => {
                   const name = fileName(f, s.files, t)
                   return <li key={f.id} className="file"><h3>{name}</h3><Mark on={papers.includes(f.id)} label={t('check.rightLabel', { name })} onChange={() => setPapers(flip(papers, f.id))}>{t('check.right')}</Mark></li>
@@ -75,7 +75,7 @@ function StayView({ base, data: s }) {
           <section className="mt-10">
             <h2>{t('check.payments')}</h2>
             <p className="mt-2">{t('check.paymentsText')}</p>
-            {s.payments.length ? <ul className="mt-2">{s.payments.map((p) => <Payment key={p.month} payment={p} marked={months.includes(p.month)} onMark={() => setMonths(flip(months, p.month))} />)}</ul>
+            {s.payments.length ? <ul className="marks mt-2">{s.payments.map((p) => <Payment key={p.month} payment={p} marked={months.includes(p.month)} onMark={() => setMonths(flip(months, p.month))} />)}</ul>
               : <p className="lead mt-3">{t('check.noPayments')}</p>}
           </section>
           {s.payees.length > 0 && <section className="mt-10"><h2>{t('check.accounts')}</h2><ul className="mt-3">{s.payees.map((p) => <Payee key={p.name} payee={p} value={payees[p.name]} onChange={(v) => setPayees({ ...payees, [p.name]: v })} />)}</ul></section>}
