@@ -27,7 +27,7 @@ it('sends the words of the first pages with the first file, and nothing else', (
     for (const [, to] of links) read(new URL(to, url))
   }
   read(new URL('main.jsx', src))
-  const used = Object.keys(en).filter((part) => [...seen.values()].some((code) => new RegExp(`['\`]${part}\\.[a-zA-Z$]`).test(code)))
+  const used = Object.keys(en).filter((part) => [...seen.values()].some((code) => new RegExp(`['\`]${part}\\.[a-zA-Z$]|\\bt\\('${part}'`).test(code)))
   expect(seen.size).toBeGreaterThan(50)
   expect(FIRST.toSorted()).toEqual(used.toSorted())
 })
