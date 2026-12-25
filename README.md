@@ -70,7 +70,7 @@ If you want, send your finished case. A person checks the proof, and the owner c
 
 ![The page for checkers: a made-up receipt, and beside it what the student typed and what the computer read](docs/checking.jpg)
 
-A program can help the checker by reading the photo and pointing at differences. It never decides anything. A person does. This helper is an experiment: it is switched off, and it runs only on a developer's own computer.
+A program can help the checker by reading the photo or PDF and pointing at differences. It never decides anything. A person does. This helper is an experiment: it is switched off, and it runs only on a developer's own computer.
 
 ## Why you can trust a rating
 
@@ -138,6 +138,8 @@ The first start takes longer, because it downloads a small test database.
 
 - **As a student:** open "Sign in", press "Start my record" and answer the question. On the next page, scroll down to "Test users" and choose `student1`. Then open any PG and press "I’m moving in". Google sign-in does not work here, and you do not need it.
 - **As a checker:** open http://localhost:5173/staff/signin and choose `admin`.
+
+**5. Open it on your phone, if you like.** The phone and the computer must be on the same Wi-Fi. When the site starts, the terminal shows an address for the phone, such as `http://192.168.1.20:5173`. Type it into the browser of the phone, with `http://` in front, and choose a test user as above. If the page does not open, check that the firewall of the computer lets Node.js through on this Wi-Fi.
 
 To stop, press `Ctrl` and `C` in the terminal.
 
