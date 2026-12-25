@@ -63,6 +63,17 @@ describe('messages', () => {
     expect([res.status, res.body.error]).toEqual([400, { code: 'unknown_places', places: ['penalty'] }])
   })
 
+  it('ask only for what is still missing, once a part came back', async () => {
+    const { body } = await post(student, `/api/stays/${stay}/refunds`, { amount: 700000, on: '2027-05-31' })
+    expect(body).toEqual({ ok: true })
+    expect((await message('first_request')).body).toMatchObject({ facts: { deposit: '₹14,000', owed: '₹7,000' }, text: 'Test request for ₹7,000 from Test PG Words, due 30 June 2027.' })
+    await put(student, `stays/${stay}/cuts`, { cuts: [{ reason: 'Test cleaning', amount: 50000, response: 'accepted' }, { reason: 'Test paint', amount: 100000, response: 'refused' }] })
+    expect((await message('first_request')).body.facts.owed).toBe('₹6,500')
+    // What was sent before stays as it was sent.
+    await post(student, `/api/stays/${stay}/messages/first_request/sent`, { language: 'en', own: false })
+    expect((await Case.findOne({ stay }).lean()).sent.slice(-2).map((m) => m.text)).toEqual(['Test request for ₹14,000 from Test PG Words, due 30 June 2027.', 'Test request for ₹6,500 from Test PG Words, due 30 June 2027.'])
+  })
+
   it('open in the right order', async () => {
     expect((await message('demand')).status).toBe(409)
     clock = Date.parse('2027-07-01T06:00:00Z')

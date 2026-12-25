@@ -58,6 +58,20 @@ test('the last day: photos side by side, cuts, and the 30 days start', async ({ 
   await expect(page.getByRole('heading', { name: 'You moved out' })).toBeVisible()
 })
 
+test('a part came back: every page and every message says only what is still missing', async ({ page }) => {
+  await newStudent(page)
+  const stay = await addStay(page, { movedIn: daysAgo(200) })
+  await leave(page, stay, 5, { cuts: [{ reason: 'Cleaning', amount: 50000, response: 'accepted' }] })
+  await request(page, 'POST', `/stays/${stay}/refunds`, { amount: 700000, on: daysAgo(1) })
+  await page.goto('/me/last-day')
+  const owed = page.getByRole('complementary', { name: 'They owe you' })
+  await expect(owed.locator('.sum')).toHaveText('₹6,500')
+  await expect(owed).toContainText('Came back₹7,000')
+  await page.goto('/me/refund')
+  await expect(page.getByRole('heading', { level: 1, name: 'Getting your ₹6,500 back' })).toBeVisible()
+  await expect(page.getByText('Still owed₹6,500')).toBeVisible()
+})
+
 test('late: ask in writing from My deposit, then follow every step until the money is back', async ({ page }) => {
   await newStudent(page)
   const stay = await addStay(page, { movedIn: daysAgo(300) })
