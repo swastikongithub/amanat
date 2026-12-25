@@ -35,6 +35,8 @@ const schema = z.object({
     if (!env[key]) problem(key, 'is missing')
   }
   if (!env.APP_URL.startsWith('https://')) problem('APP_URL', 'must start with https:// on the live site')
+  // Our server itself speaks plain http. Without this it does not know that the visitor came by https, and never sends the cookie.
+  if (!env.TRUST_PROXY) problem('TRUST_PROXY', 'must be 1 or more on the live site: how many proxies stand in front of the server, for most hosts 1. With 0, nobody can sign in')
 })
 
 export function loadEnv(source) {

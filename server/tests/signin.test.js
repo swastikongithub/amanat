@@ -1,7 +1,8 @@
 import { Writable } from 'node:stream'
+import session from 'express-session'
 import mongoose from 'mongoose'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { RULES } from '../src/config/rules.js'
 import { createLogger } from '../src/middleware/logger.js'
 import { User } from '../src/models/User.js'
@@ -12,6 +13,11 @@ useDb()
 
 const agree = { adult: true, consent: true }
 const known = { signIn: true }
+// A browser reads each of these as another site. The last ones turn into "//" only when the dots in them are worked out.
+const ELSEWHERE = [
+  'https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)',
+  '/.//evil.example', '/x/..//evil.example', '/%2e//evil.example', '/.\\\\evil.example', '/./\\evil.example', '/x/%2E%2e/\\evil.example', '/.///evil.example',
+]
 const start = (agent, body) => post(agent, '/api/auth/google/start', body)
 const stateOf = (res) => new URL(res.body.url).searchParams.get('state')
 // Goes to Google and back. Gives the page that opens next.
@@ -49,7 +55,7 @@ describe('signing in with Google', () => {
     expect(JSON.stringify(me.body)).not.toContain('google')
   })
 
-  it.each(['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)'])('never sends anyone to %s', async (returnTo) => {
+  it.each(ELSEWHERE)('never sends anyone to %s', async (returnTo) => {
     const agent = request.agent(testApp())
     const state = stateOf(await start(agent, { ...agree, returnTo }))
     expect((await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)).headers.location).toBe('/pgs')
@@ -129,7 +135,7 @@ describe('"Sign in", for someone who has a record', () => {
     expect(await User.countDocuments()).toBe(before)
   })
 
-  it.each(['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)'])('never keeps the way back to %s', async (returnTo) => {
+  it.each(ELSEWHERE)('never keeps the way back to %s', async (returnTo) => {
     expect(await through(request.agent(testApp()), 'nobody1', { ...known, returnTo })).toBe('/signin?problem=no_record')
     if (!await userOf('safe1')) await addUser('safe1', LONG_AGO)
     expect(await through(request.agent(testApp()), 'safe1', { ...known, returnTo })).toBe('/pgs')
@@ -203,6 +209,49 @@ describe('"Sign in", for someone who has a record', () => {
   })
 })
 
+describe('a fault on the way back from Google', () => {
+  const kinds = [[{ ...known, returnTo: '/me' }, '/signin?problem=google&next=%2Fme'], [{ ...agree, returnTo: '/me' }, '/signin?problem=google&next=%2Fme'], [{ staff: true }, '/staff/signin?problem=google']]
+
+  it.each(kinds)('of the database opens the sign-in again, and writes nothing private down: %j', async (intent, page) => {
+    let log = ''
+    const logger = createLogger(new Writable({ write(chunk, _, done) { log += chunk; done() } }))
+    const agent = request.agent(testApp({ logger }))
+    const state = stateOf(await start(agent, intent))
+    vi.spyOn(User, 'findOneAndUpdate').mockRejectedValueOnce(new Error('E11000 dup key: { email: "admin@example.test" } from +919000000001'))
+    const res = await agent.get(`/api/auth/google/callback?code=admin&state=${state}`)
+    expect([res.status, res.headers.location]).toEqual([302, page])
+    expect((await agent.get('/api/me')).body).toMatchObject({ user: null, staff: null })
+    // We still hear about it.
+    expect(log).toContain('"level":50')
+    expect(log).not.toMatch(/example\.test|9000000001|google:|amanat\.sid/)
+    expect(log).not.toContain(state)
+  })
+
+  it.each(kinds)('of too many requests does the same: %j', async (intent, page) => {
+    const agent = request.agent(testApp({ limits: { ...RULES.limits, signin: { windowMs: 60_000, limit: 1 } } }))
+    const state = stateOf(await start(agent, intent))
+    const res = await agent.get(`/api/auth/google/callback?code=admin&state=${state}`)
+    expect([res.status, res.headers.location]).toEqual([302, page])
+    // Our own code still hears the true reason.
+    expect((await start(agent, intent)).body.error.code).toBe('too_many')
+  })
+
+  it('before we even know who asks does the same', async () => {
+    const store = new session.MemoryStore()
+    const agent = request.agent(testApp({ store }))
+    const state = stateOf(await start(agent, known))
+    store.get = (id, done) => done(new Error('The database is away'))
+    const res = await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)
+    expect([res.status, res.headers.location]).toEqual([302, '/signin?problem=google'])
+  })
+})
+
+it('keeps the cookie of the sign-in on the live site, behind a proxy that speaks https', async () => {
+  const env = { NODE_ENV: 'production', APP_URL: 'https://amanat.example', TRUST_PROXY: '1', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', ALLOW_DEV_SIGNIN: 'false' }
+  const res = await request(testApp({ env })).post('/api/auth/google/start').set({ Origin: env.APP_URL, 'X-Forwarded-Proto': 'https' }).send(known)
+  expect(res.headers['set-cookie']?.[0]).toMatch(/^amanat\.sid=.+; Secure/)
+})
+
 describe('what somebody agreed to', () => {
   it('is written once, and a second round through the steps does not change it', async () => {
     await addUser('again1', LONG_AGO)
@@ -256,7 +305,7 @@ describe('the developer sign-in', () => {
   })
 
   it.each([
-    ['on the live site', { NODE_ENV: 'production', APP_URL: 'https://amanat.example', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', ALLOW_DEV_SIGNIN: 'false' }],
+    ['on the live site', { NODE_ENV: 'production', APP_URL: 'https://amanat.example', TRUST_PROXY: '1', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', ALLOW_DEV_SIGNIN: 'false' }],
     ['in development when it is off', { NODE_ENV: 'development', ALLOW_DEV_SIGNIN: 'false' }],
   ])('does not exist %s', async (_, env) => {
     const app = testApp({ env })

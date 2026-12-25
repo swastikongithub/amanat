@@ -73,6 +73,13 @@ describe('the public record', () => {
     expect(recordOf(cases, today)).toMatchObject({ tier: 'early', rating: 3.1, cases: 5, onTime: 2, late: 1, part: 1, none: 1, full: 3, wait: 20, tracked: 3, reported: 2, disputed: 1, parts: [0.5] })
   })
 
+  it('counts money that came back before the last day as no wait, never as less than none', () => {
+    const early = one({ fullOn: '2026-05-29' })
+    expect(recordOf([early, early, early], today).wait).toBe(0)
+    // Nobody waited 5 days less than nothing, so this student does not shorten the wait of the others.
+    expect(recordOf([one({ fullOn: '2026-05-21' }), one({ fullOn: '2026-05-21' }), one({ fullOn: '2026-06-10' }), one({ fullOn: '2026-06-20' })], today).wait).toBe(5)
+  })
+
   it('never counts a case that is disputed, left out, or still being checked', () => {
     const others = ['disputed', 'excluded', 'in_review', 'submitted', 'refunded_full'].map((state) => one({ state, points: 0 }))
     expect(recordOf([...others, one(), one(), one(), one(), one()], today)).toMatchObject({ cases: 5, rating: 5, none: 0 })

@@ -139,7 +139,8 @@ function LastDayView({ stay }) {
   // Before the last day is saved, cuts wait in this tab. After it, each change is saved at once.
   const changeCuts = (next) => (c.movedOutOn ? show(next, save.mutateAsync({ method: 'PUT', path: 'cuts', body: { cuts: next } })) : draft.set(next))
   const leave = () => save.mutate({ method: 'PUT', path: 'moved-out', body: { on, cuts } }, { onSuccess: () => draft.clear() })
-  const sums = [[t('lastDay.deposit'), inr(stay.deposit)], [t('lastDay.accepted'), inr(accepted)], ...(c.dueOn ? [[t('lastDay.due'), showDate(c.dueOn)]] : [])]
+  const back = c.returned ?? 0
+  const sums = [[t('lastDay.deposit'), inr(stay.deposit)], [t('lastDay.accepted'), inr(accepted)], ...(back ? [[t('share.returned'), inr(back)]] : []), ...(c.dueOn ? [[t('lastDay.due'), showDate(c.dueOn)]] : [])]
   return (
     <Page title={t('lastDay.title')}>
       <div className="two split">
@@ -156,7 +157,7 @@ function LastDayView({ stay }) {
         </div>
         <Night label={t('lastDay.owe')}>
           <h2 className="text-part">{t('lastDay.owe')}</h2>
-          <p className="sum mt-1" aria-live="polite">{inr(Math.max(0, stay.deposit - accepted))}</p>
+          <p className="sum mt-1" aria-live="polite">{inr(Math.max(0, stay.deposit - accepted - back))}</p>
           <dl className="facts-of mt-3">{sums.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
           {save.isError && <p role="alert" className="bad mt-4">{t('lastDay.failed')}</p>}
           {c.movedOutOn ? (

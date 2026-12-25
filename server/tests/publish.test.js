@@ -46,6 +46,19 @@ describe('publishing', () => {
     expect(record.lines).toBeUndefined()
   })
 
+  it('never shows a wait below 0 days, also from a month that was published with one', async () => {
+    const pg = await addPg({ operator: await Operator.create({ name: 'Test Operator' }) })
+    for (let i = 0; i < 5; i++) await addRecord({ building: pg._id })
+    await publish('2027-07-01')
+    await RatingSnapshot.updateMany({}, { $set: { 'record.wait': -2 } })
+    const page = await pgOf(pg)
+    expect([page.record.wait, page.operator.record.wait]).toEqual([0, 0])
+    expect((await visitor.get('/api/pgs')).body.pgs[0].record.wait).toBe(0)
+    // A record without a wait does not get one.
+    await RatingSnapshot.updateMany({}, { $unset: { 'record.wait': 1 } })
+    expect((await pgOf(pg)).record).not.toHaveProperty('wait')
+  })
+
   it('can run twice, or on two servers at once, and publishes once', async () => {
     const pg = await addPg()
     await addRecord({ building: pg._id })
