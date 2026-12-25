@@ -8,8 +8,6 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await page.goto(`/pgs/${await pgNamed(page, 'Test PG 2')}`)
   await page.locator('aside').getByRole('link', { name: 'I’m moving in here' }).click()
   await expect(page).toHaveURL(/\/signin\?next=/)
-  await page.getByLabel('I am 18 or older').check()
-  await page.getByLabel('I agree to the terms').check()
   const student = 'student7701'
   // The page only offers a few test users, so this one signs in the same way the buttons do.
   await signIn(page, student)

@@ -90,18 +90,18 @@
   .glued{white-space:nowrap}
 
   /* Light rises in the glass from its bottom edge, and goes down again. One layer behind the words, so that it can turn round at any moment. */
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)){--up:0;position:relative;isolation:isolate;overflow:hidden}
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button))::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--light);transform:scaleY(var(--up));transform-origin:50% 100%;transition:transform var(--mid) var(--ease);pointer-events:none}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)){--up:0;position:relative;isolation:isolate;overflow:hidden}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button))::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--light);transform:scaleY(var(--up));transform-origin:50% 100%;transition:transform var(--mid) var(--ease);pointer-events:none}
   @media (hover:hover) and (pointer:fine){
     .btn:hover{background-color:var(--main-over)}
-    :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):hover:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
+    :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):hover:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
     .quiet:hover .arrow{transform:translateX(3px)}
     .quiet:hover .arrow.before{transform:translateX(-3px)}
     .lnk:hover{text-decoration-thickness:2px}
     .in:hover:not(:focus,[aria-invalid=true]){box-shadow:inset 0 0 0 1px var(--ink)}
     .ck:hover{border-color:var(--ink)}
   }
-  :is(.pane,.btn2,.chip,.half,.shut,.leave,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):active:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
+  :is(.pane,.btn2,.chip,.half,.shut,.leave,.found,.go>:is(a,button),.faq summary,:is(.nav,.tabs,.foot) :is(a,button)):active:not([aria-pressed=true],[aria-disabled=true],:disabled,.on,:has(>input:is(:checked,:disabled))){--up:1;color:var(--light-on)}
   .quiet:active .arrow{transform:translateX(3px)}
   .quiet:active .arrow.before{transform:translateX(-3px)}
   .btn:active{background-color:var(--main-down)}
@@ -332,7 +332,7 @@
   .key .late{background:linear-gradient(var(--cool-2),var(--cool-3))}
   .key .part{background:linear-gradient(var(--glass) 55%,var(--warm-3) 55%)}
   .key .none{background:var(--glass)}
-  .found{display:flex;align-items:center;gap:16px;padding:12px 0;overflow-wrap:anywhere}
+  .found{display:flex;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
   .found>span{min-width:0}
 
   /* One PG, components/PgFirst.jsx: its own sky, the answer beside the panes, and the facts in the water. The sky ends early,
@@ -544,11 +544,11 @@
     .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:12px}
     .page{padding-top:16px;padding-bottom:56px}
     .docked{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
-    .dock{@apply text-note;position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(var(--dock) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--color-white);color:var(--soft);transition:background-color var(--fast),border-color var(--fast)}
-    .dock a{display:grid;place-items:center;text-align:center;transition:color var(--fast)}
+    /* It belongs to the bottom edge, and is white on every page. */
+    .dock{position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(var(--dock) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--color-white);color:var(--soft);font-size:.8125rem;line-height:1rem}
+    .dock a{display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;transition:color var(--fast)}
+    .dock .ic{width:24px;height:24px;stroke-width:1.42}
     .dock a[aria-current=page]{color:var(--ink);font-weight:550}
-    .dock.clear{border-color:transparent;background:transparent;color:rgb(255 255 255/.76)}
-    .dock.clear a[aria-current=page]{color:white}
     .toast-box{bottom:calc(22px + env(safe-area-inset-bottom))}
     .docked .toast-box{bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}
     .toast{width:100%}

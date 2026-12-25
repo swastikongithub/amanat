@@ -101,7 +101,7 @@
   /* The left and right edge of everything on a sky, and of everything on a white page. */
   --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); --side-page: var(--side);
   /* The height of the bar at the bottom of a phone. */
-  --dock: 62px;
+  --dock: 66px;
   --tall: 1;
 
   /* Two small pictures inside native controls. A picture cannot read a token: white, and --ink. */
@@ -124,7 +124,7 @@
   --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad); --turn: color 0s;
 }
 /* A sky, the water, and the night. */
-.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .dock.clear, .night, .toast {
+.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .night, .toast {
   --main: white; --main-over: color-mix(in srgb, white 94%, var(--night)); --main-down: color-mix(in srgb, white 88%, var(--night)); --main-on: var(--night);
   --pane: rgb(255 255 255/.14); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.2), inset 0 1px rgb(255 255 255/.28); --pane-on: currentColor; --here: rgb(255 255 255/.14);
   --light: color-mix(in srgb, var(--warm-2) 85%, transparent); --light-on: var(--night);

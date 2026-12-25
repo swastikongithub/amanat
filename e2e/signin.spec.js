@@ -1,0 +1,225 @@
+import { expect, test } from '@playwright/test'
+import { accessible, newStudent, pgNamed } from './helpers.js'
+
+const heading = (page, name) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+const press = (page, name) => page.getByRole('button', { name, exact: true }).click()
+
+// Stands in for Google. Gives what the site asked for, and opens a page of ours in its place.
+async function catchGoogle(page, answer = { json: { url: '/help' } }) {
+  const asked = []
+  await page.route('**/api/auth/google/start', (r) => { asked.push(r.request().postDataJSON()); return r.fulfill(answer) })
+  return asked
+}
+
+test('two steps lead to Google, Back keeps the answer, and both answers go to the server', async ({ page }) => {
+  const asked = await catchGoogle(page)
+  await page.goto('/signin?next=%2Fme%2Frent')
+  await heading(page, 'Keep proof from the first day')
+  await press(page, 'Start my record')
+  await expect(page).toHaveURL('/signin?next=%2Fme%2Frent&step=1')
+  await heading(page, 'Are you 18 or older?')
+  // Neither answer is suggested.
+  for (const name of ['Yes, I am', 'No, I am younger']) await expect(page.getByRole('button', { name })).not.toHaveAttribute('aria-pressed', 'true')
+  await press(page, 'Yes, I am')
+  await expect(page).toHaveURL('/signin?next=%2Fme%2Frent&step=2')
+  await heading(page, 'This is what Amanat keeps')
+
+  await page.goBack()
+  await heading(page, 'Are you 18 or older?')
+  await expect(page.getByRole('button', { name: 'Yes, I am' })).toHaveAttribute('aria-pressed', 'true')
+  await page.goForward()
+  await heading(page, 'This is what Amanat keeps')
+  // The arrow does the same as Back of the browser.
+  await press(page, 'Back')
+  await expect(page).toHaveURL('/signin?next=%2Fme%2Frent&step=1')
+  await press(page, 'Yes, I am')
+
+  // The page that explains all of it leads back to the same step.
+  await page.getByRole('link', { name: 'Read all of it' }).click()
+  await heading(page, 'Privacy and terms')
+  await page.goBack()
+  await heading(page, 'This is what Amanat keeps')
+  const google = page.getByRole('button', { name: 'Continue with Google' })
+  await expect(google).toHaveAccessibleDescription('Continue, and you agree to this.')
+  await google.click()
+  await expect(page).toHaveURL('/help')
+  expect(asked).toEqual([{ adult: true, consent: true, returnTo: '/me/rent' }])
+  // Back from Google: the same step, with a button that works.
+  await page.goBack()
+  await heading(page, 'This is what Amanat keeps')
+  await expect(google).not.toHaveAttribute('aria-busy', 'true')
+})
+
+test('"Sign in" goes straight to Google, and says only that', async ({ page }) => {
+  const asked = await catchGoogle(page)
+  await page.goto('/signin?next=%2Fme')
+  await press(page, 'Sign in')
+  await expect(page).toHaveURL('/help')
+  expect(asked).toEqual([{ signIn: true, returnTo: '/me' }])
+})
+
+test('without a record, "Sign in" opens the first step and says why, and the way back is kept', async ({ page }) => {
+  await page.goto('/me')
+  await expect(page).toHaveURL('/signin?next=%2Fme')
+  await press(page, 'student3')
+  await expect(page).toHaveURL('/signin?problem=no_record&next=%2Fme')
+  await heading(page, 'Are you 18 or older?')
+  await expect(page.getByRole('alert')).toHaveText('There is no record for this Google account yet. To start one, you need to be 18.')
+  await press(page, 'Yes, I am')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await press(page, 'student3')
+  await expect(page).toHaveURL('/me')
+  await heading(page, 'You have no deposit record yet')
+  // Signed in, there is nothing to do here.
+  await page.goto('/signin')
+  await expect(page).toHaveURL('/me')
+})
+
+test('someone younger is sent on, and nothing about it is saved anywhere', async ({ page }) => {
+  const sent = []
+  page.on('request', (r) => r.method() !== 'GET' && sent.push(r.url()))
+  await page.goto('/signin?step=1')
+  await press(page, 'No, I am younger')
+  await heading(page, 'You can look at every PG, but not keep a record yet')
+  await expect(page.getByRole('button', { name: /Google|student/ })).toHaveCount(0)
+  const kept = await page.evaluate(() => JSON.stringify([location.href, history.state, { ...localStorage }, { ...sessionStorage }, document.cookie]))
+  expect(kept).not.toMatch(/young|adult|18/i)
+  expect(sent).toEqual([])
+  // A wrong press can be put right, with the arrow and with Back of the browser.
+  await press(page, 'Back')
+  await heading(page, 'Are you 18 or older?')
+  await press(page, 'No, I am younger')
+  await heading(page, 'You can look at every PG, but not keep a record yet')
+  await page.goBack()
+  await heading(page, 'Are you 18 or older?')
+  await press(page, 'No, I am younger')
+  await page.locator('main').getByRole('link', { name: 'Find a PG' }).click()
+  await expect(page).toHaveURL('/pgs')
+})
+
+test('a link straight to the second step still asks the first question', async ({ page }) => {
+  await page.goto('/signin?step=2')
+  await heading(page, 'Are you 18 or older?')
+  await press(page, 'Yes, I am')
+  await heading(page, 'This is what Amanat keeps')
+})
+
+test('every problem has its words, and is gone with the next step', async ({ page }) => {
+  const says = {
+    expired: 'That sign-in took too long, or was opened twice. Please start again.',
+    cancelled: 'You closed the Google page before it finished. Nothing was saved.',
+    google: 'Google could not confirm who you are. Please try again.',
+    blocked: 'This account is closed. Write to us from the Help page if that is a mistake.',
+  }
+  for (const [problem, words] of Object.entries(says)) {
+    await page.goto(`/signin?problem=${problem}`)
+    await heading(page, 'Keep proof from the first day')
+    await expect(page.getByRole('alert')).toContainText(words)
+  }
+  await expect(page.getByRole('alert').getByRole('link', { name: 'Help' })).toBeVisible()
+  await press(page, 'Start my record')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.goto('/signin?problem=nonsense')
+  await expect(page.getByText('Two short steps, and your light is on.')).toBeVisible()
+})
+
+test('a sign-in that cannot start says why, and can be tried again', async ({ page, context }) => {
+  await page.goto('/signin')
+  const signIn = page.getByRole('button', { name: 'Sign in', exact: true })
+  for (const [answer, words] of [
+    [{ status: 503, json: { error: { code: 'google_off' } } }, 'Google sign-in is not set up on this computer yet.'],
+    [{ status: 429, json: { error: { code: 'too_many' } } }, 'That was a lot of requests in a short time. Wait a minute, then try again.'],
+    [{ status: 500, json: {} }, 'Signing in did not work. Please try again.'],
+  ]) {
+    await catchGoogle(page, answer)
+    await signIn.click()
+    await expect(page.getByRole('alert')).toHaveText(words)
+    await page.unroute('**/api/auth/google/start')
+  }
+  await context.setOffline(true)
+  await signIn.click()
+  await expect(page.getByRole('alert')).toHaveText('You are offline. Connect to the internet, then try again.')
+  await context.setOffline(false)
+  await catchGoogle(page)
+  await signIn.click()
+  await expect(page).toHaveURL('/help')
+})
+
+test('closing leads to the page they came from, from every step', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  const pg = `/pgs/${await pgNamed(page, 'Test PG 2')}`
+  for (const steps of [[], ['Start my record'], ['Start my record', 'No, I am younger'], ['Start my record', 'Yes, I am']]) {
+    await page.goto(pg)
+    await page.getByRole('link', { name: /moving in/ }).first().click()
+    await heading(page, 'Keep proof from the first day')
+    for (const name of steps) await press(page, name)
+    await press(page, 'Close')
+    await expect(page).toHaveURL(pg)
+  }
+  // Whoever came straight here has no page to go back to.
+  await page.goto('/signin?step=1')
+  await press(page, 'Yes, I am')
+  await press(page, 'Not now')
+  await expect(page).toHaveURL('/pgs')
+})
+
+test('it works with the keyboard alone, and each question starts at its heading', async ({ page }) => {
+  await catchGoogle(page)
+  const tabTo = async (name) => {
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab')
+      if (await page.evaluate((n) => (document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent) === n, name)) return
+    }
+    throw new Error(`Tab never reached ${name}`)
+  }
+  await page.goto('/signin')
+  await heading(page, 'Keep proof from the first day')
+  await tabTo('Start my record')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Are you 18 or older?' })).toBeFocused()
+  await tabTo('Yes, I am')
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('heading', { level: 1, name: 'This is what Amanat keeps' })).toBeFocused()
+  await tabTo('Continue with Google')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/help')
+})
+
+for (const [name, title, path, answer] of [
+  ['the first screen', 'Keep proof from the first day', '/signin'],
+  ['step 1', 'Are you 18 or older?', '/signin?step=1'],
+  ['step 2', 'This is what Amanat keeps', '/signin?step=1', 'Yes, I am'],
+  ['someone younger', 'You can look at every PG, but not keep a record yet', '/signin?step=1', 'No, I am younger'],
+]) {
+  test(`${name}: everything is in view on a phone, fits at every width and is accessible`, async ({ page }) => {
+    for (const [width, height] of [[1440, 900], [1366, 768], [820, 1180], [412, 780], [390, 700], [360, 640], [320, 844]]) {
+      await page.setViewportSize({ width, height })
+      await page.goto(path)
+      if (answer) await press(page, answer)
+      await heading(page, title)
+      const last = page.locator('.enter-act > :last-child')
+      await expect(last).toBeVisible()
+      const box = await last.boundingBox()
+      expect([width, box.x >= 0 && box.x + box.width <= width, box.y + box.height <= height]).toEqual([width, true, true])
+      expect([width, await page.evaluate(() => document.documentElement.scrollWidth)]).toEqual([width, width])
+      if (width === 390 || width === 1440) await accessible(page)
+    }
+  })
+}
+
+test('it stays readable with text twice as large', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/signin?step=1')
+  await page.addStyleTag({ content: 'html{font-size:200%}' })
+  await press(page, 'Yes, I am')
+  await page.getByRole('button', { name: 'Not now' }).scrollIntoViewIfNeeded()
+  // Nothing lies on anything else, from the top to the bottom.
+  const parts = await page.locator('.enter h1, .enter-facts li, .enter-words > a, .enter-act > *').evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]))
+  for (const [i, [top]] of parts.entries()) if (i) expect(top).toBeGreaterThanOrEqual(parts[i - 1][1] - 1)
+})
+
+test('a student who is signed in never sees the sign-in', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/signin?next=%2Fpgs%2Fnew')
+  await expect(page).toHaveURL('/me')
+})
