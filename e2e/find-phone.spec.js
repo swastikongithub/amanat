@@ -1,0 +1,226 @@
+import { expect, test } from '@playwright/test'
+import { accessible } from './helpers.js'
+
+// Find a PG and Compare on a phone. Ratings are off, so every PG has no records. By walking time: Test PG 3, 1, 5, 2, and 4, whose walk nobody knows.
+test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true })
+
+const list = '**/api/pgs?*'
+const title = (page) => page.getByRole('heading', { level: 1 })
+const cards = (page) => page.locator('main li.big-card')
+const card = (page, name) => page.getByRole('link', { name: new RegExp(`^${name}\\b`) })
+const field = (page, words) => page.getByRole('button', { name: words, exact: true })
+const sheetOf = (page) => page.getByRole('dialog', { name: 'Find a PG that fits' })
+const many = (page, n) => page.route(list, async (route) => {
+  const { pgs } = await (await route.fetch()).json()
+  const all = Array.from({ length: n }, (_, i) => ({ ...pgs[0], id: String(i).padStart(24, '0'), name: `Test PG ${i}`, walkMinutes: i + 1 }))
+  await route.fulfill({ json: { total: n, pgs: all } })
+})
+
+test('one title, one line, one field, and a list of large pictures', async ({ page }) => {
+  const asked = []
+  page.on('request', (r) => asked.push(r.url()))
+  await page.goto('/pgs')
+  await expect(title(page)).toHaveText('5 PGs near LPU')
+  await expect(page.getByText('Shortest walk first')).toBeVisible()
+  await expect(field(page, 'Anyone, both areas, any cost')).toBeVisible()
+  await expect(cards(page).locator('h2')).toHaveText(['Test PG 3', 'Test PG 1', 'Test PG 5', 'Test PG 2', 'Test PG 4'])
+  await expect(cards(page).nth(1)).toContainText('No records yet ₹7,000 a month, 7 min walk')
+  await expect(cards(page).nth(2)).toContainText('May be closed. Cost not known, 9 min walk')
+  await expect(cards(page).nth(4)).toContainText('Details not checked. ₹6,500 a month, walk not known')
+  // Nothing of the row on the water, of Compare or of ratings.
+  await expect(page.getByRole('slider')).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText(/Compare|See this PG|got all of it|Each light|review|rating/i)
+  expect(asked.filter((url) => url.includes('FindWide'))).toEqual([])
+  await accessible(page)
+})
+
+for (const [width, height] of [[390, 700], [360, 640], [412, 780], [320, 700]]) {
+  test(`one card fills the screen and the next one looks in, at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pgs')
+    await expect(cards(page)).toHaveCount(5)
+    const bar = (await page.getByRole('navigation', { name: 'Quick links' }).boundingBox()).y
+    const [first, second] = [await cards(page).nth(0).boundingBox(), await cards(page).nth(1).boundingBox()]
+    expect(first.y + first.height).toBeLessThan(bar)
+    // On the narrowest screens the field takes two lines.
+    if (width >= 360) expect(second.y).toBeLessThan(bar)
+    // Everything that can be pressed is at least 44 px high and wide, and there is no second main button.
+    const small = await page.locator('main :is(a, button):visible').evaluateAll((all) => all.filter((el) => !el.matches('.quiet')).map((el) => [el.textContent, el.getBoundingClientRect()]).filter(([, box]) => box.height < 44 || box.width < 44).map(([words]) => words))
+    expect(small).toEqual([])
+    expect(await page.locator('main .btn:visible').count()).toBeLessThanOrEqual(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+}
+
+test('Back returns to the same card at the same place, with the same choices', async ({ page }) => {
+  await page.goto('/pgs?area=Law+Gate')
+  await expect(cards(page)).toHaveCount(3)
+  await cards(page).nth(2).scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollBy(0, 60))
+  await page.waitForTimeout(100)
+  const place = () => cards(page).nth(2).evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  const before = await place()
+  // Not tap(): that would first scroll the card to a place of its own.
+  await card(page, 'Test PG 5').evaluate((el) => el.click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await page.goBack()
+  await expect(title(page)).toHaveText('3 PGs near LPU')
+  await expect.poll(place).toBe(before)
+  await expect(field(page, 'Anyone, Law Gate, any cost')).toBeAttached()
+})
+
+test('one sheet holds every filter and the order, and its button follows at once', async ({ page }) => {
+  await page.goto('/pgs')
+  await field(page, 'Anyone, both areas, any cost').tap()
+  const sheet = sheetOf(page)
+  await expect(sheet.getByRole('group')).toHaveCount(4)
+  await sheet.getByRole('radio', { name: 'Girls' }).check()
+  await expect(sheet.getByRole('button', { name: 'Show 3 PGs' })).toBeVisible()
+  await sheet.getByRole('radio', { name: 'Green Valley' }).check()
+  await sheet.getByRole('radio', { name: 'Lowest cost' }).check()
+  await sheet.getByRole('button', { name: 'Show 2 PGs' }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(title(page)).toHaveText('2 PGs near LPU')
+  await expect(page.getByText('Lowest cost first')).toBeVisible()
+  await expect(cards(page).locator('h2')).toHaveText(['Test PG 4', 'Test PG 2'])
+  await expect(page).toHaveURL(/who=girls.*area=Green.*sort=cost/)
+  await page.reload()
+  await field(page, 'Girls, Green Valley, any cost').tap()
+  await sheet.getByRole('button', { name: 'Clear' }).click()
+  await expect(sheet.getByRole('radio', { name: 'Shortest walk' })).toBeChecked()
+  await sheet.getByRole('button', { name: 'Show 5 PGs' }).click()
+  await expect(page).toHaveURL('/pgs')
+  // The focus is back where the sheet was opened.
+  await expect(field(page, 'Anyone, both areas, any cost')).toBeFocused()
+})
+
+test('when nothing fits, it says which choice is in the way, on the page and in the sheet', async ({ page }) => {
+  await page.goto('/pgs?area=Law+Gate&max=6500')
+  await expect(title(page)).toHaveText('No PG fits both')
+  await expect(page.getByText('There are 5 PGs in all')).toBeVisible()
+  await expect(page.getByText('The cost is in the way. The lowest that fits is ₹7,000 a month.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show 1 PG in both areas' })).toBeVisible()
+  await field(page, 'Anyone, Law Gate, ₹6,500').tap()
+  const sheet = sheetOf(page)
+  const high = () => sheet.evaluate((el) => el.offsetHeight)
+  const before = await high()
+  await sheet.getByRole('radio', { name: 'Any', exact: true }).check()
+  await expect(sheet.getByRole('button', { name: 'Show 3 PGs' })).toBeVisible()
+  // Saying that nothing fits moves nothing.
+  expect(await high()).toBe(before)
+  await sheet.getByRole('radio', { name: '₹6,500' }).check()
+  await sheet.getByRole('button', { name: 'No PG fits. Show 1 PG up to ₹7,000' }).click()
+  await expect(title(page)).toHaveText('1 PG near LPU')
+  await expect(page).toHaveURL(/max=7000/)
+})
+
+test('a name that was searched is one more choice', async ({ page }) => {
+  await page.goto('/pgs')
+  await page.getByRole('button', { name: 'Search' }).tap()
+  await page.getByRole('searchbox', { name: 'PG name' }).fill('pg 2')
+  await page.keyboard.press('Enter')
+  await expect(title(page)).toHaveText('1 PG near LPU')
+  await field(page, '“pg 2”, anyone, both areas, any cost').tap()
+  const sheet = sheetOf(page)
+  await sheet.getByRole('radio', { name: 'Any name' }).check()
+  // It can be chosen again, because it is still there.
+  await expect(sheet.getByRole('radio', { name: '“pg 2”' })).toBeAttached()
+  await sheet.getByRole('button', { name: 'Show 5 PGs' }).click()
+  await expect(page).toHaveURL('/pgs')
+})
+
+test('while it loads there is clear glass, and a failed list comes back by itself', async ({ page }) => {
+  let broken = true
+  let answer
+  await page.route(list, async (r) => { await new Promise((done) => { answer = done }); await (broken ? r.fulfill({ status: 500, json: {} }) : r.continue()) })
+  await page.goto('/pgs?area=Law+Gate')
+  await expect(title(page)).toHaveText('PGs near LPU')
+  await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible()
+  const timer = setInterval(() => answer?.(), 50)
+  await expect(page.getByRole('heading', { name: 'The list did not load' })).toBeVisible()
+  await expect(page.getByText('Your choices are kept')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Try now' })).toBeVisible()
+  broken = false
+  await expect(title(page)).toHaveText('3 PGs near LPU', { timeout: 12_000 })
+  clearInterval(timer)
+})
+
+test('offline, it says from when the list is, and the filters still work', async ({ page, context }) => {
+  await page.goto('/pgs')
+  await expect(cards(page)).toHaveCount(5)
+  await context.setOffline(true)
+  await expect(page.getByText(/^No internet\. This list is from \d+:\d\d [ap]m$/)).toBeVisible()
+  await field(page, 'Anyone, both areas, any cost').tap()
+  await sheetOf(page).getByRole('radio', { name: 'Law Gate' }).check()
+  await expect(title(page)).toHaveText('3 PGs near LPU')
+  await context.setOffline(false)
+  await expect(page.getByText('No internet')).toHaveCount(0)
+})
+
+test('with very large text nothing is cut, and nothing lies on anything', async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%' }))
+  await page.route(list, async (route) => {
+    const { pgs } = await (await route.fetch()).json()
+    await route.fulfill({ json: { total: 2, pgs: [{ ...pgs[0], name: 'Test PG with a very long name for girls and working women' }, pgs[2]] } })
+  })
+  await page.goto('/pgs')
+  await expect(cards(page)).toHaveCount(2)
+  const found = await page.evaluate(() => {
+    const rect = (el) => el.getBoundingClientRect()
+    return {
+      wide: document.documentElement.scrollWidth - window.innerWidth,
+      cut: [...document.querySelectorAll('.find-top *, .big-card *')].filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible').length,
+      cards: [...document.querySelectorAll('.big-scene')].map((el) => rect(el.querySelector('p')).top - rect(el.querySelector('h2')).bottom),
+      search: rect(document.querySelector('.find-search')).left - Math.max(...[...document.querySelectorAll('.find-top h1')].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right })),
+    }
+  })
+  expect(found.wide).toBeLessThanOrEqual(0)
+  expect(found.cut).toBe(0)
+  expect(found.search).toBeGreaterThanOrEqual(0)
+  for (const room of found.cards) expect(room).toBeGreaterThanOrEqual(148)
+})
+
+test('of 300 PGs only those near the screen are drawn', async ({ page }) => {
+  await many(page, 300)
+  await page.goto('/pgs')
+  await expect(title(page)).toHaveText('300 PGs near LPU')
+  const drawn = () => page.locator('.big-pic canvas').evaluateAll((all) => all.filter((c) => c.width > 1).length)
+  await expect.poll(drawn).toBeGreaterThan(1)
+  expect(await drawn()).toBeLessThan(10)
+})
+
+test('the Tab key shows a dark edge around the whole card', async ({ page }) => {
+  await page.goto('/pgs')
+  await expect(cards(page)).toHaveCount(5)
+  await field(page, 'Anyone, both areas, any cost').focus()
+  await page.keyboard.press('Tab')
+  await expect(card(page, 'Test PG 3')).toBeFocused()
+  await expect(card(page, 'Test PG 3')).toHaveCSS('box-shadow', 'rgb(18, 22, 29) 0px 0px 0px 4px')
+  // The page moves so that nothing of the edge is under the bar.
+  const box = await card(page, 'Test PG 3').boundingBox()
+  expect(box.y).toBeGreaterThan(0)
+})
+
+test.describe('Compare', () => {
+  test('puts two PGs beside each other, one question in each row, and a sheet to choose them', async ({ page }) => {
+    await page.goto('/compare')
+    await expect(page.getByText('Choose two PGs, and see them side by side.')).toBeVisible()
+    await page.getByRole('button', { name: 'Choose PGs' }).tap()
+    const sheet = page.getByRole('dialog', { name: 'Which PGs?' })
+    const pick = (n) => sheet.getByRole('button', { name: `Compare Test PG ${n}` })
+    await pick(1).tap()
+    await pick(2).tap()
+    // There is room for two. A third one takes the place of the first.
+    await pick(3).tap()
+    await expect(pick(1)).toHaveAttribute('aria-pressed', 'false')
+    await sheet.getByRole('button', { name: 'Compare 2 PGs' }).tap()
+    await expect(title(page)).toHaveText('Compare 2 PGs')
+    await expect(page.getByRole('row', { name: /^On foot to LPU/ })).toContainText('5 min Nearest')
+    const cells = await page.getByRole('row', { name: /^Deposit / }).getByRole('cell').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().left))
+    const names = await page.locator('.compare-names h2').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().left))
+    expect(cells).toEqual(names)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    await expect(page.locator('main')).not.toContainText(/rating|review|got all of it/i)
+    await accessible(page)
+  })
+})

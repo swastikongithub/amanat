@@ -298,11 +298,6 @@
   .two>.night{position:sticky;top:24px}
 
   /* Bars at the bottom of a page */
-  .tray{position:sticky;bottom:24px;z-index:3;display:flex;align-items:center;gap:8px 20px;width:min(640px,100%);min-height:68px;margin:32px auto 0;padding:12px 12px 12px 20px;border-radius:var(--radius-pic);background:var(--color-white);box-shadow:var(--s2)}
-  .tray[hidden]{display:none}
-  .tray>p{@apply text-menu;flex:1;min-width:0;overflow-wrap:anywhere}
-  .tray>p>*{display:block}
-  .tray span{@apply text-note;color:var(--soft)}
   .stick{display:none}
 
   /* The picture of a PG: components/Lights.jsx. */
@@ -323,70 +318,12 @@
   .panes .one{position:absolute;inset:0 auto 0 0;border-radius:3px;background:rgb(255 255 255/.28);box-shadow:0 0 0 1px white,0 0 18px rgb(255 255 255/.5);opacity:0;pointer-events:none;transition:opacity var(--fast)}
   .panes .one.on{opacity:1}
 
-  /* Find a PG, components/FirstScreen.jsx and Horizon.jsx. The sky leaves room for the next heading, so everyone sees that a list follows. */
-  .first{display:flex;flex-direction:column;gap:216px;min-height:min(100svh - 88px,1100px);touch-action:pan-y}
-  .first-top,.first-end{position:relative;z-index:2;width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--side)}
-  .first-top{padding-top:6.5rem}
-  .say{@apply text-filter;text-wrap:wrap}
-  .say b{font-weight:500}
-  .say span{opacity:.76}
-  .say button,.choice{position:relative;padding:0;border:0;background:none;white-space:nowrap}
-  .say button{font-weight:500}
-  .say u,.choice u{text-decoration-thickness:1px;text-underline-offset:.26em;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}
-  .say .ic,.choice .ic{display:inline-block;width:17px;height:17px;margin-left:4px;vertical-align:-2px}
-  .say button::after,.choice::after{content:'';position:absolute;inset:50% -4px auto;height:44px;transform:translateY(-50%)}
-  .say button:active,.choice:active{opacity:.6}
-  .saved{@apply text-menu;margin-top:8px}
-  .first-end{display:flex;align-items:flex-end;margin-top:auto;padding-bottom:48px}
-  .first-name{display:flex;flex:1 1 0;align-items:flex-end;min-width:0;min-height:var(--text-name--line-height);margin-right:32px}
-  .first-name h2{width:100%;margin-left:-.04em;overflow-wrap:anywhere;text-wrap:balance}
-  .facts{display:flex;margin-bottom:8px}
-  .known{min-width:clamp(140px,13.75vw,198px);padding-right:12px;white-space:nowrap}
-  .known.cost{min-width:clamp(150px,14.72vw,212px)}
-  .known.walk{min-width:clamp(134px,12.85vw,185px)}
+  .known{white-space:nowrap}
   .known b,.known span{display:block}
   .known b{font-size:1.875rem;line-height:1.2;font-weight:450;letter-spacing:-.02em}
   .known span{font-size:.9375rem;line-height:1.2;opacity:.8}
-  .first-act{display:flex;flex:none;gap:12px;margin-bottom:8px}
-  .meaning{font-weight:500}
   .add-light{position:relative;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:4px}
   .add-light::after{content:'';position:absolute;inset:50% -8px auto;height:44px;transform:translateY(-50%)}
-  .meaning.under{@apply text-menu;position:absolute;z-index:2;width:max-content;max-width:30rem;transform:translateX(-50%);text-align:center;color:white}
-  .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgb(11 22 52/.58);color:white;transition:background-color var(--fast),opacity var(--fast),transform var(--fast) var(--ease)}
-  .round .ic{width:22px;height:22px}
-  .round:active{transform:scale(.94);transition-duration:0s}
-  .round[aria-disabled]{opacity:.45;cursor:default;transform:none}
-  .beside{display:contents}
-  .beside .round{position:absolute;z-index:2}
-  .arrows{display:flex;gap:8px}
-  .instead{display:flex;flex:1;align-items:flex-end;justify-content:space-between;gap:24px 40px}
-  .instead h2{@apply text-answer;text-wrap:balance}
-  .instead p{max-width:34em;margin-top:8px}
-  .coming{display:flex;flex:1;align-items:flex-end}
-  .coming .sk{margin:0}
-  .coming .first-name .sk{width:min(400px,80%);height:72px}
-  .coming .facts .sk{width:120px;height:44px;margin-right:56px}
-  .coming .first-act .sk{width:150px;height:54px;border-radius:var(--radius-btn)}
-
-  .horizon{position:absolute;inset:0 0 auto;overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none}
-  .horizon.moves{cursor:grabbing}
-  .horizon.still{cursor:auto}
-  .horizon.still .one-pg{opacity:.7}
-  .one-pg{position:absolute;left:0;top:0;width:0}
-  .stands{position:absolute;left:0;width:0;height:0;transform-origin:0 0}
-  .moves :is(.one-pg,.stands){will-change:transform}
-  .one-pg>p{@apply text-note;position:absolute;left:0;width:max-content;max-width:15.6rem;line-height:1.25rem;text-align:center;text-wrap:balance;color:white;transform:translateX(-50%)}
-  .one-pg>p>*{display:block}
-  .one-pg>p>b{font-weight:500;overflow-wrap:anywhere}
-  .one-pg>p>span{opacity:.8}
-  .horizon>input{position:absolute;inset:40% 0 auto;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}
-  .horizon>i{position:absolute;border-radius:6px;pointer-events:none}
-
-  /* The white list below it */
-  .list{max-width:1440px;margin-inline:auto;padding:28px var(--side) 56px;scroll-margin-top:0}
-  .list:focus{outline:0}
-  .list-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
-  .choice{@apply text-menu;min-height:32px;color:var(--soft)}
   .key{@apply text-note;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;margin-top:20px;color:var(--soft)}
   .key ul{display:flex;flex-wrap:wrap;gap:4px 24px}
   .key li{display:flex;align-items:center;gap:8px}
@@ -395,36 +332,6 @@
   .key .late{background:linear-gradient(var(--cool-2),var(--cool-3))}
   .key .part{background:linear-gradient(var(--glass) 55%,var(--warm-3) 55%)}
   .key .none{background:var(--glass)}
-  .cards{display:grid;gap:40px 24px;margin-top:24px}
-  .card{@apply text-menu;position:relative;min-width:0}
-  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px}
-  .card h3{@apply text-body;min-width:0;line-height:1.375rem;font-weight:550;letter-spacing:0;overflow-wrap:anywhere}
-  .card h3 a::after{content:'';position:absolute;inset:0;border-radius:var(--radius-pic)}
-  .card .lights{transition:transform var(--mid) var(--ease)}
-  .card:has(h3 a:active) .lights{transform:scale(.985)}
-  .pick{@apply text-note;position:relative;z-index:1;display:flex;flex:none;align-items:center;gap:8px;min-height:44px;margin:-11px 0;color:var(--soft)}
-  .pick:has(:checked){color:var(--ink)}
-  .missing{margin-top:56px}
-
-  /* The sheets of the sentence, and Search */
-  .sheet-two{display:flex;gap:12px;margin-top:28px}
-  .sheet .sheet-two .btn{flex:1;width:auto}
-  .sheet .sheet-two .btn2{flex:none;width:auto}
-  .one-each{display:block}
-  .one-each .choices{display:grid}
-  .one-each .chip{justify-items:start}
-  .cost-bars{display:flex;align-items:flex-end;gap:5px;height:96px;margin-top:24px}
-  .cost-bars i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--edge) 38%,white);transition:background-color var(--fast)}
-  .cost-bars .on{background:var(--act)}
-  .cost-slide{appearance:none;display:block;width:calc(100% + 28px);height:44px;margin:-7px -14px 0;background:transparent;cursor:pointer}
-  .cost-slide::-webkit-slider-runnable-track{height:3px;margin-inline:14px;border-radius:2px;background:linear-gradient(var(--act),var(--act)) 0/var(--at) 100% no-repeat var(--line)}
-  .cost-slide::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-12.5px;border:2px solid var(--act);border-radius:50%;background:var(--color-white);box-shadow:var(--s1)}
-  .cost-slide::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(var(--act),var(--act)) 0/var(--at) 100% no-repeat var(--line)}
-  .cost-slide::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border:2px solid var(--act);border-radius:50%;background:var(--color-white);box-shadow:var(--s1)}
-  .cost-slide:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--ink)}
-  .cost-slide:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px var(--ink)}
-  .cost-ends{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--soft)}
-  .cost-ends b{font-size:1.375rem;line-height:1.75rem;color:var(--ink)}
   .found{display:flex;align-items:center;gap:16px;padding:12px 0;overflow-wrap:anywhere}
   .found>span{min-width:0}
 
@@ -541,10 +448,6 @@
   .leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin-top:16px}
   .leg li{display:flex;gap:8px}
   .leg i{width:16px;height:16px;margin-top:4px;border-radius:4px;flex:none}
-  /* Compare */
-  .sides{min-width:720px;table-layout:fixed}
-  .sides thead td{width:22%}
-  .side-name{@apply text-part;color:var(--ink)}
   /* Forms and records */
   .g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -601,11 +504,8 @@
   .rail::-moz-range-thumb{width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
   :is(.only-phone,.nav a.only-phone),.tight{display:none}
 
-  @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media (min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media (max-height:799px) and (min-width:761px){
-    .first-end,.pg-end{padding-bottom:32px}
+    .pg-end{padding-bottom:32px}
     .pg-top{padding-top:92px}
     .pg-back,.pg-tools{top:92px}
     .pg-answer{margin-top:20px}
@@ -613,10 +513,6 @@
     .pg-names{top:164px}
   }
   @media (max-width:1040px){
-    .first-end:has(.first-name){flex-wrap:wrap;row-gap:16px}
-    .first-name{flex-basis:100%;margin-right:0}
-    .first-act{margin-left:auto}
-    .coming{flex-wrap:wrap;row-gap:16px}
     /* One PG: the text stands above the panes. */
     .pg-names{display:none}
     .pg-who{max-width:none}
@@ -658,42 +554,12 @@
     .dock a[aria-current=page]{color:var(--ink);font-weight:550}
     .dock.clear{border-color:transparent;background:transparent;color:rgb(255 255 255/.76)}
     .dock.clear a[aria-current=page]{color:white}
-    .docked .tray{bottom:calc(var(--dock) + 12px + env(safe-area-inset-bottom))}
     .toast-box{bottom:calc(22px + env(safe-area-inset-bottom))}
     .docked .toast-box{bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}
-    .docked:has(.tray:not([hidden])) .toast-box{bottom:calc(var(--dock) + 104px + env(safe-area-inset-bottom))}
     .toast{width:100%}
     /* The question, and under it two answers that are equally wide. */
     .either,.either.alone{display:grid;grid-template-columns:minmax(0,1fr)}
     .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .first{gap:114px;min-height:calc(100svh - var(--dock) - env(safe-area-inset-bottom) - 58px)}
-    .first-top{padding-top:4.625rem}
-    .first-end,.coming{display:flex;flex-flow:column;align-items:stretch;gap:0!important}
-    .first-end{min-height:268px;padding-bottom:20px}
-    .first-end.launch{min-height:288px}
-    .coming{flex:1}
-    .meaning.over{@apply text-note;line-height:1.25rem;margin-bottom:4px}
-    .meaning.over .add-light{display:inline-block}
-    .first-name{flex:none}
-    /* The facts and the arrows stand on the buttons, so that a thumb finds the arrows in the same place for every PG. */
-    .facts{display:grid;grid-template-columns:minmax(auto,158px) auto 1fr;gap:12px;margin:auto 0 20px;padding-top:8px}
-    .known{min-width:0!important;padding:0;white-space:normal}
-    .known b{white-space:nowrap}
-    .known b{font-size:1.375rem;line-height:1.25;letter-spacing:-.015em}
-    .known span{line-height:1.25}
-    .known:is(.answer,.gate){grid-column:1/-1;font-size:1.1875rem;line-height:1.5rem}
-    .known.answer>*{display:inline;font:inherit;letter-spacing:0;opacity:1}
-    /* 18.4 em is the longest of these links, so it always takes one line. */
-    .known.answer:has(.add-light){font-size:min(1.1875rem,calc((100vw - 2*var(--side))/18.4))}
-    .facts:not(.launch) .gate{display:none}
-    .arrows{grid-column:3;align-self:end;justify-self:end}
-    .round{width:44px;height:44px;background:rgb(255 255 255/.16)}
-    .first-act{margin:0}
-    .first .first-act .btn{flex:1;width:auto}
-    .first .first-act .first-pick{flex:none;width:112px;padding-inline:8px}
-    .instead{flex-direction:column;align-items:stretch;justify-content:flex-end}
-    .coming .facts .sk{width:88px;margin:0}
-    .coming .first-act .sk{width:100%}
     .pg{--foot-air:16px;--foot:86px}
     /* The page has its own row at the top of a phone: back, share, compare. */
     .am:has(.pg-first) .head{display:none}
@@ -727,15 +593,11 @@
     .voices,.pg-rules{grid-template-columns:minmax(0,1fr)}
     .pg-score{gap:20px}
     .sheet .t :is(th,td){padding-right:12px}
-    .list{padding:12px var(--side) 40px}
-    .list-top{column-gap:8px}
     .key ul{display:grid;grid-template-columns:auto auto}
-    .choice{font-size:.9375rem}
-    .tray{padding-left:16px}
     .sec{padding:32px 0}
     /* A button on its own takes the whole width. Give it w-auto or flex-1 to put two side by side. */
     :where(main) :is(.btn,.btn2):not(.short){width:100%}
-    :is(.file,.t,.tray) :is(.btn,.btn2){width:auto}
+    :is(.file,.t) :is(.btn,.btn2){width:auto}
     .ticks,.g2,.g3{grid-template-columns:minmax(0,1fr)}
     .step{grid-template-columns:minmax(0,1fr) auto}
     .step>:first-child{grid-column:1/-1}
@@ -775,10 +637,6 @@
     .now-act .lnk{justify-content:center}
   }
   @media (max-width:760px) and (max-height:740px){
-    .first-top{padding-top:4.125rem}
-    .first-end{min-height:244px;padding-bottom:12px}
-    .first-end.launch{min-height:264px}
-    .facts{row-gap:8px;margin-bottom:12px;padding-top:4px}
     .pg{--foot-air:8px;--foot:70px}
     .pg-back,.pg-tools{top:2px}
     .pg-top{padding-top:48px}
@@ -788,26 +646,17 @@
     .pg-sub{margin-top:8px}
     .pg-end{padding-bottom:16px}
   }
-  /* Here "a month, advertised" takes two lines, and so does the longest note above the name. */
-  @media (max-width:344px){
-    .first-end,.first-end.launch{min-height:284px}
-  }
   /* On a phone with normal text, this heading takes one line (it is 15.9 em long), so it is always whole above the button. */
   @media (min-width:20em) and (max-width:760px){.pg-white #cost h2{font-size:min(1.4375rem,calc((100vw - 2*var(--side))/15.9))}}
   @media (min-width:20em) and (max-width:344px){.sheet-of-glass .pg-answer{font-size:calc((100vw - 2*var(--side))/6.8);line-height:1.02}}
   /* Very large text on a phone: things go below each other instead of side by side. These em grow with the text that someone chose in the browser. */
   @media (max-width:19em){
-    .facts{display:flex;flex-wrap:wrap}
-    .known.answer:has(.add-light){font-size:1.1875rem}
-    .first .first-act{flex-wrap:wrap}
-    .first .first-act>:is(.btn,.btn2){flex:1 1 100%;width:100%}
-    .choice{white-space:normal;text-align:left}
     .pg-answer,.sheet-of-glass .pg-answer{font-size:calc((100vw - 2*var(--side))/4.9);line-height:1.04;text-wrap:balance}
     .pg-facts{flex-wrap:wrap}
     .lines>div,.pg-rules>div{flex-wrap:wrap}
     .lines dd,.pg-rules dd{margin-left:auto}
   }
-  @media (max-width:374px){.facts{column-gap:6px}.known.cost span{letter-spacing:-.015em}}
+  @media (max-width:374px){.known.cost span{letter-spacing:-.015em}}
   @media (max-width:400px){
     .roomy{display:none}
     .tight{display:inline}

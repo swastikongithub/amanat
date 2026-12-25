@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { NO_FILTERS, costBars, fits, marked, narrow, readFilters, wayOut } from './find.js'
+import { NO_FILTERS, chosenWords, costSteps, fits, marked, narrow, readFilters, waysOut } from './find.js'
+import i18n from './i18n.js'
 
 const pg = (area, type, rent, cost) => ({ area, type, rent, ...(cost && { cost: { total: cost } }) })
 const LIST = [pg('Law Gate', 'boys', 700000, 785000), pg('Green Valley', 'girls', 650000), pg('Law Gate', 'co-living', 950000), pg('Green Valley', 'boys')]
@@ -22,34 +23,69 @@ it('reads only filters that exist from the address', () => {
   expect(readFilters(new URLSearchParams('area=Mars&who=cats&max=-1'))).toEqual(NO_FILTERS)
 })
 
-describe('the bars of the cost', () => {
-  it('count every known cost once, from a round amount to a round amount', () => {
-    expect(costBars(LIST)).toEqual({ from: 6000, to: 9500, step: 500, bars: [1, 0, 0, 1, 0, 0, 1] })
-    const many = costBars([pg('', '', 500000), pg('', '', 4500000)])
-    expect(many.bars.length).toBeLessThanOrEqual(16)
-    expect(many.bars.reduce((a, b) => a + b)).toBe(2)
-    expect(many.to).toBeGreaterThanOrEqual(45000)
+it('says in words what is chosen', () => {
+  const words = (change) => chosenWords(i18n.t, want(change))
+  expect([words({}), words({ who: 'girls', area: 'Law Gate', max: '6000' }), words({ who: 'boys' }), words({ q: 'pg 2', area: 'Green Valley' })]).toEqual([
+    'Anyone, both areas, any cost', 'Girls, Law Gate, ₹6,000', 'Boys, both areas, any cost', '“pg 2”, anyone, Green Valley, any cost',
+  ])
+})
+
+describe('the amounts to choose from', () => {
+  const costs = (...rupees) => rupees.map((r) => pg('', '', r && r * 100))
+  const shows = (list, amount) => list.filter((p) => fits(p, want({ max: amount }))).length
+
+  it('are round, and each one shows other PGs than the next, never none and never all', () => {
+    expect(costSteps(costs(6960, 7850, 7850, 8960))).toEqual(['7000', '8000'])
+    // 7,000 and 8,000 would show the same one, so only the first of them is there.
+    expect(costSteps(costs(5500, 6400, 9500, 11000))).toEqual(['6000', '7000', '10000'])
   })
-  it('work with one cost, and with none', () => {
-    expect(costBars([pg('', '', 700000)])).toEqual({ from: 7000, to: 8000, step: 500, bars: [1, 0] })
-    expect(costBars([pg('', '')])).toBe(null)
+  it('are at most three, spread over the PGs', () => {
+    const many = costs(...Array.from({ length: 40 }, (_, i) => 5000 + i * 250))
+    const steps = costSteps(many)
+    expect(steps).toHaveLength(3)
+    expect(steps.map((s) => shows(many, s) / many.length).map((part, i) => Math.abs(part - (i + 1) / 4) < 0.08)).toEqual([true, true, true])
+    for (const list of [many, costs(900, 45000, 45200, 100), costs(7850, 6500, 9500, undefined)]) {
+      const counts = costSteps(list).map((s) => shows(list, s))
+      expect(new Set(counts).size).toBe(counts.length)
+      for (const n of counts) { expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(list.length) }
+    }
+  })
+  it('are two on a phone, where they stand in one line', () => {
+    expect(costSteps(costs(5500, 6400, 7400, 9500, 11000), '', 2)).toEqual(['7000', '8000'])
+    expect(costSteps(costs(5500, 6400, 7400, 9500, 11000), '9500', 2)).toEqual(['7000', '9500'])
+  })
+  it('are finer when the PGs cost nearly the same, and only then', () => {
+    expect(costSteps(costs(6500, 8500))).toEqual(['7000'])
+    expect(costSteps(costs(7100, 7450, 7900))).toEqual(['7500'])
+  })
+  it('are none when there is nothing to choose', () => {
+    expect([costSteps([]), costSteps(costs(undefined, undefined)), costSteps(costs(7000)), costSteps(costs(7000, 7000))]).toEqual([[], [], [], []])
+  })
+  it('always hold the amount that is chosen, also one from an address or from a way out', () => {
+    expect(costSteps(costs(6960, 7850, 7850, 8960), '7000')).toEqual(['7000', '8000'])
+    expect(costSteps(costs(6960, 7850, 7850, 8960), '5000')).toEqual(['5000', '7000', '8000'])
+    expect(costSteps(costs(5500, 6400, 9500, 11000), '7500')).toEqual(['6000', '7500', '10000'])
+    expect(costSteps([], '8500')).toEqual(['8500'])
   })
 })
 
 describe('when nothing fits', () => {
   it('raises the cost just enough', () => {
-    expect(wayOut(LIST, want({ area: 'Law Gate', max: '5000' }))).toEqual({ key: 'max', change: { max: '8000' }, count: 1, lowest: 785000 })
+    expect(waysOut(LIST, want({ area: 'Law Gate', max: '5000' }))).toEqual([{ key: 'max', change: { max: '8000' }, count: 1, lowest: 785000 }])
   })
   it('says when the cost is unknown', () => {
-    expect(wayOut([pg('Law Gate', 'boys')], want({ max: '5000' }))).toEqual({ key: 'unknown', change: { max: '' }, count: 1 })
+    expect(waysOut([pg('Law Gate', 'boys')], want({ max: '5000' }))).toEqual([{ key: 'unknown', change: { max: '' }, count: 1 }])
   })
   it('names the area, then who it is for', () => {
-    expect(wayOut([LIST[1]], want({ area: 'Law Gate' }))).toEqual({ key: 'area', change: { area: '' }, count: 1 })
-    expect(wayOut([LIST[1]], want({ who: 'boys' }))).toEqual({ key: 'who', change: { who: '' }, count: 1 })
+    expect(waysOut([LIST[1]], want({ area: 'Law Gate' }))).toEqual([{ key: 'area', change: { area: '' }, count: 1 }])
+    expect(waysOut([LIST[1]], want({ who: 'boys' }))).toEqual([{ key: 'who', change: { who: '' }, count: 1 }])
+  })
+  it('knows every single change that helps, the cost first', () => {
+    expect(waysOut(LIST, want({ area: 'Law Gate', max: '6500' })).map((way) => [way.key, way.count])).toEqual([['max', 1], ['area', 1]])
   })
   it('clears all of them when one is not enough, and only the name when no PG has it', () => {
-    expect(wayOut([LIST[1]], want({ who: 'boys', area: 'Law Gate' }))).toEqual({ key: 'several', change: { area: '', who: '', max: '' }, count: 1 })
-    expect(wayOut([], want({ q: 'zzz', who: 'boys' }))).toEqual({ key: 'q', change: { q: '' } })
+    expect(waysOut([LIST[1]], want({ who: 'boys', area: 'Law Gate' }))).toEqual([{ key: 'several', change: { area: '', who: '', max: '' }, count: 1 }])
+    expect(waysOut([], want({ q: 'zzz', who: 'boys' }))).toEqual([{ key: 'q', change: { q: '' } }])
   })
 })
 

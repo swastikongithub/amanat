@@ -13,3 +13,4 @@ export const monthName = (month) => showDate(`${month}-01`, { month: 'long' })
 
 // A moment, such as when a list was saved, is shown in Indian time.
 export const showDay = (ms, options = long) => new Date(ms).toLocaleDateString('en-GB', { ...options, timeZone: 'Asia/Kolkata' })
+export const showTime = (ms) => new Date(ms).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })

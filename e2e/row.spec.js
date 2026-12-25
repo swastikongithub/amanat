@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { accessible } from './helpers.js'
 
-// The row of PGs on the first screen of Find a PG. By walking time: Test PG 3, 1, 5, 2, and 4, whose walk nobody knows.
+// The row of PGs on the first screen of Find a PG, on a computer. By walking time: Test PG 3, 1, 5, 2, and 4, whose walk nobody knows.
 const LONG = 'Test PG with a very long name for girls and working women'
 const list = '**/api/pgs?*'
 const name = (page) => page.locator('main section').first().getByRole('heading', { level: 2 })
 const slider = (page) => page.getByRole('slider', { name: 'PGs by walking time' })
-const phone = { width: 390, height: 844 }
 
 const longName = (page, how = (pgs) => [{ ...pgs[0], name: LONG }]) => page.route(list, async (route) => {
   const answer = await route.fetch()
@@ -66,42 +65,6 @@ test('a mouse drags the row, and a tap on a small PG brings it to the middle', a
   await expect(name(page)).toHaveText('Test PG 5')
 })
 
-test('on a phone, two PGs can be compared from the first screen', async ({ page }) => {
-  await page.setViewportSize(phone)
-  await page.goto('/pgs')
-  const first = page.locator('main section').first()
-  await first.getByRole('button', { name: 'Compare Test PG 5' }).click()
-  await expect(page.getByText('Test PG 5 is picked. Now pick one or two more.')).toBeVisible()
-  await expect(first.getByRole('button', { name: 'Compare Test PG 5' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Next PG' }).click()
-  await first.getByRole('button', { name: 'Compare Test PG 2' }).click()
-  await first.getByRole('link', { name: 'Compare 2' }).click()
-  await expect(page).toHaveURL('/compare')
-})
-
-test.describe('with a finger', () => {
-  test.use({ viewport: phone, hasTouch: true, isMobile: true })
-  const swipe = async (page, [x0, y0], [x1, y1]) => {
-    const client = await page.context().newCDPSession(page)
-    const touch = (type, x, y) => client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
-    await touch('touchStart', x0, y0)
-    for (let i = 1; i <= 8; i++) { await touch('touchMove', x0 + ((x1 - x0) * i) / 8, y0 + ((y1 - y0) * i) / 8); await page.waitForTimeout(16) }
-    await touch('touchEnd')
-  }
-  test('a swipe goes to the next PG, and up and down always scrolls the page', async ({ page }) => {
-    await page.goto('/pgs')
-    await expect(name(page)).toHaveText('Test PG 5')
-    await swipe(page, [300, 300], [120, 300])
-    await expect(name(page)).toHaveText('Test PG 2')
-    // Also with the thumb on the words below the panes.
-    await swipe(page, [80, 520], [280, 520])
-    await expect(name(page)).toHaveText('Test PG 5')
-    await swipe(page, [200, 400], [200, 150])
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
-    await expect(name(page)).toHaveText('Test PG 5')
-  })
-})
-
 test('with reduced motion the row simply changes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/pgs')
@@ -110,7 +73,7 @@ test('with reduced motion the row simply changes', async ({ page }) => {
   await expect(page.locator('.horizon')).not.toHaveClass(/moves/)
 })
 
-for (const [width, height] of [[1440, 900], [390, 844], [360, 640]]) {
+for (const [width, height] of [[1440, 900], [820, 1180]]) {
   test(`a very long name is never cut, and covers nothing, at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await longName(page)
@@ -119,7 +82,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [360, 640]]) {
     const { box, all } = await name(page).evaluate((h) => {
       const r = document.createRange(); r.selectNodeContents(h)
       const rect = (el) => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top, bottom } }
-      return { box: rect(r), all: [...document.querySelectorAll('.known, .first-act > *, .meaning, .round')].map((el) => [el.className, rect(el)]) }
+      return { box: rect(r), all: [...document.querySelectorAll('.known, .first-act > *, .meaning, .beside')].map((el) => [el.className, rect(el)]) }
     })
     expect(box.left).toBeGreaterThanOrEqual(0)
     expect(box.right).toBeLessThanOrEqual(width)
@@ -127,16 +90,14 @@ for (const [width, height] of [[1440, 900], [390, 844], [360, 640]]) {
   })
 }
 
-for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720], [820, 1180], [390, 844], [360, 640], [320, 700]]) {
+for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720], [820, 1180]]) {
   test(`name, button and the next heading are all in view at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/pgs')
-    const bar = page.getByRole('navigation', { name: 'Quick links' })
-    const bottom = await bar.isVisible() ? (await bar.boundingBox()).y : height
     for (const thing of [name(page), page.getByRole('link', { name: /^See this PG/ }), page.getByRole('heading', { name: 'All 5 PGs' })]) {
       const box = await thing.boundingBox()
       expect(box.y).toBeGreaterThan(0)
-      expect(box.y + box.height).toBeLessThanOrEqual(bottom)
+      expect(box.y + box.height).toBeLessThanOrEqual(height)
     }
     // The waterline stays where it is, whichever PG is chosen.
     const ground = () => page.locator('.stands').first().evaluate((el) => el.style.top)

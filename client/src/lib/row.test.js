@@ -3,7 +3,6 @@ import { byWalk, glide, landing, resist, rowOf, slide, stageOf, startOf } from '
 
 const pgs = (...walks) => walks.map((walkMinutes, i) => ({ id: `id${i}`, name: `Test PG ${i}`, walkMinutes }))
 const COMPUTER = { width: 1440, height: 812, top: 144, under: 240 }
-const PHONE = { width: 390, height: 724, top: 140, under: 278 }
 const same = (n, wide = 484, slot = 120) => Array.from({ length: n }, () => ({ wide, slot }))
 
 describe('the order of the row', () => {
@@ -24,14 +23,13 @@ describe('the places on the first screen', () => {
   it('are those of the pictures', () => {
     expect(stageOf(COMPUTER)).toMatchObject({ ground: 572, words: 592, centre: 694, big: { tall: 336, most: 33 }, small: { tall: 118, most: 11 }, arrows: { back: 381, next: 959, top: 488 } })
     expect(stageOf({ ...COMPUTER, sheets: true })).toMatchObject({ ground: 572, centre: 640, room: 420, small: { room: 92, tall: 118 } })
-    expect(stageOf(PHONE)).toMatchObject({ ground: 446, left: 22, step: 344, big: { tall: 262, most: 20 } })
   })
 
   it('make the panes shorter on a low screen, and leave the words their room', () => {
-    for (const [size, room] of [[{ ...COMPUTER, width: 1366, height: 680 }, 32], [{ ...COMPUTER, width: 1280, height: 632 }, 32], [{ ...PHONE, width: 360, height: 520, under: 250 }, 16]]) {
+    for (const size of [{ ...COMPUTER, width: 1366, height: 680 }, { ...COMPUTER, width: 1280, height: 632 }]) {
       const { ground, big } = stageOf(size)
       expect(size.height - ground).toBeGreaterThanOrEqual(size.under)
-      expect(ground - big.tall).toBeGreaterThanOrEqual(size.top + room)
+      expect(ground - big.tall).toBeGreaterThanOrEqual(size.top + 32)
     }
   })
 })
@@ -59,25 +57,16 @@ describe('the row on a computer', () => {
   })
 })
 
-it('on a phone the next PG looks in at the right, and the one before is out of sight', () => {
-  const row = rowOf(same(5, 295), stageOf(PHONE))
-  expect(row.x(2, 2) - 295 / 2).toBe(22)
-  expect(row.x(3, 2) - 295 / 2).toBe(366)
-  expect(row.x(1, 2) + 295 / 2).toBeLessThan(0)
-})
-
 describe('a finger on the row', () => {
-  for (const [name, size, wide] of [['computer', COMPUTER, 484], ['phone', PHONE, 295]]) {
-    const row = rowOf(same(9, wide), stageOf(size))
-    it(`keeps the PG exactly under it on a ${name}, there and back`, () => {
-      for (const dx of [-250, -80, -7, 7, 80, 250]) {
-        const { at, over } = slide(row, 4, 4, dx)
-        expect(over).toBe(0)
-        expect(row.x(4, at) - row.x(4, 4)).toBeCloseTo(dx, 5)
-        expect(slide(row, 4, at, -dx).at).toBeCloseTo(4, 5)
-      }
-    })
-  }
+  it('keeps the PG exactly under it, there and back', () => {
+    const row = rowOf(same(9), stageOf(COMPUTER))
+    for (const dx of [-250, -80, -7, 7, 80, 250]) {
+      const { at, over } = slide(row, 4, 4, dx)
+      expect(over).toBe(0)
+      expect(row.x(4, at) - row.x(4, 4)).toBeCloseTo(dx, 5)
+      expect(slide(row, 4, at, -dx).at).toBeCloseTo(4, 5)
+    }
+  })
 
   it('gives way less and less past the first and the last PG', () => {
     const row = rowOf(same(3), stageOf(COMPUTER))
@@ -91,8 +80,6 @@ describe('a finger on the row', () => {
   it('comes to rest on one PG: the nearest, or the next after a flick', () => {
     expect([landing(2.4, 0, 9), landing(2.6, 0, 9), landing(2.1, 2, 9), landing(2.9, -2, 9)]).toEqual([2, 3, 3, 2])
     expect([landing(0, -8, 9), landing(8.9, 20, 9), landing(3, 900, 9)]).toEqual([0, 9, 5])
-    // On a phone, one swipe is one PG, however hard, also when it catches a row that is still moving.
-    expect([landing(2.5, 900, 9, 2), landing(1.9, -900, 9, 3), landing(8.6, 900, 9, 9), landing(0.4, -900, 9, 0)]).toEqual([3, 2, 9, 0])
   })
 
   it('goes on at the speed it had, and never goes too far', () => {
