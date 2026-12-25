@@ -27,7 +27,7 @@ export function CostParts({ pg, total }) {
     <>
       <Lines rows={parts} />
       <Lines rows={[[t('pg.once'), pg.deposit ? inr(pg.deposit) : t('common.notKnownYet')], [t('pg.due'), t('pg.dueValue')]]} />
-      <p className="s mt-2 max-w-110">{t('pg.dueNote')} {pg.rentDate && t('pg.advertisedOn', { amount: inr(rent), date: showDate(pg.rentDate) })}</p>
+      <p className="s mt-2 max-w-110">{t('pg.dueNote')} {rent && pg.rentDate && t('pg.advertisedOn', { amount: inr(rent), date: showDate(pg.rentDate) })}</p>
     </>
   )
 }

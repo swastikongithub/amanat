@@ -21,8 +21,8 @@ import { Sky, useScale } from './Sky.jsx'
 const sizes = (box, above, below) => ({ width: box.clientWidth, height: box.clientHeight, top: above.offsetHeight, under: below.offsetHeight })
 const LONG_NAME = 24 // letters. A longer name is smaller, and is never cut
 
-// The number of each kind, under its panes. It reads the width of its words, so it does nothing while a pane is touched.
-const Counts = memo(function Counts({ panes, place, from, to }) {
+// The number of students of each kind, under its panes. Many students share a pane, so the number comes from the record. It reads the width of its words, so it does nothing while a pane is touched.
+const Counts = memo(function Counts({ record, panes, place, from, to }) {
   const { t } = useTranslation()
   const box = useRef(null)
   const groups = groupsOf(panes, place)
@@ -33,7 +33,7 @@ const Counts = memo(function Counts({ panes, place, from, to }) {
   })
   return (
     <div ref={box} className="pg-counts in-water" style={{ top: place.ground }}>
-      {groups.map(({ kind, count }) => <p key={kind}><b>{count}</b> {t(`pg.kind.${kind}`)}</p>)}
+      {groups.map(({ kind }) => <p key={kind}><b>{record[kind]}</b> {t(`pg.kind.${kind}`)}</p>)}
     </div>
   )
 })
@@ -170,7 +170,7 @@ export function PgFirst({ pg, coming, savedAt, sky: name, start, links, sections
         />
       )}
       {place && ready && wide && shown != null && <OneCase says={say(shown)} x={place.middle(shown)} top={place.top - 58 * larger} to={scene.to} />}
-      {place && ready && lights && <Counts panes={panes} place={place} from={place.left - (wide ? 40 : 0)} to={wide ? place.left + place.width + 40 : scene.to} />}
+      {place && ready && lights && <Counts record={record} panes={panes} place={place} from={place.left - (wide ? 40 : 0)} to={wide ? place.left + place.width + 40 : scene.to} />}
       {place && wide && lights && <Rated record={record} says={pg.says} onOpen={onRecord} style={{ top: place.ground }} />}
       {place && wide && pg && !lights && <p className="pg-add in-water" style={{ left: place.left + place.width / 2, top: place.ground }}><AddLight pg={pg} /></p>}
       {place && gate && <p className="pg-gate in-water" style={{ top: place.ground }}>{t('find.gateAt', { time: gate })}</p>}

@@ -166,13 +166,21 @@ test.describe('at 390 x 700', () => {
     await expect(page.getByRole('dialog', { name: 'Ask someone who lived there' }).getByLabel('Your question')).toBeFocused()
   })
 
-  test('an address with a section leads there, also after sign-in, and the first screen can be reached by keyboard', async ({ page }) => {
+  test('an address with a section leads there, sign-in is sent back to it, and the first screen can be reached by keyboard', async ({ page }) => {
     for (const id of ['cost', 'reviews', 'rules', 'questions']) {
       await open(page, 'Test PG 1', `#${id}`)
       await expect(page.locator(`#${id}`)).toBeFocused()
       const first = page.locator(`#${id}`).locator('h2, li').first()
       await expect.poll(async () => { const { y } = await first.boundingBox(); return y >= 8 && y < 420 }).toBe(true)
     }
+    // A visitor who wants to ask or to vote comes back to the same section.
+    const back = async (part) => `/signin?next=${encodeURIComponent(`/pgs/${await pgNamed(page, 'Test PG 1')}#${part}`)}`
+    await page.getByRole('button', { name: 'Questions, 1 answered' }).click()
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Sign in to ask' })).toHaveAttribute('href', await back('questions'))
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Read all 4 reviews' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /^Helpful/ }).first().click()
+    await expect(page).toHaveURL(await back('reviews'))
     await open(page)
     await page.locator('#main').focus()
     await page.keyboard.press('Tab')

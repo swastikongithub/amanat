@@ -204,7 +204,7 @@ test('a checker publishes a review, and a student with a proven stay answers a q
   await expect(admin.getByText('These words are public.')).toBeVisible()
   await openPg(admin, 'Test PG 3')
   await expect(admin.getByText('One student who lived there has answered.')).toBeVisible()
-  await admin.getByRole('button', { name: 'Read it: Test question: is the food spicy?' }).click()
+  await admin.getByRole('button', { name: 'Read the answer: Test question: is the food spicy?' }).click()
   await expect(admin.getByText('Test answer: only on Sundays.')).toBeVisible()
   await admin.context().close()
 })
