@@ -8,7 +8,7 @@ import { quickFactsOf, sayPanes } from '../lib/pg.js'
 import { phoneSceneOf } from '../lib/pgScene.js'
 import { GLASS } from '../lib/pressed.js'
 import { useMe } from '../lib/session.js'
-import { SKIES, cssSky, readable } from '../lib/skies.js'
+import { SKIES, cssSky, readable, skyClass } from '../lib/skies.js'
 import { useTopSky } from '../lib/top.js'
 import { AddLight } from './AddLight.jsx'
 import { Light } from './Light.jsx'
@@ -31,7 +31,7 @@ function Counts({ record, panes, at, says }) {
   return (
     <div className="pg-key">
       <div className={says ? 'quietly' : undefined}><RecordCounts record={record} /></div>
-      {says && <div className="pg-told" aria-hidden="true"><Light size="step" kind={panes[at].kind} fill={panes[at].fill} /><p><b>{says[0]}</b><span>{says[1]}</span></p></div>}
+      {says && <div className="pg-told" aria-hidden="true"><Light size="count" kind={panes[at].kind} fill={panes[at].fill} /><p><b>{says[0]}</b><span>{says[1]}</span></p></div>}
     </div>
   )
 }
@@ -120,7 +120,7 @@ export function PgPhoneFirst({ pg, coming, savedAt, sky: name, problem, arrives,
   const say = useMemo(() => sayPanes(t, record, panes), [t, record, panes])
   return (
     <section id="deposit" tabIndex={-1} className="pg-deposit" aria-label={t('pg.tab.deposit')} onPointerDown={(e) => at != null && !e.target.closest('.panes') && setAt(null)}>
-      <div className="pg-sky on-sky" style={{ color: sky.on, height: height ?? undefined, background: cssSky(sky, scene ? scene.ground / height : 0.87) }}>
+      <div className={`pg-sky ${skyClass(sky)}`} style={{ '--on': sky.on, height: height ?? undefined, background: cssSky(sky, scene ? scene.ground / height : 0.87) }}>
         <div ref={view} className="pg-view" aria-hidden="true" />
         {place && drawn && scene.panes === panes && (
           <div className="layer" style={{ viewTransitionName: GLASS }}>

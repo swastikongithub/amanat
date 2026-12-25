@@ -9,7 +9,7 @@ import { sayPanes } from '../lib/pg.js'
 import { useLow, useNarrow } from '../lib/phone.js'
 import { GLASS } from '../lib/pressed.js'
 import { roomOf, sceneOf, spread } from '../lib/pgScene.js'
-import { SKIES, cssSky, readable } from '../lib/skies.js'
+import { SKIES, cssSky, readable, skyClass } from '../lib/skies.js'
 import { useTopSky } from '../lib/top.js'
 import { AddLight } from './AddLight.jsx'
 import { Glass, placeOf } from './Lights.jsx'
@@ -145,7 +145,7 @@ export function PgFirst({ pg, coming, savedAt, sky: name, start, links, sections
   const status = pg && statusOf(t, pg)
   return (
     <section
-      ref={box} id="deposit" tabIndex={-1} className={`pg-first on-sky ${lights ? '' : 'sheet-of-glass'}`} style={{ color: sky.on, gap: rooms.gap, background: cssSky(sky, scene ? scene.ground / size.height : 0.72) }} aria-label={t('pg.tab.deposit')}
+      ref={box} id="deposit" tabIndex={-1} className={`pg-first ${skyClass(sky)} ${lights ? '' : 'sheet-of-glass'}`} style={{ '--on': sky.on, gap: rooms.gap, background: cssSky(sky, scene ? scene.ground / size.height : 0.72) }} aria-label={t('pg.tab.deposit')}
       onPointerDown={(e) => at != null && !e.target.closest('.panes') && setAt(null)}
     >
       {place && drawn && <Sky sky={sky} {...size} ground={place.ground} middle={place.left + place.width / 2} />}

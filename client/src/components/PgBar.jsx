@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { scrollSoftly } from '../lib/sections.js'
+import { Pane } from './Pane.jsx'
 
 // The names of the sections. A press goes there, and the address keeps it. `steps` counts how far back the list is, see Back.
 export function PgNames({ names, now, className, inert }) {
@@ -10,13 +11,12 @@ export function PgNames({ names, now, className, inert }) {
   return (
     <nav aria-label={t('pg.onPage')} className={className} inert={inert}>
       {names.map((id) => (
-        <Link
-          key={id} to={`#${id}`} state={{ ...state, steps: steps + (hash === `#${id}` ? 0 : 1) }} aria-current={now === id ? 'location' : undefined}
+        <Pane
+          key={id} to={`#${id}`} current={now === id} state={{ ...state, steps: steps + (hash === `#${id}` ? 0 : 1) }} aria-current={now === id ? 'location' : undefined}
           onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) scrollSoftly() }}
         >
-          {/* The chosen name is heavier. Its place is as wide as that from the start, so nothing moves. */}
-          <span data-wide={t(`pg.tab.${id}`)}>{t(`pg.tab.${id}`)}</span>
-        </Link>
+          {t(`pg.tab.${id}`)}
+        </Pane>
       ))}
     </nav>
   )

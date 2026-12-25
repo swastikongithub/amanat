@@ -19,7 +19,8 @@ export default defineConfig({
     // Set E2E_BUILT to run several halves side by side on one build.
     command: process.env.E2E_BUILT ? 'node e2e/server.js' : 'npm run build && node e2e/server.js',
     // Ratings are off here, as on the live site, whatever this window has set for "npm run dev".
-    env: { PORT, PUBLIC_RATINGS: 'false' },
+    // PARTS: this build has /parts, where the shared parts are tested.
+    env: { PORT, PUBLIC_RATINGS: 'false', PARTS: 'true' },
     url: `http://localhost:${PORT}/api/health`,
     timeout: 60_000,
     reuseExistingServer: false,

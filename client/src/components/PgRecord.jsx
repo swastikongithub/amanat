@@ -6,7 +6,6 @@ import { Pane } from './Pane.jsx'
 import { Sheet } from './Sheet.jsx'
 
 const KINDS = ['onTime', 'late', 'part', 'none']
-const HOW_FULL = { onTime: 1, late: 1, part: 0.5, none: 0 }
 
 // The rating, and the page that says how it is worked out.
 function Rating({ record: { rating, tier, cases } }) {
@@ -26,7 +25,7 @@ function Meaning({ record }) {
   const { t } = useTranslation()
   return (
     <ul className="pg-kinds">
-      {KINDS.map((kind) => <li key={kind}><Light size="step" kind={kind} fill={HOW_FULL[kind]} /><p><b>{t(`record.count.${kind}`, { count: record[kind] })}</b><span>{t(`record.notes.${kind}`)}</span></p></li>)}
+      {KINDS.map((kind) => <li key={kind}><Light size="count" kind={kind} /><p><b>{t(`record.count.${kind}`, { count: record[kind] })}</b><span>{t(`record.notes.${kind}`)}</span></p></li>)}
     </ul>
   )
 }

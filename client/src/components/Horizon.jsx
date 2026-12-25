@@ -174,7 +174,7 @@ export function Horizon({ items, row, stage, sky, chosen, onChoose, label, say, 
       {!still && (
         <>
           {row.last > 0 && <input type="range" min={0} max={row.last} step={1} value={chosen} aria-label={label} aria-valuetext={say(chosen)} onChange={(e) => onChoose(Number(e.target.value))} />}
-          <i style={{ left: row.x(chosen, chosen) - large.width / 2 - 8, top: stage.ground - large.tall - 8, width: large.width + 16, height: large.tall + 16 }} />
+          <i style={{ left: row.x(chosen, chosen) - large.width / 2, top: stage.ground - large.tall, width: large.width, height: large.tall }} />
         </>
       )}
     </div>
