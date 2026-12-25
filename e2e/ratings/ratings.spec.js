@@ -147,7 +147,7 @@ test('someone without a record writes a review from start to end', async ({ page
     await request(page, 'PUT', `/stays/${stay.id}/rent/${month.slice(0, 7)}`, { rent: 700000, method: 'upi', file: file.id })
   }
   for (const [i, name] of ['Food', 'Cleanliness', 'Wi-Fi and power', 'Owner and staff', 'Safety'].entries()) {
-    await page.getByRole('radiogroup', { name }).getByRole('radio', { name: `${[3, 4, 4, 4, 5][i]} out of 5` }).check({ force: true })
+    await page.getByRole('radiogroup', { name }).getByRole('radio', { name: `${[3, 4, 4, 4, 5][i]} out of 5` }).check()
   }
   await page.getByLabel('What should the next student know?').fill(words.text)
   // What they typed survives a reload.

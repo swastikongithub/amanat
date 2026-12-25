@@ -179,11 +179,11 @@ function Steps({ stay, before, editing }) {
           {step === 2 && (
             <div className="asks">
               {field('deposit', t('start.deposit'), { as: Money, size: 'question' })}
-              {field('rent', t('start.rent'), { as: Money })}
               <div>
                 <Choices label={t('start.how')} options={WAYS.map((w) => [w, t(`start.ways.${w}`)])} value={form.depositHow} onChange={(depositHow) => set({ depositHow })} />
                 <p aria-live="polite" className={form.depositHow === 'cash' ? 'notice mt-4' : 's mt-2'}>{t(`start.tips.${form.depositHow}`)}</p>
               </div>
+              {field('rent', t('start.rent'), { as: Money })}
             </div>
           )}
           {step === 3 && (
