@@ -7,9 +7,9 @@
   .long-end a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
   .long-end .go-end{justify-content:space-between;color:inherit}
 
-  /* Rows with something to mark: the pane stays at the right, also on a phone, where the thumb finds it at the same place in every row. */
-  .marks .file{flex-wrap:nowrap}
-  .marks .file>:first-child{flex:1}
+  /* Rows with something to mark: the pane stays at the right, also on a phone, where the thumb finds it at the same place in every row.
+     8.5rem and the pane fit beside each other from 320 px on. With very large text the pane goes below. */
+  .marks .file>:first-child{flex:1 1 8.5rem}
   .marks .file>:last-child{flex:none}
 
   /* A choice of a few long answers in a narrow place: below each other, equally wide. */

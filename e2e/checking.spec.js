@@ -103,6 +103,21 @@ test('a checker with a link to the PG never sees it again', async ({ page, brows
   await checker.context().close()
 })
 
+test('the queue says how much waits, and shows one kind at a time', async ({ page, browser }) => {
+  await newStudent(page)
+  await sendCase(page)
+  const checker = await staffPage(browser, 'reviewer')
+  await checker.goto('/staff')
+  const rows = checker.locator('main').getByRole('listitem')
+  await expect(rows.first()).toBeVisible()
+  await expect(checker.getByRole('heading', { level: 1 })).toHaveText(`${await rows.count()} to check`)
+  await checker.getByRole('radio', { name: /^Stays, / }).check()
+  const kinds = await rows.locator('b').allTextContents()
+  expect(kinds.length).toBeGreaterThan(0)
+  expect([...new Set(kinds)]).toEqual(['Proof of a stay'])
+  await checker.context().close()
+})
+
 test('a student can take a case back, and change things again', async ({ page }) => {
   await newStudent(page)
   await sendCase(page)
