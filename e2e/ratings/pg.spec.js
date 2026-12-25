@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { pgNamed } from '../helpers.js'
+import { newStudent, pgNamed } from '../helpers.js'
 
 const PGS = ['Test PG 1', 'Test PG 2', 'Test PG 3', 'Test PG 4', 'Test PG 5']
 const open = async (page, name = 'Test PG 1', hash = '') => {
@@ -119,4 +119,100 @@ test('two reviews come first, and the others on request', async ({ page }) => {
   await expect(reviews).toHaveCount(4)
   await expect(reviews.nth(2)).toBeFocused()
   await expect(page.getByRole('link', { name: 'Write a review' }).first()).toHaveAttribute('href', /\/review$/)
+})
+
+for (const [width, height] of [[1440, 900], [820, 1180], [390, 700]]) {
+  test(`the picture from the list grows to its end, also when the whole PG arrives in between, at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pgs')
+    const card = page.locator('.card h3 a, a.big-scene').filter({ hasText: 'Test PG 1' })
+    await expect(card).toBeVisible()
+    let arrive
+    await page.route('**/api/pgs/*', (r) => { arrive = () => r.continue() })
+    await page.evaluate(() => {
+      const start = document.startViewTransition.bind(document)
+      document.startViewTransition = (update) => {
+        const move = start(update)
+        window.moving = move.ready.then(() => performance.now())
+        window.took = Promise.all([window.moving, move.finished]).then(([from]) => performance.now() - from)
+        return move
+      }
+    })
+    await card.click()
+    await page.waitForFunction(() => window.moving)
+    await page.evaluate(async () => { await window.moving; window.glass = document.querySelector('.glass'); await new Promise((r) => setTimeout(r, 100)) })
+    expect(await page.evaluate(() => window.glass.isConnected)).toBe(true)
+    arrive()
+    await expect(page.locator('#rules')).toBeVisible()
+    // A browser ends the movement at once when the picture leaves the page. Whole, it takes 0.45 s.
+    expect(await page.evaluate(() => window.took)).toBeGreaterThan(400)
+    expect(await page.evaluate(() => window.glass.isConnected)).toBe(true)
+  })
+}
+
+test('going from one PG to another never shows the lights of the first', async ({ page }) => {
+  await open(page)
+  const said = page.locator('.pg-first .glass').getByRole('img')
+  await expect(said).toHaveAttribute('aria-label', '7 on time, 2 late, 1 in part, 2 nothing')
+  // Every picture that stands beside the name of the second PG, also one that stays for a single frame.
+  await page.evaluate(() => {
+    window.seen = []
+    const look = () => {
+      if (document.querySelector('.pg-first h1')?.textContent === 'Test PG 5') window.seen.push(document.querySelector('.pg-first .glass [role=img]')?.getAttribute('aria-label') ?? 'none')
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.route('**/api/pgs/*', async (r) => { await new Promise((go) => setTimeout(go, 300)); await r.continue() })
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('searchbox', { name: 'PG name' }).fill('pg 5')
+  await page.getByRole('dialog').getByRole('link', { name: /^Test PG 5/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 5' })).toBeVisible()
+  await expect(page.locator('#rules')).toBeVisible()
+  expect(await page.evaluate(() => [...new Set(window.seen)])).toEqual(['none'])
+})
+
+// Someone comes back to this tab after a minute, and the server has a fault just then.
+async function comeBack(page) {
+  let asked = 0
+  await page.route('**/api/pgs/*', (r) => { asked++; return r.fulfill({ status: 500, json: {} }) })
+  await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 60_000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })) })
+  // It asks again once by itself. After that the refresh has failed.
+  await expect.poll(() => asked, { timeout: 10_000 }).toBe(2)
+  await page.waitForTimeout(200)
+}
+
+test('a refresh that fails takes nothing away: the sections stay, and so does a question that is being typed', async ({ page }) => {
+  await newStudent(page)
+  await open(page)
+  await page.getByRole('button', { name: 'Ask a question' }).click()
+  const typed = page.getByRole('dialog').getByLabel('Your question')
+  await typed.fill('Test question: is there a lift?')
+  await comeBack(page)
+  await expect(typed).toHaveValue('Test question: is there a lift?')
+  await page.keyboard.press('Escape')
+  for (const id of ['cost', 'reviews', 'rules', 'questions']) await expect(page.locator(`#${id}`)).toBeVisible()
+})
+
+test('a refresh that fails on a phone leaves an open sheet open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await open(page)
+  await page.getByRole('button', { name: 'Read all 4 reviews' }).click()
+  await comeBack(page)
+  await expect(page.getByRole('dialog', { name: 'What is it like to live there?' }).locator('.voices > li')).toHaveCount(4)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#rules')).toBeVisible()
+})
+
+test('all deposits are offered only once they are there', async ({ page }) => {
+  await page.goto('/pgs')
+  let arrive
+  await page.route('**/api/pgs/*', (r) => { arrive = () => r.continue() })
+  await page.locator('.card h3 a').filter({ hasText: 'Test PG 1' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 1' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'About these numbers' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^See all/ })).toHaveCount(0)
+  arrive()
+  await page.getByRole('button', { name: 'See all 12 deposits' }).click()
+  await expect(page.getByRole('dialog').locator('tbody tr')).toHaveCount(12)
 })
