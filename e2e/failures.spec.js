@@ -29,7 +29,7 @@ test('student and staff pages say when the server fails, and try again', async (
   const check = await openCheck(page, 'case')
   const pages = [
     ['/me', '**/api/stays', 'Your dates'], ['/me/share', '**/api/stays', 'You sent your case'], ['/me/refund', '**/api/stays', 'Getting your money back'],
-    ['/staff', '**/api/staff/check', 'Look at first'], [check, '**/api/staff/check/cases/*', 'What the rules found'], ['/staff/log', '**/api/staff/log*', 'Activity log'],
+    ['/staff', '**/api/staff/check', 'All, '], [check, '**/api/staff/check/cases/*', 'What the rules found'], ['/staff/log', '**/api/staff/log*', 'Activity log'],
   ]
   for (const [path, address, works] of pages) {
     await page.route(address, (r) => r.fulfill(broken))

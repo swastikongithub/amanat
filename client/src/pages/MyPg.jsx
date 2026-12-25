@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { Choices, Field } from '../components/Field.jsx'
+import { Night } from '../components/Night.jsx'
 import { OwnerOnly } from '../components/OwnerOnly.jsx'
 import { Page } from '../components/Page.jsx'
-import { RecordBar, RecordLegend, hasCounts } from '../components/Record.jsx'
+import { Pane } from '../components/Pane.jsx'
+import { RecordCounts, hasCounts } from '../components/Record.jsx'
+import { Row } from '../components/Row.jsx'
 import { daysBetween, todayInIndia } from '../lib/days.js'
 import { inr, showDate } from '../lib/format.js'
 import { useOwnerSend } from '../lib/owner.js'
@@ -20,16 +23,10 @@ const waits = (c) => c.canReply && !c.replies.length && ['owner_notified', 'in_r
 
 function CaseRow({ c }) {
   const { t } = useTranslation()
-  const action = t(waits(c) ? 'myPg.reply' : 'myPg.see')
   const left = c.replyBy ? daysBetween(todayInIndia(), c.replyBy) : 0
   const note = c.state === 'owner_notified' ? (left > 0 ? t('myPg.replyBy', { date: showDate(c.replyBy), count: left }) : t('myPg.replyToday'))
     : c.appealing ? t('myPg.appealing') : c.state === 'in_review' ? t(c.replies.length ? 'myPg.reading' : 'myPg.canStill') : t(`myPg.states.${c.state}`)
-  return (
-    <li className="file">
-      <div><h3>{caseTitle(c, t)}</h3><p className="s">{note}</p></div>
-      <Link className="btn2" to={`/owner/cases/${c.id}`} aria-label={`${action}: ${caseTitle(c, t)}`}>{action}</Link>
-    </li>
-  )
+  return <Row to={`/owner/cases/${c.id}`} title={caseTitle(c, t)} text={note} end={waits(c) && <span>{t('myPg.reply')}</span>} />
 }
 
 function StayRow({ stay }) {
@@ -40,9 +37,9 @@ function StayRow({ stay }) {
   return (
     <li className="file">
       <div><h3>{title}</h3><p className="s">{stay.room && t('myPg.room', { room: stay.room })} {t('myPg.asked')}</p></div>
-      <div className="flex gap-2" role="group" aria-label={title}>
-        <Button className="btn2" busy={send.isPending && send.variables.body.lived} onClick={answer(true)}>{t('myPg.yes')}</Button>
-        <Button className="btn2" busy={send.isPending && !send.variables.body.lived} onClick={answer(false)}>{t('myPg.no')}</Button>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={title}>
+        <Pane busy={send.isPending && send.variables.body.lived} onClick={answer(true)}>{t('myPg.yes')}</Pane>
+        <Pane busy={send.isPending && !send.variables.body.lived} onClick={answer(false)}>{t('myPg.no')}</Pane>
       </div>
       {send.isError && <p role="alert" className="bad w-full">{t('settings.failed')}</p>}
     </li>
@@ -73,7 +70,7 @@ function ReviewRow({ review: r }) {
     <li className="border-b border-line py-5">
       <h3>{t(said ? 'myPg.review' : 'myPg.newReview', { score: r.average.toFixed(1) })}</h3>
       <p className="mt-1 max-w-[40em] whitespace-pre-line wrap-anywhere">{r.text}</p>
-      {said ? <div className="note mt-4 max-w-146"><p className="font-semibold">{t('reviews.reply')}</p><p className="whitespace-pre-line wrap-anywhere">{r.reply.text}</p><p className="s mt-1">{t(`myPg.words.${r.reply.status}`)}</p></div>
+      {said ? <div className="mt-4 max-w-146"><p className="font-semibold">{t('reviews.reply')}</p><p className="whitespace-pre-line wrap-anywhere">{r.reply.text}</p><p className="s mt-1">{t(`myPg.words.${r.reply.status}`)}</p></div>
         : <Say path={`/reviews/${r.id}/reply`} label={t('myPg.yourReply')} button={t('myPg.post')} old={r.reply} />}
     </li>
   )
@@ -105,18 +102,17 @@ function PgView({ pg }) {
             {hasCounts(record) ? (
               <>
                 <p className="lead mt-3">{t('record.lead', { full: record.full, count: record.cases })}</p>
-                <div className="mt-5"><RecordBar record={record} /></div>
-                <RecordLegend record={record} />
+                <RecordCounts className="mt-6 max-w-110" record={record} />
               </>
             ) : <p className="lead mt-3">{t(record.tier === 'few' ? 'record.few' : 'myPg.noRecord')}</p>}
             <h3 className="mt-10">{t('myPg.says')}</h3>
             <p className="mt-1">{t('myPg.saysText')}</p>
             <Say path={`/pgs/${pg.id}/says`} label={t('myPg.yourWords')} button={t('myPg.save')} old={pg.says} />
           </section>
-          <aside className="side">
-            <h3>{t('myPg.raise')}</h3>
-            <p className="mt-1">{pg.better != null ? t('myPg.better', { count: record.none, from: record.rating.toFixed(1), to: pg.better.toFixed(1) }) : t('myPg.payLate')}</p>
-          </aside>
+          <Night label={t('myPg.raise')}>
+            <h2 className="text-part">{t('myPg.raise')}</h2>
+            <p className="mt-2">{pg.better != null ? t('myPg.better', { count: record.none, from: record.rating.toFixed(1), to: pg.better.toFixed(1) }) : t('myPg.payLate')}</p>
+          </Night>
         </div>
       )}
       {rest.length + answered.length > 0 && (

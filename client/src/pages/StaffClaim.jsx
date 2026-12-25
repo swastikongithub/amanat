@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { Facts } from '../components/Check.jsx'
 import { Field } from '../components/Field.jsx'
-import { Icon } from '../components/Icon.jsx'
+import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
+import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
 import { LoadingPage, useLoading } from '../components/Loading.jsx'
@@ -33,9 +34,9 @@ function Call({ claim: c }) {
       <p className="mt-1">{t('staffClaim.callText', { name: c.name })}</p>
       <Field className="mt-4" label={t('staffClaim.number')} type="tel" maxLength={20} {...field('number')} />
       <Field className="mt-4" label={t('staffClaim.source')} maxLength={300} hint={t('staffClaim.sourceHint')} {...field('source')} />
-      <Button className="btn mt-4 mb-2 w-full" busy={call.isPending} notYet={!(form.number.trim() && form.source.trim()) && t('staffClaim.numberFirst')}>{t(c.status === 'called' ? 'staffClaim.newCode' : 'staffClaim.getCode')}</Button>
+      <Button className="btn mt-5 mb-2 w-full" busy={call.isPending} notYet={!(form.number.trim() && form.source.trim()) && t('staffClaim.numberFirst')}>{t(c.status === 'called' ? 'staffClaim.newCode' : 'staffClaim.getCode')}</Button>
       {call.isError && <p role="alert" className="bad mt-3">{t('staffClaim.callFailed')}</p>}
-      {call.data && <div role="status" className="note mt-4"><p>{t('staffClaim.read')}</p><p className="sum mt-2">{call.data.code.slice(0, 3)} {call.data.code.slice(3)}</p><p className="s mt-2">{t('staffClaim.once')}</p></div>}
+      {call.data && <div role="status" className="mt-5"><p>{t('staffClaim.read')}</p><p className="sum mt-2">{call.data.code.slice(0, 3)} {call.data.code.slice(3)}</p><p className="s mt-2">{t('staffClaim.once')}</p></div>}
     </form>
   )
 }
@@ -46,10 +47,10 @@ function Close({ claim: c }) {
   const [reason, setReason] = useState('')
   const key = c.status === 'verified' ? 'end' : 'refuse'
   return (
-    <form className="mt-10 border-t border-line pt-6" onSubmit={(e) => { e.preventDefault(); close.mutate({ path: 'close', body: { reason: reason.trim() } }) }}>
+    <form onSubmit={(e) => { e.preventDefault(); close.mutate({ path: 'close', body: { reason: reason.trim() } }) }}>
       <h2 className="text-part">{t(`staffClaim.${key}`)}</h2>
       <Field className="mt-3" label={t('check.reason')} as="textarea" maxLength={1000} hint={t('staffClaim.reasonHint')} value={reason} onChange={(e) => setReason(e.target.value)} />
-      <Button className="btn2 mt-4 mb-2 w-full" busy={close.isPending} notYet={reason.trim().length < 10 && t('check.reasonShort')}>{t(`staffClaim.${key}Button`)}</Button>
+      <Button className="btn2 mt-5 mb-2 w-full" busy={close.isPending} notYet={reason.trim().length < 10 && t('check.reasonShort')}>{t(`staffClaim.${key}Button`)}</Button>
       {close.isError && <p role="alert" className="bad mt-3">{t('check.saveFailed')}</p>}
     </form>
   )
@@ -72,15 +73,13 @@ function ClaimView({ id }) {
   const open = ['new', 'called'].includes(c.status)
   return (
     <Page title={title} className="w pt-4 pb-18">
-      <Link className="lnk back" to="/staff"><Icon name="back" /><span>{t('queue.title')}</span></Link>
+      <Pane quiet arrow="back" to="/staff">{t('queue.title')}</Pane>
       <h1 className="mt-2 wrap-anywhere">{title}</h1>
       <p className="mt-2">{t(`staffClaim.states.${c.status}`)} {c.reason && t('myReviews.reason', { reason: c.reason })}</p>
       <div className="two mt-8">
         <Facts rows={rows} />
-        <aside className="side">
-          {open && <Call claim={c} />}
-          {(open || c.status === 'verified') ? <Close claim={c} /> : <p>{t('staffClaim.closed')}</p>}
-        </aside>
+        {open ? <div><Night label={t('staffClaim.call')}><Call claim={c} /></Night><div className="mt-10"><Close claim={c} /></div></div>
+          : c.status === 'verified' ? <Night label={t('staffClaim.end')}><Close claim={c} /></Night> : <p>{t('staffClaim.closed')}</p>}
       </div>
     </Page>
   )
