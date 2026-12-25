@@ -325,7 +325,9 @@
     /* It scrolls sideways, so it runs to the edges of the screen and is not cut in the middle of the page. */
     .tabs{margin-inline:calc(-1*var(--side));padding-inline:var(--side)}
     .tabs:has(+select){margin-right:0;padding-right:0}
+    /* Swastik, 25 December 2026: on a phone the words stand in the middle of their halves, and of the light that rises there. */
     .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:12px}
+    .foot a{justify-content:center;text-align:center}
     .page{padding-top:16px;padding-bottom:56px}
     .docked{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
     /* It belongs to the bottom edge, and is white on every page. */

@@ -9,6 +9,7 @@ const own = (count, room) => (count ? Math.min(room, Math.round(paneOf(count) * 
 
 // height: what can be seen of the page. top: where the words on the sky end. water: what stands below the waterline needs this much.
 // wide: the words stand beside the panes, otherwise above them. count: 0 is the clear sheet.
+// Below the words, the panes always fill the page from edge to edge, however few months there are.
 // Gives the height of the whole sky too. On a phone the white sheet lies over its end, from `sheet` on.
 export function depositSceneOf({ width, height, top, side, water, count, phone, wide }) {
   const room = width - 2 * side
@@ -17,11 +18,11 @@ export function depositSceneOf({ width, height, top, side, water, count, phone, 
     const free = height - top - 68 - water
     const tall = Math.min(340, Math.max(120, free - 36))
     const ground = Math.round(top + Math.max(28, Math.min(36, free - tall)) + tall)
-    return { ground, sheet: ground + water, height: ground + water + 28, tall, left: side, width: own(count, room), most: paneOf(count), gap: GAP, broad: Infinity }
+    return { ground, sheet: ground + water, height: ground + water + 28, tall, left: side, width: room, most: Infinity, gap: GAP, broad: Infinity }
   }
   if (!wide) {
     const ground = Math.round(Math.max(height - water, top + 28 + 180))
-    return { ground, height: ground + water, tall: Math.min(400, ground - top - 28), left: side, width: own(count, room), most: paneOf(count), gap: GAP, broad: Infinity }
+    return { ground, height: ground + water, tall: Math.min(400, ground - top - 28), left: side, width: room, most: Infinity, gap: GAP, broad: Infinity }
   }
   const inner = Math.min(width, 1440)
   const edge = (width - inner) / 2

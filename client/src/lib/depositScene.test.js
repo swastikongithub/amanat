@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { depositSceneOf } from './depositScene.js'
+import { fit } from './light.js'
 
 it('stands as in deposit-computer', () => {
   expect(depositSceneOf({ width: 1440, height: 812, top: 462, side: 56, water: 160, count: 12, wide: true })).toMatchObject({ ground: 652, height: 812, tall: 340, left: 900, width: 470 })
@@ -16,5 +17,13 @@ it('never lets words and glass touch, however low the window or large the text',
       expect(s.tall).toBeGreaterThanOrEqual(120)
     }
     expect(depositSceneOf({ width: 1280, height: 632, side: 56, count: 5, top, water: 160, wide: true }).ground).toBeGreaterThan(top)
+  }
+})
+it('leaves as much room on the right as on the left when the panes stand below the words, from the first month on', () => {
+  for (const about of [{ width: 390, height: 634, water: 130, side: 20, phone: true }, { width: 820, height: 1092, water: 236, side: 32 }]) {
+    for (let count = 1; count <= 12; count++) {
+      const { left, width } = fit(Array(count).fill({}), depositSceneOf({ ...about, top: 228, count }), 2)
+      expect([count, left, about.width - left - width]).toEqual([count, about.side, about.side])
+    }
   }
 })
