@@ -360,8 +360,6 @@
   .rail::-moz-range-thumb{width:44px;height:60px;border:0;border-radius:4px;background:linear-gradient(var(--on),var(--on)) center/4px 30px no-repeat}
   .only-phone,.nav a.only-phone,.tight{display:none}
 
-  @media (max-height:799px) and (min-width:761px){
-  }
   @media (max-width:1040px){
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
     .side,.two>.night{position:static}
