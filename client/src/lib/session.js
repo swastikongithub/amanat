@@ -26,4 +26,6 @@ export function useSignOut(staff) {
 export const useSignIn = () => useMutation({
   mutationFn: ({ user, ...intent }) => api(user ? '/auth/dev' : '/auth/google/start', { method: 'POST', body: user ? { user, ...intent } : intent }),
   onSuccess: ({ url }) => window.location.assign(url),
+  // What someone saved may wait for the internet. A sign-in may not: it says at once that it cannot start.
+  networkMode: 'always',
 })

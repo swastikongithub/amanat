@@ -7,8 +7,8 @@ export default function Legal() {
   return (
     <Page title={t('legal.title')}>
       <h1>{t('legal.title')}</h1>
-      <p className="note mt-6 max-w-190">{t('legal.draft')}</p>
-      <div className="mt-10 max-w-190">
+      <p className="lead mt-3">{t('legal.draft')}</p>
+      <div className="text mt-10 max-w-160">
         <section className="sec">
           <h2>{t('legal.keep')}</h2>
           <table className="t mt-4">

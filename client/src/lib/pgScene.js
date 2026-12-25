@@ -1,5 +1,5 @@
 // The first screen of one PG: where its panes stand, and which student each pane is. All sizes are css pixels.
-// The numbers come from design/light: pg-computer and pg-phone.
+// The numbers come from design/light: pg-computer, pg-phone and pg-phone-small.
 const INNER = 1440
 const PANE = 46 // the widest pane, where the panes are 392 tall
 const GAP = 0.24
@@ -9,10 +9,10 @@ const LEAST_TALL = 112
 // The room below the text and above the facts: air over the panes, the panes, and the words in the water.
 // under: whether anything stands in the water right below the panes. gap: the least that text and facts stay apart.
 // larger: how much larger someone has set the text in the browser. The room for words grows with it.
-export function roomOf({ low, wide, phone, under, larger = 1 }) {
+export function roomOf({ low, wide, under, larger = 1 }) {
   if (wide) { const words = (low ? 96 : 122) * larger; return { air: 24, words, gap: 24 + words } }
   const air = low ? 12 : 20
-  const words = (!under ? 32 : phone ? (low ? 64 : 78) : 100) * larger
+  const words = (under ? 100 : 32) * larger
   return { air, words, gap: air + LEAST_TALL + words }
 }
 
@@ -36,6 +36,30 @@ export function sceneOf({ width, height, top, under, side, wide, letter, count, 
   // The line above a pane ends before "Share" and "Compare".
   const to = Math.min(right, Math.round(edge + inner - side - 160))
   return { ground, left, width: right - left, tall, most: PANE * Math.max(1, tall / TALL), broad: 1.13, to }
+}
+
+// On a phone the panes stand between the words on the sky and the white sheet. The numbers come from pg-phone and pg-phone-small.
+const PHONE_GAP = 0.325
+const WATER = 36 // from the waterline down to the sheet
+const SHORTEST = 120
+const TALLEST = 340
+const LEAST_AIR = 28
+const ROOMY = 246 // px between the words and the first part of the sheet: here every gap has its full size
+const TIGHT = 186 // here every gap is as small as in pg-phone-small
+
+// height: from the top of the window to the bar at the bottom. top: where the words on the sky end.
+// first: the height of the part of the white sheet that has to be in view. sheet: where the sheet begins.
+export function phoneSceneOf({ width, height, top, first, side, count }) {
+  const free = height - top - first - WATER
+  const roomy = Math.min(1, Math.max(0, (free - TIGHT) / (ROOMY - TIGHT)))
+  const under = 10 + 12 * roomy
+  const tall = Math.round(Math.min(TALLEST, Math.max(SHORTEST, free - under - 40 - 4 * roomy)))
+  const air = Math.round(tall === SHORTEST ? Math.max(LEAST_AIR, Math.min(40, free - under - SHORTEST)) : 40 + 4 * roomy)
+  const ground = Math.round(top + air + tall)
+  const room = width - 2 * side
+  // A few panes start at the left edge, under the words. Many share the whole width, and so does the clear sheet.
+  const own = count ? Math.min(room, Math.round(PANE * (count + PHONE_GAP * (count - 1)))) : room
+  return { ground, sheet: ground + WATER, left: side, width: own, tall, most: PANE, broad: Infinity, gap: PHONE_GAP }
 }
 
 // Words under the panes stand in the middle of their group, as long as there is room. Otherwise they make room for each other.

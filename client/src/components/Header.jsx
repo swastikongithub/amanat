@@ -34,7 +34,7 @@ export function Header({ staff, owner }) {
   const { t } = useTranslation()
   const { data: me } = useMe()
   const signOut = useSignOut(staff)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { data: mine } = useOwnerPgs(!!owner && !!me?.owner)
   const [params] = useSearchParams()
   const [searching, setSearching] = useState(false)
@@ -47,6 +47,8 @@ export function Header({ staff, owner }) {
   const here = CHECK.test(pathname) ? '/staff' : pathname
   const page = (to, key, { className, now = here === to } = {}) => <Link key={to} className={className} to={to} aria-current={now ? 'page' : undefined}>{t(`nav.${key}`)}</Link>
   const wide = { className: 'wide-only' }
+  // After signing in, people go on with what they were doing.
+  const signIn = pathname === '/signin' ? pathname : `/signin?next=${encodeURIComponent(pathname + search)}`
   return (
     <header className="head">
       <div className="bar">
@@ -65,7 +67,7 @@ export function Header({ staff, owner }) {
             {page('/me', 'deposit', { ...wide, now: onDeposit(pathname) })}
             {me?.owner && page('/owner', 'yourPg', wide)}
             {pathname === '/pgs' && <ToList />}
-            {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page('/signin', 'signIn', here === '/pgs' ? wide : {})}
+            {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page(signIn, 'signIn', here === '/pgs' ? wide : {})}
           </nav>
         )}
       </div>

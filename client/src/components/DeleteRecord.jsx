@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { api } from '../lib/api.js'
 import { Button } from './Button.jsx'
+import { Pane } from './Pane.jsx'
+import { Sheet } from './Sheet.jsx'
 
 // For a wrong PG, or a record that is not needed any more. It cannot come back, so it asks first.
 export function DeleteRecord({ stay }) {
@@ -15,16 +17,17 @@ export function DeleteRecord({ stay }) {
     mutationFn: () => api(`/stays/${stay.id}`, { method: 'DELETE', body: { sure: true } }),
     onSuccess: async () => { await client.invalidateQueries({ queryKey: ['stays'] }); navigate('/me') },
   })
-  if (!asking) return <button type="button" className="lnk mt-4" onClick={() => setAsking(true)}>{t('start.delete')}</button>
   return (
-    <div className="err mt-5" role="alert">
-      <p className="font-semibold wrap-anywhere">{t('start.deleteSure', { name: stay.pg.name })}</p>
-      <p>{t('start.deleteText')}</p>
-      <div className="mt-4 grid gap-3">
-        <Button type="button" className="btn danger" busy={remove.isPending} onClick={() => remove.mutate()}>{t('start.deleteAll')}</Button>
-        <button type="button" className="btn2" onClick={() => setAsking(false)}>{t('start.keep')}</button>
-      </div>
-      {remove.isError && <p className="bad mt-3">{t(remove.error.code === 'locked' ? 'start.deleteLocked' : 'start.deleteFailed')}</p>}
-    </div>
+    <>
+      <Pane onClick={() => setAsking(true)}>{t('start.delete')}</Pane>
+      <Sheet title={t('start.deleteSure', { name: stay.pg.name })} open={asking} onClose={() => setAsking(false)}>
+        <p className="mt-3">{t('start.deleteText')}</p>
+        {remove.isError && <p role="alert" className="bad mt-3">{t(remove.error.code === 'locked' ? 'start.deleteLocked' : 'start.deleteFailed')}</p>}
+        <div className="mt-6 grid gap-2">
+          <Button type="button" className="btn danger" busy={remove.isPending} onClick={() => remove.mutate()}>{t('start.deleteAll')}</Button>
+          <Button type="button" className="btn2" data-first onClick={() => setAsking(false)}>{t('start.keep')}</Button>
+        </div>
+      </Sheet>
+    </>
   )
 }

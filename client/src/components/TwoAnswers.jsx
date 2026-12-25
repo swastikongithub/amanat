@@ -7,7 +7,7 @@ export function TwoAnswers({ label, quiet, options, value, onChange, hint, error
   const id = useId()
   return (
     <div
-      role="radiogroup" className={`either ${quiet ? 'alone' : ''} ${className}`} aria-labelledby={`${id}-label`} aria-disabled={disabled || undefined}
+      role="radiogroup" className={`either ${quiet ? 'alone' : ''} ${className}`} aria-labelledby={`${id}-label`} aria-disabled={disabled || undefined} aria-invalid={error ? true : undefined}
       aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined}
     >
       <div className={quiet && !hint ? 'sr-only' : 'min-w-0'}>

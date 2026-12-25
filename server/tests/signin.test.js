@@ -1,5 +1,9 @@
+import { Writable } from 'node:stream'
+import mongoose from 'mongoose'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
+import { RULES } from '../src/config/rules.js'
+import { createLogger } from '../src/middleware/logger.js'
 import { User } from '../src/models/User.js'
 import { createGoogle } from '../src/services/google.js'
 import { ORIGIN, fakeGoogle, post, signIn, testApp, testEnv, useDb } from './helpers.js'
@@ -7,11 +11,25 @@ import { ORIGIN, fakeGoogle, post, signIn, testApp, testEnv, useDb } from './hel
 useDb()
 
 const agree = { adult: true, consent: true }
+const known = { signIn: true }
 const start = (agent, body) => post(agent, '/api/auth/google/start', body)
 const stateOf = (res) => new URL(res.body.url).searchParams.get('state')
+// Goes to Google and back. Gives the page that opens next.
+async function through(agent, user, intent) {
+  const state = stateOf(await start(agent, intent))
+  return (await agent.get(`/api/auth/google/callback?code=${user}&state=${state}`)).headers.location
+}
+const whoIs = async (agent) => (await agent.get('/api/me')).body.user
+const userOf = (code) => User.findOne({ googleId: `google:${code}` }).lean()
+// Somebody who agreed to an older text, a while ago.
+const LONG_AGO = { adultConfirmedAt: new Date('2026-08-01'), consentAt: new Date('2026-08-02'), consentVersion: 'older' }
+const addUser = (code, change) => User.create({ googleId: `google:${code}`, name: 'Test Old Name', email: `old-${code}@example.test`, ...change })
 
 describe('signing in with Google', () => {
-  it.each([{}, { adult: true }, { consent: true }, { adult: false, consent: true }])('needs both boxes: %j', async (body) => {
+  it.each([
+    {}, { adult: true }, { consent: true }, { adult: false, consent: true }, { adult: true, consent: false },
+    { signIn: false }, { signIn: 'yes' }, { signIn: true, adult: true }, { signIn: true, consent: true }, { signIn: true, ...agree }, { signIn: true, staff: true }, { staff: true, ...agree },
+  ])('needs both answers, or an account that is there already, and never a mix: %j', async (body) => {
     expect((await start(request(testApp()), body)).status).toBe(400)
     expect(await User.countDocuments()).toBe(0)
   })
@@ -92,7 +110,146 @@ describe('signing in with Google', () => {
   })
 })
 
+describe('"Sign in", for someone who has a record', () => {
+  it('signs in an account that has agreed, and leaves what it agreed to as it was', async () => {
+    const { id } = await addUser('back1', LONG_AGO)
+    const agent = request.agent(testApp())
+    expect(await through(agent, 'back1', { ...known, returnTo: '/me/rent?month=2026-12' })).toBe('/me/rent?month=2026-12')
+    expect(await whoIs(agent)).toMatchObject({ name: 'Test Back 1' })
+    // The name and the email follow Google.
+    expect(await userOf('back1')).toMatchObject({ _id: new mongoose.Types.ObjectId(id), name: 'Test Back 1', email: 'back1@example.test', ...LONG_AGO })
+  })
+
+  it('creates nothing for somebody new, and opens the first step with the way back', async () => {
+    const before = await User.countDocuments()
+    const agent = request.agent(testApp())
+    expect(await through(agent, 'nobody1', { ...known, returnTo: '/pgs/new?x=1&y=2' })).toBe(`/signin?problem=no_record&next=${encodeURIComponent('/pgs/new?x=1&y=2')}`)
+    expect(await through(agent, 'nobody1', known)).toBe('/signin?problem=no_record')
+    expect(await whoIs(agent)).toBeNull()
+    expect(await User.countDocuments()).toBe(before)
+  })
+
+  it.each(['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)'])('never keeps the way back to %s', async (returnTo) => {
+    expect(await through(request.agent(testApp()), 'nobody1', { ...known, returnTo })).toBe('/signin?problem=no_record')
+    if (!await userOf('safe1')) await addUser('safe1', LONG_AGO)
+    expect(await through(request.agent(testApp()), 'safe1', { ...known, returnTo })).toBe('/pgs')
+  })
+
+  it('takes a staff account that never agreed for no record, and changes nothing about it', async () => {
+    const app = testApp()
+    const staff = request.agent(app)
+    expect(await through(staff, 'reviewer2', { staff: true })).toBe('/staff')
+    const before = await userOf('reviewer2')
+    expect(await through(staff, 'reviewer2', known)).toBe('/signin?problem=no_record')
+    expect(await whoIs(staff)).toBeNull()
+    expect(await userOf('reviewer2')).toEqual(before)
+    // They stay signed in as staff.
+    expect((await staff.get('/api/me')).body.staff).toMatchObject({ role: 'reviewer' })
+  })
+
+  it('keeps a blocked account out, whichever way it comes', async () => {
+    await addUser('blocked1', { ...LONG_AGO, status: 'blocked' })
+    await addUser('blocked2', { status: 'blocked' })
+    for (const [user, intent, page] of [['blocked1', known, 'blocked'], ['blocked1', agree, 'blocked'], ['blocked2', agree, 'blocked'], ['blocked2', known, 'no_record']]) {
+      const agent = request.agent(testApp())
+      expect([user, intent, await through(agent, user, intent)]).toEqual([user, intent, `/signin?problem=${page}`])
+      expect(await whoIs(agent)).toBeNull()
+    }
+    expect(await userOf('blocked1')).toMatchObject({ ...LONG_AGO, status: 'blocked' })
+    expect(await userOf('blocked2')).not.toHaveProperty('consentAt')
+  })
+
+  it('gives a new session number, and keeps the old one useless', async () => {
+    await addUser('back2', LONG_AGO)
+    const agent = request.agent(testApp())
+    const res = await start(agent, known)
+    const back = await agent.get(`/api/auth/google/callback?code=back2&state=${stateOf(res)}`)
+    const [before, after] = [res, back].map((r) => r.headers['set-cookie'][0].split(';')[0])
+    expect(after).not.toBe(before)
+    expect((await request(testApp()).get('/api/me').set('Cookie', before)).body.user).toBeNull()
+  })
+
+  it('refuses a reply made for another sign-in, an email Google did not check, a forged state and another site', async () => {
+    await addUser('back3', LONG_AGO)
+    for (const bad of [{ nonce: 'other' }, { emailVerified: false }]) {
+      const agent = request.agent(testApp({ google: fakeGoogle(bad) }))
+      expect(await through(agent, 'back3', { ...known, returnTo: '/me' })).toBe('/signin?problem=google&next=%2Fme')
+      expect(await whoIs(agent)).toBeNull()
+    }
+    const agent = request.agent(testApp())
+    await start(agent, known)
+    expect((await agent.get('/api/auth/google/callback?code=back3&state=wrong')).headers.location).toBe('/signin?problem=expired')
+    expect((await agent.post('/api/auth/google/start').set('Origin', 'https://evil.example').send(known)).status).toBe(403)
+    expect((await userOf('back3')).name).toBe('Test Old Name')
+  })
+
+  it('keeps the way back when somebody closes the Google page', async () => {
+    const agent = request.agent(testApp())
+    const state = stateOf(await start(agent, { ...known, returnTo: '/me' }))
+    expect((await agent.get(`/api/auth/google/callback?error=access_denied&state=${state}`)).headers.location).toBe('/signin?problem=cancelled&next=%2Fme')
+  })
+
+  it('writes no email, name, number or token into the log', async () => {
+    let log = ''
+    const logger = createLogger(new Writable({ write(chunk, _, done) { log += chunk; done() } }))
+    await addUser('back4', LONG_AGO)
+    const agent = request.agent(testApp({ logger }))
+    const state = stateOf(await start(agent, known))
+    await agent.get(`/api/auth/google/callback?code=back4&state=${state}`)
+    await through(agent, 'nobody4', known)
+    expect(log).toContain('/api/auth/google/callback')
+    expect(log).not.toMatch(/example\.test|Test |back4|nobody4|google:|amanat\.sid/)
+    expect(log).not.toContain(state)
+  })
+})
+
+describe('what somebody agreed to', () => {
+  it('is written once, and a second round through the steps does not change it', async () => {
+    await addUser('again1', LONG_AGO)
+    expect(await through(request.agent(testApp()), 'again1', agree)).toBe('/pgs')
+    expect(await userOf('again1')).toMatchObject({ ...LONG_AGO, name: 'Test Again 1', email: 'again1@example.test' })
+  })
+
+  it('is not touched by the staff sign-in', async () => {
+    await addUser('admin', LONG_AGO)
+    expect(await through(request.agent(testApp()), 'admin', { staff: true })).toBe('/staff')
+    expect(await userOf('admin')).toMatchObject({ ...LONG_AGO, role: 'admin' })
+  })
+
+  it('is added to a staff account when they give both answers, with the text of today', async () => {
+    const agent = request.agent(testApp())
+    await through(agent, 'reviewer', { staff: true })
+    expect(await userOf('reviewer')).not.toHaveProperty('consentAt')
+    expect(await through(agent, 'reviewer', agree)).toBe('/pgs')
+    expect(await userOf('reviewer')).toMatchObject({ role: 'reviewer', consentVersion: RULES.consentVersion, consentAt: expect.any(Date), adultConfirmedAt: expect.any(Date) })
+  })
+
+  it('belongs to a new text, which a lawyer still has to approve', () => {
+    expect(RULES.consentVersion).not.toBe('2026-12-draft')
+    expect(RULES.consentVersion).toMatch(/draft/)
+  })
+
+  it('gives one account and one date when the same person signs in for the first time in several windows at once', async () => {
+    const app = testApp()
+    const pages = await Promise.all(Array.from({ length: 6 }, async () => {
+      const { body, status } = await post(request.agent(app), '/api/auth/dev', { user: 'student777', ...agree })
+      return [status, body.url]
+    }))
+    expect(pages).toEqual(Array(6).fill([200, '/pgs']))
+    expect(await User.countDocuments({ googleId: 'dev:student777' })).toBe(1)
+  })
+})
+
 describe('the developer sign-in', () => {
+  it('knows the same three kinds', async () => {
+    const app = testApp()
+    const dev = async (body) => (await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...body })).body.url
+    expect(await dev(known)).toBe('/signin?problem=no_record')
+    expect(await dev(agree)).toBe('/pgs')
+    expect(await dev({ ...known, returnTo: '/me' })).toBe('/me')
+    expect((await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...known, ...agree })).status).toBe(400)
+  })
+
   it('works in development when it is switched on', async () => {
     const agent = await signIn(testApp(), 'student1')
     expect((await agent.get('/api/me')).body).toMatchObject({ user: { name: 'Test Student 1' }, devSignIn: true })

@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { flagWords } from '../components/Check.jsx'
 import { Choices } from '../components/Field.jsx'
 import { Lines, Shapes, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
 import { Problem } from '../components/Problem.jsx'
+import { Row } from '../components/Row.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
 import { api } from '../lib/api.js'
 
@@ -18,41 +18,34 @@ function Queue() {
   const [kind, setKind] = useState('')
   const { data, error, isPending, refetch } = useQuery({ queryKey: ['queue'], queryFn: () => api('/staff/check') })
   const pending = useLoading(isPending)
-  const waiting = (since) => {
+  const waiting = ({ pg, since }) => {
     const hours = Math.floor((Date.now() - Date.parse(since)) / 3_600_000)
-    return hours < 24 ? t('queue.hours', { count: Math.max(1, hours) }) : t('queue.days', { count: Math.floor(hours / 24) })
+    return hours < 24 ? t('queue.hours', { pg, count: Math.max(1, hours) }) : t('queue.days', { pg, count: Math.floor(hours / 24) })
   }
   const items = data?.items ?? []
-  const shown = items.filter((i) => !kind || i.kind === kind)
+  const many = (k) => items.filter((i) => !k || i.kind === k).length
+  const kinds = KINDS.filter(many)
+  // The last one of a kind may have been decided by someone else meanwhile.
+  const at = kinds.includes(kind) ? kind : ''
   return (
     <Page title={t('queue.title')}>
-      <h1>{t('queue.title')}</h1>
+      <h1>{!pending && items.length ? t('queue.some', { n: items.length }) : t('queue.title')}</h1>
       {pending && <Shapes className="mt-8"><Lines /></Shapes>}
       {error && <Problem small title={t('queue.failed')} error={error} retry={refetch} />}
       {!pending && data && (
         <>
-          <Choices className="mt-5" quiet label={t('queue.type')} value={kind} onChange={setKind} options={['', ...KINDS].map((k) => [k, t(`queue.kinds.${k || 'all'}`, { count: items.filter((i) => !k || i.kind === k).length })])} />
-          {!shown.length ? <p className="lead mt-8">{t('queue.empty')}</p> : (
-            <div className="wide-t" role="region" aria-label={t('queue.title')} tabIndex={0}>
-              <table className="t mt-2">
-                <thead><tr><th scope="col" className="w-34/100">{t('queue.what')}</th><th scope="col" className="w-17/100">{t('find.pg')}</th><th scope="col" className="w-13/100">{t('queue.waiting')}</th><th scope="col">{t('queue.first')}</th><td className="w-12/100" /></tr></thead>
-                <tbody>
-                  {shown.map((i) => {
-                    const what = t(`queue.items.${i.what}`, { score: i.score?.toFixed(1) })
-                    return (
-                      <tr key={i.kind + i.id}>
-                        <th scope="row">{what}</th>
-                        <td className="wrap-anywhere">{i.pg}</td>
-                        <td>{waiting(i.since)}</td>
-                        <td>{flagWords(i.flags, t)}</td>
-                        <td className="text-right"><Link className="lnk -my-2.25" to={i.kind === 'pg' ? '/staff/pgs' : (PLACE[i.what] ?? PLACE[i.kind]) + i.id} aria-label={t('queue.checkLabel', { what, pg: i.pg })}>{t('queue.check')}</Link></td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+          {kinds.length > 1 && <Choices className="mt-5" quiet label={t('queue.type')} value={at} onChange={setKind} options={['', ...kinds].map((k) => [k, t(`queue.kinds.${k || 'all'}`, { count: many(k) })])} />}
+          {!items.length ? <p className="lead mt-3">{t('queue.empty')}</p> : (
+            <ul className="long-end mt-4">
+              {items.filter((i) => !at || i.kind === at).map((i) => (
+                <Row
+                  key={i.kind + i.id} to={i.kind === 'pg' ? '/staff/pgs' : (PLACE[i.what] ?? PLACE[i.kind]) + i.id}
+                  title={t(`queue.items.${i.what}`, { score: i.score?.toFixed(1) })} text={waiting(i)} end={<span>{i.flags.length > 0 && flagWords(i.flags, t)}</span>}
+                />
+              ))}
+            </ul>
           )}
+          <p className="s mt-5">{t('queue.links')}</p>
         </>
       )}
     </Page>

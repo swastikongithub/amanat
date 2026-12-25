@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { Check, Decision, Files, flagWords, useCheck } from '../components/Check.jsx'
+import { Check, Decision, Files, Mark, Told, flagWords, useCheck } from '../components/Check.jsx'
 import { Field } from '../components/Field.jsx'
+import { Night } from '../components/Night.jsx'
 import { StaffOnly } from '../components/StaffOnly.jsx'
+import { fileName } from '../lib/files.js'
 import { inr, showDate, showMonth } from '../lib/format.js'
 
 const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
@@ -14,9 +16,26 @@ function Payee({ payee, value, onChange }) {
   return (
     <li className="li">
       <p className="font-semibold wrap-anywhere">{payee.name}</p>
-      <p className="s">{t('check.newPayee')}</p>
-      <label className="tick"><input className="ck" type="checkbox" checked={!!value?.onDocument} onChange={(e) => onChange({ ...value, onDocument: e.target.checked })} /><span>{t('check.onPaper')}</span></label>
-      {!value?.onDocument && <Field label={t('check.otherReason')} maxLength={300} value={value?.reason ?? ''} onChange={(e) => onChange({ ...value, reason: e.target.value })} />}
+      <p className="s mb-3">{t('check.newPayee')}</p>
+      <Mark on={!!value?.onDocument} label={t('check.onPaperLabel', { name: payee.name })} onChange={(onDocument) => onChange({ ...value, onDocument })}>{t('check.onPaper')}</Mark>
+      {!value?.onDocument && <Field className="mt-4" label={t('check.otherReason')} maxLength={300} value={value?.reason ?? ''} onChange={(e) => onChange({ ...value, reason: e.target.value })} />}
+    </li>
+  )
+}
+
+// One month as the student saved it. The checker compares it with its file.
+function Payment({ payment: p, marked, onMark }) {
+  const { t } = useTranslation()
+  const cash = p.method === 'cash'
+  const name = t(cash ? 'check.seenReceipt' : 'check.seenPayment', { month: showMonth(p.month) })
+  const facts = [
+    p.paidOn && t('check.paidOn', { date: showDate(p.paidOn) }), p.payee ? t('check.paidTo', { payee: p.payee }) : t('check.noPayee'),
+    cash ? t('check.inCash') : p.transactionId ? t('check.paidId', { id: p.transactionId }) : t('check.noId'),
+  ]
+  return (
+    <li className="file">
+      <div><h3>{t('check.payment', { month: showMonth(p.month), amount: inr(p.total) })}</h3><p className="s wrap-anywhere">{facts.filter(Boolean).join(' ')}</p></div>
+      {p.file ? <Mark on={marked} label={t('check.rightLabel', { name })} onChange={onMark}>{t('check.right')}</Mark> : <p className="s">{t('rent.noProof')}</p>}
     </li>
   )
 }
@@ -38,41 +57,35 @@ function StayView({ base, data: s }) {
   return (
     <>
       <p className="mt-2">{t('check.stayLine', { name: s.student, date: showDate(s.movedIn) })}</p>
-      {s.flags.length > 0 && <p className="note mt-4">{flagWords(s.flags.map((f) => f.kind), t)}. {t('check.flagNote')}</p>}
-      {s.ownerSaid === 'no' && <p className="note mt-4">{t('check.ownerNo')}</p>}
+      {s.flags.length > 0 && <p className="mt-3 max-w-[40em]">{flagWords(s.flags.map((f) => f.kind), t)}. {t('check.flagNote')}</p>}
+      {s.ownerSaid === 'no' && <p className="mt-3 max-w-[40em]">{t('check.ownerNo')}</p>}
       <div className="two mt-8">
         <div>
           <Files base={base} files={s.files.map((f) => ({ ...f, about: aboutFile(f) }))} />
           <section className="mt-10">
             <h2>{t('check.papers')}</h2>
             <p className="mt-2">{t('check.papersText')}</p>
-            {proofs.length ? <ul className="mt-2">{proofs.map((f) => <li key={f.id}><label className="tick"><input className="ck" type="checkbox" checked={papers.includes(f.id)} onChange={() => setPapers(flip(papers, f.id))} /><span>{t('check.paperRight', { name: t(`proof.types.${f.type}`) })}</span></label></li>)}</ul> : <p className="note mt-4">{t('check.noPaper')}</p>}
+            {proofs.length ? (
+              <ul className="marks mt-2">
+                {proofs.map((f) => {
+                  const name = fileName(f, s.files, t)
+                  return <li key={f.id} className="file"><h3>{name}</h3><Mark on={papers.includes(f.id)} label={t('check.rightLabel', { name })} onChange={() => setPapers(flip(papers, f.id))}>{t('check.right')}</Mark></li>
+                })}
+              </ul>
+            ) : <p className="lead mt-3">{t('check.noPaper')}</p>}
           </section>
           <section className="mt-10">
             <h2>{t('check.payments')}</h2>
             <p className="mt-2">{t('check.paymentsText')}</p>
-            {s.payments.length ? (
-              <div className="wide-t" role="region" aria-label={t('check.payments')} tabIndex={0}>
-                <table className="t mt-4">
-                  <thead><tr><th scope="col">{t('rent.month')}</th><th scope="col">{t('rent.paid')}</th><th scope="col">{t('rent.payee')}</th><th scope="col">{t('rent.transaction')}</th><th scope="col">{t('check.seen')}</th></tr></thead>
-                  <tbody>
-                    {s.payments.map((p) => (
-                      <tr key={p.month}>
-                        <th scope="row">{showMonth(p.month)}</th><td>{inr(p.total)}</td><td className="wrap-anywhere">{p.payee ?? t('check.notGiven')}</td><td className="wrap-anywhere">{p.transactionId ?? t('check.notGiven')}</td>
-                        <td>{p.file ? <input className="ck" type="checkbox" aria-label={t(p.method === 'cash' ? 'check.seenReceipt' : 'check.seenPayment', { month: showMonth(p.month) })} checked={months.includes(p.month)} onChange={() => setMonths(flip(months, p.month))} /> : t('rent.noProof')}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : <p className="note mt-4">{t('check.noPayments')}</p>}
+            {s.payments.length ? <ul className="marks mt-2">{s.payments.map((p) => <Payment key={p.month} payment={p} marked={months.includes(p.month)} onMark={() => setMonths(flip(months, p.month))} />)}</ul>
+              : <p className="lead mt-3">{t('check.noPayments')}</p>}
           </section>
           {s.payees.length > 0 && <section className="mt-10"><h2>{t('check.accounts')}</h2><ul className="mt-3">{s.payees.map((p) => <Payee key={p.name} payee={p} value={payees[p.name]} onChange={(v) => setPayees({ ...payees, [p.name]: v })} />)}</ul></section>}
         </div>
-        <aside className="side">
-          {s.status === 'asked' ? <Decision name="stay" save={save} free={['proven']} problem={problem} choices={[['proven', t('check.proven')], ['refused', t('check.refused')]]} onSave={decide} />
-            : <><h2 className="text-part">{t('check.decided')}</h2><p className="mt-1" role="status">{t(`check.stayDone.${s.status}`)}</p></>}
-        </aside>
+        <Night label={t(s.status === 'asked' ? 'check.decision' : 'check.decided')}>
+          {s.status === 'asked' ? <Decision save={save} free={['proven']} problem={problem} choices={[['proven', t('check.proven')], ['refused', t('check.refused')]]} onSave={decide} />
+            : <Told now title={t('check.decided')} text={t(`check.stayDone.${s.status}`)} />}
+        </Night>
       </div>
     </>
   )

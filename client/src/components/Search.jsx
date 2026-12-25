@@ -9,6 +9,7 @@ import { panesOf } from '../lib/light.js'
 import { skiesOf } from '../lib/skies.js'
 import { Icon } from './Icon.jsx'
 import { Lights } from './Lights.jsx'
+import { Pane } from './Pane.jsx'
 import { Sheet } from './Sheet.jsx'
 
 const MOST = 8
@@ -57,12 +58,15 @@ export function Search({ open, onClose }) {
           <Icon name="search" />
           <input className="in" type="search" data-first enterKeyHint="search" autoComplete="off" maxLength={100} aria-label={t('find.name')} placeholder={t('find.anyName')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={leave} />
         </span>
-        <button type="button" className="lnk" onClick={onClose}>{t('common.close')}</button>
+        <Pane onClick={onClose}>{t('common.close')}</Pane>
       </form>
       <p role="status" className="s mt-5">{says}</p>
       <ul className="mt-1">{found.map((pg, i) => <Found key={pg.id} pg={pg} sky={skies[i]} typed={q} onClick={onClose} />)}</ul>
-      {pgs.length > MOST && <Link className="lnk" to={all} onClick={onClose}>{t('search.all', { count: data.total })}</Link>}
-      <p className="mt-4 border-t border-line pt-3">{t('search.missing')} <Link className="lnk" to="/pgs/new" onClick={onClose}>{t('find.tell')}</Link></p>
+      {pgs.length > MOST && <Pane arrow="next" to={all} className="mt-3" onClick={onClose}>{t('search.all', { count: data.total })}</Pane>}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-line pt-4">
+        <p>{t('search.missing')}</p>
+        <Pane arrow="next" to="/pgs/new" onClick={onClose}>{t('find.tell')}</Pane>
+      </div>
     </Sheet>
   )
 }

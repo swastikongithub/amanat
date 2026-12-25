@@ -21,7 +21,8 @@ import { toast } from '../components/Toast.jsx'
 import { TwoAnswers } from '../components/TwoAnswers.jsx'
 import { todayInIndia } from '../lib/days.js'
 import { groupsOf, panesOf } from '../lib/light.js'
-import { PG_SKIES, SKIES as SKY, blend, cssSky, flatSky } from '../lib/skies.js'
+import { PG_SKIES, SKIES as SKY, cssSky, flatSky } from '../lib/skies.js'
+import { PartStates } from './PartStates.jsx'
 
 // Development only: every shared part with all its states, laid out like design/light/parts.jpg. The words are not for visitors.
 const COLOURS = [['Ink', '--ink', '#12161D'], ['Soft', '--soft', '#5F6672'], ['Action', '--act', '#1D3FBF'], ['Action pressed', '--act-2', '#17339B'], ['Chosen', '--wash', '#EEF2FD'], ['Fill', '--fill', '#F4F5F7'], ['Line', '--line', '#E4E6EA'], ['Error', '--bad', '#B42318']]
@@ -142,6 +143,13 @@ function Controls() {
   )
 }
 
+// A picture that opens a page, with its words in the water, as in the list on a phone.
+const Picture = ({ sky }) => (
+  <button className="picture relative rounded-pic text-white">
+    <Lights sky={sky} className="h-45 w-60 rounded-pic" panes={TWELVE} /><span className="absolute inset-x-4 bottom-2 text-left"><b>Test PG on {sky}</b></span>
+  </button>
+)
+
 // The same controls in the four places. What they look like there is decided in tokens.css, not in the parts.
 const Places = () => (
   <div className="grid grid-cols-2 items-start gap-6 max-[1040px]:grid-cols-1">
@@ -157,21 +165,8 @@ function Buttons() {
   const work = () => { setBusy(true); setTimeout(() => setBusy(false), 2500) }
   return (
     <>
-      <div className="flex flex-wrap items-center gap-4">
-        <button className="btn w-auto!">Main</button>
-        <button className="btn w-auto!" style={{ background: 'var(--act-2)', transform: 'scale(.98)' }}>Pressed</button>
-        <button className="btn2 w-auto!">Quiet</button>
-        <div className="on-sky in-water flex flex-wrap gap-3 rounded-pic p-4" style={{ background: blend(SKY.Dusk.above[1][1], '#000000', 0.1) }}>
-          <button className="btn w-auto!">Main on a sky</button><button className="btn2 w-auto!">Quiet on a sky</button>
-        </div>
-      </div>
-      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] items-start gap-6">
-        <div><Small>Working. Its words and its width stay</Small><div className="flex flex-wrap items-center gap-4"><Button className="btn w-auto!" busy>Save</Button><Button className="btn2 w-auto!" busy>Quiet</Button><Pane busy>Delete</Pane></div></div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] items-start gap-6">
         <div><Small>Press it</Small><Button className="btn w-auto!" busy={busy} onClick={work}>Save my rent</Button></div>
-        <div><Small>Not yet, with the reason beside it</Small><div className="flex flex-wrap items-center gap-3"><Button className="btn w-auto!" notYet="First choose the day.">Not yet</Button></div></div>
-        <div><Small>For good, in a warning</Small><button className="btn danger w-auto!">Delete everything</button></div>
-        <div><Small>In a row</Small><button className="btn2 short">Open</button></div>
-        <div><Small>Picked</Small><button className="btn2 w-auto!" aria-pressed>Added to compare</button></div>
         {WORDS.map(([lang, text]) => <div key={lang}><Small>{lang === 'en' ? 'As wide as its place' : lang === 'hi' ? 'Hindi' : 'Punjabi'}</Small><button className="btn w-full" lang={lang}>{text}</button></div>)}
         <div className="max-w-75"><Small>Very long words</Small><button className="btn w-full wrap-anywhere">{`I’m moving into ${LONG}`}</button></div>
       </div>
@@ -231,7 +226,7 @@ function Sheets() {
       </div>
       <Sheet title="December’s rent" open={open === 'rent'} onClose={close}>
         <div className="mt-4"><Money size="huge" aria-label="December rent in rupees" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
-        <p className="text-soft">Same as November. Tap to change it</p>
+        <p className="mt-2 text-soft">Same as November. Tap to change it</p>
         <div className="mt-5 grid gap-5">
           <Field label="When?" as={Days} max={todayInIndia()} value={day} onChange={(e) => setDay(e.target.value)} />
           <Choices label="How?" options={[['upi', 'UPI'], ['bank', 'Bank'], ['cash', 'Cash']]} value={way} onChange={setWay} />
@@ -251,7 +246,7 @@ function Steps() {
   return <div className="flex flex-wrap items-center gap-6"><Progress step={step} of={5}>Step {step} of 5, about {6 - step} minutes left</Progress><button className="btn2 short" onClick={() => setStep((step % 5) + 1)}>Next step</button></div>
 }
 
-const ICONS = ['back', 'next', 'down', 'close', 'check', 'search']
+const ICONS = ['back', 'next', 'down', 'close', 'check', 'search', 'home', 'lights', 'help', 'share', 'filters', 'settings']
 
 // The frame of a page that starts with a sky: /parts?sky=Dusk
 const OnSky = ({ sky }) => (
@@ -283,15 +278,20 @@ export default function Parts() {
       </div>
       <Title>Type: Host Grotesk</Title>
       {TYPE.map(([about, role, words]) => <p key={role} className="flex flex-wrap items-baseline gap-x-7 py-2"><span className="w-62.5 text-note text-soft">{about}</span><span className={role}>{words}</span></p>)}
-      <Title>Everything that can be pressed, in every place</Title>
+      <Title>Every part in every state, on white and on a sky</Title>
+      <PartStates />
+      <Title>Press them: the same controls in every place</Title>
       <Places />
-      <Title>Buttons</Title>
+      <section aria-label="Pictures that open something" className="mt-6 flex flex-wrap gap-6">
+        {['Dawn', 'Night'].map((sky) => <Picture key={sky} sky={sky} />)}
+        <div className="on-sky rounded-pic p-4" style={{ '--on': 'white', background: cssSky(flatSky(SKY.Dusk)) }}><Picture sky="Plum" /></div>
+      </section>
+      <Title>Buttons with long words, and in Hindi and Punjabi</Title>
       <Buttons />
-      <Title>Inputs and choices</Title>
+      <Title>Inputs and choices, to try</Title>
       <Inputs />
       <Title>Sheet, and the message with Undo</Title>
       <Sheets />
-      <div className="mt-6 flex"><div className="toast"><p>Rent saved</p><Pane>Undo</Pane></div></div>
       <Title>Icons, always beside a word except back and close</Title>
       <div className="flex flex-wrap gap-8">{ICONS.map((name) => <p key={name} className="flex items-center gap-2"><Icon name={name} />{name}</p>)}</div>
       <Title>Steps, rows, a piece of the night, and a notice</Title>

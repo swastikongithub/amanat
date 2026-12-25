@@ -59,12 +59,9 @@
   --color-*: initial;
   --color-white: #fff;
   --color-ink: var(--ink);
-  --color-soft: var(--soft);
   --color-act: var(--act);
   --color-act-2: var(--act-2);
   --color-wash: var(--wash);
-  --color-fill: var(--fill);
-  --color-line: var(--line);
   --color-edge: var(--edge);
   --color-bad: var(--bad);
   --color-bad-wash: var(--bad-wash);
@@ -75,7 +72,12 @@
   --color-cool-1: var(--cool-1);
   --color-cool-2: var(--cool-2);
   --color-cool-3: var(--cool-3);
-
+}
+/* These three change with the place, see the end of this file. Inline: a class like text-soft asks where it stands, not at the top of the page. */
+@theme inline {
+  --color-soft: var(--soft);
+  --color-fill: var(--fill);
+  --color-line: var(--line);
 }
 
 :root {
@@ -99,7 +101,7 @@
   /* The left and right edge of everything on a sky, and of everything on a white page. */
   --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); --side-page: var(--side);
   /* The height of the bar at the bottom of a phone. */
-  --dock: 62px;
+  --dock: 66px;
   --tall: 1;
 
   /* Two small pictures inside native controls. A picture cannot read a token: white, and --ink. */
@@ -119,19 +121,23 @@
   --pane: var(--fill); --pane-edge: none; --pane-on: var(--ink); --here: var(--fill);
   --light: var(--warm-2); --light-on: var(--ink);
   --chosen: var(--ink); --chosen-on: white; --half-on: var(--soft); --not-yet: var(--soft);
-  --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad);
+  --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad); --turn: color 0s;
 }
 /* A sky, the water, and the night. */
-.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .dock.clear, .night, .toast {
+.on-sky, .in-water, .airy > :is(.head, .stu, .skip), .night, .toast {
   --main: white; --main-over: color-mix(in srgb, white 94%, var(--night)); --main-down: color-mix(in srgb, white 88%, var(--night)); --main-on: var(--night);
   --pane: rgb(255 255 255/.14); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.2), inset 0 1px rgb(255 255 255/.28); --pane-on: currentColor; --here: rgb(255 255 255/.14);
   --light: color-mix(in srgb, var(--warm-2) 85%, transparent); --light-on: var(--night);
   --chosen: white; --chosen-on: var(--night); --half-on: currentColor; --not-yet: color-mix(in srgb, currentColor 72%, transparent);
   --focus: var(--warm-2); --focus-on: var(--night); --unlit: rgb(255 255 255/.16); --wrong: var(--bad-wash);
+  --soft: currentColor; --fill: rgb(255 255 255/.14); --line: rgb(255 255 255/.16);
+  /* The words turn dark while the light passes them, not before. */
+  --turn: color .05s linear .025s;
 }
-.night, .toast { --soft: rgb(255 255 255/.76); --fill: rgb(255 255 255/.14); --line: rgb(255 255 255/.16); --half-on: var(--soft); }
+.night, .toast { --soft: rgb(255 255 255/.76); --half-on: var(--soft); }
 /* A light sky with dark words: what is chosen or reached is dark glass, as on white. */
 .on-sky.light-sky, .light-sky > :is(.head, .stu, .skip), .light-sky .on-sky:not(.night) {
   --pane: rgb(255 255 255/.32); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.5), inset 0 1px rgb(255 255 255/.6); --here: rgb(11 22 52/.09);
-  --light-on: var(--ink); --chosen: var(--ink); --chosen-on: white; --focus: var(--ink); --focus-on: var(--warm-2); --unlit: rgb(11 22 52/.16); --wrong: color-mix(in srgb, var(--bad) 72%, black);
+  --light-on: var(--ink); --chosen: var(--ink); --chosen-on: white; --focus: var(--ink); --focus-on: var(--warm-2); --unlit: rgb(255 255 255/.45); --wrong: color-mix(in srgb, var(--bad) 72%, black); --turn: color 0s;
+  --fill: rgb(11 22 52/.09); --line: rgb(11 22 52/.16);
 }

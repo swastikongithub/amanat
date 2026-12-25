@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { panesOf } from './light.js'
-import { casesOf, roomOf, sceneOf, spread } from './pgScene.js'
+import { fit, panesOf } from './light.js'
+import { casesOf, phoneSceneOf, roomOf, sceneOf, spread } from './pgScene.js'
 
 const computer = (change = {}) => { const all = { width: 1440, height: 812, top: 438, under: 104, side: 56, wide: true, letter: 76, count: 12, ...change }; return sceneOf({ ...all, ...roomOf({ ...all, under: true }) }) }
-const phone = (change = {}) => { const all = { width: 390, height: 698, top: 300, under: 88, side: 22, wide: false, phone: true, count: 12, ...change }; return sceneOf({ ...all, ...roomOf({ ...all, under: true }) }) }
+const tablet = (change = {}) => { const all = { width: 820, height: 900, top: 330, under: 90, side: 32, wide: false, count: 12, ...change }; return sceneOf({ ...all, ...roomOf({ ...all, under: true }) }) }
 
 describe('the first screen of one PG', () => {
   it('has the sizes of the pictures', () => {
     expect(computer()).toMatchObject({ ground: 586, left: 566, width: 614, tall: 392 })
-    expect(phone()).toMatchObject({ ground: 532, left: 22, width: 346, tall: 212 })
+  })
+
+  it('puts the panes below the text on a tablet', () => {
+    expect(tablet()).toMatchObject({ ground: 710, left: 32, tall: 360 })
   })
 
   it('keeps the waterline on a low window, and room for the line above the panes', () => {
@@ -28,12 +31,67 @@ describe('the first screen of one PG', () => {
     }
   })
 
-  it('starts a few panes at the left edge of a phone, and gives the clear sheet the whole width', () => {
-    expect(phone({ count: 3 })).toMatchObject({ left: 22, width: 160 })
-    expect(phone({ count: 0 })).toMatchObject({ left: 22, width: 346 })
+  it('starts a few panes at the left edge of a tablet, and gives the clear sheet the whole width', () => {
+    expect(tablet({ count: 3 })).toMatchObject({ left: 32, width: 160 })
+    expect(tablet({ count: 0 })).toMatchObject({ left: 32, width: 756 })
   })
 
-  it('never makes the panes too short to read', () => expect(phone({ top: 520 }).tall).toBe(112))
+  it('never makes the panes too short to read', () => expect(tablet({ top: 680 }).tall).toBe(112))
+})
+
+describe('the first screen of one PG on a phone', () => {
+  // height: from the top of the window to the bar. first: the part of the white sheet that is in view. The numbers are those of the pictures.
+  const at = (change = {}) => phoneSceneOf({ width: 390, height: 618, top: 200, first: 136, side: 20, count: 12, ...change })
+  const top = ({ ground, tall }) => ground - tall
+
+  it('has the sizes of the pictures', () => {
+    expect(at()).toMatchObject({ ground: 424, tall: 180, sheet: 460, left: 20, width: 350 })
+    expect(at({ width: 360, height: 558 })).toMatchObject({ ground: 376, tall: 136, sheet: 412, width: 320 })
+  })
+
+  it('only makes the panes shorter on a low window, never below 120, and then the gaps smaller', () => {
+    for (const height of [700, 618, 580, 558, 540, 520, 480, 400]) {
+      const scene = at({ height })
+      expect(scene.tall).toBeGreaterThanOrEqual(120)
+      expect(top(scene) - 200).toBeGreaterThanOrEqual(28)
+    }
+    expect(at({ height: 400 })).toMatchObject({ tall: 120, ground: 348 })
+  })
+
+  it('keeps the first part of the white sheet above the bar, as long as the panes can be read', () => {
+    for (const height of [530, 558, 618, 698, 850]) expect(at({ height }).sheet + 136).toBeLessThanOrEqual(height - 10)
+  })
+
+  it('gives a tall phone taller panes up to a limit, and shows more of the white page after that', () => {
+    expect(at({ height: 698 }).tall).toBeGreaterThan(at().tall)
+    const tall = at({ height: 1000 })
+    expect(tall.tall).toBe(340)
+    expect(tall.sheet + 136).toBeLessThan(1000 - 100)
+  })
+
+  it('keeps every light inside the side margins and clear of the words above and the sheet below, for any number of students', () => {
+    for (const [width, height] of [[390, 618], [360, 558], [320, 486]]) {
+      for (const top of [152, 200, 248]) {
+        for (let count = 0; count <= 24; count++) {
+          const scene = at({ width, height, top, count })
+          const place = fit(count ? Array(count).fill({}) : null, scene, 3)
+          const last = place.left + place.at(Math.max(0, count - 1)) + place.pane
+          const where = `${width} x ${height}, words to ${top}, ${count} panes`
+          expect(place.left, where).toBeGreaterThanOrEqual(20)
+          expect(last, where).toBeLessThanOrEqual(width - 20 + 0.01)
+          expect(place.top - top, where).toBeGreaterThanOrEqual(27)
+          expect(scene.sheet - place.ground, where).toBeGreaterThanOrEqual(35)
+          // Beside each other, never over each other.
+          if (count > 1) expect(place.at(1), where).toBeGreaterThan(place.pane)
+        }
+      }
+    }
+  })
+
+  it('starts a few panes at the left edge, and gives the clear sheet the whole width', () => {
+    expect(at({ count: 3 })).toMatchObject({ left: 20, width: 168 })
+    expect(at({ count: 0 })).toMatchObject({ left: 20, width: 350 })
+  })
 })
 
 describe('the words under the panes', () => {

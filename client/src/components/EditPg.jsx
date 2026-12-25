@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import { todayInIndia } from '../lib/days.js'
 import { AREAS } from '../lib/find.js'
@@ -9,6 +8,7 @@ import { isAmount, toPaise } from '../lib/stays.js'
 import { Button } from './Button.jsx'
 import { ErrorSummary, Field } from './Field.jsx'
 import { Money } from './Money.jsx'
+import { Pane } from './Pane.jsx'
 import { Sheet } from './Sheet.jsx'
 
 const FACTS = ['meals', 'gateCloses', 'rooms', 'wifi', 'powerBackup', 'visitors']
@@ -89,7 +89,12 @@ export function EditPg({ pg, open, onClose }) {
         </div>
         {field('from', t('edit.source'), { hint: t('edit.sourceHint'), maxLength: 300 })}
         {field('checkedOn', t('edit.checked'), { type: 'date', max: todayInIndia() })}
-        {pg.owners?.length > 0 && <div><p className="fl">{t('edit.owners')}</p><ul>{pg.owners.map((o) => <li key={o.id}><Link className="lnk" to={`/staff/claims/${o.id}`}>{o.name}, {t(`claim.roles.${o.role}`)}</Link></li>)}</ul></div>}
+        {pg.owners?.length > 0 && (
+          <div>
+            <p className="fl">{t('edit.owners')}</p>
+            <ul className="grid justify-items-start gap-2">{pg.owners.map((o) => <li key={o.id}><Pane arrow="next" to={`/staff/claims/${o.id}`}>{o.name}, {t(`claim.roles.${o.role}`)}</Pane></li>)}</ul>
+          </div>
+        )}
         <div className="sheet-end">
           {save.isError && <p role="alert" className="err">{t(save.error.code === 'already_listed' ? 'edit.already_listed' : 'edit.failed')}</p>}
           <Button busy={save.isPending}>{t('edit.save')}</Button>
