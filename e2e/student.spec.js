@@ -227,15 +227,21 @@ test('when the record does not load, it says so and tries again', async ({ page 
 })
 
 test.describe('the moving background', () => {
-  const loads = async (page) => {
+  const opened = async (page) => {
     let asked = false
     page.on('request', (r) => { if (r.url().includes('/assets/Gradient-')) asked = true })
     await newStudent(page)
     await addStay(page)
     await page.goto('/me')
     await expect(page.getByRole('heading', { name: 'You paid it today' })).toBeVisible()
-    await page.waitForTimeout(1500)
     return () => asked
+  }
+  // The page asks for it in its first quiet moment after loading, and shows its place then. Quiet moments come one after another:
+  // the third one from now is later than that, however slow the computer is.
+  const never = async (page) => {
+    const asked = await opened(page)
+    await page.evaluate(() => new Promise((resolve) => { requestIdleCallback(() => requestIdleCallback(() => requestIdleCallback(resolve))) }))
+    expect([asked(), await page.locator('.drift').count(), await page.locator('.drift .field').count()]).toEqual([false, 1, 0])
   }
 
   // Whether it may stay depends on the graphics card, see keepsUp() in lib/motion.test.js. This computer has none.
@@ -243,8 +249,8 @@ test.describe('the moving background', () => {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-    const asked = await loads(page)
-    expect(asked()).toBe(true)
+    const asked = await opened(page)
+    await expect.poll(asked).toBe(true)
     await expect(page.locator('.drift')).toHaveCount(1)
     await page.getByRole('link', { name: 'Proof', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Saved proof', level: 1 })).toBeVisible()
@@ -254,17 +260,17 @@ test.describe('the moving background', () => {
 
   test('is never downloaded on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    expect((await loads(page))()).toBe(false)
+    await never(page)
   })
 
   test('is never downloaded with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    expect((await loads(page))()).toBe(false)
+    await never(page)
   })
 
   test('is never downloaded with data saver', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, addEventListener() {} } }))
-    expect((await loads(page))()).toBe(false)
+    await never(page)
   })
 })
 
