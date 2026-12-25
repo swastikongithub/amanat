@@ -2,6 +2,10 @@
 
 Amanat is a website that helps PG students near LPU get their security deposit back. Swastik Singh owns it and makes the decisions.
 
+**Before you design, build or change anything that people can see, follow `CRAFT.md`.** It is loaded here in every session, and every helper that touches the look gets it first:
+
+@CRAFT.md
+
 ## 1. Use every skill, all the way through. This is the most important rule
 
 Swastik chose nine tools for this project. **Use all of them actively, from the first file to the last, not once at the end.** Skipping one means the work is not finished.
@@ -49,7 +53,7 @@ Load **one skill at a time**, and let helper agents load them, not the main conv
 
 ### When a skill disagrees with the design
 
-Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it does), then `REDESIGN.md` and `DESIGN_PLAN.md` (how it looks), then `DESIGN_ENGINEERING.md` (how it feels), then this file, then the skills.
+Order of authority: Swastik's latest message, then `PROJECT_BRIEF.md` (what it does), then `CRAFT.md` (nothing generic, and every shared part), then `PHONE.md` (phones, sign-in), then `REDESIGN.md` and `DESIGN_PLAN.md` (how it looks), then `DESIGN_ENGINEERING.md` (how it feels), then this file, then the skills.
 
 **The look is chosen: "Light on glass".** Use the skills to make it finer, never to replace it:
 
@@ -111,6 +115,8 @@ To scan a running page: `npx impeccable detect http://localhost:5173`
 | `REDESIGN.md` | The idea, the bar, the steps, and what never changes |
 | `DESIGN_PLAN.md` | Every colour, size, part, screen, address and state |
 | `DESIGN_ENGINEERING.md` | How it behaves, and what is measured |
+| `CRAFT.md` | **What is generic and what stands in its place, every shared part, focus, and the checks. Every time. It wins over the other design files** |
+| `PHONE.md` | **Everything on phones, and sign-in on phones and computers** |
 | `UX_CHECK.md` | 24 questions for each screen, once, after the whole screen is built. Fix every "no", then show Swastik. Every helper gets it |
 | `RESEARCH.md` | Why the rules exist. It stays on this computer and is never pushed |
 | `design/README.md` | Where to find a picture and the source of every screen |

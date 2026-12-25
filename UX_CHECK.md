@@ -4,7 +4,7 @@ Swastik, 24 December 2026: "aim for world class ui and ux, refer to the top desi
 
 These are the best-known public rules, turned into questions about Amanat. **Use this page once for each screen, after the whole screen is on the page, and fix every "no". Then show Swastik.** It is not a reason for a second round of polishing, and never a reason to make the look plainer.
 
-Order of authority: `PROJECT_BRIEF.md`, the pictures in `design/light/`, this page, `DESIGN_PLAN.md`, then the rest.
+Order of authority: `PROJECT_BRIEF.md`, `CRAFT.md`, the pictures in `design/light/`, this page, `DESIGN_PLAN.md`, then the rest.
 
 ## What changed in the pictures today
 
@@ -12,10 +12,10 @@ Measured against these rules, the first pictures had six awkward spots. The pict
 
 | Awkward | Now | Rule |
 |---|---|---|
-| The sky filled the whole screen, so nobody could know that a list comes below | The sky ends about 88 px before the bottom of the window (60 px above the bar on phones), and the next heading is always in view | 1 |
-| Moving along the row of PGs worked only by dragging | Two arrows are always visible, also on phones, and the next PG is cut off at the edge | 2 |
+| The sky filled the whole screen, so nobody could know that a list comes below | The sky ends about 88 px before the bottom of the window (on phones see `PHONE.md`), and the next heading is always in view | 1 |
+| Moving along the row of PGs worked only by dragging | Two arrows are always visible on computers. Phones have no row, but a list that you scroll as usual | 2 |
 | A first-time visitor did not know what a light is | "Each light is one student" stands under the lights | 6 |
-| The filter sentence looked like plain text | The number of PGs stands in front, and each choice has an underline and a small arrow | 5 |
+| The filter sentence looked like plain text | The number of PGs stands in front, and each choice is a small pane of glass with an arrow | 5 |
 | "Open" did not say what opens | "See this PG" | 9 |
 | The timeline had marks without words, and only dragging | "You paid", "Today", "Last day", "Due back", and two arrows | 2, 6 |
 
@@ -23,7 +23,7 @@ Options also have a darker border now (`--edge`), so that they look as if they c
 
 ## Find your way
 
-1. **Can you see that there is more below?** At 1440 x 900, 1366 x 768, 390 x 844 and 360 x 640, some of the next part is in view
+1. **Can you see that there is more below?** At 1440 x 900, 1366 x 768, 390 x 700 and 360 x 640, some of the next part is in view
 2. **Does everything that moves sideways have visible buttons?** Not only on hover, not only by dragging
 3. **Is the main menu always visible, in words?** No hidden menu on a computer
 4. **Do you know where you are?** The page is marked in the menu, and Back returns you to the same place, with the same filters
@@ -33,7 +33,7 @@ Options also have a darker border now (`--edge`), so that they look as if they c
 
 6. **Does every symbol have words the first time you meet it?** Lights, colours, marks on a line, icons
 7. **Are the words the student's own?** "Got all of it back", never a term from the code or from law
-8. **Does it work as other sites do?** A logo goes to the start, a cross closes, underlined text is a link, the main button is where the thumb is. Be original in the picture, never in how a control works
+8. **Does it work as other sites do?** A logo goes to the start, a cross closes, a pane of glass or a small arrow can be pressed, the main button is where the thumb is. Be original in the picture, never in how a control works
 9. **Does each button say what happens next?** Never "Open", "Submit" or "OK"
 10. **Is there one main button, and does the eye reach it third:** the answer, the proof, the button?
 11. **Is it readable outside in the sun?** At least 4.5 to 1 everywhere on the sky, also for the small grey lines
@@ -50,7 +50,7 @@ Options also have a darker border now (`--edge`), so that they look as if they c
 
 ## Feel it
 
-19. **Is it calm?** Take away one thing. If nobody misses it, leave it out. Never take away the light, the sky or the large type
+19. **Is it calm?** On a phone, count the groups on the first screen: at most 3. Take away one thing. If nobody misses it, leave it out. Never take away the light, the sky or the large type
 20. **Does it line up?** Every edge on the grid, every gap from the scale, nothing nearly equal
 21. **Is the same thing the same everywhere?** Word, colour, place, size, motion
 22. **Are the two moments that people remember the best ones?** The answer about a PG, and the day the money comes back

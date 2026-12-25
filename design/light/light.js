@@ -2,7 +2,7 @@
 const WARM=['#FFF9EE','#FFE6BE','#FFC987'], COOL=['#EEF5FF','#BFD6FF','#8FB2F5']
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
 function pane(c,x,base,w,h,kind,dim=1){
-  const y=base-h, r=Math.min(3,w*.12), fill={on:1,late:1,part:.42,none:0,empty:0}[kind], col=kind==='late'?COOL:WARM
+  const y=base-h, r=Math.min(3,w*.12), fill=typeof kind==='number'?kind:{on:1,late:1,part:.42,none:0,empty:0}[kind], col=kind==='late'?COOL:WARM
   // dark glass
   let g=c.createLinearGradient(x,y,x+w,base)
   g.addColorStop(0,'rgba(150,185,240,.26)');g.addColorStop(.35,'rgba(24,44,96,.34)');g.addColorStop(1,'rgba(10,20,52,.55)')
@@ -29,7 +29,7 @@ function facade(c,x,base,panes,{w,h,gap,dim=1,bloom=1,floor=1}){
   const W=panes.length*(w+gap)-gap, M=h*.7, S=c.getTransform().a
   const layer=()=>{const o=new OffscreenCanvas((W+2*M)*S,(h+2*M)*S),k=o.getContext('2d');k.scale(S,S);k.translate(M,M);return[o,k]}
   const [o,k]=layer(); panes.forEach((p,i)=>pane(k,i*(w+gap),h,w,h,p,dim))
-  const [l,m]=layer(); panes.forEach((p,i)=>{const f={on:1,late:1,part:.42}[p]||0;if(!f)return;m.fillStyle=p==='late'?'#8DB2FF':'#FFC27A';m.fillRect(i*(w+gap),h-h*f,w,h*f)})
+  const [l,m]=layer(); panes.forEach((p,i)=>{const f=typeof p==='number'?p:{on:1,late:1,part:.42}[p]||0;if(!f)return;m.fillStyle=p==='late'?'#8DB2FF':'#FFC27A';m.fillRect(i*(w+gap),h-h*f,w,h*f)})
   const put=(img,flip)=>{c.save();if(flip){c.translate(0,2*base);c.scale(1,-1)}c.drawImage(img,x-M,base-h-M,W+2*M,h+2*M);c.restore()}
   // light in the air
   c.save();c.globalCompositeOperation='screen'

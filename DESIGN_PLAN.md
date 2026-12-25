@@ -6,6 +6,8 @@ Version 6, "Light on glass", chosen by Swastik on 24 December 2026. It replaces 
 |---|---|
 | `PROJECT_BRIEF.md` | What the product does |
 | `REDESIGN.md` | The idea, the bar, the steps |
+| **`CRAFT.md`** | Nothing generic, every shared part, focus. **It wins over this file** |
+| **`PHONE.md`** | Everything on phones, and sign-in. **It wins over this file** |
 | **This file** | Every value, part and screen |
 | `DESIGN_ENGINEERING.md` | How it behaves, and what is measured |
 | `design/light/` | Pictures of the screens, and their source. `design/README.md` lists them |
@@ -22,9 +24,9 @@ Every question a student has is a heading, and the answer is the first line unde
 
 | | Phone, to 760 px | Tablet, to 1040 px | Computer |
 |---|---|---|---|
-| Side margin | 22 | 32 | 56 on a sky, 128 on white |
+| Side margin | 20 | 32 | 56 on a sky, 128 on white |
 | White page | 1 column | 1 column | Main column at most 760, side box 360 to 420, or one column of 640 |
-| Header | 74 to 84 px high | 84 | 84 |
+| Header | See `PHONE.md` | 84 | 84 |
 
 - Spacing: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 72. Nothing else
 - Header, first line, picture, buttons and footer share the same left and right edge
@@ -36,14 +38,13 @@ Every question a student has is a heading, and the answer is the first line unde
 
 | Token | Value | Use | On white |
 |---|---|---|---|
-| `--ink` | `#12161D` | Text, focus ring | 18 to 1 |
+| `--ink` | `#12161D` | Text, what is chosen, focus on white | 18 to 1 |
 | `--soft` | `#5F6672` | Second lines, notes | 5.8 to 1 |
-| `--act` | `#1D3FBF` | The main action, and what is chosen | 8.3 to 1 |
+| `--act` | `#1D3FBF` | The one main action, and nothing else. What is chosen is `--ink` | 8.3 to 1 |
 | `--act-2` | `#17339B` | The same, pressed | |
-| `--wash` | `#EEF2FD` | Behind a chosen option | |
 | `--fill` | `#F4F5F7` | Quiet buttons, facts, notices | |
 | `--line` | `#E4E6EA` | Dividers, options | |
-| `--edge` | `#8A91A0` | Border of an input or a tick box | 3.2 to 1 |
+| `--edge` | `#8A91A0` | Border of an input | 3.2 to 1 |
 | `--bad` | `#B42318` | Errors only. Never for a PG's result | 6.6 to 1 |
 | `--night` | `#0B1634` | Text on a light sky, and on white buttons | |
 
@@ -77,19 +78,19 @@ In Settings a student picks "By date", one of the six, or three colours of their
 
 | Role | Computer | Phone | Weight | Letter spacing |
 |---|---|---|---|---|
-| Deposit amount | 216/200 | 88/90 | 400 | -0.065em |
-| PG name in the row | 104/96 | 58/58 | 400 | -0.045em |
-| The answer on a sky | 76/76 | 50/51 | 400 | -0.042em |
-| One number on white | 84/92 | 58/60 | 500 | -0.05em |
+| Deposit amount | 216/200 | 84/92 | 400 | -0.065em |
+| PG name in the row | 104/96 | No row. 26/32 on a card | 400 | -0.045em |
+| The answer on a sky | 76/76 | 46/48 | 400 | -0.042em |
+| One number on white | 84/92 | 56/60 | 500 | -0.05em |
 | Page title | 32/38 | 28/34 | 550 | -0.024em |
-| Question | 25/31 | 21/27 | 550 | -0.018em |
+| Question | 25/31 | 23/30 | 550 | -0.018em |
 | Part title | 19/26 | 19/26 | 550 | -0.008em |
-| Filter sentence | 27/40 | 21/33 | 350, choices 500 | -0.012em |
+| Filter sentence | 27/40 | One field, 17/25 | 350, choices 500 | -0.012em |
 | Text, buttons, inputs | 17/25 | 17/25 | 400, strong 550 | 0 |
 | Menu, list lines | 16/22 | 16/22 | 400 or 550 | 0 |
 | Notes | 15/21 | 15/21 | 400 | 0 |
 
-Nothing is smaller than 15 px. Numbers have equal width. The amount shrinks to fit ₹1,25,000. Hindi and Punjabi get 10% more line height. No single word alone on a last line. At most 70 characters in a line.
+Nothing is smaller than 15 px, except the names in the phone bar, which are 13. Numbers have equal width. The amount shrinks to fit ₹1,25,000. Hindi and Punjabi get 10% more line height. No single word alone on a last line. At most 70 characters in a line.
 
 ## 5. The picture
 
@@ -116,21 +117,21 @@ See `parts.jpg` and `kit.css`. Build each with all its states before any screen,
 
 | Part | Rest | Other states |
 |---|---|---|
-| Main button | 54 high, corners 14, `--act`, 17/550, 28 px at the sides | Over: 6% darker. Pressed: `--act-2`, 98% size. Working: keeps its width and words, with a small moving line. Focus: 3 px ring in `--ink`, 3 px away. On a sky: white with `--night` |
+| Main button | 54 high, corners 14, `--act`, 17/550, 28 px at the sides | Over: 6% darker. Pressed: `--act-2`, 98% size. Working: keeps its width and words, and light fills it from below. Focus: part 5 of `CRAFT.md`, no ring. On a sky: white with `--night` |
 | Quiet button | `--fill` | On a sky: white at 15% |
-| Link | Underlined, 4 px below the text | |
+| Pane, instead of a link | 44 high, corners 12, `--fill`, 16/550, a small arrow if it opens something. On a sky: white at 14% with a fine edge. **Never a line under words** | Touched: flat light, `#FFE6BE`, rises from the bottom edge, 0.25 s. See part 3 of `PHONE.md` |
 | Input | 54 high, corners 14, 1 px `--edge`, label above | Typing: 2 px `--ink`. Error: 2 px `--bad`, and a sentence below that says how to fix it |
-| Choices | 48 high, corners 14, 1 px `--line` | Chosen: 2 px `--act` on `--wash`, weight 550 |
-| Tick box | 24, corners 7 | Chosen: `--act` with a white tick |
+| Choices | 48 high, corners 12, `--fill`, no outline | Chosen: `--ink` with white words, weight 550 |
+| Two answers, instead of a switch or a tick box | One pane, 44 high, corners 12, both answers in real words: "On the 5th", "Never" | The dark half glides to the other answer |
 | Row | 14 px above and below, 1 px `--line` between | A whole row is one target |
-| Side box | White, corners 20, shadow `--s2`, 26 px inside | It stays in view while you scroll |
+| Beside the page | A piece of the night: `--night`, corners 20, 28 px inside, no shadow. At most one on a page | It stays in view while you scroll |
 | Sheet | Phone: from the bottom, corners 28 on top. Computer: in the middle, 480 wide, corners 28 | Native `<dialog>`. Drag down, Escape or a tap outside closes it. What was typed stays |
-| Message with Undo | Ink, corners 14, above the phone bar | 6 seconds, stops while touched, read out to screen readers |
+| Message with Undo | `--night`, corners 14, no shadow, above the phone bar, Undo as glass | 6 seconds, stops while touched, read out to screen readers |
 | Notice | `--fill`, corners 14, on the page. Never a banner over it | |
 | Progress in 5 steps | 5 small panes that fill | Also in words: "Step 2 of 5" |
-| Phone bar | 74 high: Find a PG, My deposit, Help. See-through on a sky, white on white | Hidden on a PG's page and in the steps, which have their own button |
+| Phone bar | 66 high, an icon and a word: Find a PG, My deposit, Help. Always white | Hidden on a PG's page and in the steps, which have their own button |
 
-Icons: lines of 1.7 px on a 20 px grid, round ends, and always with a word beside them, except back and close. Not more than 15 in the whole site.
+Icons: lines of 1.7 px on a 20 px grid, round ends, and always with a word beside them, except back, close, and on phones search, share, filters and settings, which have a name for screen readers. Not more than 15 in the whole site.
 
 ## 7. Screens
 
@@ -142,7 +143,7 @@ Icons: lines of 1.7 px on a 20 px grid, round ends, and always with a word besid
 | Compare | `/compare` | `compare-computer` | Rows that differ first. On phones: 2 at a time, swipe for the third |
 | One owner | `/owners/:id` | As the white list | All PGs run by one operator, under one sentence |
 | Add a missing PG | `/pgs/new` | As `start-computer` | One question at a time |
-| Sign up or in | `/signin` | `signup-computer`, `signup-phone` | 18+, consent, then Google |
+| Sign up or in | `/signin` | `signup-computer`, `signup-age-computer`, `signup-keep-computer`, and the same for phones | No card. Two steps for new people, none for the others. See `PHONE.md`, part 4 |
 | How it works, Help, Privacy, Not found | `/how`, `/help`, `/privacy`, `*` | White, one column of 640 | Not found: one clear sheet of glass, and Search |
 | Start a record | `/me/start` | `start-computer`, `start-phone` | 5 steps. It saves itself |
 | My deposit | `/me` | `deposit-computer`, `deposit-phone`, `deposit-late-phone`, `deposit-back-phone` | States: just started, living there, waiting, late, back |
@@ -188,7 +189,7 @@ Icons: lines of 1.7 px on a 20 px grid, round ends, and always with a word besid
 ## 10. Quality
 
 - WCAG 2.2 AA, full keyboard use, targets of 44 px, text at 200% without breaking
-- Checked at 360, 390, 820, 1366 x 768, 1440 and 1920 px
+- Checked at 360 x 640, 390 x 700, 412 x 780, 820, 1366 x 768, 1440 and 1920 px
 - Main content in 2.5 seconds on a mid-price Android phone, a tap answered in 200 ms, layout shift 0.1 or less
 - First load under 200 KB of JavaScript. GSAP plugins and ShaderGradient load later
 - Browser bar colour matches the top of the sky or the white page

@@ -7,6 +7,6 @@
 - **Bar:** as disciplined as Airbnb, never a copy of it. Sophisticated, mature, professional. Nothing childish, loud or decorative.
 - **Colour:** ink `#12161D`, soft `#5F6672`, one accent `#1D3FBF` for the main action. Warm light for on time, cool light for late. Skies in `design/light/scene.js`.
 - **Type:** Host Grotesk, with Mukta and Mukta Mahee. Text 17/25, notes 15/21, nothing smaller. One huge thing on a screen.
-- **Shape:** corners 20 pictures, 28 sheets, 14 buttons. Two soft shadows. Lines of 1 px.
+- **Shape:** corners 20 pictures, 28 sheets, 14 buttons. No shadows. Lines of 1 px.
 - **Motion:** GSAP, quiet, 0.15 to 0.45 s, always interruptible. One big moment: the money came back.
 - **Pictures:** `design/light/*.jpg`. Tokens and parts: `design/light/kit.css`.

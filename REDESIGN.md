@@ -25,6 +25,8 @@ Every PG has a picture: a row of glass panes standing on still water, under a sk
 1. **The first screen is the sky.** Edge to edge, with one PG or one deposit in the middle, the answer in large type, and one button
 2. **Below it the page is white and calm**, as disciplined as Airbnb: small text, one accent, a lot of space
 
+**`CRAFT.md` wins over this file: nothing generic, and every shared part. On phones and for sign-in, `PHONE.md` wins too.**
+
 **Open these first. They are the look:** `design/light/*.jpg`
 
 | Picture | Shows |
@@ -34,7 +36,7 @@ Every PG has a picture: a row of glass panes standing on still water, under a sk
 | `find-phone`, `pg-phone`, `deposit-phone` | The same on a phone, and My deposit |
 | `find-computer-no-records` | Launch day, when no PG has records |
 
-`design/README.md` lists all 23 pictures, also for compare, sign-up, forms, late, back, refund, settings, staff and every small state. `DESIGN_PLAN.md` has every value.
+`design/README.md` lists all 36 pictures, also for compare, sign-up, forms, late, back, refund, settings, staff and every small state. `DESIGN_PLAN.md` has every value.
 
 The code that draws them is in `design/light/light.js` and `scene.js`. Rebuild it properly as one React component, `Lights.jsx`. It is a sketch, not finished code.
 
@@ -51,7 +53,7 @@ Swastik's bar is Airbnb. These are numbers measured on airbnb.co.in on 24 Decemb
 | Text sizes | 12 to 16 for almost everything, headings 20 to 26, weights 400 to 600 | 15 to 17, headings 21 to 30, weights 400 to 600 |
 | Huge type | Once: the rating, at 100 px | Once on a screen: "9 of 12", or the deposit |
 | Corners | 20 cards, 32 windows, 14 small parts | 20 pictures, 28 sheets, 14 buttons |
-| Shadows | Three soft layers, 2 to 10% black | The same idea. See `.sidebox` in `ui.css` |
+| Shadows | Three soft layers, 2 to 10% black | None. Light comes from inside the glass |
 | Motion | 0.25 s, one curve `(0.2, 0, 0, 1)`, and soft springs | The same length and feel |
 | Card | One picture and 2 to 4 short lines | One picture and 4 short lines |
 | Two views | List and map stay in step | The row under the sky and the list below stay in step |
@@ -61,7 +63,7 @@ Swastik's bar is Airbnb. These are numbers measured on airbnb.co.in on 24 Decemb
 
 **Where Airbnb is weak, and we must be better:** pop-ups and banners cover its content, names are cut off, prices need dates first, and nothing tells you about the deposit. We show no pop-ups, cut no names, show the real cost at once, and answer the deposit question first.
 
-**Never:** cartoons, mascots, drawn houses or people, emoji, stickers, thick outlines, hard offset shadows, more than one accent, decorative fonts, tilted things, boxes inside boxes, wordplay in the interface, gradients on buttons or text.
+**Never:** cartoons, mascots, drawn houses or people, emoji, stickers, thick outlines, hard offset shadows, more than one accent, decorative fonts, lines under words, tick boxes, blue outlines around what is chosen, floating white form cards, tilted things, boxes inside boxes, wordplay in the interface, gradients on buttons or text.
 
 ## 3. The picture
 
@@ -78,13 +80,13 @@ My deposit uses the same glass: one pane for each month of rent. The sky follows
 
 ## 4. Every screen
 
-**The first screen of Find a PG**
+**The first screen of Find a PG, on computers.** Phones: `PHONE.md`
 
 - PGs stand in a row by their real walking time. The chosen one is large and in the middle. Its name, how many got it back, the cost and the walk are below
 - Move along the row by dragging, swiping, tapping a PG, the arrow keys, or two buttons at the edges. **Never take over up and down scrolling.** That always goes to the list below
 - "Search" finds a PG by name, from every page. It shows results while you type
 - With many PGs, the row shows about 9 at a time and the list shows all of them. The filter changes both
-- It must fit without cutting anything at 1366 x 768, 1280 x 720, 390 x 844 and 360 x 640. On low screens the panes get shorter, not the text
+- It must fit without cutting anything at 1366 x 768 and 1280 x 720. On low screens the panes get shorter, not the text
 
 
 | Screen | How |
@@ -93,7 +95,7 @@ My deposit uses the same glass: one pane for each month of rent. The sky follows
 | One PG | As the pictures. Then real cost, reviews, rules and facilities, questions, each with one heading, one answer, then details. After the first screen the section names and the main button stick to the top |
 | Compare | 2 or 3 pictures on one waterline, then only the rows that differ. "Show what is the same" opens the rest |
 | My deposit | As the picture: the amount, one sentence, the timeline, one next step. Then the white page with dates and proof |
-| Sign up | The sky, and one short form on a white sheet. Replace the posters |
+| Sign up | The sky, one large pane that is yours, and one question at a time. No card, no form. `PHONE.md`, part 4 |
 | Start, rent, leaving, refund, case file, reviews, settings | White, one column of at most 640 px, one question at a time, and a small picture where it helps |
 | Owner and staff | The same system with no large pictures. Clear lists, fast, with equal requests grouped |
 | Help, how it works, privacy, not found | Text first, very good typography |
