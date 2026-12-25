@@ -52,26 +52,10 @@
   --radius-btn: 14px;
   --radius-pane: 12px;
   --radius-small: 10px;
-  --shadow-s1: var(--s1);
-  --shadow-s2: var(--s2);
-  --ease-calm: var(--ease);
 
   --color-*: initial;
   --color-white: #fff;
   --color-ink: var(--ink);
-  --color-act: var(--act);
-  --color-act-2: var(--act-2);
-  --color-wash: var(--wash);
-  --color-edge: var(--edge);
-  --color-bad: var(--bad);
-  --color-bad-wash: var(--bad-wash);
-  --color-night: var(--night);
-  --color-warm-1: var(--warm-1);
-  --color-warm-2: var(--warm-2);
-  --color-warm-3: var(--warm-3);
-  --color-cool-1: var(--cool-1);
-  --color-cool-2: var(--cool-2);
-  --color-cool-3: var(--cool-3);
 }
 /* These three change with the place, see the end of this file. Inline: a class like text-soft asks where it stands, not at the top of the page. */
 @theme inline {
@@ -82,15 +66,13 @@
 
 :root {
   --ink: #12161D;
-  --act: #1D3FBF; --act-2: #17339B; --wash: #EEF2FD;
+  --act: #1D3FBF; --act-2: #17339B;
   --edge: #8A91A0;
   --bad: #B42318; --bad-wash: #FDF2F1;
   --night: #0B1634; --glass: #3A4C7C;
   --warm-1: #FFF9EE; --warm-2: #FFE6BE; --warm-3: #FFC987;
   --cool-1: #EEF5FF; --cool-2: #BFD6FF; --cool-3: #8FB2F5;
 
-  --s1: 0 0 0 1px rgb(18 22 29/.03), 0 2px 6px rgb(18 22 29/.05), 0 6px 14px rgb(18 22 29/.08);
-  --s2: 0 0 0 1px rgb(18 22 29/.04), 0 12px 34px rgb(18 22 29/.12);
   --shade: rgb(11 22 52/.42);
 
   /* The same lengths as in lib/motion.js. */
@@ -104,8 +86,7 @@
   --dock: 66px;
   --tall: 1;
 
-  /* Two small pictures inside native controls. A picture cannot read a token: white, and --ink. */
-  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 10.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E");
+  /* The arrow in a list that the browser opens. A picture cannot read a token: this is --ink. */
   --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2312161D' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 7.5L10 13l5.5-5.5'/%3E%3C/svg%3E");
 }
 @media (min-width: 761px) { :root { --side: max(32px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
