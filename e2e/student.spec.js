@@ -6,7 +6,7 @@ const next = (page, name = 'Save and continue') => page.getByRole('button', { na
 
 test('from a PG page to a finished record, with a break in the middle', async ({ page, browser }) => {
   await page.goto(`/pgs/${await pgNamed(page, 'Test PG 2')}`)
-  await page.locator('aside').getByRole('link', { name: 'I’m moving in here' }).click()
+  await page.locator('aside').getByRole('link', { name: 'I’m moving in' }).click()
   await expect(page).toHaveURL(/\/signin\?next=/)
   await page.getByLabel('I am 18 or older').check()
   await page.getByLabel('I agree to the terms').check()

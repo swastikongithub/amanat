@@ -122,6 +122,14 @@ export function PgPhoneFirst({ pg, coming, savedAt, sky: name, problem, arrives,
     <section id="deposit" tabIndex={-1} className="pg-deposit" aria-label={t('pg.tab.deposit')} onPointerDown={(e) => at != null && !e.target.closest('.panes') && setAt(null)}>
       <div className={`pg-sky ${skyClass(sky)}`} style={{ '--on': sky.on, height: height ?? undefined, background: cssSky(sky, scene ? scene.ground / height : 0.87) }}>
         <div ref={view} className="pg-view" aria-hidden="true" />
+        <Back />
+        {pg && <ShareIcon name={pg.name} />}
+        <div ref={words} className="pg-words">
+          {pg ? <><h1 className="pg-called">{pg.name}</h1><h2 className="pg-says-it">{answer}</h2></>
+            : problem ? <><p className="pg-called" aria-hidden="true">&nbsp;</p><h1 className="pg-says-it">{problem.title}</h1></>
+              : <Shapes first={ON_SKY}><b className="sk pg-called" /><b className="sk pg-says-it" /></Shapes>}
+        </div>
+        {/* After the links and the words, so that the Tab key goes through them in the order in which they are seen. */}
         {place && drawn && scene.panes === panes && (
           <div className="layer" style={{ viewTransitionName: GLASS }}>
             <Sky sky={sky} width={scene.screen} height={height} ground={place.ground} middle={scene.screen / 2} />
@@ -131,13 +139,6 @@ export function PgPhoneFirst({ pg, coming, savedAt, sky: name, problem, arrives,
             />
           </div>
         )}
-        <Back />
-        {pg && <ShareIcon name={pg.name} />}
-        <div ref={words} className="pg-words">
-          {pg ? <><h1 className="pg-called">{pg.name}</h1><h2 className="pg-says-it">{answer}</h2></>
-            : problem ? <><p className="pg-called" aria-hidden="true">&nbsp;</p><h1 className="pg-says-it">{problem.title}</h1></>
-              : <Shapes first={ON_SKY}><b className="sk pg-called" /><b className="sk pg-says-it" /></Shapes>}
-        </div>
       </div>
       <div className="pg-sheet">
         {pg ? <Sheet pg={pg} coming={coming} savedAt={savedAt} panes={panes} at={at} says={say && at != null ? say(at) : null} onDeposits={onDeposits} />

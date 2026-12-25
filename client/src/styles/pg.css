@@ -11,7 +11,8 @@
   .pg-top>*{pointer-events:auto}
   .pg .pg-icon{position:absolute;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit}
   .pg-icon .ic{width:24px;height:24px}
-  .pg .pg-back{left:calc(var(--at) - var(--side) + 6px);top:104px}
+  /* In the middle of the margin, and never outside the window. */
+  .pg .pg-back{left:max(0px,calc(var(--at) - var(--side)/2 - 22px));top:104px}
   .pg-tools{position:absolute;z-index:3;right:var(--at);top:104px;display:flex;gap:8px}
   .pg-name{font-size:2.5rem;line-height:2.75rem;font-weight:450;letter-spacing:-.03em;overflow-wrap:anywhere}
   .pg-name.long{font-size:1.75rem;line-height:2.125rem}
@@ -26,7 +27,8 @@
   /* The names of the sections at the right edge of the sky, one below the other */
   .pg-names{position:absolute;z-index:3;right:calc(var(--at) - 14px);top:198px;display:grid;justify-items:end}
   .pg-names .pane{@apply text-note}
-  .pg-names .pane:not(.here){color:color-mix(in srgb,currentColor 84%,transparent)}
+  /* :where keeps these weaker than the shared rule for light that rises in a pane. */
+  :where(.pg-names) .pane:not(.here){color:color-mix(in srgb,currentColor 84%,transparent)}
 
   .pg-one{@apply text-menu;position:absolute;z-index:2;padding-left:12px;white-space:nowrap;pointer-events:none}
   .pg-one::before{content:'';position:absolute;left:0;top:.75rem;width:1px;height:2.375rem;background:currentColor;opacity:.8}
@@ -59,7 +61,7 @@
   .pg-bar-in{@apply text-menu;display:flex;align-items:center;gap:26px;min-height:76px}
   .pg-bar b{max-width:18rem;line-height:1.25rem;text-wrap:balance;overflow-wrap:anywhere}
   .pg-bar nav{display:flex;gap:8px;margin-right:auto}
-  .pg-bar nav .pane:not(.here,:hover){color:var(--soft)}
+  :where(.pg-bar nav) .pane:not(.here){color:var(--soft)}
   .pg-bar .btn{flex:none;padding-inline:22px}
 
   /* The white page: what it costs, what to do before paying, then the other sections */
@@ -166,14 +168,15 @@
     .pg-told span{font-size:.9375rem;color:var(--soft)}
     @starting-style{.pg-told{opacity:0}}
     .pg-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-    .pg-quick li{line-height:1.4375rem;overflow-wrap:anywhere}
+    .pg-quick li{min-height:2.875rem;line-height:1.4375rem;overflow-wrap:anywhere}
     .pg-quick b,.pg-quick span{display:block}
     .pg-quick b{font-size:1.1875rem}
     .pg-quick span{font-size:.9375rem;color:var(--soft)}
     .pg-quick .sk+.sk{margin-top:7px}
 
-    .pg-page{padding:0 var(--side) 56px}
-    .pg-part{padding-top:64px;scroll-margin-top:calc(-132px)}
+    .pg-page{container-type:inline-size;padding:0 var(--side) 56px}
+    /* A section that was asked for begins 28 px below the top of the window. 96 px is the scroll-padding of the page. */
+    .pg-part{padding-top:64px;scroll-margin-top:calc(28px - 64px - 96px)}
     .pg-part>h2{font-size:1.4375rem;line-height:1.875rem}
     .pg-big{margin:16px 0 0 -.03em;font-size:3.5rem;line-height:3.75rem;font-weight:500;letter-spacing:-.05em}
     .pg-soft{color:var(--soft)}
@@ -182,7 +185,7 @@
     .pg-few>div{padding:15px 0}
     .pg-few>div+div{border-top:1px solid var(--line)}
     .pg-few dt{color:var(--soft)}
-    .pg-more{padding-top:40px}
+    .pg-more{padding-top:40px;scroll-margin-top:calc(28px - 40px - 96px)}
     .pg-before{margin-top:64px}
     .pg-rules{grid-template-columns:minmax(0,1fr)}
     .pg-score{gap:20px}
@@ -198,10 +201,12 @@
     .stick .btn:only-child{flex:1}
   }
   /* With normal text, the longest heading takes one line on every phone. It is 15.3 em long. */
-  @media (min-width:20em) and (max-width:760px){.pg-part>h2{font-size:min(1.4375rem,calc((100vw - 2*var(--side))/15.3))}}
+  @media (min-width:20em) and (max-width:760px){.pg-part>h2{font-size:min(1.4375rem,6.53cqi)}}
   /* Very large text: things go below each other instead of side by side. These em grow with the text that someone chose in the browser. */
   @media (max-width:19em){
-    .pg-says-it{font-size:calc((100vw - 2*var(--side))/4.9);line-height:1.04}
+    /* The cost has its own section right below, so the bar keeps only what has to be in reach. */
+    .stick p{display:none}
+    .stick .btn{flex:1}
     .lines>div,.pg-rules>div{flex-wrap:wrap}
     .lines dd,.pg-rules dd{margin-left:auto}
   }

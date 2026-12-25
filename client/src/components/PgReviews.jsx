@@ -59,7 +59,7 @@ function Review({ review: r, pg, ref }) {
 // The average of all reviews, and the five things that students score, each as a number with its word.
 export function Scores({ reviews: { score, count, parts } }) {
   const { t } = useTranslation()
-  const names = t('reviews.parts', { returnObjects: true })
+  const names = t('reviews.short', { returnObjects: true })
   return (
     <>
       {score ? <p className="pg-score"><b className="text-number">{score.toFixed(1)}</b><span className="pg-about-it">{t('reviews.lead', { count })}</span></p>

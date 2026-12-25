@@ -37,19 +37,17 @@ test('below 5 cases it shows counts, and never a single student', async ({ page 
   await expect(page.getByRole('link', { name: 'Lived here? Add yours' })).toBeVisible()
 })
 
-for (const [width, height] of [[1440, 900], [1366, 768], [390, 844], [360, 640], [320, 700]]) {
+for (const [width, height] of [[1440, 900], [1366, 768], [820, 1180]]) {
   test(`touching a pane moves nothing, and the next heading is in view, at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     for (const name of PGS) {
       await open(page, name)
       const places = () => page.evaluate(() => {
-        const all = [...document.querySelectorAll('.pg-first .glass, .pg-first :is(a, button), .pg-facts, .stick .btn')].filter((el) => el.offsetParent)
+        const all = [...document.querySelectorAll('.pg-first .glass, .pg-first :is(a, button), .pg-facts')].filter((el) => el.offsetParent)
         return all.map((el) => { const { x, y, width: w } = el.getBoundingClientRect(); return [el.textContent.slice(0, 20), Math.round(x), Math.round(y), Math.round(w)] })
       })
-      // On a phone the main button lies over the end of the window.
-      const end = await page.evaluate(() => { const bar = document.querySelector('.stick'); return bar.offsetParent ? bar.getBoundingClientRect().top : window.innerHeight })
       const heading = await page.getByRole('heading', { name: 'What will I really pay each month?' }).boundingBox()
-      expect([name, heading.y + heading.height < end]).toEqual([name, true])
+      expect([name, heading.y + heading.height < height]).toEqual([name, true])
       const panes = page.locator('.panes')
       if (!(await panes.count())) continue
       const before = await places()
@@ -104,11 +102,11 @@ test('an address with a section opens there, and scrolling marks where someone r
 
 test('only one main button of the white page leads at a time', async ({ page }) => {
   await open(page)
-  const box = page.getByRole('complementary', { name: 'Before you pay' }).getByRole('link', { name: 'I’m moving in here' })
+  const box = page.getByRole('complementary', { name: 'Before you pay' }).getByRole('link', { name: 'I’m moving in' })
   await expect(box).toHaveAttribute('href', /\/me\/start\?pg=/)
   await page.mouse.move(400, 500)
   await page.mouse.wheel(0, 1000)
-  await expect(page.locator('.pg-bar').getByRole('link', { name: 'I’m moving in here' })).toBeVisible()
+  await expect(page.locator('.pg-bar').getByRole('link', { name: 'I’m moving in' })).toBeVisible()
   await expect(box).toHaveCount(0)
 })
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { hasLights } from '../lib/facts.js'
 import { costOf } from '../lib/find.js'
 import { inr } from '../lib/format.js'
 import { rulesOf } from '../lib/pg.js'
@@ -29,7 +30,7 @@ function Cost({ pg, whole, failed, onOpen }) {
     <Part id="cost" title={t('pg.cost')}>
       {month && <p className="pg-big">{inr(month)}</p>}
       <p className="pg-soft mt-2">{costWords(t, pg).join(' ')}</p>
-      {whole ? <Open onClick={onOpen}>{t(month ? 'pg.inIt' : 'pg.toPay')}</Open> : !failed && <b className="sk mt-5 h-11! w-44" />}
+      {whole ? <Open onClick={onOpen}>{t(pg.cost ? 'pg.inIt' : 'pg.toPay')}</Open> : !failed && <b className="sk mt-5 h-11! w-44" />}
     </Part>
   )
 }
@@ -56,7 +57,7 @@ function Rules({ pg, onOpen }) {
     <Part id="rules" title={t('pg.rules')}>
       <p className="pg-soft mt-2">{t(`type.${pg.type}`)}, {pg.area}.{walk}</p>
       {known.length ? <Lines className="pg-few" rows={known.map(([, name, value]) => [name, value])} /> : <p className="mt-5">{t('pg.noRules')}</p>}
-      <Pane className="mt-3" arrow="next" aria-haspopup="dialog" onClick={onOpen}>{t('pg.allRules', { count: all.length })}</Pane>
+      <Pane className="mt-3" arrow="next" aria-haspopup="dialog" aria-label={t('pg.allRulesLabel', { count: all.length })} onClick={onOpen}>{t('pg.allRules', { count: all.length })}</Pane>
     </Part>
   )
 }
@@ -113,10 +114,11 @@ export function PgPhone({ pg, whole, failed, all, start, ...first }) {
             <Night label={t('pg.before')} className="pg-before"><Checks /></Night>
           </div>
           <PayBar pg={pg} start={start} />
+          {/* The counts are known from the list already, so their sheet opens without internet too. */}
+          {hasLights(pg) && <DepositsSheet pg={pg} {...sheet('deposits')} />}
           {all && (
             <>
-              {pg.record?.cases > 0 && <DepositsSheet pg={pg} {...sheet('deposits')} />}
-              <Sheet title={t(costOf(pg) ? 'pg.monthIn' : 'pg.toPayTitle')} {...sheet('cost')}><CostParts pg={pg} total /></Sheet>
+              <Sheet title={pg.cost ? t('pg.monthIn', { amount: inr(pg.cost.total) }) : t('pg.toPayTitle')} {...sheet('cost')}><CostParts pg={pg} total /></Sheet>
               {pg.reviews && <Sheet title={t('pg.reviews')} {...sheet('reviews')}><Scores reviews={pg.reviews} /><p className="mt-5"><WriteReview pg={pg} /></p><ReviewList pg={pg} list={pg.reviews.list} /></Sheet>}
               <Sheet title={t('pg.rules')} {...sheet('rules')}><RuleList pg={pg} /></Sheet>
               {pg.questions && <Sheet title={t('ask.title')} {...sheet('questions')}><QuestionList pg={pg} /></Sheet>}
