@@ -18,7 +18,7 @@ export const PROBLEMS = { expired: 'expired', cancelled: 'cancelled', google: 'f
 
 // The words for what went wrong last: a request that failed just now, or what the address says. Nothing if all is well.
 export function wrongOf(error, problem) {
-  if (error) return error.status === 0 ? 'signin.offline' : error.status === 429 ? 'common.tooMany' : error.code === 'google_off' ? 'signin.google_off' : 'signin.failed'
+  if (error) return error.status === 0 ? 'signin.offline' : error.status === 429 ? 'common.tooMany' : ['google_off', 'google_elsewhere'].includes(error.code) ? `signin.${error.code}` : 'signin.failed'
   return PROBLEMS[problem] && `signin.${PROBLEMS[problem]}`
 }
 

@@ -68,9 +68,9 @@ export function Check({ base, title, children }) {
 const list = new Intl.ListFormat('en-GB')
 const SHOW = { paid: inr, deposit: inr, paidOn: showDate, movedIn: showDate }
 
-// What the student typed, beside what a computer read on the open photo. It makes mistakes, so it only says where to look.
+// What the student typed, beside what a computer read in the open file. It makes mistakes, so it only says where to look.
 // The facts and the room for the longest sentence stand there at once, so the buttons below stay where they are when the answer comes.
-function Reading({ path, link, facts }) {
+function Reading({ path, link, facts, pdf }) {
   const { t } = useTranslation()
   const { data, isError, error } = useQuery({ queryKey: ['reading', path, facts], queryFn: () => api(`${path}/reading${new URL(link, window.location).search}`), staleTime: Infinity, retry: false })
   const show = (f, value) => SHOW[f.kind]?.(value) ?? value
@@ -84,7 +84,7 @@ function Reading({ path, link, facts }) {
         <p role="status" className={`self-end ${data?.aadhaar ? 'font-semibold' : ''}`}>{t(error?.status === 404 ? 'check.read.old' : isError ? 'check.read.failed' : !data ? 'check.read.reading' : data.aadhaar ? 'check.read.aadhaar' : 'check.read.done')}</p>
         <p aria-hidden="true" className="invisible font-semibold">{t('check.read.aadhaar')}</p>
       </div>
-      <p className="s">{t('check.read.note')}</p>
+      <p className="s">{t('check.read.note')}{pdf && ` ${t('check.read.pages')}`}</p>
       <Facts rows={(data?.facts ?? facts).map((f) => [t(`check.read.${f.kind}`, { value: show(f, f.value) }), said(f)])} />
     </div>
   )
@@ -101,7 +101,7 @@ function StaffFile({ base, file, name }) {
       {!open.data ? <Pane busy={open.isPending} aria-label={t('check.openLabel', { name: file.about ? `${name}, ${file.about}` : name })} onClick={() => open.mutate()}>{t('check.open')}</Pane>
         : file.kind === 'pdf' && <Pane arrow="next" href={open.data.url} target="_blank" rel="noreferrer">{t('proof.openPdf')}</Pane>}
       {open.data && file.kind === 'image' && <img className="full-pic" src={open.data.url} alt={name} />}
-      {open.data && file.facts && <Reading path={path} link={open.data.url} facts={file.facts} />}
+      {open.data && file.facts && <Reading path={path} link={open.data.url} facts={file.facts} pdf={file.kind === 'pdf'} />}
       {open.isError && <p role="alert" className="bad w-full">{t('proof.linkFailed')}</p>}
     </li>
   )

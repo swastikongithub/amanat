@@ -4,7 +4,7 @@ import { isDate } from './dates.js'
 // so this only says where a person should look. It never decides, and nothing that decides may use it.
 
 const MOST = 3
-const LONGEST = 20_000
+const LONGEST = 60_000
 
 // The facts that a paper of this kind should show. stay: { pg, student, movedIn, deposit }.
 export function factsOf(file, stay, payments) {

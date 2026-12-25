@@ -17,9 +17,15 @@ export const headers = ({ isDev }) => helmet({
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 })
 
+// While building, a phone on the same Wi-Fi opens the site by the number of this computer. Only the numbers of a home network count:
+// a name could belong to anyone, and be made to lead here.
+const AT_HOME = /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))(\.\d{1,3}){2,3}(:\d+)?$/
+const onOwnDevice = (env, origin, host = '') => env.NODE_ENV === 'development' && AT_HOME.test(host) && origin === `http://${host}`
+
 // Another site can make a browser send our cookie, but it cannot fake the Origin header.
-export const sameOrigin = (appUrl) => (req, res, next) => {
-  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || req.get('origin') === appUrl) return next()
+export const sameOrigin = (env) => (req, res, next) => {
+  const origin = req.get('origin')
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || origin === env.APP_URL || onOwnDevice(env, origin, req.get('host'))) return next()
   next(new HttpError(403, 'wrong_origin'))
 }
 

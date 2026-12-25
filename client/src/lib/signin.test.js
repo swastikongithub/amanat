@@ -37,6 +37,7 @@ it('says the true cause of a fault', () => {
   expect(wrongOf({ status: 0, code: 'offline' })).toBe('signin.offline')
   expect(wrongOf({ status: 429, code: 'too_many' })).toBe('common.tooMany')
   expect(wrongOf({ status: 503, code: 'google_off' })).toBe('signin.google_off')
+  expect(wrongOf({ status: 503, code: 'google_elsewhere' })).toBe('signin.google_elsewhere')
   // What happened just now counts more than what the address still says.
   expect(wrongOf({ status: 500, code: 'server' }, 'expired')).toBe('signin.failed')
   expect(wrongOf(null, 'expired')).toBe('signin.expired')

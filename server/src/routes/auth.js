@@ -74,6 +74,8 @@ export function authRoutes({ env, google, limits, now }) {
   router.post('/google/start', (req, res) => {
     const intent = anyIntent.parse(req.body)
     if (!google) throw new HttpError(503, 'google_off')
+    // Google leads back to APP_URL only. On a phone that is testing, that would be an empty page.
+    if (req.get('origin') !== env.APP_URL) throw new HttpError(503, 'google_elsewhere')
     const attempt = { state: random(), nonce: random(), verifier: random(), intent }
     req.session.attempt = attempt
     const challenge = createHash('sha256').update(attempt.verifier).digest('base64url')

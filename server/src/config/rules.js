@@ -62,6 +62,8 @@ export const RULES = Object.freeze({
   logLines: 100,
   // Reading a photo by computer: how long one may take, with the time to start, and how long its text stays in memory.
   readMs: MINUTE,
+  // Of a PDF it reads this many pages at most. Each takes about 2 seconds.
+  readPages: 5,
   readingKeptMs: HOUR,
   // Emails
   remindDaysBefore: 7,

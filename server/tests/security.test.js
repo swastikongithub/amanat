@@ -47,6 +47,20 @@ describe('requests from other sites', () => {
   it('allows our own pages', async () => {
     expect((await request(testApp()).post('/api/health').set('Origin', ORIGIN).send({})).status).toBe(404)
   })
+
+  // A phone on the same Wi-Fi opens "npm run dev" by the number of the computer.
+  const from = async (origin, host, env) => (await request(testApp({ env })).post('/api/health').set('Origin', origin).set('Host', host).send({})).status
+  it.each(['192.168.0.117:5173', '10.0.0.5:5173', '172.20.10.2:5173'])('allows our own pages on another device, while building: %s', async (host) => {
+    expect(await from(`http://${host}`, host)).toBe(404)
+  })
+  it.each([
+    ['another device', 'http://192.168.0.9:5173', '192.168.0.117:5173'], ['another port', 'http://192.168.0.117:8000', '192.168.0.117:5173'],
+    ['a name that leads here', 'http://evil.example:5173', 'evil.example:5173'], ['a name that looks like a number', 'http://192.168.0.117.evil.example', '192.168.0.117.evil.example'],
+    ['a public number', 'http://8.8.8.8:5173', '8.8.8.8:5173'], ['a public number like ours', 'http://172.32.0.1:5173', '172.32.0.1:5173'],
+  ])('refuses %s', async (_, origin, host) => { expect(await from(origin, host)).toBe(403) })
+  it('allows only its own address when it is not for building', async () => {
+    expect(await from('http://192.168.0.117:5173', '192.168.0.117:5173', { NODE_ENV: 'test', ALLOW_DEV_SIGNIN: 'false' })).toBe(403)
+  })
 })
 
 describe('limits and headers', () => {

@@ -112,6 +112,10 @@ describe('an Aadhaar number on the photo', () => {
   })
 })
 
+it('reads to the end of five full pages', () => {
+  expect(one(`${'<x_0.123><y_0.456>word '.repeat(1500)} Deposit ₹8,000`, 'deposit', 800000)).toEqual(['yes'])
+})
+
 it('stays quick on long and strange text', () => {
   const start = Date.now()
   for (const text of ['1 '.repeat(20_000), '1,111'.repeat(10_000), 'aadhaar '.repeat(10_000), '0000 '.repeat(20_000)]) {

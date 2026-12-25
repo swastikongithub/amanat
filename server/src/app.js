@@ -35,7 +35,7 @@ export function createApp({
 
   const deps = { env, limits, now, google, files, reader }
   const api = express.Router()
-  api.use(requestLog(logger), limiter(limits.all), sameOrigin(env.APP_URL), express.json({ limit: RULES.jsonLimit }))
+  api.use(requestLog(logger), limiter(limits.all), sameOrigin(env), express.json({ limit: RULES.jsonLimit }))
   api.get('/health', (req, res) => res.json({ ok: true }))
   api.use(sessions(env, store), loadPeople(deps))
   api.use('/auth', authRoutes(deps))

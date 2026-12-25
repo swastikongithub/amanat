@@ -1,6 +1,7 @@
 // npm run dev: the whole site on this computer, with a local database, test users and fake PGs.
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { networkInterfaces } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import mongoose from 'mongoose'
 import { createServer } from 'vite'
@@ -43,7 +44,9 @@ const client = Object.assign((req, res, next) => vite.middlewares(req, res, next
 const logger = createLogger()
 const files = createFiles(env)
 startChores({ env, files, logger, email: createEmail(env), now: Date.now })
-const server = createApp({ env, client, logger, files }).listen(env.PORT, () => console.log(`\n  Amanat is open at ${env.APP_URL}\n  Staff pages: ${env.APP_URL}/staff/signin\n  Press Ctrl+C to stop.\n`))
+// Another device needs the number of this computer on the Wi-Fi.
+const others = Object.values(networkInterfaces()).flat().filter((a) => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')).map((a) => `\n  On a phone on the same Wi-Fi: http://${a.address}:${env.PORT} (sign in with a test user, Google works only on this computer)`)
+const server = createApp({ env, client, logger, files }).listen(env.PORT, () => console.log(`\n  Amanat is open at ${env.APP_URL}\n  Staff pages: ${env.APP_URL}/staff/signin${others.join('')}\n  Press Ctrl+C to stop.\n`))
 
 const stop = async () => {
   server.close()

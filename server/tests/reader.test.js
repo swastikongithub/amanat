@@ -97,9 +97,9 @@ describe('what a checker gets', () => {
     await at(one, 'post', `stays/${stay}/declare`, { free: true })
   })
 
-  it('the facts that each photo should show, and none for a PDF or a chat', async () => {
+  it('the facts that each photo and PDF should show, and none for a chat', async () => {
     const list = Object.fromEntries((await at(one, 'get', `stays/${stay}`)).body.files.map((f) => [f.id, f.facts?.map((x) => x.kind)]))
-    expect(list).toEqual({ [files.agreement]: ['student', 'pg', 'movedIn', 'deposit'], [files.shot]: ['paid', 'paidOn', 'payee', 'transactionId'], [files.pdf]: undefined, [files.chat]: undefined })
+    expect(list).toEqual({ [files.agreement]: ['student', 'pg', 'movedIn', 'deposit'], [files.shot]: ['paid', 'paidOn', 'payee', 'transactionId'], [files.pdf]: ['student', 'pg', 'movedIn', 'deposit'], [files.chat]: undefined })
     expect(asked).toEqual([])
   })
 
@@ -115,6 +115,12 @@ describe('what a checker gets', () => {
     expect(asked[0].subarray(8, 12).toString()).toBe('WEBP')
     await open(one, files.shot)
     expect(asked).toHaveLength(1)
+  })
+
+  it('a PDF too: the reader gets the file itself, because there is no copy', async () => {
+    const res = await open(one, files.pdf)
+    expect([res.status, res.body.facts.map((f) => f.kind)]).toEqual([200, ['student', 'pg', 'movedIn', 'deposit']])
+    expect(asked.at(-1).toString()).toBe('%PDF-1.4 test')
   })
 
   it('nothing without opening the photo first, and nothing with the link of someone else', async () => {
@@ -134,8 +140,8 @@ describe('what a checker gets', () => {
     expect((await at(admin, 'get', `stays/${stay}/files/${files.shot}/reading${new URL(url, ORIGIN).search}`)).body.error.code).toBe('declare_first')
   })
 
-  it('nothing for a PDF, a chat or a file of another stay', async () => {
-    for (const file of [files.pdf, files.chat]) expect((await open(one, file)).status).toBe(404)
+  it('nothing for a chat or a file of another stay', async () => {
+    expect((await open(one, files.chat)).status).toBe(404)
     const others = await Evidence.create({ stay: '0123456789abcdef01234567', student: '0123456789abcdef01234567', type: 'agreement', mime: 'image/png', size: 1, sha256: 'x', key: 'k', copyKey: 'k.copy', uploadedAt: new Date() })
     expect((await at(one, 'get', `stays/${stay}/files/${others.id}/reading`)).status).toBe(404)
   })

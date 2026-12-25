@@ -10,11 +10,9 @@ import { Pane } from '../components/Pane.jsx'
 import { YourPane } from '../components/YourPane.jsx'
 import { usePhone } from '../lib/phone.js'
 import { useMe, useSignIn } from '../lib/session.js'
-import { LIGHT, PROBLEMS, nextOf, stepOf, wrongOf } from '../lib/signin.js'
+import { LIGHT, nextOf, stepOf, wrongOf } from '../lib/signin.js'
 
 // The staff sign-in says the same.
-export { PROBLEMS }
-
 const HEADING = { start: 'signin.start', age: 'signin.age', young: 'signin.young', keep: 'signin.keep' }
 
 // The sizes that the sky needs, measured together with the step they belong to, so that both change in the same frame.
