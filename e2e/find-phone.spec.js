@@ -129,6 +129,32 @@ test('a name that was searched is one more choice', async ({ page }) => {
   await expect(page).toHaveURL('/pgs')
 })
 
+test('the sky of a card grows into the page of its PG, and nothing stops it halfway', async ({ page }) => {
+  await page.goto('/pgs')
+  await expect(cards(page)).toHaveCount(5)
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      const from = performance.now()
+      const moved = start(update)
+      moved.ready.then(() => { window.grows = document.getAnimations().some((a) => a.effect?.pseudoElement === '::view-transition-group(pg-glass)') })
+      moved.finished.then(() => { window.took = performance.now() - from })
+      return moved
+    }
+  })
+  await card(page, 'Test PG 3').evaluate((el) => el.click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Test PG 3' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.took)).toBeGreaterThan(400)
+  expect(await page.evaluate(() => window.grows)).toBe(true)
+  await page.goBack()
+  await expect(title(page)).toHaveText('5 PGs near LPU')
+  // Someone who changes their mind halfway does not have to wait for it.
+  await card(page, 'Test PG 3').evaluate((el) => el.click())
+  await page.waitForTimeout(150)
+  await page.goBack()
+  await expect(title(page)).toHaveText('5 PGs near LPU')
+})
+
 test('while it loads there is clear glass, and a failed list comes back by itself', async ({ page }) => {
   let broken = true
   let answer
