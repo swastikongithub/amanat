@@ -46,9 +46,9 @@ export function createField({ places, own, phone, onStep }) {
       if (at) {
         const [dx, dy] = [(at.left - lamp.x * size.width) / size.width, (at.foot - (SHEET.tall * at.metre) / 2 - lamp.y * size.height) / size.width]
         goal = strong * Math.exp(-(dx * dx + dy * dy * 1.6) / ((phone ? 2.6 : 1) * REACH * REACH * 0.5))
-        // The name belongs to the glass right under the lamp, and the nearer one stands in front.
-        const inside = Math.abs(dx * size.width) < SHEET.wide * at.metre * 0.62 && Math.abs(dy * size.width) < SHEET.tall * at.metre * 0.75
-        const score = goal * (inside ? 1 : 0) + (inside ? at.metre / size.height : 0)
+        // The name belongs to the glass that someone sees under the lamp: of all that stand there, the one in front. Right beside a glass counts too.
+        const [aside, above] = [Math.abs(dx * size.width) / (SHEET.wide * at.metre), Math.abs(dy * size.width) / (SHEET.tall * at.metre)]
+        const score = aside < 0.5 && above < 0.5 ? 1 + at.metre / size.height : aside < 0.62 && above < 0.75 ? goal * 0.9 : 0
         if (score > best) { best = score; field.near = i }
       }
       // Light comes quickly and goes slowly, so a moving hand leaves a trail.
@@ -71,7 +71,9 @@ export function createField({ places, own, phone, onStep }) {
       const { size, lamp, now } = field, [x, y] = [0.8 * size.width, (now.ground + 0.02) * size.height]
       const all = places.map((one) => onScreen(one, now, size)).filter(Boolean).map((at) => ({ ...at, mid: at.foot - (SHEET.tall * at.metre) / 2 }))
       const best = all.toSorted((a, b) => Math.hypot(a.left - x, a.mid - y) - a.metre - Math.hypot(b.left - x, b.mid - y) + b.metre)[0]
-      if (best) lamp.x = lamp.toX = best.left / size.width, lamp.y = lamp.toY = best.mid / size.height
+      // Another glass can stand in front of its middle. Then the lamp stands on that one.
+      const front = best && all.filter((at) => Math.abs(at.left - best.left) < (SHEET.wide * at.metre) / 2 && Math.abs(at.mid - best.mid) < (SHEET.tall * at.metre) / 2).toSorted((a, b) => b.metre - a.metre)[0]
+      if (front) lamp.x = lamp.toX = front.left / size.width, lamp.y = lamp.toY = front.mid / size.height
     },
     wake() { if (!frame && !stopped) frame = requestAnimationFrame(loop) },
     // Draws once, at once: for the first picture. The lamp shines already.

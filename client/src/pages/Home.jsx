@@ -17,7 +17,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const upright = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)')
 const useMedia = (query) => useSyncExternalStore((tell) => { query.addEventListener('change', tell); return () => query.removeEventListener('change', tell) }, () => query.matches)
 // Words that move need room: in a very low window, or with very large text, the scenes stand below each other instead.
-const tight = () => window.innerHeight < 640 || textScale() > 1.2
+const tight = () => window.innerHeight < (upright.matches ? 600 : 640) || textScale() > 1.2
 // Before the list is there, and without internet: as many sheets of glass as the area had when this was written. No name, and no number in words.
 const NOBODY = Array.from({ length: 156 }, () => ({}))
 const ASKED = [0, 3, 4, 5] // of the common questions on the Help page: is it free, who sees my files, no agreement, will you get the money
@@ -34,6 +34,8 @@ export default function Home() {
   const pgs = useMemo(() => (list?.length ? list : savedList.get()?.pgs ?? NOBODY), [list])
   const [track, words, amount, name, kinds] = [useRef(null), useRef(null), useRef(null), useRef(null), useRef(null)]
   const [near, setNear] = useState(-1)
+  // The last name stays until it has faded, so that no empty glass is left behind.
+  const [named, setNamed] = useState(-1)
   const [moment, setMoment] = useState(0)
   const [paid, setPaid] = useState('')
   useTopSky(TIMES[0])
@@ -47,15 +49,15 @@ export default function Home() {
       {inside}
     </section>
   )
-  // One screen further, to the first explanation.
-  const onwards = () => window.scrollTo({ top: track.current.offsetTop + (SCENES[1] / END) * (track.current.offsetHeight - window.innerHeight), behavior: quiet ? 'auto' : 'smooth' })
+  // One screen further, to the first explanation. With a key it is there at once: such a click has no `detail`.
+  const onwards = (e) => window.scrollTo({ top: track.current.offsetTop + (SCENES[1] / END) * (track.current.offsetHeight - window.innerHeight), behavior: quiet || !e.detail ? 'auto' : 'smooth' })
   const mine = paid ? `₹${Number(paid).toLocaleString('en-IN')}` : '₹'
-  const near_ = near >= 0 && pgs[near]?.name && pgs[near]
+  const near_ = pgs[named]?.name && pgs[named]
   return (
     <Page title={t('home.short')} className="">
       <div ref={track} className={quiet ? 'home' : 'home moves'} style={quiet ? undefined : TRACK}>
         <div className="home-stage">
-          {!quiet && <HomeStage {...{ track, words, amount, name, kinds, pgs, phone: standing }} onName={setNear} onMoment={setMoment} />}
+          {!quiet && <HomeStage {...{ track, words, amount, name, kinds, pgs, phone: standing }} onName={(i) => { setNear(i); if (i >= 0) setNamed(i) }} onMoment={setMoment} />}
           <div ref={words} className="home-words">
             {scene(0, 0, (
               <>
@@ -95,7 +97,7 @@ export default function Home() {
             <>
               <div ref={kinds} className="home-kinds in-water">{t('home.kinds', { returnObjects: true }).map((kind) => <span key={kind}>{kind}</span>)}</div>
               <b ref={amount} className="home-amount" style={{ fontSize: `${Math.min(44, 300 / mine.length)}px` }} aria-hidden="true">{mine}<i>{mine}</i></b>
-              <div ref={name} className={near_ ? 'home-name on in-water' : 'home-name in-water'} aria-hidden="true">{near_ && <Pane to={`/pgs/${near_.id}`} arrow="next" tabIndex={-1}>{near_.name}</Pane>}</div>
+              <div ref={name} className={near_ && near >= 0 ? 'home-name on in-water' : 'home-name in-water'} aria-hidden="true">{near_ && <Pane to={`/pgs/${near_.id}`} arrow="next" tabIndex={-1}>{near_.name}</Pane>}</div>
             </>
           )}
         </div>

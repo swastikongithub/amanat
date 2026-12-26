@@ -287,6 +287,7 @@ test('a review can be written, and checked, with a keyboard alone', async ({ pag
   await expect(checker.getByRole('link', { name: /^Review, 3.8 out of 5.*Test PG 5,/ })).toBeVisible()
   await tabTo(checker, 'Review, 3.8 out of 5Test PG 5')
   await press(checker, 'Enter')
+  await expect(checker.getByRole('button', { name: 'No, I have no link to it' })).toBeVisible()
   await tabTo(checker, 'No, I have no link to it')
   await press(checker, 'Enter')
   await expect(checker.getByText('Test words, written with a keyboard alone.')).toBeVisible()

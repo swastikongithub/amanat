@@ -113,6 +113,13 @@ describe('the light', () => {
     field.stand()
     field.once()
     expect(field.near).toBeGreaterThanOrEqual(0)
+    // Wherever the lamp is, the name is that of the glass in front, never of one that is hidden behind it.
+    for (const [x, y] of [[field.lamp.x, field.lamp.y], [0.8, 0.74], [0.9, 0.76], [0.15, 0.74], [0.5, 0.74], [0.97, 0.75]]) {
+      Object.assign(field.lamp, { x, y, toX: x, toY: y })
+      field.once()
+      const there = places.map((one, i) => ({ i, ...onScreen(one, field.now, COMPUTER) })).filter((at) => at.metre && Math.abs(at.left - x * 1440) < (SHEET.wide * at.metre) / 2 && Math.abs(at.foot - (SHEET.tall * at.metre) / 2 - y * 900) < (SHEET.tall * at.metre) / 2)
+      if (there.length) expect(field.near, `${x} ${y}`).toBe(there.toSorted((a, b) => b.metre - a.metre)[0].i)
+    }
     const at = onScreen(places[0], field.now, COMPUTER)
     Object.assign(field.lamp, { toX: at.left / 1440, toY: (at.foot - (SHEET.tall * at.metre) / 2) / 900 })
     field.wake()

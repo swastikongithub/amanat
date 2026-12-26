@@ -137,7 +137,7 @@ Icons: lines of 1.7 px on a 20 px grid, round ends, and always with a word besid
 
 | Screen | Address | Picture | Notes |
 |---|---|---|---|
-| Landing page | `/` | None, see `client/src/lib/home.js` | "The first light": one place in 3D, the scroll goes from night to morning. Every PG is a clear sheet of glass, and one light is the student's own. The first screen has one headline, one sentence, one button and one line about the PGs. Weak devices get the same place drawn flat, and no screen gets more than 1.8 million points. With less motion, very large text or a very low window the scenes stand below each other. No phone bar |
+| Landing page | `/` | None, see `client/src/lib/home.js` | "The first light": one place in 3D, the scroll goes from night to morning. Every PG is a clear sheet of glass, and one light is the student's own. The first screen has one headline, one sentence, one button and one line about the PGs. On a phone the words stand at the top, the glass alone in the middle, and the button at the bottom. Weak devices get the same place drawn flat, and no screen gets more than 1.8 million points. With less motion, very large text or a very low window the scenes stand below each other. No phone bar |
 | Find a PG | `/pgs` | `find-computer`, `find-phone`, `find-computer-no-records` | Row by walking time, then the white list. `filter-sheet-phone`, `search-phone` |
 | One PG | `/pgs/:id` | `pg-computer`, `pg-phone`, `pg-below-computer` | Order: deposit, real cost, reviews, rules, questions |
 | Compare | `/compare` | `compare-computer` | Rows that differ first. On phones: 2 at a time, swipe for the third |

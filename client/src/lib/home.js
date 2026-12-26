@@ -31,7 +31,7 @@ export const END = PATH.at(-1)[0]
 export const SCENES = [0, 1.35, 2.35, 3.4, 5.65, 6.6, END]
 
 // On a phone, and on every screen that is taller than wide, the words stand above the glass, not beside it.
-const onPhone = (now) => ({ ...now, ...(now.all ? { z: 17, y: 6.2, ground: 0.58 } : now.row ? { x: 0.86, z: 16.4, y: 1.2, ground: 0.72 } : now.z > 8 ? { x: 0.5, z: 11, ground: 0.6 } : { x: 0.5, z: now.z + 1.4, ground: 0.76 }) })
+const onPhone = (now) => ({ ...now, ...(now.all ? { z: 17, y: 6.2, ground: 0.63 } : now.row ? { x: 0.86, z: 14.8, y: 1.2, ground: 0.72 } : now.z > 8 ? { x: 0.5, z: 11, ground: 0.57 } : { x: 0.5, z: now.z + 2.2, ground: 0.78 }) })
 const PATHS = { false: PATH, true: PATH.map(([at, now]) => [at, onPhone(now)]) }
 
 const clamp = (v) => Math.max(0, Math.min(1, v))

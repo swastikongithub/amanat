@@ -49,12 +49,14 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
       amount.current.lastChild.style.clipPath = `inset(${100 * (1 - Math.min(1, Math.max(0, share)))}% -20% 0)`
       const row = seenAt(5, scrolledTo)
       kinds.current.style.opacity = row
-      if (row) KINDS_AT.forEach((x, i) => { const { left, foot } = onScreen({ x, z: 0 }, now, size); kinds.current.children[i].style.transform = `translate(${left}px,${foot + 14}px) translateX(-50%)` })
+      // On a low phone the lights stand close together, so the last word moves a little to the left, away from the one beside it.
+      if (row) KINDS_AT.forEach((x, i) => { const { left, foot, metre } = onScreen({ x, z: 0 }, now, size); kinds.current.children[i].style.transform = `translate(${left - (i === 3 ? Math.max(0, 54 - metre) : 0)}px,${foot + 14}px) translateX(-50%)` })
       if (momentAt(now.fill) !== moment) onMoment((moment = momentAt(now.fill)))
       if (field.near !== near) onName((near = field.near))
       const pg = near >= 0 && onScreen(field.places[near], now, size)
-      // In the middle under its glass, but never over the edge. The browser knows how wide the words are, so nothing is measured here.
-      if (pg) name.current.style.transform = `translate(clamp(12px, ${pg.left}px - 50%, ${size.width - 12}px - 100%), ${Math.min(size.height - 40, pg.foot + 10)}px)`
+      // In the middle under its glass, but never outside the edges that all the words keep. The browser knows how wide the name is, so nothing is
+      // measured here. On a phone it stands below the student's own glass too, which is in the middle there, and never lies over it.
+      if (pg) name.current.style.transform = `translate(clamp(var(--side), ${pg.left}px - 50%, ${size.width}px - var(--side) - 100%), ${Math.min(size.height - 40, (phone ? Math.max(pg.foot, at.foot) : pg.foot) + 10)}px)`
     }
     const field = createField({ places: placesOf(pgs.length), own, phone, onStep })
     const box = track.current.firstElementChild
@@ -67,7 +69,12 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
     field.stand()
     field.once()
 
-    // Until GSAP is there the picture follows the scroll directly. Then it follows a little later, which takes the steps out of a mouse wheel.
+    // Until GSAP is there the picture follows the scroll directly. Then it follows a wheel a little later, which takes the steps out of it.
+    // A key, a finger and a click move it at once: nobody should wait for what they pressed, and a picture belongs under the finger.
+    let wheel = false
+    const by = (e) => { wheel = e.type === 'wheel' }
+    const INPUTS = ['wheel', 'keydown', 'pointerdown', 'touchstart']
+    INPUTS.forEach((type) => window.addEventListener(type, by, { passive: true, capture: true }))
     const scrolled = () => { field.at = placed(); field.wake() }
     window.addEventListener('scroll', scrolled, { passive: true })
     let context
@@ -76,7 +83,7 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
       if (gone) return
       gsap.registerPlugin(ScrollTrigger)
       window.removeEventListener('scroll', scrolled)
-      context = gsap.context(() => gsap.fromTo(field, { at: 0 }, { at: END, ease: 'none', immediateRender: false, scrollTrigger: { trigger: track.current, start: 'top top', end: 'bottom bottom', scrub: 0.5 }, onUpdate: () => field.wake() }))
+      context = gsap.context(() => gsap.fromTo(field, { at: 0 }, { at: END, ease: 'none', immediateRender: false, scrollTrigger: { trigger: track.current, start: 'top top', end: 'bottom bottom', scrub: 0.5, onUpdate: (self) => { if (!wheel) self.getTween()?.progress(1) } }, onUpdate: () => field.wake() }))
     })
 
     let clear
@@ -140,6 +147,7 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
     return () => {
       gone = true
       window.removeEventListener('scroll', scrolled)
+      INPUTS.forEach((type) => window.removeEventListener(type, by, { capture: true }))
       words.current?.removeEventListener('focusin', reach)
       box.removeEventListener('pointermove', point); box.removeEventListener('pointerdown', press)
       clearTimeout(clear); stopWaiting(); stop3D(); watch.disconnect(); context?.revert(); field.stop(); deepOne?.end()

@@ -68,6 +68,33 @@ test('the Tab key brings the scene that it reaches onto the screen', async ({ pa
   await expect(scene(page, 6)).toHaveCSS('opacity', '1')
 })
 
+test('a key and a finger move the picture at once, only a wheel lets it glide', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  // How many pictures pass until the words of a scene can be read.
+  const passed = (i) => page.evaluate((i) => new Promise((done) => { const el = document.querySelector(`.home-${i}`); let n = 0; const look = () => (Number(getComputedStyle(el).opacity) === 1 ? done(n) : n++ > 120 ? done('never') : requestAnimationFrame(look)); look() }), i)
+  await scene(page, 0).getByRole('button', { name: 'See how it works' }).focus()
+  await page.keyboard.press('Enter')
+  expect(await passed(1)).toBeLessThan(6)
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('How much deposit did you pay?')).toBeFocused()
+  expect(await passed(2)).toBeLessThan(6)
+  await page.evaluate(() => { window.dispatchEvent(new Event('touchstart')); window.scrollTo(0, 0) })
+  expect(await passed(0)).toBeLessThan(6)
+  await page.evaluate(() => { window.dispatchEvent(new Event('wheel')); window.scrollTo(0, innerHeight * 1.35) })
+  expect(await passed(1)).toBeGreaterThan(5)
+})
+
+test('a name keeps its words until it has faded', async ({ page }) => {
+  await page.goto('/')
+  const name = page.locator('.home-name')
+  await expect(name).toHaveClass(/ on/)
+  const words = await name.innerText()
+  await page.mouse.move(700, 100)
+  await expect(name).toHaveCSS('opacity', '0')
+  expect(await name.textContent()).toBe(words)
+})
+
 test('the mouse is a lamp: the glass under it says its name and opens its PG', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText(/is lit yet/)).toBeVisible()
@@ -148,5 +175,36 @@ test('the name that is there from the start never hangs over the edge', async ({
     await page.goto('/')
     await expect(page.locator('.home-name.on')).toBeVisible()
     await expect.poll(() => page.locator('.home-name').evaluate((el) => { const { left, right } = el.getBoundingClientRect(); return left >= 0 && right <= innerWidth }), { message: `${width}` }).toBe(true)
+  }
+})
+
+test('on a phone the first screen has room: below the header, around the glass, and the button at the bottom', async ({ page }) => {
+  // As high as phones are beside the bars of their browser.
+  for (const [width, height] of [[360, 612], [360, 660], [390, 664], [412, 760], [430, 850]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await expect(page.getByText(/is lit yet/)).toBeVisible()
+    const box = (what) => page.locator(what).evaluate((el) => { const { top, bottom, left, right } = el.getBoundingClientRect(); return { top, bottom, left, right } })
+    const [logo, title, text, line, acts, name] = await Promise.all(['.logo', '.home-0 h1', '.home-0 .home-say>p', '.home-low', '.home-0 .home-acts', '.home-name'].map(box))
+    const at = `${width} x ${height}`
+    expect(title.top - logo.bottom, at).toBeGreaterThan(40)
+    expect(name.top - text.bottom, at).toBeGreaterThan(120)
+    expect(line.top, at).toBeGreaterThan(name.bottom)
+    expect(acts.top - line.bottom, at).toBeGreaterThan(10)
+    expect(acts.bottom - acts.top, at).toBeLessThan(60)
+    expect(height - acts.bottom, at).toBeGreaterThan(12)
+    // Everything keeps the same two edges.
+    for (const one of [text, line, acts]) expect(Math.abs(one.left - 20), at).toBeLessThan(1)
+    expect(name.right, at).toBeLessThanOrEqual(width - 19.5)
+    expect(name.left, at).toBeGreaterThan(19.5)
+  }
+})
+
+test('the headline of the first screen stands on two lines, from a small tablet to a wide screen', async ({ page }) => {
+  for (const width of [768, 820, 900, 1024, 1040, 1041, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    const lines = await page.getByRole('heading', { level: 1 }).evaluate((el) => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight)))
+    expect(lines, `${width}`).toBe(2)
   }
 })
