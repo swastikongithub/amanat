@@ -69,7 +69,7 @@ export function quickFactsOf(t, { walkMinutes, gateCloses, type, area, deposit, 
   return [
     walkMinutes != null && ['walk', t('find.minutes', { count: walkMinutes }), t('pg.walk')],
     gateCloses?.length <= LONGEST_VALUE && ['gate', gateCloses, t('find.gate')],
-    ['who', t(`type.${type}`), rooms],
+    ...(type ? [['who', t(`type.${type}`), rooms]] : [['area', area, t('pg.nearLpu')], ['who', t('pg.whoFor'), t('pg.askThem')]]),
     facts?.meals && ['meals', ...mealsOf(t, facts.meals)],
     deposit && ['deposit', inr(deposit), t('pg.deposit')],
   ].filter(Boolean).slice(0, 4)
@@ -78,7 +78,8 @@ export function quickFactsOf(t, { walkMinutes, gateCloses, type, area, deposit, 
 const FACTS = ['gateCloses', 'meals', 'rooms', 'wifi', 'powerBackup', 'visitors']
 
 // Everything we know about a PG: [key, name, value]. null is what nobody has told us yet.
-export const rulesOf = (t, { facts, operator, earlierNames }) => [
+export const rulesOf = (t, { facts, address, operator, earlierNames }) => [
+  ...(address ? [['address', t('pg.address'), address]] : []),
   ...FACTS.map((key) => [key, t(`facts.${key}`), facts[key] ?? null]),
   ...(operator ? [['runBy', t('pg.runBy'), operator.name]] : []),
   ['photos', t('pg.photos'), t('pg.noPhotos')],

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { hasLights } from '../lib/facts.js'
+import { aboutOf, hasLights } from '../lib/facts.js'
 import { costOf } from '../lib/find.js'
 import { inr } from '../lib/format.js'
 import { rulesOf } from '../lib/pg.js'
@@ -51,11 +51,11 @@ function Reviews({ pg, onOpen }) {
 function Rules({ pg, onOpen }) {
   const { t } = useTranslation()
   const all = rulesOf(t, pg)
-  const known = all.filter(([key, , value]) => value && pg.facts[key]).slice(0, SHOWN)
+  const known = all.filter(([key, , value]) => value && (key === 'address' || pg.facts[key])).slice(0, SHOWN)
   const walk = pg.walkMinutes != null && ` ${t('pg.walkTo', { count: pg.walkMinutes })}`
   return (
     <Part id="rules" title={t('pg.rules')}>
-      <p className="pg-soft mt-2">{t(`type.${pg.type}`)}, {pg.area}.{walk}</p>
+      <p className="pg-soft mt-2">{aboutOf(t, pg)}.{walk}</p>
       {known.length ? <Lines className="pg-few" rows={known.map(([, name, value]) => [name, value])} /> : <p className="mt-5">{t('pg.noRules')}</p>}
       <Pane className="mt-3" arrow="next" aria-haspopup="dialog" aria-label={t('pg.allRulesLabel', { count: all.length })} onClick={onOpen}>{t('pg.allRules', { count: all.length })}</Pane>
     </Part>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { NO_FILTERS, chosenWords } from '../lib/find.js'
+import { NO_FILTERS, chosenWords, orderOf } from '../lib/find.js'
 import { MOST_PANES } from '../lib/light.js'
 import { whenIdle } from '../lib/motion.js'
 import { Button } from './Button.jsx'
@@ -62,7 +62,7 @@ export function FindPhone(find) {
     if (error && filtered) return t('find.kept')
     if (none && filtered) return whole && t('find.inAll', { count: whole })
     if (one) return t('find.light')
-    return (loading ? lights === false : total > 1) && t(`find.order.${sort}`)
+    return (loading ? lights === false : total > 1) && t(`find.order.${orderOf(sort, pgs)}`)
   }
   const line = say()
 

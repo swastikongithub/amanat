@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_FILTERS, chosenWords, costSteps, fits, marked, narrow, readFilters, recall, waysOut } from './find.js'
+import { NO_FILTERS, chosenWords, costSteps, fits, marked, narrow, orderOf, readFilters, recall, waysOut } from './find.js'
 import i18n from './i18n.js'
 
 const pg = (area, type, rent, cost) => ({ area, type, rent, ...(cost && { cost: { total: cost } }) })
@@ -9,6 +9,11 @@ const want = (change) => ({ ...NO_FILTERS, ...change })
 it('filters like the server: co-living fits both, the real cost counts, an unknown cost never fits', () => {
   const count = (change) => LIST.filter((p) => fits(p, want(change))).length
   expect([count({}), count({ who: 'girls' }), count({ area: 'Law Gate' }), count({ max: '7000' }), count({ max: '7850' }), count({ max: '99999' })]).toEqual([4, 2, 2, 1, 2, 3])
+})
+
+it('keeps a PG for boys and for girls while nobody knows who it is for', () => {
+  const open = pg('Law Gate')
+  expect([fits(open, want({ who: 'boys' })), fits(open, want({ who: 'girls' })), fits(open, want({ who: 'girls', area: 'Green Valley' }))]).toEqual([true, true, false])
 })
 
 it('narrows the whole list like the server, also by name and area', () => {
@@ -38,6 +43,12 @@ describe('the list of the last visit', () => {
     expect([names(off, ''), names(off, 'deposit'), names(off, 'reviews'), names(off, 'cost')]).toEqual(['3124', '3124', '3124', '2134'])
     expect(recall(off, want({}), 'deposit')).not.toHaveProperty('sort')
   })
+})
+
+it('never calls a list ordered by a walk or a cost that nobody knows', () => {
+  const unknown = [{ name: 'Test PG 1' }, { name: 'Test PG 2' }]
+  expect([orderOf('walk', unknown), orderOf('cost', unknown), orderOf('deposit', unknown), orderOf('walk', [])]).toEqual(['name', 'name', 'deposit', 'walk'])
+  expect([orderOf('walk', [...unknown, { walkMinutes: 0 }]), orderOf('cost', [...unknown, { rent: 700000 }])]).toEqual(['walk', 'cost'])
 })
 
 it('reads only filters that exist from the address', () => {

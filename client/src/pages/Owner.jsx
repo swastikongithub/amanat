@@ -9,6 +9,7 @@ import { RecordCounts, hasCounts } from '../components/Record.jsx'
 import { Row } from '../components/Row.jsx'
 import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { api } from '../lib/api.js'
+import { aboutOf } from '../lib/facts.js'
 import NotFound from './NotFound.jsx'
 
 export default function Owner() {
@@ -45,7 +46,7 @@ export default function Owner() {
             <ul className="long-end mt-2">
               {o.pgs.map((p) => (
                 <Row
-                  key={p.id} to={`/pgs/${p.id}`} title={p.name} text={`${t(`type.${p.type}`)}, ${p.area}`}
+                  key={p.id} to={`/pgs/${p.id}`} title={p.name} text={aboutOf(t, p)}
                   end={<span>{hasCounts(p.record) ? t('find.back', { full: p.record.full, count: p.record.cases }) : t(p.record.tier === 'few' ? 'find.few' : 'find.noRecords')}</span>}
                 />
               ))}

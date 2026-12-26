@@ -49,7 +49,10 @@
   .on-sky .lead,.on-sky .s{color:inherit}
   .in-water{--on:white;color:white}
   .foot{border-top:1px solid var(--line)}
-  .foot nav{@apply text-note;display:flex;flex-wrap:wrap;gap:0 28px;max-width:1440px;margin-inline:auto;padding:20px var(--side);color:var(--soft)}
+  /* Swastik, 26 December 2026: both lines stand in the middle. */
+  .foot nav{@apply text-note;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;max-width:1440px;margin-inline:auto;padding:20px var(--side) 0;color:var(--soft)}
+  .foot p{@apply text-note;max-width:1440px;margin-inline:auto;padding:0 var(--side) 20px;color:var(--soft)}
+  .foot p a{width:fit-content;margin-inline:auto;text-align:center}
   .foot a{display:flex;align-items:center;padding-inline:12px}
   .dock{display:none}
 
@@ -326,8 +329,9 @@
     .tabs{margin-inline:calc(-1*var(--side));padding-inline:var(--side)}
     .tabs:has(+select){margin-right:0;padding-right:0}
     /* Swastik, 25 December 2026: on a phone the words stand in the middle of their halves, and of the light that rises there. */
-    .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:12px}
+    .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:12px}
     .foot a{justify-content:center;text-align:center}
+    .foot nav a:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
     .page{padding-top:16px;padding-bottom:56px}
     .docked{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
     /* It belongs to the bottom edge, and is white on every page. */

@@ -17,7 +17,7 @@ const rupees = (paise) => (paise ? String(paise / 100) : '')
 
 const fromPg = (pg) => ({
   ...Object.fromEntries(TEXTS.map((k) => [k, pg[k] ?? ''])),
-  area: pg.area, type: pg.type, rent: rupees(pg.rent), deposit: rupees(pg.deposit),
+  area: pg.area, type: pg.type ?? '', rent: rupees(pg.rent), deposit: rupees(pg.deposit),
   walkMinutes: pg.walkMinutes ?? '', phone: pg.phone?.slice(3) ?? '', from: '', checkedOn: todayInIndia(),
 })
 
@@ -40,7 +40,8 @@ function findErrors(form, t) {
 function toDetails(form) {
   const texts = Object.fromEntries(TEXTS.map((k) => [k, form[k].trim()]).filter(([, v]) => v))
   return {
-    ...texts, area: form.area, type: form.type,
+    ...texts, area: form.area,
+    ...(form.type && { type: form.type }),
     ...(form.rent && { rent: toPaise(form.rent) }),
     ...(form.deposit && { deposit: toPaise(form.deposit) }),
     ...(form.walkMinutes !== '' && { walkMinutes: Number(form.walkMinutes) }),
@@ -74,7 +75,7 @@ export function EditPg({ pg, open, onClose }) {
         {field('name', t('find.name'), { maxLength: 120 })}
         <div className="g2">
           {field('area', t('find.area'), { as: 'select', options: AREAS.map((a) => [a, a]) })}
-          {field('type', t('find.who'), { as: 'select', options: Object.entries(t('type', { returnObjects: true })) })}
+          {field('type', t('find.who'), { as: 'select', options: [['', t('common.notKnownYet')], ...Object.entries(t('type', { returnObjects: true }))] })}
         </div>
         {field('address', t('edit.address'), { maxLength: 300 })}
         {field('operator', t('edit.operator'), { maxLength: 120 })}

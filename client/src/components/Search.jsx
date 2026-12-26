@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../lib/api.js'
-import { answerOf } from '../lib/facts.js'
+import { aboutOf, answerOf } from '../lib/facts.js'
 import { marked } from '../lib/find.js'
 import { panesOf } from '../lib/light.js'
 import { skiesOf } from '../lib/skies.js'
@@ -23,7 +23,7 @@ function Found({ pg, sky, typed, onClick }) {
         <Lights sky={sky} panes={panesOf(pg.record)} className="h-15 w-18 shrink-0 rounded-[12px]" />
         <span>
           <span className="block">{marked(pg.name, typed).map(([text, found], i) => (found ? <b key={i}>{text}</b> : text))}</span>
-          <span className="s block">{t(`type.${pg.type}`)}, {pg.area}. {answerOf(t, pg)}</span>
+          <span className="s block">{aboutOf(t, pg)}. {answerOf(t, pg)}</span>
         </span>
       </Link>
     </li>

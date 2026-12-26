@@ -47,6 +47,9 @@ export function compareRows(t, pgs) {
   })
 }
 
+// True when there is not one fact to compare. Then the rows are a list of what to ask.
+export const knowNothing = (t, rows) => rows.length > 0 && rows.every(({ cells }) => cells.every(({ text }) => text === t('common.notKnown')))
+
 // Where everything stands on the sky of Compare. All sizes are css pixels, the numbers come from design/light/compare-computer.
 // The columns are the same as in the table below, see .compare-grid in find.css: 27.4% for the names of the rows, and 20 between two columns.
 const INNER = 1440

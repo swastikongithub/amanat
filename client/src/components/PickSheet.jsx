@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { answerOf } from '../lib/facts.js'
+import { aboutOf, answerOf } from '../lib/facts.js'
 import { narrow } from '../lib/find.js'
 import { useAllPgs } from '../lib/pgList.js'
 import { mostPicks, togglePick } from '../lib/picks.js'
@@ -40,7 +40,7 @@ export function PickSheet({ picks, open, onClose }) {
             {gone.map((pg) => row(pg, [t('compare.gone')], (
               <Pane aria-label={t('compare.removeLabel', { name: pg.name })} onClick={() => togglePick(pg)}>{t('compare.remove')}</Pane>
             )))}
-            {shown.map((pg) => row(pg, [answerOf(t, pg), `${t(`type.${pg.type}`)}, ${pg.area}`], <PickPane pg={pg} picked={picks.some((p) => p.id === pg.id)} onOut={(words, undo) => setOut(words && { words, undo })} />))}
+            {shown.map((pg) => row(pg, [answerOf(t, pg), aboutOf(t, pg)], <PickPane pg={pg} picked={picks.some((p) => p.id === pg.id)} onOut={(words, undo) => setOut(words && { words, undo })} />))}
           </ul>
         )}
       <p role="status" className={q.trim() && !shown.length ? 's mt-5' : 'sr-only'}>{q.trim() && !shown.length && t('compare.noneFound', { name: q.trim() })}</p>

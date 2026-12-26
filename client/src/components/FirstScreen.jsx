@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { answerOf, countsOf, factsOf, hasLights, sentenceOf, statusOf } from '../lib/facts.js'
+import { answerOf, askOf, countsOf, factsOf, hasLights, sentenceOf, statusOf } from '../lib/facts.js'
 import { MOST_PANES, nearGlow, panesOf } from '../lib/light.js'
 import { grow } from '../lib/pressed.js'
 import { rowOf, stageOf } from '../lib/row.js'
@@ -115,7 +115,7 @@ function Meaning({ pg, style }) {
   const what = lights ? (pg.record.cases > MOST_PANES ? t('find.lightShare', { count: pg.record.cases }) : t('find.light')) : answerOf(t, pg)
   return (
     <div className="meaning" style={style}>
-      <p>{[what, statusOf(t, pg)].filter(Boolean).join('. ')}</p>
+      <p>{[what, statusOf(t, pg), askOf(t, pg)].filter(Boolean).join('. ')}</p>
       {lights ? <p className="font-normal">{countsOf(t, pg.record)}</p> : <AddLight pg={pg} />}
     </div>
   )

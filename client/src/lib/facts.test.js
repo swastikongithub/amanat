@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { cardWords, savedWords } from './facts.js'
+import { aboutOf, cardWords, savedWords, sentenceOf } from './facts.js'
 import i18n from './i18n.js'
 
-const PG = { name: 'Test PG 1', status: 'confirmed', rent: 700000, walkMinutes: 7 }
+const PG = { name: 'Test PG 1', type: 'boys', area: 'Law Gate', status: 'confirmed', rent: 700000, walkMinutes: 7 }
 const paid = { cost: { total: 785000 } }
 const words = (change, mixed) => cardWords(i18n.t, { ...PG, ...change }, mixed)
 
@@ -30,6 +30,22 @@ describe('the words of a card on a phone', () => {
   it('warn about a PG that may be closed or was not checked, before the cost', () => {
     expect(words({ status: 'possibly_closed', rent: undefined })[1]).toBe('May be closed. Cost not known, 7\u00a0min\u00a0walk')
     expect(words({ status: 'needs_checking' })[1]).toBe('Details not checked. ₹7,000 a month, 7\u00a0min\u00a0walk')
+  })
+})
+
+describe('a PG when nobody knows if it is for boys or girls', () => {
+  const open = { type: undefined, area: 'Green Valley' }
+  it('says so where others say who they are for', () => {
+    expect(aboutOf(i18n.t, PG)).toBe('Boys, Law Gate')
+    expect(aboutOf(i18n.t, { ...PG, ...open })).toBe('Green Valley. Ask if it is for boys or girls')
+  })
+  it('says it on a card, and where it is when nothing else is known', () => {
+    expect(words(open)[1]).toBe('₹7,000 a month, 7\u00a0min\u00a0walk. Ask if it is for boys or girls')
+    expect(words({ ...open, rent: undefined, walkMinutes: undefined })[1]).toBe('Green Valley. Ask if it is for boys or girls')
+  })
+  it('says it aloud too', () => {
+    expect(sentenceOf(i18n.t, { ...PG, ...open })).toMatch(/^Test PG 1\. Ask if it is for boys or girls\. No records yet\. /)
+    expect(sentenceOf(i18n.t, PG)).not.toContain('Ask if')
   })
 })
 

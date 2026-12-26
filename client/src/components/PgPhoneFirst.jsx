@@ -42,8 +42,8 @@ function Facts({ pg, coming }) {
   return (
     <ul className="pg-quick">
       {facts.map(([key, value, meaning]) => <li key={key}><b>{value}</b>{meaning ? <span>{meaning}</span> : <span className="sk" aria-hidden="true" />}</li>)}
-      {/* What a list does not know has its place already. */}
-      {coming && Array.from({ length: 4 - facts.length }, (_, i) => <li key={i} aria-hidden="true"><span className="sk w-20" /><span className="sk w-28" /></li>)}
+      {/* What a list does not know has its place already. Where not even the type is known, hardly anything more will come. */}
+      {coming && pg.type && Array.from({ length: 4 - facts.length }, (_, i) => <li key={i} aria-hidden="true"><span className="sk w-20" /><span className="sk w-28" /></li>)}
     </ul>
   )
 }
@@ -68,8 +68,8 @@ function Sheet({ pg, coming, savedAt, panes, at, says, onDeposits }) {
         </>
       ) : (
         <>
-          <p className="mt-6"><AddLight pg={pg} short /></p>
-          {record?.tier === 'few' && <p className="mt-5">{t('pg.few')}</p>}
+          <p className="mt-5">{t(record?.tier === 'few' ? 'pg.few' : 'pg.noRecord')}</p>
+          <p className="mt-4"><AddLight pg={pg} short /></p>
           {together && <p className="mt-5">{t('record.together', { name: operator.name, full: together.full, count: together.cases })} <Pane quiet arrow="next" to={`/owners/${operator.id}`}>{t('pg.theirPgs', { name: operator.name })}</Pane></p>}
         </>
       )}

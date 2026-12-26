@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { answerOf, hasLights, statusOf } from '../lib/facts.js'
+import { aboutOf, answerOf, hasLights, statusOf } from '../lib/facts.js'
 import { costOf } from '../lib/find.js'
 import { inr } from '../lib/format.js'
 import { panesOf } from '../lib/light.js'
@@ -12,7 +12,7 @@ import { Lights } from './Lights.jsx'
 export function PgCard({ pg, sky, picked }) {
   const { t } = useTranslation()
   const cost = costOf(pg)
-  const about = [t(`type.${pg.type}`), pg.area, pg.walkMinutes != null && t('find.min', { count: pg.walkMinutes })].filter(Boolean).join(', ')
+  const about = aboutOf(t, pg, pg.walkMinutes != null && t('find.min', { count: pg.walkMinutes }))
   return (
     <li className="card" data-flip-id={pg.id}>
       <Lights sky={sky} panes={panesOf(pg.record)} label={hasLights(pg) ? t('record.bar', pg.record) : undefined} className="card-pic" style={useGrows('card', pg.id)} />

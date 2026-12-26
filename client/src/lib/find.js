@@ -10,7 +10,8 @@ export const costOf = (pg) => pg.cost?.total ?? pg.rent
 
 const RULES = {
   area: (pg, area) => pg.area === area,
-  who: (pg, who) => pg.type === who || pg.type === 'co-living',
+  // Without a type, nobody knows yet who it is for: it may fit, and its words say that one has to ask.
+  who: (pg, who) => !pg.type || pg.type === who || pg.type === 'co-living',
   max: (pg, max) => costOf(pg) <= max * 100,
 }
 export const fits = (pg, filters) => Object.entries(RULES).every(([key, rule]) => !filters[key] || rule(pg, filters[key]))
@@ -37,6 +38,9 @@ const ORDERS = {
 const WITH_RATINGS = ['deposit', 'reviews']
 export const usualOrder = (ratings) => (ratings ? 'deposit' : 'walk')
 export const ordersOf = (ratings) => (ratings ? ['deposit', 'walk', 'cost', 'reviews'] : ['walk', 'cost'])
+
+// What to call the order of a list. While nobody knows a walk or a cost for any of its PGs, they stand by name.
+export const orderOf = (sort, pgs) => (['walk', 'cost'].includes(sort) && pgs.length && pgs.every((pg) => ORDERS[sort](pg) == null) ? 'name' : sort)
 
 // A list that this browser saved, as the server would answer now. The server names the order only while ratings are switched on.
 export function recall(saved, filters, sort) {

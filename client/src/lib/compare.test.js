@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { columnsOf, compareRows, compareScene } from './compare.js'
+import { columnsOf, compareRows, compareScene, knowNothing } from './compare.js'
 import i18n from './i18n.js'
 
 const facts = { meals: 'Breakfast and dinner', gateCloses: '10 pm', wifi: 'Included' }
@@ -26,6 +26,10 @@ describe('the rows of Compare', () => {
     expect(cells(cost)).toEqual(['₹7,850 | really paid', '₹8,000 | advertised'])
     const off = rows({ ...A, cost: undefined }, { ...B, cost: undefined }).cost
     expect([off.name, ...cells(off)]).toEqual(['A month, advertised', '₹7,000 | Lowest', '₹8,000'])
+  })
+  it('tell PGs that are the same from PGs that nobody knows anything about', () => {
+    const nothing = (...pgs) => knowNothing(i18n.t, compareRows(i18n.t, pgs))
+    expect([nothing(EMPTY, EMPTY), nothing(A, A), nothing(EMPTY, { ...EMPTY, walkMinutes: 5 }), nothing()]).toEqual([true, false, false, false])
   })
   it('know what is the same, also what nobody knows', () => {
     const all = rows(A, B)

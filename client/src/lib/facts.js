@@ -15,16 +15,22 @@ export const countsOf = (t, record) => ['onTime', 'late', 'part', 'none'].filter
 // "May be closed" or "Details not checked", or nothing for a PG that was checked.
 export const statusOf = (t, { status }) => (status === 'confirmed' ? undefined : t(`find.${status}`))
 
+// "Ask if it is for boys or girls", or nothing where we know it.
+export const askOf = (t, { type }) => (type ? undefined : t('find.askWho'))
+
+// Who it is for and where: "Boys, Law Gate". walk: a few words more, where there is room for them.
+export const aboutOf = (t, pg, walk) => [[pg.type && t(`type.${pg.type}`), pg.area, walk].filter(Boolean).join(', '), askOf(t, pg)].filter(Boolean).join('. ')
+
 // The two lines of a card on a phone: how many got it back, then cost and walk. What nobody knows is said, not left out.
 // mixed: other PGs of the list show what students really paid, so an advertised rent has to say that it is one.
 export function cardWords(t, pg, mixed) {
   const cost = costOf(pg)
   const walk = pg.walkMinutes
-  const about = cost == null && walk == null ? t('find.card.neither') : [
+  const about = cost == null && walk == null ? (pg.type ? t('find.card.neither') : pg.area) : [
     cost == null ? t('find.card.noCost') : t(mixed && !pg.cost ? 'find.card.advertised' : 'find.card.cost', { amount: inr(cost) }),
     walk == null ? t('find.card.noWalk') : t('find.card.walk', { count: walk }),
   ].join(', ')
-  return [answerOf(t, pg), [statusOf(t, pg), about].filter(Boolean).join('. ')]
+  return [answerOf(t, pg), [statusOf(t, pg), about, askOf(t, pg)].filter(Boolean).join('. ')]
 }
 
 // From when a saved list is: a time if that was today, otherwise the day. offline: whose fault it is that there is no newer one.
@@ -53,4 +59,4 @@ export function pageFactsOf(t, pg, { short, gate }) {
 }
 
 // One PG in one sentence, for screen readers.
-export const sentenceOf = (t, pg) => [pg.name, statusOf(t, pg), !hasLights(pg) && answerOf(t, pg), ...factsOf(t, pg).map(([, value, meaning]) => `${value} ${meaning}`)].filter(Boolean).join('. ')
+export const sentenceOf = (t, pg) => [pg.name, statusOf(t, pg), askOf(t, pg), !hasLights(pg) && answerOf(t, pg), ...factsOf(t, pg).map(([, value, meaning]) => `${value} ${meaning}`)].filter(Boolean).join('. ')

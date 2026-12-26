@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { answerOf, hasLights, pageFactsOf, statusOf } from '../lib/facts.js'
+import { aboutOf, answerOf, hasLights, pageFactsOf, statusOf } from '../lib/facts.js'
 import { showDay } from '../lib/format.js'
 import { MOST_PANES, groupsOf, nearGlow, panesOf } from '../lib/light.js'
 import { textScale, useMeasured } from '../lib/measured.js'
@@ -157,7 +157,7 @@ export function PgFirst({ pg, coming, savedAt, sky: name, start, links, sections
           {pg && (
             <div className="pg-who">
               <h1 className={pg.name.length > LONG_NAME ? 'pg-name long' : 'pg-name'}>{pg.name}</h1>
-              <p className="pg-about">{t(`type.${pg.type}`)}, {pg.area}{status && <>. <b>{status}</b></>}</p>
+              <p className="pg-about">{aboutOf(t, pg)}{status && <>. <b>{status}</b></>}</p>
               {narrow && lights && <Rated narrow record={record} onOpen={onRecord} />}
             </div>
           )}

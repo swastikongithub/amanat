@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { hasLights } from '../lib/facts.js'
-import { NO_FILTERS } from '../lib/find.js'
+import { NO_FILTERS, orderOf } from '../lib/find.js'
 import { SECONDS, loadGsap } from '../lib/motion.js'
 import { usePicks } from '../lib/picks.js'
 import { byWalk, startOf } from '../lib/row.js'
@@ -114,7 +114,7 @@ export default function FindWide(find) {
           <section className="list" aria-label={t('find.pgs')}>
             <div className="list-top">
               <h2 aria-live="polite">{loading ? <b className="sk m-0! h-7! w-32" /> : t(filtered ? 'find.pgs' : 'find.all', { count: total })}</h2>
-              {!loading && <Pane arrow="down" aria-haspopup="dialog" aria-describedby="ask-sort" onClick={() => setAsk('sort')}>{t(`find.order.${sort}`)}</Pane>}
+              {!loading && <Pane arrow="down" aria-haspopup="dialog" aria-describedby="ask-sort" onClick={() => setAsk('sort')}>{t(`find.order.${orderOf(sort, pgs)}`)}</Pane>}
             </div>
             {pgs.some(hasLights) && <Key />}
             {loading ? <Shapes first={ON_SKY} label={t('find.loading')}><ul className="cards"><LoadingCards /></ul></Shapes>

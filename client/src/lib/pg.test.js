@@ -65,6 +65,10 @@ describe('the four facts of a PG without records', () => {
     expect(quickFactsOf(t, { ...pg, deposit: undefined, walkMinutes: 0, gateCloses: undefined, facts: {} })).toEqual([['walk', '0 minutes', 'walk to LPU'], ['who', 'Boys', 'in Law Gate']])
   })
 
+  it('say where it is, and what to ask, while nobody knows who it is for', () => {
+    expect(quickFactsOf(t, { type: undefined, area: 'Green Valley', facts: {}, earlierNames: [] })).toEqual([['area', 'Green Valley', 'near LPU'], ['who', 'Boys or girls?', 'ask the PG']])
+  })
+
   it('keep a long answer for the list of all facts, where it has room', () => {
     const long = { ...pg, gateCloses: '10 pm on weekdays, 11 pm on Saturday', facts: { ...facts, rooms: '2 sharing on the first floor, 3 sharing above it' } }
     expect(quickFactsOf(t, long).map(([key, , meaning]) => [key, meaning])).toEqual([['walk', 'walk to LPU'], ['who', 'in Law Gate'], ['meals', 'breakfast, dinner'], ['deposit', 'deposit']])
@@ -87,6 +91,11 @@ describe('the meals in two short lines', () => {
 })
 
 describe('all facts of a PG', () => {
+  it('begin with the address, where we know it', () => {
+    expect(rulesOf(t, { ...pg, address: 'Test Street 1' })[0]).toEqual(['address', 'Address', 'Test Street 1'])
+    expect(rulesOf(t, pg)[0][0]).toBe('gateCloses')
+  })
+
   it('say what is not known, and who runs it', () => {
     const all = rulesOf(t, { ...pg, operator: { id: 'a1', name: 'Test Operator A' }, record: {}, earlierNames: ['Test Old Name'] })
     expect(all.map(([, name, value]) => [name, value])).toEqual([

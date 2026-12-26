@@ -9,7 +9,7 @@ import { PickSheet } from '../components/PickSheet.jsx'
 import { Problem } from '../components/Problem.jsx'
 import { Sky, useScale } from '../components/Sky.jsx'
 import { api } from '../lib/api.js'
-import { compareRows, compareScene } from '../lib/compare.js'
+import { compareRows, compareScene, knowNothing } from '../lib/compare.js'
 import { answerOf } from '../lib/facts.js'
 import { nearGlow, panesOf } from '../lib/light.js'
 import { usePhone } from '../lib/phone.js'
@@ -110,7 +110,7 @@ export default function Compare() {
           {failed && !loading ? <Problem title={t('find.failed')} error={failed.error} retry={() => results.forEach((r) => r.isError && r.refetch())} />
             : loading ? <Shapes>{[1, 2, 3, 4, 5].map((n) => <b key={n} className="sk h-6! my-4!" />)}</Shapes> : (
               <>
-                {!other.length && same.length > 0 && <p className="compare-same">{t('compare.allSame')}</p>}
+                {!other.length && same.length > 0 && <p className="compare-same">{t(knowNothing(t, rows) ? 'compare.knowNothing' : 'compare.allSame')}</p>}
                 <CompareRows rows={open || !other.length ? [...other, ...same] : other} columns={columns} />
                 <div className="compare-acts">
                   {other.length > 0 && same.length > 0 && <Pane arrow="down" className={open ? 'turned' : ''} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t('compare.hideSame') : t('compare.same', { count: same.length })}</Pane>}
