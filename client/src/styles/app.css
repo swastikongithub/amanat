@@ -50,10 +50,15 @@
   .in-water{--on:white;color:white}
   .foot{border-top:1px solid var(--line)}
   /* Swastik, 26 December 2026: both lines stand in the middle. */
-  .foot nav{@apply text-note;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;max-width:1440px;margin-inline:auto;padding:20px var(--side) 0;color:var(--soft)}
-  .foot p{@apply text-note;max-width:1440px;margin-inline:auto;padding:0 var(--side) 20px;color:var(--soft)}
+  .foot nav{@apply text-note;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;max-width:1440px;margin-inline:auto;padding:8px var(--side) 0;color:var(--soft)}
+  .foot p{@apply text-note;max-width:1440px;margin-inline:auto;padding:0 var(--side) 10px;color:var(--soft)}
   .foot p a{width:fit-content;margin-inline:auto;text-align:center}
   .foot a{display:flex;align-items:center;padding-inline:12px}
+  /* Swastik, 26 December 2026: lower. With a mouse the lines may stand closer than under a finger. */
+  @media (min-width:761px) and (pointer:fine){
+    .foot nav a{min-height:36px}
+    .foot p a{min-height:28px}
+  }
   .dock{display:none}
 
   /* The width of a white page, a page with a piece of the night beside it, and one column for text and forms */
@@ -133,7 +138,7 @@
   .in[aria-invalid=true]:not(:focus-within){background-color:var(--bad-wash);box-shadow:inset 0 0 0 1.5px var(--bad)}
   .in:disabled{background-color:var(--fill);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);opacity:1}
   textarea.in{min-height:128px;field-sizing:content;resize:vertical}
-  select.in{appearance:none;padding-right:44px;background:var(--color-white) var(--down) right 14px center/20px no-repeat;text-overflow:ellipsis}
+  :is(select,.opens).in{appearance:none;padding-right:44px;text-align:left;background:var(--color-white) var(--down) right 14px center/20px no-repeat;text-overflow:ellipsis}
   .in[type=date]{appearance:none}
   .in::-webkit-date-and-time-value{text-align:left}
   /* The browser draws a ring around the calendar sign. Here light stands behind it. The sign has the focus when it is in the field, but not on it. */
@@ -305,7 +310,7 @@
   .known b,.known span{display:block}
   .known b{font-size:1.875rem;line-height:1.2;font-weight:450;letter-spacing:-.02em}
   .known span{font-size:.9375rem;line-height:1.2;opacity:.8}
-  .found{display:flex;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
+  .found{display:flex;width:calc(100% + 24px);text-align:left;align-items:center;gap:16px;margin-inline:-12px;padding:12px;border-radius:var(--radius-pic);overflow-wrap:anywhere}
   .found>span{min-width:0}
 
   /* Forms and records */
@@ -329,7 +334,7 @@
     .tabs{margin-inline:calc(-1*var(--side));padding-inline:var(--side)}
     .tabs:has(+select){margin-right:0;padding-right:0}
     /* Swastik, 25 December 2026: on a phone the words stand in the middle of their halves, and of the light that rises there. */
-    .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:12px}
+    .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
     .foot a{justify-content:center;text-align:center}
     .foot nav a:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
     .page{padding-top:16px;padding-bottom:56px}

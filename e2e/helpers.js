@@ -76,6 +76,15 @@ export const says = (page, words) => expect(page.locator('.dep-say')).toContainT
 
 export const pgNamed = async (page, name) => (await request(page, 'GET', `/pgs?q=${encodeURIComponent(name)}`)).pgs[0].id
 
+// Chooses a PG in a form, with the search that its field opens.
+export async function pickPg(page, name) {
+  await page.getByRole('button', { name: /^PG / }).click()
+  const sheet = page.getByRole('dialog', { name: 'Find a PG by name' })
+  await sheet.getByRole('searchbox').fill(name)
+  await sheet.getByRole('listitem').getByRole('button', { name: new RegExp(`^${name} `) }).click()
+  await expect(sheet).toBeHidden()
+}
+
 export const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 export const monthsAgo = (n) => { const d = new Date(`${daysAgo(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - n); return d.toISOString().slice(0, 7) }
 export const monthLong = (month) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { addStay, daysAgo, newOwner, newStudent, otherStudent, pgNamed, request, signIn, toldCase } from './helpers.js'
+import { addStay, daysAgo, newOwner, newStudent, otherStudent, pgNamed, pickPg, request, signIn, toldCase } from './helpers.js'
 
 test('an owner claims a PG: the form survives signing in, and only the code from our call opens it', async ({ page, browser }) => {
   await page.goto('/owners')
   await page.getByRole('button', { name: 'Send my claim' }).click()
   await expect(page.getByRole('alert')).toContainText('Choose your PG')
-  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 5, Law Gate' })
+  await pickPg(page, 'Test PG 5')
   await page.getByLabel('Your name').fill('Test Owner')
   await page.getByRole('button', { name: 'Send my claim' }).click()
   await expect(page).toHaveURL(/\/signin\?next=/)
@@ -144,7 +144,7 @@ test('an account that also has a student record at the PG reads why its code is 
 test('a claim is sent, not lost, when the page learns late who is signed in', async ({ page }) => {
   await signIn(page, 'owner79')
   await page.goto('/owners')
-  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 4, Green Valley' })
+  await pickPg(page, 'Test PG 4')
   await page.getByLabel('Your name').fill('Test Owner')
   // On a busy computer or a slow phone.
   await page.route('**/api/me', async (r) => { await new Promise((go) => setTimeout(go, 1200)); await r.continue() })
@@ -159,7 +159,7 @@ test('the form to claim a PG is there and works when the page cannot learn who i
   let fails = true
   await page.route('**/api/me', (r) => (fails ? r.fulfill({ status: 500, json: { error: { code: 'server' } } }) : r.continue()))
   await page.goto('/owners')
-  await page.getByRole('combobox', { name: 'PG', exact: true }).selectOption({ label: 'Test PG 4, Green Valley' })
+  await pickPg(page, 'Test PG 4')
   await page.getByLabel('Your name').fill('Test Owner')
   fails = false
   await page.getByRole('button', { name: 'Send my claim' }).click()

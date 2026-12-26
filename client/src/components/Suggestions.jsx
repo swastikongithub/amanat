@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api.js'
+import { askOf } from '../lib/facts.js'
 import { AREAS } from '../lib/find.js'
 import { showDay } from '../lib/format.js'
 import { Button } from './Button.jsx'
@@ -18,7 +19,7 @@ function Suggestion({ item, act, busy }) {
     <tr>
       <th scope="row" className="wrap-anywhere">
         {item.name}
-        <span className="s block font-normal">{[t(`type.${item.type}`), item.landmark && t('suggested.near', { landmark: item.landmark })].filter(Boolean).join('. ')}</span>
+        <span className="s block font-normal">{[item.type ? t(`type.${item.type}`) : askOf(t, item), item.landmark && t('suggested.near', { landmark: item.landmark })].filter(Boolean).join('. ')}</span>
         {item.similar.map((p) => <span key={`${p.name}${p.address}`} className="s block font-normal">{t('suggested.like', { like: `${p.name}, ${p.address || t('staff.noAddress')}` })}</span>)}
       </th>
       <td>

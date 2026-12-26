@@ -209,6 +209,14 @@ describe('suggesting a missing PG', () => {
     expect((await post(admin, `/api/staff/suggestions/${waiting.id}/add`, { area: 'Law Gate' })).status).toBe(404)
   })
 
+  it('can leave open who the PG is for', async () => {
+    const student = await signIn(app, 'student1')
+    expect((await post(student, '/api/suggestions', { ...body, type: '' })).status).toBe(201)
+    const { id } = await Suggestion.findOne()
+    expect((await post(admin, `/api/staff/suggestions/${id}/add`, { area: 'Law Gate' })).status).toBe(200)
+    expect((await Building.findOne()).toObject()).not.toHaveProperty('type')
+  })
+
   it('can be declined with a reason', async () => {
     const student = await signIn(app, 'student1')
     await post(student, '/api/suggestions', body)

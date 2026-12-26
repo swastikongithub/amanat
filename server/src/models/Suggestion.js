@@ -8,7 +8,8 @@ const schema = new mongoose.Schema({
   user: { type: mongoose.ObjectId, ref: 'User' },
   name: { type: String, required: true },
   area: { type: String, enum: [...AREAS, 'other'], required: true },
-  type: { type: String, enum: PG_TYPES, required: true },
+  // Blank when the student is not sure.
+  type: { type: String, enum: PG_TYPES },
   landmark: String,
   howKnown: { type: String, enum: HOW_KNOWN, required: true },
   status: { type: String, enum: ['new', 'added', 'declined'], default: 'new', index: true },

@@ -69,6 +69,7 @@
     "none": "No PG here has “{{name}}” in its name.",
     "failed": "The search did not work. This is our fault, not yours. Try again in a minute.",
     "missing": "Not here?",
+    "more": "These are the first {{shown}}. Type more of the name to see the others.",
     "all_other": "See all {{count}} PGs",
     "all_one": "See {{count}} PG",
     "offline": "You are offline. Search works again when you are back online."
@@ -426,6 +427,7 @@
     "area": "Area",
     "who": "PG for",
     "both": "Both",
+    "notSure": "Not sure",
     "landmark": "Nearest shop or landmark",
     "how": "How do you know it?",
     "lives_there": "I live there",

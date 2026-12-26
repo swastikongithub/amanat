@@ -8,7 +8,9 @@ import { LoadingPage, useLoading } from '../components/Loading.jsx'
 import { Night } from '../components/Night.jsx'
 import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
+import { PgField } from '../components/PgField.jsx'
 import { Problem } from '../components/Problem.jsx'
+import { Search } from '../components/Search.jsx'
 import { api } from '../lib/api.js'
 import { useClaims, useOwnerSend } from '../lib/owner.js'
 import { useMe } from '../lib/session.js'
@@ -48,6 +50,7 @@ function ClaimForm({ me, taken }) {
   const saved = draft.use()
   const form = { ...saved, building: saved.building || (params.get('pg') ?? '') }
   const [attempt, setAttempt] = useState(0)
+  const [asksPg, setAsksPg] = useState(false)
   const send = useOwnerSend()
   const list = useQuery({ queryKey: ['pgs', 'sort=cost'], queryFn: () => api('/pgs?sort=cost') })
   const pgs = (list.data?.pgs ?? []).filter((p) => !taken.includes(p.id))
@@ -74,7 +77,7 @@ function ClaimForm({ me, taken }) {
       <h2>{t(taken.length ? 'claim.another' : 'claim.form')}</h2>
       <form noValidate className="mt-5 grid max-w-146 gap-5" onSubmit={submit}>
         <ErrorSummary title={t('review.missing')} errors={errors} attempt={attempt} />
-        <Field label={t('claim.pg')} as="select" options={[['', t('compare.choose')], ...pgs.map((p) => [p.id, `${p.name}, ${p.area}`])]} {...field('building')} />
+        <PgField id="building" label={t('claim.pg')} value={known && form.building} pg={pgs.find((p) => p.id === form.building)} error={errors.building} onOpen={() => setAsksPg(true)} />
         <Field label={t('claim.name')} maxLength={80} autoComplete="name" {...field('name')} />
         <Choices label={t('claim.role')} options={ROLES.map((r) => [r, t(`claim.roles.${r}`)])} value={form.role} onChange={(role) => draft.set({ ...form, role })} />
         {(send.isError || (list.isError && !list.data)) && <p role="alert" className="err">{t(send.error?.code === 'lived_here' ? 'claim.livedHere' : 'claim.failed')}</p>}
@@ -83,6 +86,7 @@ function ClaimForm({ me, taken }) {
           {me && !me.user && <p className="s mt-3">{t('add.signInFirst')}</p>}
         </div>
       </form>
+      <Search open={asksPg} onClose={() => setAsksPg(false)} not={taken} onPick={(p) => draft.set({ ...form, building: p.id })} />
     </section>
   )
 }

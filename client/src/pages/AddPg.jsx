@@ -11,7 +11,7 @@ import { useMe } from '../lib/session.js'
 import { stored } from '../lib/stored.js'
 
 // Kept in this tab, so that signing in does not lose what they typed.
-const draft = stored('amanat.newPg', { name: '', area: AREAS[0], type: 'boys', landmark: '', howKnown: 'lives_there' }, 'sessionStorage')
+const draft = stored('amanat.newPg', { name: '', area: AREAS[0], type: '', landmark: '', howKnown: 'lives_there' }, 'sessionStorage')
 
 export default function AddPg() {
   const { t } = useTranslation()
@@ -55,7 +55,7 @@ export default function AddPg() {
             )}
             <Field label={t('add.name')} maxLength={120} error={errors.name} {...field('name')} />
             <Choices label={t('add.area')} options={[...AREAS.map((a) => [a, a]), ['other', t('area.other')]]} {...pick('area')} />
-            <Choices label={t('add.who')} options={[['boys', t('type.boys')], ['girls', t('type.girls')], ['co-living', t('add.both')]]} {...pick('type')} />
+            <Choices label={t('add.who')} options={[['boys', t('type.boys')], ['girls', t('type.girls')], ['co-living', t('add.both')], ['', t('add.notSure')]]} {...pick('type')} />
             <Field label={t('add.landmark')} maxLength={200} {...field('landmark')} />
             <Choices label={t('add.how')} options={['lives_there', 'lived_there', 'visited', 'advert'].map((k) => [k, t(`add.${k}`)])} {...pick('howKnown')} />
             <div>

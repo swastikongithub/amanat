@@ -9,7 +9,7 @@ import { HOW_KNOWN, Suggestion } from '../models/Suggestion.js'
 const body = z.strictObject({
   name: text(120),
   area: z.enum([...AREAS, 'other']),
-  type: z.enum(PG_TYPES),
+  type: z.enum(['', ...PG_TYPES]).transform((type) => type || undefined),
   landmark: optionalText(200),
   howKnown: z.enum(HOW_KNOWN),
 })

@@ -11,8 +11,10 @@ import { Money } from '../components/Money.jsx'
 import { Page } from '../components/Page.jsx'
 import { Pane } from '../components/Pane.jsx'
 import { Problem } from '../components/Problem.jsx'
+import { PgField } from '../components/PgField.jsx'
 import { Progress } from '../components/Progress.jsx'
 import { RoomPhotoList } from '../components/RoomPhotoList.jsx'
+import { Search } from '../components/Search.jsx'
 import { useLoading } from '../components/Loading.jsx'
 import { LoadingColumn, StudentOnly } from '../components/StudentOnly.jsx'
 import { UploadStatus } from '../components/UploadStatus.jsx'
@@ -106,6 +108,8 @@ function Steps({ stay, before, editing }) {
   const [params, setParams] = useSearchParams()
   const [form, setForm] = useState(() => fromStay(stay, params.get('pg')))
   const [attempt, setAttempt] = useState(0)
+  const [asksPg, setAsksPg] = useState(false)
+  const [picked, setPicked] = useState(null)
   const save = useSaveStay()
   const pgs = useQuery({ queryKey: ['pgs', 'sort=cost'], queryFn: () => api('/pgs?sort=cost') })
 
@@ -138,7 +142,9 @@ function Steps({ stay, before, editing }) {
   }
 
   const list = pgs.data?.pgs ?? []
-  const pg = list.find((p) => p.id === form.building)?.name ?? stay?.pg?.name
+  // The one that was just picked and the one of the record are known without the list.
+  const chosen = [picked, stay?.pg, ...list].find((p) => p?.id === form.building)
+  const pg = chosen?.name
   const files = stay ? filesDone(stay) : 0
   const promises = [...PROMISES.map((p) => [p, t(`start.promises.${p}`)]), [NO_AGREEMENT, t('start.noAgreement')]]
   const leads = {
@@ -171,10 +177,8 @@ function Steps({ stay, before, editing }) {
           {step === 1 && (
             <div className="asks">
               <div>
-                {field('building', t('start.pg'), {
-                  as: 'select', options: [['', t(pgs.isPending ? 'common.loading' : 'start.choosePg')], ...list.map((p) => [p.id, `${p.name}, ${p.area}`])],
-                })}
-                {pgs.isError && <p role="alert" className="bad mt-2">{t('find.failed')} <Pane quiet onClick={() => pgs.refetch()}>{t('common.tryAgain')}</Pane></p>}
+                <PgField id="building" label={t('start.pg')} value={form.building} pg={chosen} error={errors.building} onOpen={() => setAsksPg(true)} />
+                {pgs.isError && form.building && !chosen && <p role="alert" className="bad mt-2">{t('find.failed')} <Pane quiet onClick={() => pgs.refetch()}>{t('common.tryAgain')}</Pane></p>}
                 <p className="s mt-2">{t('start.missing')} <Pane quiet arrow="next" to="/pgs/new">{t('start.tell')}</Pane></p>
               </div>
               {field('movedIn', t('start.movedIn'), { as: Days, max: addDays(todayInIndia(), 180) })}
@@ -208,6 +212,7 @@ function Steps({ stay, before, editing }) {
           )}
           {step === 5 && <RoomPhotoList stay={stay} areas={ROOM_AREAS} heading="h2" />}
         </form>
+        <Search open={asksPg} onClose={() => setAsksPg(false)} onPick={(p) => { setPicked(p); set({ building: p.id }) }} />
         {stay && <SoFar stay={stay} form={form} pg={pg} />}
       </div>
       <div className="begin-bar">

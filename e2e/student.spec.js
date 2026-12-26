@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PIXEL, addFile, addStay, daysAgo, leave, newStudent, pgNamed, request, says, signIn } from './helpers.js'
+import { PIXEL, addFile, addStay, daysAgo, leave, newStudent, pgNamed, pickPg, request, says, signIn } from './helpers.js'
 
 const picture = (name = 'photo.png') => ({ name, mimeType: 'image/png', buffer: PIXEL })
 const next = (page, name) => page.getByRole('button', { name, exact: true }).click()
@@ -14,7 +14,7 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await page.goto(new URL(page.url()).searchParams.get('next'))
 
   await expect(page.getByText('Step 1 of 5: Your PG')).toBeVisible()
-  await expect(page.getByLabel('PG', { exact: true })).toHaveValue(await pgNamed(page, 'Test PG 2'))
+  await expect(page.getByRole('button', { name: 'PG Test PG 2, Green Valley' })).toBeVisible()
   await page.getByLabel('Room number, if you like').fill('12')
   await next(page, 'Next: money')
   await expect(page.getByText('Step 2 of 5: Money')).toBeVisible()
@@ -62,6 +62,34 @@ test('from a PG page to a finished record, with a break in the middle', async ({
   await says(other, 'You paid it today.')
   await expect(other.getByText('45 days after you leave', { exact: true })).toBeVisible()
   await other.context().close()
+})
+
+test('a PG is chosen by its name, by mouse or by keyboard, and what was typed before stays', async ({ page }) => {
+  await newStudent(page)
+  await page.goto('/me/start')
+  await page.getByLabel('Room number, if you like').fill('12')
+  await next(page, 'Next: money')
+  await expect(page.getByRole('alert')).toBeFocused()
+  await page.getByRole('alert').getByRole('link').click()
+  const field = page.getByRole('button', { name: /^PG / })
+  await expect(field).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('pg 3')
+  const found = page.getByRole('dialog').getByRole('listitem').getByRole('button')
+  await expect(found).toHaveCount(1)
+  // Enter in the search does not send the form behind it, and opens no page.
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/me\/start$/)
+  await found.focus()
+  await page.keyboard.press('Enter')
+  await expect(field).toHaveText('Test PG 3, Law Gate')
+  await expect(field).toBeFocused()
+  await expect(page.getByLabel('Room number, if you like')).toHaveValue('12')
+  await pickPg(page, 'Test PG 2')
+  await expect(field).toHaveText('Test PG 2, Green Valley')
+  await next(page, 'Next: money')
+  await expect(page.getByText('Step 2 of 5: Money')).toBeVisible()
+  expect((await request(page, 'GET', '/stays')).stays[0].pg.name).toBe('Test PG 2')
 })
 
 test('numbers on a photo can be covered with a mouse or a keyboard, and are gone from the saved file', async ({ page }) => {
