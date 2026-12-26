@@ -162,6 +162,23 @@ To stop, press `Ctrl` and `C` in the terminal.
 
 > While it runs, other people on the same Wi-Fi can open it too. Use only made-up names and papers.
 
+### With Docker instead
+
+If you have [Docker](https://www.docker.com/products/docker-desktop/), you need no Node.js and no `npm install`. Get the code as in step 1, without the last line, and start Docker. Then use the line for your computer:
+
+| Your computer | Command |
+|---|---|
+| Windows (PowerShell) | `$env:PUBLIC_RATINGS='true'; docker compose up --build` |
+| Mac or Linux | `PUBLIC_RATINGS=true docker compose up --build` |
+
+The first start takes a few minutes, because it downloads the database and a browser for the PDFs. When it says "Amanat is open", go to http://localhost:8000 and look around as in step 4. The staff pages are at http://localhost:8000/staff/signin.
+
+- **To stop,** press `Ctrl` and `C`. What you saved is still there the next time.
+- **To delete everything in it,** run `docker compose down -v`. This cannot be undone.
+- **If something else uses port 8000,** set `AMANAT_PORT` to another number, the same way as `PUBLIC_RATINGS`.
+
+Only your own computer can open it, so this way does not work for a phone.
+
 ## For developers
 
 | Part | Made with |
@@ -179,13 +196,16 @@ To stop, press `Ctrl` and `C` in the terminal.
 | `e2e/` | Tests that use the site in a real browser |
 | `design/` | Pictures of every screen, drawn before it was built |
 | `docs/` | The pictures on this page |
+| `Dockerfile`, `compose.yaml` | The site and its database in Docker. The compose file is for your own computer, not for the live site |
 
 **A list of real PGs.** `npm run dev` alone starts with an empty list and without test users. It has a database and a folder for files of its own, so real names never stand beside made-up records. To fill it:
 
 1. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and your own address in `ADMIN_EMAILS` into `.env`. The return address for Google is `http://localhost:5173/api/auth/google/callback`.
 2. Sign in at http://localhost:5173/staff/signin and import a CSV file. Its columns are in [PROJECT_BRIEF.md](PROJECT_BRIEF.md), section 6. Rows without a known "boys, girls or co-living" are fine.
 
-Files in `data/` stay on your computer: Git ignores them. Some names and places in our list come from OpenStreetMap, © OpenStreetMap contributors.
+With Docker, leave out `PUBLIC_RATINGS`, and put the file at `data/pgs.csv` before the first start. An empty list is filled from it. For Google, add the return address `http://localhost:8000/api/auth/google/callback` too.
+
+Files in `data/` stay on your computer: Git ignores them, and they never go into the Docker image. Some names and places in our list come from OpenStreetMap, © OpenStreetMap contributors.
 
 **Run the tests.** Once, download the test browser:
 

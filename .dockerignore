@@ -1,0 +1,13 @@
+# Only what the image needs. Secrets, real names and files of students never go in.
+*
+!package.json
+!package-lock.json
+!client
+!server
+**/node_modules
+**/dist
+**/.env*
+**/uploads
+**/*.log
+**/*.csv
+server/tests

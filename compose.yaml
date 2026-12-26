@@ -1,0 +1,40 @@
+# The site on your own computer, with nothing to install but Docker:
+#   docker compose up --build                       the list from data/pgs.csv, or an empty one
+#   PUBLIC_RATINGS=true docker compose up --build   test PGs with made-up records, and test users
+# Then open http://localhost:8000. Only this computer can open it. It is not made for the live site.
+name: amanat
+services:
+  db:
+    image: mongo:8.0
+    # Only the website beside it can reach the database.
+    command: [mongod, --replSet, amanat, --bind_ip, 127.0.0.1]
+    ports: ['127.0.0.1:${AMANAT_PORT:-8000}:5173']
+    volumes: ['db:/data/db']
+    healthcheck:
+      # "Import all rows or none" needs transactions, and those need a replica set, also of one.
+      test: [CMD, mongosh, --quiet, --eval, "try { rs.status() } catch { rs.initiate({ _id: 'amanat', members: [{ _id: 0, host: '127.0.0.1:27017' }] }) } if (!db.hello().isWritablePrimary) quit(1)"]
+      interval: 3s
+      timeout: 10s
+      retries: 30
+  web:
+    build: .
+    command: [node, server/scripts/container.js]
+    # In one network with the database, so that it is a database "on this computer". Test data refuses to go into any other.
+    network_mode: service:db
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      NODE_ENV: development
+      APP_URL: http://localhost:${AMANAT_PORT:-8000}
+      MONGODB_HOST: 127.0.0.1:27017
+      PUBLIC_RATINGS: ${PUBLIC_RATINGS:-false}
+      # From .env, if you have one. Everything else in it stays outside.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      REVIEWER_EMAILS: ${REVIEWER_EMAILS:-}
+    volumes:
+      - files:/app/.local
+      - ./data:/app/data:ro
+volumes:
+  db:
+  files:
