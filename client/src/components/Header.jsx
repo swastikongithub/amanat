@@ -29,7 +29,7 @@ export function Header({ staff, owner }) {
   // The page of the PG that is open now, as students see it.
   const shown = mine?.pgs.find((p) => p.id === params.get('pg')) ?? mine?.pgs[0]
   const here = CHECK.test(pathname) ? '/staff' : pathname
-  const page = (to, key, { className, now = here === to } = {}) => <Link key={to} className={className} to={to} aria-current={now ? 'page' : undefined}>{t(`nav.${key}`)}</Link>
+  const page = (to, key, { className, tour, now = here === to } = {}) => <Link key={to} className={className} data-tour={tour} to={to} aria-current={now ? 'page' : undefined}>{t(`nav.${key}`)}</Link>
   const wide = { className: 'wide-only' }
   // After signing in, people go on with what they were doing.
   const signIn = pathname === '/signin' ? pathname : `/signin?next=${encodeURIComponent(pathname + search)}`
@@ -46,9 +46,9 @@ export function Header({ staff, owner }) {
           </>
         ) : (
           <nav aria-label={t('nav.main')} className="nav">
-            <button type="button" aria-haspopup="dialog" onClick={() => { setSearching(true); if (!Search) load() }}><Icon name="search" />{t('nav.search')}</button>
-            {page('/compare', 'compare', wide)}
-            {page('/me', 'deposit', { ...wide, now: onDeposit(pathname) })}
+            <button type="button" data-tour="search" aria-haspopup="dialog" onClick={() => { setSearching(true); if (!Search) load() }}><Icon name="search" />{t('nav.search')}</button>
+            {page('/compare', 'compare', { ...wide, tour: 'compare' })}
+            {page('/me', 'deposit', { ...wide, tour: 'deposit', now: onDeposit(pathname) })}
             {me?.owner && page('/owner', 'yourPg', wide)}
             {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page(signIn, 'signIn', here === '/pgs' ? wide : {})}
           </nav>

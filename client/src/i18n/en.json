@@ -243,6 +243,50 @@
       "none": "Nothing back"
     }
   },
+  "tour": {
+    "label": "A short tour",
+    "step": "{{step}} of {{count}}",
+    "steps_other": "{{count}} short steps",
+    "close": "Close the tour",
+    "no": "Not now",
+    "back": "Back",
+    "start": "Show me around",
+    "ask": {
+      "title": "Are you new here?",
+      "text": "See what each thing on this page is for. It takes half a minute."
+    },
+    "pg": {
+      "title": "Each glass is one PG",
+      "text": "It lights up when students share how much of their deposit came back. Open a PG to see what we know about it."
+    },
+    "pgLit": {
+      "title": "The lights are students",
+      "text": "The fuller a light is, the more of the deposit came back. Open a PG to see all of its deposits."
+    },
+    "filter": {
+      "title": "Choose what fits you",
+      "text": "Say who the PG is for, which area, and what you can pay. The list changes at once."
+    },
+    "search": {
+      "title": "Search by name",
+      "text": "If you know which PG you want, type two or three letters of its name."
+    },
+    "compare": {
+      "title": "Compare PGs side by side",
+      "text": "Pick two or three, and see where they differ."
+    },
+    "deposit": {
+      "title": "My deposit keeps your proof",
+      "text": "If you live in a PG, save your rent, photos and agreement there. They help when you ask for your money back."
+    },
+    "next": {
+      "filter": "Next: the choices",
+      "search": "Next: Search",
+      "compare": "Next: Compare",
+      "deposit": "Next: My deposit",
+      "end": "Start looking"
+    }
+  },
   "tray": {
     "need": {
       "2": {

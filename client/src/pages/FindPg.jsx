@@ -4,6 +4,7 @@ import { useLocation } from 'react-router'
 import { FindPhone } from '../components/FindPhone.jsx'
 import { ON_SKY, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
+import { Tour } from '../components/Tour.jsx'
 import { hasLights, savedWords } from '../lib/facts.js'
 import { useWaysOut } from '../lib/filters.js'
 import { ordersOf, recall, usualOrder } from '../lib/find.js'
@@ -86,5 +87,10 @@ export default function FindPg() {
   const find = useFind()
   // Once its code is there it is shown at once: waiting even for a moment would make the page short, and Back would lose its place.
   const [View] = useState(() => Wide ?? LazyWide)
-  return isPhone ? <FindPhone {...find} /> : <Suspense fallback={<Dark />}><View {...find} /></Suspense>
+  return (
+    <>
+      <Tour ready={find.pgs.length > 0} lights={find.lights} />
+      {isPhone ? <FindPhone {...find} /> : <Suspense fallback={<Dark />}><View {...find} /></Suspense>}
+    </>
+  )
 }

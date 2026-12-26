@@ -21,7 +21,7 @@ Swastik wants a world-class, hassle-free experience. Count the taps and the seco
 | Ask for the money back | 1 tap from My deposit |
 
 - Never ask for something we already know, or can work out
-- Never stop someone with a pop-up, a tour, a banner or "Are you sure?". Offer Undo
+- Never stop someone with a pop-up, a banner or "Are you sure?". Offer Undo
 - Never show a page with nothing to do next
 - One main button on each screen. Everything else is quieter
 - Save as they go. Closing the tab by mistake loses nothing
@@ -72,7 +72,7 @@ Feeling belongs in rare moments. Speed belongs in daily ones.
 - The same fact looks the same everywhere: one form for a student, one for money, one for days
 - Numbers use equal-width figures and Indian grouping (₹1,25,000). Dates name the day and say how far away it is
 - Keep the choice: filters, sort, open section and scroll position live in the address and survive Back
-- A first visit teaches by doing, with one line at the right moment. No tour, no pop-up
+- A first visit teaches by doing, with one line at the right moment. One short tour on Find a PG, once, that asks first and never blocks the page (Swastik, 26 December 2026). No pop-up
 
 ## 5. Forms that nearly fill themselves
 

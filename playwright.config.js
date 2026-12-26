@@ -4,6 +4,9 @@ import { defineConfig } from '@playwright/test'
 process.env.PLAYWRIGHT_BROWSERS_PATH = '0'
 const PORT = process.env.E2E_PORT ?? '5199'
 
+// Most tests are about people who have been here before: no tour stands on Find a PG. tour.spec.js begins without this.
+export const beenHere = (port) => ({ cookies: [], origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: 'amanat.toured', value: 'true' }] }] })
+
 export default defineConfig({
   testDir: 'e2e',
   // These need ratings switched on: playwright.ratings.config.js runs them.
@@ -14,7 +17,7 @@ export default defineConfig({
   timeout: 20_000,
   expect: { timeout: 5_000 },
   reporter: [['line']],
-  use: { baseURL: `http://localhost:${PORT}`, viewport: { width: 1440, height: 900 }, trace: process.env.TRACE ? 'on' : 'off', screenshot: 'only-on-failure' },
+  use: { baseURL: `http://localhost:${PORT}`, viewport: { width: 1440, height: 900 }, trace: process.env.TRACE ? 'on' : 'off', screenshot: 'only-on-failure', storageState: beenHere(PORT) },
   webServer: {
     // Set E2E_BUILT to run several halves side by side on one build.
     command: process.env.E2E_BUILT ? 'node e2e/server.js' : 'npm run build && node e2e/server.js',

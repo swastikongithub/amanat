@@ -13,6 +13,7 @@ import { api } from '../lib/api.js'
 import { useAtOnce } from '../lib/atOnce.js'
 import { useMe, useSaveSettings, useSignOut } from '../lib/session.js'
 import { PG_SKIES, ownSky, readable } from '../lib/skies.js'
+import { toured } from '../lib/tour.js'
 
 const OWN = 'My colours'
 const CHOICES = ['By date', ...PG_SKIES, OWN]
@@ -128,7 +129,7 @@ function DeleteAccount() {
   const [asking, setAsking] = useState(false)
   const remove = useMutation({
     mutationFn: () => api('/me', { method: 'DELETE', body: { sure: true } }),
-    onSuccess: () => { localStorage.clear(); sessionStorage.clear(); window.location.assign('/pgs') },
+    onSuccess: () => { localStorage.clear(); sessionStorage.clear(); toured.set(true); window.location.assign('/pgs') },
   })
   return (
     <Setting ask={t('settings.deleteAsk')} text={t('settings.deleteText')}>

@@ -22,8 +22,8 @@ const Behind = ({ scene, rises, style, ...picture }) => scene && (
 )
 
 // One PG of the list on a phone: its own sky with its lights, the name above them, and two lines in the water. The whole card is one link.
-// mixed: some PGs of the list show what students really paid, so that an advertised rent has to say what it is. first: it opens the visit.
-export const PhoneCard = memo(function PhoneCard({ pg, sky: name, mixed, first }) {
+// mixed: some PGs of the list show what students really paid, so that an advertised rent has to say what it is. first: it opens the visit. tour: the tour speaks of this one.
+export const PhoneCard = memo(function PhoneCard({ pg, sky: name, mixed, first, tour }) {
   const { t } = useTranslation()
   const [box, above, below] = [useRef(null), useRef(null), useRef(null)]
   const [top, under] = [useSize(above), useSize(below)]
@@ -36,7 +36,7 @@ export const PhoneCard = memo(function PhoneCard({ pg, sky: name, mixed, first }
   const fades = (name) => grows && { viewTransitionName: name }
   return (
     <li className="big-card">
-      <Link ref={box} className="picture big-scene" style={{ color: sky.on }} to={`/pgs/${pg.id}`} state={{ sky: name, list: true }} {...grow('card', pg.id)}>
+      <Link ref={box} className="picture big-scene" data-tour={tour} style={{ color: sky.on }} to={`/pgs/${pg.id}`} state={{ sky: name, list: true }} {...grow('card', pg.id)}>
         <h2 ref={above} style={fades('card-name')}>{pg.name}</h2>
         <p ref={below} className="in-water" style={fades('card-words')}><b>{answer}</b> <span>{about}</span></p>
         {/* A picture of its own, so that it can grow without the words. */}

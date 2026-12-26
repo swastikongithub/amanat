@@ -291,6 +291,17 @@
   .on-sky .bad{font-weight:550}
   .two>.night{position:sticky;top:24px}
 
+  /* The tour of a first visit, components/Tour.jsx: a piece of the night in the empty sky under the menu, and on a phone on the bar at the bottom.
+     It stands still, so that the button for the next step is always in the same place. Its words always have three lines of room. */
+  .am>.tour{position:absolute;z-index:3;top:9.5rem;right:max(var(--side),50% - 720px + var(--side));width:min(25rem,100% - 2*var(--side));padding:24px;transition:transform var(--mid) var(--ease),opacity var(--mid) var(--ease),visibility 0s}
+  .am>.tour.gone{visibility:hidden;opacity:0;transform:translateY(8px);transition-duration:var(--fast),var(--fast),0s;transition-delay:0s,0s,var(--fast)}
+  @starting-style{.am>.tour{opacity:0;transform:translateY(8px)}}
+  .tour-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}
+  .tour-say p{min-height:3lh;margin-top:4px;color:var(--soft)}
+  .tour-acts{display:flex;gap:8px;margin-top:20px}
+  .tour-acts>.pane{min-height:54px;border-radius:var(--radius-btn)}
+  .tour-acts>.btn{flex:1;padding-inline:12px}
+
   /* The picture of a PG: components/Lights.jsx. */
   .lights{position:relative;overflow:hidden;transition:color var(--slow)}
   .layer{position:absolute;inset:0;width:100%;height:100%}
@@ -350,6 +361,11 @@
     .toast-box{bottom:calc(22px + env(safe-area-inset-bottom))}
     .docked .toast-box{bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}
     .toast{width:100%}
+    .am>.tour{position:fixed;inset:auto 0 calc(var(--dock) + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - var(--dock) - env(safe-area-inset-bottom));padding:20px var(--side);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;overflow:auto}
+    .am>.tour.gone{transform:translateY(100%)}
+    @starting-style{.am>.tour{opacity:1;transform:translateY(100%)}}
+    /* What someone reaches with the Tab key, or the tour speaks of, never lies under it. */
+    html:has(.tour:not(.gone)){scroll-padding-bottom:calc(var(--dock) + 296px)}
     /* The question, and under it two answers that are equally wide. */
     .either,.either.alone{display:grid;grid-template-columns:minmax(0,1fr)}
     .pair{grid-template-columns:repeat(2,minmax(min-content,1fr))}
@@ -400,6 +416,12 @@
 .wide-t:focus-visible thead tr > :last-child { box-shadow: 12px 0 var(--focus); }
 /* The edge of a picture that opens something, without a gap. .picture is the link or button itself. */
 .picture:focus-visible, .swatch:focus-visible > span, .card:has(h3 a:focus-visible) .lights, .panes input:focus-visible ~ .one, .horizon > input:focus-visible ~ i { outline: 4px solid transparent; outline-offset: 0; box-shadow: 0 0 0 4px var(--focus); }
+
+/* The thing that the tour speaks of looks as if the Tab key had reached it: the same words of light, in its own place. */
+:is(.am:has([data-at=pg]) [data-tour=pg]:not(.picture), .am:has([data-at=filter]) [data-tour=filter], .am:has([data-at=search]) [data-tour=search], .am:has([data-at=compare]) [data-tour=compare], .am:has([data-at=deposit]) [data-tour=deposit]) { outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); }
+/* In a sentence the light stays close to the words. */
+.am:has([data-at=filter]) .quiet[data-tour=filter] { border-radius: var(--radius-small); box-shadow: 0 0 0 2px var(--focus); }
+.am:has([data-at=pg]) [data-tour=pg].picture { box-shadow: 0 0 0 4px var(--focus); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 /* High contrast on Windows takes colours and shadows away: draw the edges, and what is chosen, as lines. */

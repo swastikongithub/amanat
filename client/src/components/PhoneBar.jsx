@@ -15,7 +15,7 @@ export function PhoneBar() {
   ]
   return (
     <nav aria-label={t('nav.quick')} className="dock">
-      {links.map(([to, icon, key, here]) => <Link key={icon} to={to} aria-current={here ? 'page' : undefined}><Icon name={icon} />{t(key)}</Link>)}
+      {links.map(([to, icon, key, here]) => <Link key={icon} to={to} data-tour={to === '/me' ? 'deposit' : undefined} aria-current={here ? 'page' : undefined}><Icon name={icon} />{t(key)}</Link>)}
     </nav>
   )
 }

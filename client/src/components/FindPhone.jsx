@@ -21,7 +21,7 @@ function SearchButton() {
   useEffect(() => whenIdle(load), [])
   return (
     <>
-      <Pane className="square find-search" aria-label={t('nav.search')} aria-haspopup="dialog" onClick={() => { setOpen(true); if (!Search) load() }}>
+      <Pane className="square find-search" data-tour="search" aria-label={t('nav.search')} aria-haspopup="dialog" onClick={() => { setOpen(true); if (!Search) load() }}>
         <Icon name="search" />
       </Pane>
       {Search && <Search open={open} onClose={() => setOpen(false)} />}
@@ -90,7 +90,7 @@ export function FindPhone(find) {
         <h1 aria-live="polite">{title}</h1>
         <p role={note ? 'status' : undefined}>{line || '\u00a0'}</p>
         <SearchButton />
-        <Pane className="find-field" aria-haspopup="dialog" aria-describedby="find-field-is" onClick={() => setOpen(true)}>
+        <Pane className="find-field" data-tour="filter" aria-haspopup="dialog" aria-describedby="find-field-is" onClick={() => setOpen(true)}>
           <span>{chosenWords(t, filters)}</span><Icon name="filters" />
         </Pane>
         <span id="find-field-is" hidden>{t('find.field')}</span>
@@ -98,7 +98,7 @@ export function FindPhone(find) {
       {loading ? <LoadingCard /> : pgs.length === 0 ? instead() : (
         <>
           <ul className="big-cards" aria-label={t('find.pgs')}>
-            {pgs.map((pg, i) => <PhoneCard key={pg.id} pg={pg} sky={skies.get(pg.id)} mixed={mixed} first={!i && !opened} />)}
+            {pgs.map((pg, i) => <PhoneCard key={pg.id} pg={pg} sky={skies.get(pg.id)} mixed={mixed} first={!i && !opened} tour={i ? undefined : 'pg'} />)}
           </ul>
           {total > pgs.length && <p className="find-more">{t('find.firstOnes', { shown: pgs.length, count: total })}</p>}
           <p className="find-more">{t('find.missing')} <Pane quiet arrow="next" to="/pgs/new">{t('find.tell')}</Pane></p>

@@ -60,7 +60,7 @@ function Say({ value, total, loading, onOpen }) {
         if (part === 'n') return <b key={i}>{count}</b>
         if (!words[part]) return <span key={i}>{part}</span>
         const key = part === 'cost' ? 'max' : part
-        return <Pane key={i} quiet arrow="down" aria-haspopup="dialog" aria-describedby={`ask-${key}`} onClick={() => onOpen(key)}>{words[part]}</Pane>
+        return <Pane key={i} quiet arrow="down" data-tour="filter" aria-haspopup="dialog" aria-describedby={`ask-${key}`} onClick={() => onOpen(key)}>{words[part]}</Pane>
       })}
     </h1>
   )
@@ -130,7 +130,7 @@ function ChosenPg({ pg, sky }) {
         {factsOf(t, pg).map(([key, value, meaning]) => <p key={key} className={`known ${key}`}><b>{value}</b> <span>{meaning}</span></p>)}
       </div>
       <div className="first-act">
-        <Link className="btn" to={`/pgs/${pg.id}`} state={{ sky, list: true }} {...grow('row', pg.id)} aria-label={t('find.seeLabel', { name: pg.name })}>{t('find.see')}</Link>
+        <Link className="btn" data-tour="pg" to={`/pgs/${pg.id}`} state={{ sky, list: true }} {...grow('row', pg.id)} aria-label={t('find.seeLabel', { name: pg.name })}>{t('find.see')}</Link>
       </div>
     </>
   )
