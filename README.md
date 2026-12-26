@@ -2,11 +2,11 @@
 
 **Amanat helps students get their deposit back, and shows the next student which PGs give it back.**
 
-![Looking through PGs. Each bar of light is one student. Warm light means that the money came back.](docs/find.gif)
+![The first page of the site. It begins at night, with one sheet of glass for each of 156 PGs. While you scroll, a deposit fills with light and it becomes morning.](docs/landing.gif)
 
 *Amanat* (अमानत, ਅਮਾਨਤ) is a word for something that you give to a person to keep safe, and that must come back to you. A deposit is exactly that.
 
-> Every PG, person, number and paper in these pictures is made up. The site is not open to the public yet.
+> The site is not open to the public yet, and no student has shared a result. So the names of the PGs in the first pictures are real, and none of them has a record: a clear glass says nothing good or bad about a PG. The pictures that show results use invented PGs, called "Test PG", with made-up people, numbers and papers.
 
 ## What is this about?
 
@@ -17,13 +17,24 @@ Sometimes it comes back late, or only a part of it, or not at all. Then two thin
 1. **The student has no proof ready.** The agreement, the receipts and the photos of the room are hard to find when they are needed.
 2. **The next student cannot know.** Nobody told them how this PG treats deposits.
 
-Amanat helps with both. It is a website for students near LPU, in the areas Law Gate and Green Valley.
+Amanat helps with both. It is a website for students near LPU, in the areas Law Gate and Green Valley. Its list has 156 real PGs there, such as 7 Star Apartment, Ace Tower, AG Homes, Aj Apartment and Blueberry PG.
+
+## The first page
+
+The first page explains all of this to someone who has never heard of it. It is one place, and the scroll is the time:
+
+1. **Night.** Every sheet of glass is one PG, and not one is lit yet. Your mouse or your finger is a lamp: hold it over a glass, and you read the name of that PG.
+2. **Your deposit.** Type what you paid, and it stands on a glass of your own. It is never saved or sent.
+3. **It fills with proof,** from the day you move in until the day the money is due.
+4. **Morning.** This is how it could look when students share what happened. Those lights are made up, and the page says so.
+
+It is drawn in 3D, and it is made for weak phones too. A phone with little memory, a slow connection or a computer without a graphics card gets the same place drawn flat. When nobody touches the page, it draws nothing. If you have asked your device for less motion, the scenes simply stand below each other.
 
 ## How to read the lights
 
 **Each light is one student who left that PG.**
 
-![The page of one PG: 9 of 12 students got all of their deposit back](docs/one-pg.jpg)
+![The page of an invented PG: 9 of 12 students got all of their deposit back](docs/one-pg.jpg)
 
 | The light | What happened to that student's deposit |
 |---|---|
@@ -38,9 +49,13 @@ So one look at this page is enough: 7 on time, 2 late, 1 in part, 2 nothing. You
 
 ### 1. Find a PG that fits
 
-Choose who it is for, where, and how much it may cost. No account is needed for this.
+Look through all 156 PGs, or type a name. No account is needed for this.
 
-<p align="center"><img src="docs/filter.gif" width="300" alt="On a phone: choosing Girls and Law Gate, then opening one of the 3 PGs that fit"></p>
+![Looking through real PGs: Ace Tower, AG Homes and Aj Apartment. All of them are clear glass, because nobody has shared a result yet](docs/find.gif)
+
+You can also choose who it is for, where, and how much it may cost. Where a fact is not known yet, the site says so and tells you what to ask.
+
+<p align="center"><img src="docs/filter.gif" width="300" alt="On a phone: choosing Law Gate, then opening Aanjanay PG, one of the 8 PGs there"></p>
 
 ### 2. Save your proof while you live there
 
@@ -102,6 +117,8 @@ The average of all cases becomes a score out of 5.
 
 | Part | Today |
 |---|---|
+| The first page | Works |
+| The list of PGs | 156 real names in Green Valley and Law Gate. Rent, walking time and who a PG is for are mostly not known yet |
 | Finding and comparing PGs | Works |
 | Saving rent, papers and room photos | Works |
 | Leaving, refund and the PDF | Works |
@@ -150,6 +167,7 @@ To stop, press `Ctrl` and `C` in the terminal.
 | Part | Made with |
 |---|---|
 | What you see | React, Vite, Tailwind CSS, GSAP, and ShaderGradient for the sky |
+| The first page | React Three Fiber and three.js, with a flat version on a plain canvas. They share one description of the scenes, `client/src/lib/home.js` |
 | The server | Node.js and Express, with Zod to check every request |
 | The database | MongoDB with Mongoose |
 | Tests | Vitest, Supertest and Playwright |
@@ -167,7 +185,7 @@ To stop, press `Ctrl` and `C` in the terminal.
 1. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and your own address in `ADMIN_EMAILS` into `.env`. The return address for Google is `http://localhost:5173/api/auth/google/callback`.
 2. Sign in at http://localhost:5173/staff/signin and import a CSV file. Its columns are in [PROJECT_BRIEF.md](PROJECT_BRIEF.md), section 6. Rows without a known "boys, girls or co-living" are fine.
 
-Files in `data/` stay on your computer: Git ignores them.
+Files in `data/` stay on your computer: Git ignores them. Some names and places in our list come from OpenStreetMap, © OpenStreetMap contributors.
 
 **Run the tests.** Once, download the test browser:
 
