@@ -1,5 +1,5 @@
-// How full the pane that is yours is on each screen of the sign-in. It is full when you are in.
-export const LIGHT = { start: 0.04, young: 0.04, age: 0.34, keep: 0.67 }
+// How full the pane that is yours is on each screen of the sign-in. going: Google opens. It is full when you are in.
+export const LIGHT = { start: 0.04, young: 0.04, age: 0.34, keep: 0.67, going: 0.9, in: 1 }
 
 // Which screen the address asks for. The second step needs the answer of the first, so a link straight to it opens the first.
 export function stepOf(params, adult) {
@@ -11,6 +11,14 @@ export function stepOf(params, adult) {
 // The page they came from. The server takes 500 letters at most, and a long search in Hindi has more. Then Find a PG opens instead.
 const LONGEST = 500
 export const nextOf = (params) => { const next = params.get('next'); return next && next.length <= LONGEST ? next : undefined }
+
+// Where somebody goes who is in. Anyone can write an address, so only a path of this site counts, and never the sign-in itself.
+export function wayOf(params, origin) {
+  const next = params.get('next')
+  let url
+  try { url = new URL(next?.startsWith('/') ? next : '/me', origin) } catch { return '/me' }
+  return url.origin === origin && !url.pathname.startsWith('//') && url.pathname !== '/signin' ? url.pathname + url.search + url.hash : '/me'
+}
 
 // What the server puts in the address when signing in did not work, and what we say about it.
 // "google" can be a fault of Google or of ours, so the words blame nobody.

@@ -8,9 +8,10 @@ export function createGoogle(env) {
     redirectUri: `${env.APP_URL}/api/auth/google/callback`,
   })
   return {
-    authUrl: ({ state, nonce, challenge }) => client().generateAuthUrl({
+    // same: the account that was just chosen. Google goes straight on with it, and only asks if it is not signed in there any more.
+    authUrl: ({ state, nonce, challenge, same }) => client().generateAuthUrl({
       scope: ['openid', 'email', 'profile'],
-      prompt: 'select_account',
+      ...(same ? { login_hint: same } : { prompt: 'select_account' }),
       state,
       nonce,
       code_challenge: challenge,

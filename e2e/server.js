@@ -1,5 +1,6 @@
 // The built site with an empty database of its own, for the browser tests. Playwright starts and stops it.
 import { fileURLToPath } from 'node:url'
+import express from 'express'
 import mongoose from 'mongoose'
 import { startLocalDb } from '../server/scripts/localDb.js'
 import { seedRecords } from '../server/scripts/records.js'
@@ -29,4 +30,17 @@ if (env.PUBLIC_RATINGS) await seedRecords()
 const limits = Object.fromEntries(Object.entries(RULES.limits).map(([name, rule]) => [name, { ...rule, limit: 100_000 }]))
 // Stands in for the program that reads photos: it reads the same words on every one.
 const reader = { read: async () => 'Test PG 1. Paid ₹38,000 on 3 March 2025. Aadhaar 0000 1111 2222' }
-createApp({ env, limits, reader, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }).listen(env.PORT)
+// Stands in for Google: a page to choose an account on, or straight on when it is told which one. A code is the account and the number it was asked with.
+const google = {
+  authUrl: ({ state, nonce, same }) => `/test-google?${new URLSearchParams({ state, nonce, ...(same && { same }) })}`,
+  exchange: async ({ code }) => { const [who, nonce] = code.split('.'); return { sub: `g:${who}`, email: `${who}@example.test`, emailVerified: true, name: `${who[0].toUpperCase()}${who.slice(1)} Test`, nonce } },
+}
+const site = express()
+site.get('/test-google', ({ query: { state, nonce, same } }, res) => {
+  const back = (who) => `/api/auth/google/callback?${new URLSearchParams({ state, code: `${who}.${nonce}` })}`
+  if (same) return res.redirect(back(same.slice(2)))
+  const who = ['anna', 'bilal', 'chitra', 'divya'].map((name) => `<p><a href="${back(name).replaceAll('&', '&amp;')}">${name}</a></p>`)
+  res.set('Cache-Control', 'no-store').send(`<!doctype html><title>Test Google</title><h1>Choose an account</h1>${who.join('')}`)
+})
+site.use(createApp({ env, limits, reader, google, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }))
+site.listen(env.PORT)

@@ -17,6 +17,8 @@ export const PROMISES = ['meals', 'wifi', 'laundry', 'power_backup', 'cleaning']
 export const RULES = Object.freeze({
   sessionMs: 30 * DAY,
   staffSessionMs: 8 * HOUR,
+  signInWindows: 5, // sign-ins that one browser can have open at once
+  sameAccountMs: 10 * 60_000, // how long a new student may take for the two questions without choosing the Google account again
   // The words of the second step of signing in. Give this a new value with every change to them. "draft" stays until a lawyer has approved them.
   consentVersion: '2026-12-draft-2',
   jsonLimit: '100kb',

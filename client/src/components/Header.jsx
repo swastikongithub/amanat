@@ -16,7 +16,7 @@ const CHECK = /^\/staff\/(cases|stays|reviews|words|answers|claims)\//
 
 export function Header({ staff, owner }) {
   const { t } = useTranslation()
-  const { data: me } = useMe()
+  const { data: me, isPending } = useMe()
   const signOut = useSignOut(staff)
   const { pathname, search } = useLocation()
   const { data: mine } = useOwnerPgs(!!owner && !!me?.owner)
@@ -31,6 +31,7 @@ export function Header({ staff, owner }) {
   const here = CHECK.test(pathname) ? '/staff' : pathname
   const page = (to, key, { className, tour, now = here === to } = {}) => <Link key={to} className={className} data-tour={tour} to={to} aria-current={now ? 'page' : undefined}>{t(`nav.${key}`)}</Link>
   const wide = { className: 'wide-only' }
+  // Until we know who this is, the place of "Sign in" stays empty: nobody who is in may read it, not even for a moment.
   // After signing in, people go on with what they were doing.
   const signIn = pathname === '/signin' ? pathname : `/signin?next=${encodeURIComponent(pathname + search)}`
   return (
@@ -50,7 +51,7 @@ export function Header({ staff, owner }) {
             {page('/compare', 'compare', { ...wide, tour: 'compare' })}
             {page('/me', 'deposit', { ...wide, tour: 'deposit', now: onDeposit(pathname) })}
             {me?.owner && page('/owner', 'yourPg', wide)}
-            {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page(signIn, 'signIn', here === '/pgs' ? wide : {})}
+            {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page(signIn, 'signIn', { className: [here === '/pgs' && 'wide-only', isPending && 'invisible'].filter(Boolean).join(' ') })}
           </nav>
         )}
       </div>

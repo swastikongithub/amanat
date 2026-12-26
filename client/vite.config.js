@@ -12,6 +12,16 @@ const preloadFonts = {
     .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: `/${f}` }, injectTo: 'head' })),
 }
 
+// The sign-in is a night sky, and its first moment would be a white flash between Google's page and ours. So its page has the colour --night
+// before any stylesheet is there. A build gets a file of its own for it, signin.html, which server/src/client.js sends.
+const atNight = (html) => html.replace('<html ', '<html style="background:#0B1634" ')
+const darkSignIn = {
+  name: 'dark-sign-in',
+  enforce: 'post',
+  transformIndexHtml: (html, { originalUrl }) => (/^\/signin(\?|$)/.test(originalUrl ?? '') ? atNight(html) : html),
+  generateBundle: { order: 'post', handler(_, bundle) { this.emitFile({ type: 'asset', fileName: 'signin.html', source: atNight(String(bundle['index.html'].source)) }) } },
+}
+
 // en.json is one file for people and two for browsers: i18n/now.js gets what the first pages need, and i18n/later.js the rest.
 const WORDS = fileURLToPath(new URL('./src/i18n/en.json', import.meta.url))
 const splitWords = {
@@ -30,6 +40,6 @@ const splitWords = {
 export default defineConfig(({ command }) => ({
   root: import.meta.dirname,
   define: { __PARTS__: command === 'serve' || process.env.PARTS === 'true' },
-  plugins: [splitWords, react(), tailwindcss(), preloadFonts],
+  plugins: [splitWords, react(), tailwindcss(), preloadFonts, darkSignIn],
   build: { assetsInlineLimit: 0 },
 }))

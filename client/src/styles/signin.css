@@ -26,6 +26,10 @@
   .enter-words>.quiet{margin-top:28px}
   .enter-words{animation:enter-words var(--mid) var(--ease)}
   @keyframes enter-words{from{opacity:0}}
+  /* Back from Google, the pane opens like a door: its light grows from the glass to the whole screen. The next page appears out of it. */
+  .door{position:fixed;inset:0;z-index:9;background:var(--warm-1);animation:door var(--slow) var(--ease) both}
+  @keyframes door{from{clip-path:var(--door);opacity:0}30%{opacity:1}to{clip-path:inset(0 0 0 0 round 0px)}}
+  .enter.arrived h1{overflow-wrap:anywhere}
   .enter-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .enter-act>p{order:1;margin-left:16px}
 
@@ -60,6 +64,7 @@
     .keep .enter-sky{padding-bottom:40px}
     .enter-water{min-height:0;padding:56px 0 calc(24px + env(safe-area-inset-bottom))}
     .keep .enter-water{padding-top:28px}
+    .arrived .enter-water{min-height:24svh}
     .enter-lead{@apply text-body;margin-top:0;max-width:none}
     .enter-facts{margin-top:0}
     .enter-lead+.enter-facts{margin-top:20px}

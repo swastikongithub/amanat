@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import en from '../i18n/en.json'
-import { LIGHT, PROBLEMS, nextOf, paneOf, stepOf, wrongOf } from './signin.js'
+import { LIGHT, PROBLEMS, nextOf, paneOf, stepOf, wayOf, wrongOf } from './signin.js'
 
 const at = (search, adult = false) => stepOf(new URLSearchParams(search), adult)
 
@@ -22,7 +22,9 @@ describe('the steps of the sign-in', () => {
   it('puts more light in the pane with each step, and is never full before someone is in', () => {
     expect(LIGHT.start).toBeLessThan(LIGHT.age)
     expect(LIGHT.age).toBeLessThan(LIGHT.keep)
-    expect(LIGHT.keep).toBeLessThan(1)
+    expect(LIGHT.keep).toBeLessThan(LIGHT.going)
+    expect(LIGHT.going).toBeLessThan(1)
+    expect(LIGHT.in).toBe(1)
   })
 })
 
@@ -31,6 +33,13 @@ it('leaves a way back out that the server would refuse', () => {
   expect(after('/me/rent?month=2026-12')).toBe('/me/rent?month=2026-12')
   expect(after(`/pgs?q=${encodeURIComponent('ल'.repeat(100))}`)).toBeUndefined()
   expect([after(''), nextOf(new URLSearchParams())]).toEqual([undefined, undefined])
+})
+
+it('sends somebody who is in only to a page of this site', () => {
+  const way = (next) => wayOf(new URLSearchParams({ next }), 'https://amanat.example')
+  expect(way('/pgs/new?x=1#top')).toBe('/pgs/new?x=1#top')
+  expect(wayOf(new URLSearchParams(), 'https://amanat.example')).toBe('/me')
+  for (const bad of ['', 'https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)', '/.//evil.example', '/x/..//evil.example', '/%2e//evil.example', '/x/%2E%2e/\\evil.example', '//', '/signin?next=/signin']) expect([bad, way(bad)]).toEqual([bad, '/me'])
 })
 
 it('says the true cause of a fault', () => {

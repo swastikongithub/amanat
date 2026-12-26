@@ -61,7 +61,7 @@ They stay real inputs or buttons for the keyboard and for screen readers: `radio
 
 Pictures: `signup-computer`, `signup-age-computer`, `signup-keep-computer`, `signup-phone`, `signup-age-phone`, `signup-keep-phone`.
 
-No card, no form, no tick boxes. The whole screen is the sky, with **one large pane that is yours**. It is almost empty, and each step puts light in it: 4%, 34%, 67%, and full when you are in. Then it glides to its place on My deposit, with `Flip`, 0.45 s.
+No card, no form, no tick boxes. The whole screen is the sky, with **one large pane that is yours**. It is almost empty, and each step puts light in it: 4%, 34%, 67%, and full when you are in. Then night becomes dawn, and the pane opens like a door to the page they were going to (Swastik asked for something creative here, 27 December 2026).
 
 | Screen | Says | Controls |
 |---|---|---|

@@ -15,7 +15,8 @@ export function builtClient() {
   client.use(express.static(dist, { index: false, maxAge: '1h' }))
   client.get('/{*path}', (req, res) => {
     const data = dataOf(req)
-    res.sendFile('index.html', { root: dist, headers: { 'Cache-Control': 'no-cache', ...(data && { Link: `<${data}>; rel=preload; as=fetch; crossorigin` }) } })
+    // The sign-in has a page that is dark from the first moment, see vite.config.js.
+    res.sendFile(req.path === '/signin' ? 'signin.html' : 'index.html', { root: dist, headers: { 'Cache-Control': 'no-cache', ...(data && { Link: `<${data}>; rel=preload; as=fetch; crossorigin` }) } })
   })
   return client
 }

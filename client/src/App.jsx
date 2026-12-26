@@ -12,9 +12,9 @@ import { Toast } from './components/Toast.jsx'
 import { laterWords } from './lib/i18n.js'
 import { chooseRecord } from './lib/record.js'
 import { useMe } from './lib/session.js'
-import { cssSky, isLight } from './lib/skies.js'
+import { SKIES, cssSky, isLight, readable } from './lib/skies.js'
 import { useStays } from './lib/stays.js'
-import { useSkyOnTop } from './lib/top.js'
+import { useSkyOnTop, useTopSky } from './lib/top.js'
 import FindPg from './pages/FindPg.jsx'
 import Pg from './pages/Pg.jsx'
 
@@ -35,10 +35,19 @@ function frame(pathname, me) {
   }
 }
 
+// The sky of the sign-in, for the moment until its code is there.
+const evening = readable(SKIES.Dusk, 0.72)
+function Evening() {
+  const { t } = useTranslation()
+  useTopSky(evening)
+  return <Page title={t('common.loading')} className=""><div className="min-h-svh" style={{ background: cssSky(evening, 0.76) }} /></Page>
+}
+
 function Loading() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   if (pathname === '/me') return <LoadingDeposit />
+  if (pathname === '/signin') return <Evening />
   return <Page title={t('common.loading')} className="w page min-h-svh"><Shapes><b className="sk h-10 w-60" /><b className="sk w-80 max-w-full" /></Shapes></Page>
 }
 

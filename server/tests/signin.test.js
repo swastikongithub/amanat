@@ -25,6 +25,8 @@ async function through(agent, user, intent) {
   const state = stateOf(await start(agent, intent))
   return (await agent.get(`/api/auth/google/callback?code=${user}&state=${state}`)).headers.location
 }
+// The page that opens after a sign-in: a moment of light, and then `path`.
+const arrive = (path, how = 'back') => `/signin?in=${how}&next=${encodeURIComponent(path)}`
 const whoIs = async (agent) => (await agent.get('/api/me')).body.user
 const userOf = (code) => User.findOne({ googleId: `google:${code}` }).lean()
 // Somebody who agreed to an older text, a while ago.
@@ -34,7 +36,7 @@ const addUser = (code, change) => User.create({ googleId: `google:${code}`, name
 describe('signing in with Google', () => {
   it.each([
     {}, { adult: true }, { consent: true }, { adult: false, consent: true }, { adult: true, consent: false },
-    { signIn: false }, { signIn: 'yes' }, { signIn: true, adult: true }, { signIn: true, consent: true }, { signIn: true, ...agree }, { signIn: true, staff: true }, { staff: true, ...agree },
+    { signIn: false }, { signIn: true, same: true }, { same: true }, { signIn: 'yes' }, { signIn: true, adult: true }, { signIn: true, consent: true }, { signIn: true, ...agree }, { signIn: true, staff: true }, { staff: true, ...agree },
   ])('needs both answers, or an account that is there already, and never a mix: %j', async (body) => {
     expect((await start(request(testApp()), body)).status).toBe(400)
     expect(await User.countDocuments()).toBe(0)
@@ -45,7 +47,7 @@ describe('signing in with Google', () => {
     for (let i = 0; i < 2; i++) {
       const state = stateOf(await start(agent, { ...agree, returnTo: '/pgs/new?x=1#reviews' }))
       const back = await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)
-      expect(back.headers.location).toBe('/pgs/new?x=1#reviews')
+      expect(back.headers.location).toBe(arrive('/pgs/new?x=1#reviews', i ? 'back' : 'new'))
     }
     const users = await User.find()
     expect(users).toHaveLength(1)
@@ -58,7 +60,7 @@ describe('signing in with Google', () => {
   it.each(ELSEWHERE)('never sends anyone to %s', async (returnTo) => {
     const agent = request.agent(testApp())
     const state = stateOf(await start(agent, { ...agree, returnTo }))
-    expect((await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)).headers.location).toBe('/me')
+    expect((await agent.get(`/api/auth/google/callback?code=student1&state=${state}`)).headers.location).toBe(arrive('/me'))
   })
 
   it('refuses a forged, reused or missing reply', async () => {
@@ -67,6 +69,10 @@ describe('signing in with Google', () => {
     const reply = async (who, query) => (await who.get(`/api/auth/google/callback?${query}`)).headers.location
     expect(await reply(request(testApp()), `code=student1&state=${state}`)).toBe('/signin?problem=expired')
     expect(await reply(agent, 'code=student1&state=wrong')).toBe('/signin?problem=expired')
+    expect((await agent.get('/api/me')).body.user).toBeNull()
+    // A wrong reply takes nothing away from the right one, which counts once.
+    expect(await reply(agent, `code=student1&state=${state}`)).toMatch(/^\/signin\?in=/)
+    await post(agent, '/api/auth/signout')
     expect(await reply(agent, `code=student1&state=${state}`)).toBe('/signin?problem=expired')
     expect((await agent.get('/api/me')).body.user).toBeNull()
   })
@@ -120,7 +126,7 @@ describe('"Sign in", for someone who has a record', () => {
   it('signs in an account that has agreed, and leaves what it agreed to as it was', async () => {
     const { id } = await addUser('back1', LONG_AGO)
     const agent = request.agent(testApp())
-    expect(await through(agent, 'back1', { ...known, returnTo: '/me/rent?month=2026-12' })).toBe('/me/rent?month=2026-12')
+    expect(await through(agent, 'back1', { ...known, returnTo: '/me/rent?month=2026-12' })).toBe(arrive('/me/rent?month=2026-12'))
     expect(await whoIs(agent)).toMatchObject({ name: 'Test Back 1' })
     // The name and the email follow Google.
     expect(await userOf('back1')).toMatchObject({ _id: new mongoose.Types.ObjectId(id), name: 'Test Back 1', email: 'back1@example.test', ...LONG_AGO })
@@ -138,7 +144,7 @@ describe('"Sign in", for someone who has a record', () => {
   it.each(ELSEWHERE)('never keeps the way back to %s', async (returnTo) => {
     expect(await through(request.agent(testApp()), 'nobody1', { ...known, returnTo })).toBe('/signin?problem=no_record')
     if (!await userOf('safe1')) await addUser('safe1', LONG_AGO)
-    expect(await through(request.agent(testApp()), 'safe1', { ...known, returnTo })).toBe('/me')
+    expect(await through(request.agent(testApp()), 'safe1', { ...known, returnTo })).toBe(arrive('/me'))
   })
 
   it('takes a staff account that never agreed for no record, and changes nothing about it', async () => {
@@ -209,6 +215,72 @@ describe('"Sign in", for someone who has a record', () => {
   })
 })
 
+describe('nothing on the way feels broken', () => {
+  // The stand-in for Google remembers what it was asked, and gives each window its own number back.
+  const windows = () => {
+    const asked = []
+    return { asked, authUrl: (q) => { asked.push(q); return `https://google.example.test/?state=${q.state}` }, exchange: async ({ code }) => { const [who, i] = code.split('-'); return { sub: `google:${who}`, email: `${who}@example.test`, emailVerified: true, name: 'Test Window', nonce: asked[i].nonce } } }
+  }
+  const back = async (agent, who, i, state) => (await agent.get(`/api/auth/google/callback?code=${who}-${i}&state=${state}`)).headers.location
+
+  it('lets somebody finish in either of two windows', async () => {
+    await addUser('two1', LONG_AGO)
+    for (const first of [0, 1]) {
+      const agent = request.agent(testApp({ google: windows() }))
+      const states = [stateOf(await start(agent, { ...known, returnTo: '/me/rent' })), stateOf(await start(agent, known))]
+      expect(await back(agent, 'two1', first, states[first])).toBe(arrive(first ? '/me' : '/me/rent'))
+      // The other window is late. This person is in already, so nothing went wrong.
+      expect(await back(agent, 'two1', 1 - first, states[1 - first])).toBe('/me')
+      expect(await whoIs(agent)).not.toBeNull()
+    }
+  })
+
+  it('remembers the last few windows, not every one that was ever opened', async () => {
+    await addUser('many1', LONG_AGO)
+    const agent = request.agent(testApp({ google: windows() }))
+    const states = []
+    for (let i = 0; i <= RULES.signInWindows; i++) states.push(stateOf(await start(agent, known)))
+    expect(await back(agent, 'many1', 0, states[0])).toBe('/signin?problem=expired')
+    expect(await back(agent, 'many1', 1, states[1])).toBe(arrive('/me'))
+  })
+
+  it('asks Google to go straight on with the same account, only for somebody who was just there', async () => {
+    const google = windows()
+    const agent = request.agent(testApp({ google }))
+    const res = await agent.get(`/api/auth/google/callback?code=fresh1-0&state=${stateOf(await start(agent, known))}`)
+    expect(res.headers.location).toBe('/signin?problem=no_record')
+    // Which account it was stays in their own browser for a few minutes. We save nothing.
+    const cookie = res.headers['set-cookie'].find((c) => c.startsWith('amanat.same='))
+    expect(cookie).toMatch(/Max-Age=600; Path=\/api\/auth; .*HttpOnly; SameSite=Lax/)
+    expect(JSON.stringify(await mongoose.connection.db.collection('sessions').find().toArray())).not.toContain('google:fresh1')
+
+    // A damaged one is as good as none.
+    const other = windows()
+    const broken = await request(testApp({ google: other })).post('/api/auth/google/start').set({ Origin: ORIGIN, Cookie: 'amanat.same=%E0%A4%A' }).send({ ...agree, same: true })
+    expect([broken.status, other.asked[0].same]).toEqual([200, undefined])
+
+    await start(agent, agree)
+    expect(google.asked[1].same).toBeUndefined()
+    const state = stateOf(await start(agent, { ...agree, same: true }))
+    expect(google.asked[2].same).toBe('google:fresh1')
+    const done = await agent.get(`/api/auth/google/callback?code=fresh1-2&state=${state}`)
+    expect(done.headers.location).toBe(arrive('/me/start', 'new'))
+    expect(done.headers['set-cookie'].find((c) => c.startsWith('amanat.same='))).toMatch(/amanat\.same=;/)
+  })
+
+  it('opens the form for somebody new, unless they were on their way to another page', async () => {
+    expect(await through(request.agent(testApp()), 'fresh2', { ...agree, returnTo: '/me' })).toBe(arrive('/me/start', 'new'))
+    expect(await through(request.agent(testApp()), 'fresh3', { ...agree, returnTo: '/pgs/new' })).toBe(arrive('/pgs/new', 'new'))
+  })
+
+  it('tells the real Google which account, instead of asking again', () => {
+    const google = createGoogle(testEnv({ GOOGLE_CLIENT_ID: 'test-id', GOOGLE_CLIENT_SECRET: 'test-secret' }))
+    const ask = (more) => new URL(google.authUrl({ state: 's', nonce: 'n', challenge: 'c', ...more })).searchParams
+    expect([ask().get('prompt'), ask().get('login_hint')]).toEqual(['select_account', null])
+    expect([ask({ same: '123' }).get('prompt'), ask({ same: '123' }).get('login_hint')]).toEqual([null, '123'])
+  })
+})
+
 describe('a fault on the way back from Google', () => {
   const kinds = [[{ ...known, returnTo: '/me' }, '/signin?problem=google&next=%2Fme'], [{ ...agree, returnTo: '/me' }, '/signin?problem=google&next=%2Fme'], [{ staff: true }, '/staff/signin?problem=google']]
 
@@ -255,7 +327,7 @@ it('keeps the cookie of the sign-in on the live site, behind a proxy that speaks
 describe('what somebody agreed to', () => {
   it('is written once, and a second round through the steps does not change it', async () => {
     await addUser('again1', LONG_AGO)
-    expect(await through(request.agent(testApp()), 'again1', agree)).toBe('/me')
+    expect(await through(request.agent(testApp()), 'again1', agree)).toBe(arrive('/me'))
     expect(await userOf('again1')).toMatchObject({ ...LONG_AGO, name: 'Test Again 1', email: 'again1@example.test' })
   })
 
@@ -269,7 +341,7 @@ describe('what somebody agreed to', () => {
     const agent = request.agent(testApp())
     await through(agent, 'reviewer', { staff: true })
     expect(await userOf('reviewer')).not.toHaveProperty('consentAt')
-    expect(await through(agent, 'reviewer', agree)).toBe('/me')
+    expect(await through(agent, 'reviewer', agree)).toBe(arrive('/me/start', 'new'))
     expect(await userOf('reviewer')).toMatchObject({ role: 'reviewer', consentVersion: RULES.consentVersion, consentAt: expect.any(Date), adultConfirmedAt: expect.any(Date) })
   })
 
@@ -284,7 +356,7 @@ describe('what somebody agreed to', () => {
       const { body, status } = await post(request.agent(app), '/api/auth/dev', { user: 'student777', ...agree })
       return [status, body.url]
     }))
-    expect(pages).toEqual(Array(6).fill([200, '/me']))
+    expect(pages.map(([status]) => status)).toEqual(Array(6).fill(200))
     expect(await User.countDocuments({ googleId: 'dev:student777' })).toBe(1)
   })
 })
@@ -294,8 +366,8 @@ describe('the developer sign-in', () => {
     const app = testApp()
     const dev = async (body) => (await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...body })).body.url
     expect(await dev(known)).toBe('/signin?problem=no_record')
-    expect(await dev(agree)).toBe('/me')
-    expect(await dev({ ...known, returnTo: '/me' })).toBe('/me')
+    expect(await dev(agree)).toBe(arrive('/me/start', 'new'))
+    expect(await dev({ ...known, returnTo: '/me' })).toBe(arrive('/me'))
     expect((await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...known, ...agree })).status).toBe(400)
   })
 

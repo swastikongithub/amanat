@@ -64,12 +64,12 @@ test('without a record, "Sign in" opens the first step and says why, and the way
   await press(page, 'student3')
   await expect(page).toHaveURL('/signin?problem=no_record&next=%2Fme')
   await heading(page, 'Are you 18 or older?')
-  await expect(page.getByRole('alert')).toHaveText('There is no record for this Google account yet. To start one, you need to be 18.')
+  await expect(page.getByRole('alert')).toContainText('There is no record for this Google account yet. To start one, you need to be 18.')
   await press(page, 'Yes, I am')
   await expect(page.getByRole('alert')).toHaveCount(0)
   await press(page, 'student3')
-  await expect(page).toHaveURL('/me')
-  await expect(page.getByRole('heading', { name: 'No deposit record yet' })).toBeVisible()
+  await expect(page).toHaveURL('/me/start')
+  await heading(page, 'Where do you live, and since when?')
   // Signed in, there is nothing to do here.
   await page.goto('/signin')
   await expect(page).toHaveURL('/me')
@@ -220,6 +220,102 @@ test('it stays readable with text twice as large', async ({ page }) => {
 
 test('a student who is signed in never sees the sign-in', async ({ page }) => {
   await newStudent(page)
+  const faults = []
+  page.on('pageerror', (e) => faults.push(e.message))
+  // It keeps the way they were going, and nothing breaks for a moment.
   await page.goto('/signin?next=%2Fpgs%2Fnew')
+  await expect(page).toHaveURL('/pgs/new')
+  await page.goto('/signin')
   await expect(page).toHaveURL('/me')
+  expect(faults).toEqual([])
+})
+
+// From here on with the stand-in for Google in e2e/server.js, which has a page to choose an account on.
+const choose = (page, who) => page.getByRole('link', { name: who }).click()
+const atGoogle = (page) => { let times = 0; page.on('framenavigated', (f) => { if (f.url().includes('/test-google') && f === page.mainFrame()) times++ }); return () => times }
+
+test('a new student chooses the Google account once, sees their light and starts with the form', async ({ page }) => {
+  const times = atGoogle(page)
+  await page.goto('/me')
+  await press(page, 'Sign in')
+  await choose(page, 'anna')
+  await heading(page, 'Are you 18 or older?')
+  await press(page, 'Yes, I am')
+  await press(page, 'Continue with Google')
+  await heading(page, 'Your light is on, Anna')
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await heading(page, 'Where do you live, and since when?')
+  await expect(page).toHaveURL('/me/start')
+  expect(times()).toBe(1)
+
+  // Signing out and in again: a greeting, and the page they came from. The sign-in is not in the way of Back.
+  await page.request.post('/api/auth/signout', { headers: { Origin: new URL(page.url()).origin } })
+  await page.goto('/pgs')
+  await page.goto('/signin?next=%2Fpgs%2Fnew')
+  await press(page, 'Sign in')
+  await choose(page, 'anna')
+  await heading(page, 'Welcome back, Anna')
+  await heading(page, 'Add a missing PG')
+  await expect(page).toHaveURL('/pgs/new')
+})
+
+test('another account can be chosen when the first has no record', async ({ page }) => {
+  await page.goto('/signin')
+  await press(page, 'Sign in')
+  await choose(page, 'bilal')
+  await expect(page.getByRole('alert')).toContainText('There is no record for this Google account yet')
+  await press(page, 'Use another Google account')
+  await expect(page.getByRole('heading', { name: 'Choose an account' })).toBeVisible()
+})
+
+test('two windows do not end each other, and going back to Google after signing in shows no fault', async ({ page, context }) => {
+  const other = await context.newPage()
+  for (const one of [page, other]) { await one.goto('/signin?step=1'); await press(one, 'Yes, I am'); await press(one, 'Continue with Google'); await expect(one.getByRole('link', { name: 'chitra' })).toBeVisible() }
+  await choose(page, 'chitra')
+  await expect(page).toHaveURL('/me/start')
+  await choose(other, 'chitra')
+  await expect(other).toHaveURL('/me')
+  await expect(other.getByRole('heading', { name: 'No deposit record yet' })).toBeVisible()
+})
+
+test('a tap goes on at once, and with reduced motion there is nothing to wait for', async ({ page, browser }) => {
+  const enter = async (one) => { await one.goto('/signin?step=1&next=%2Fpgs%2Fnew'); await press(one, 'Yes, I am'); await press(one, 'Continue with Google'); await choose(one, 'divya') }
+  // The two waits of the arrival take a minute here, so only the tap can end it.
+  await page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (run, ms, ...rest) => wait(run, ms > 1000 && ms < 1600 ? 60_000 : ms, ...rest) })
+  await enter(page)
+  await expect(page.getByRole('heading', { level: 1, name: /, Divya$/ })).toBeVisible()
+  await page.waitForTimeout(600)
+  await accessible(page, { resize: false })
+  await page.mouse.click(600, 400)
+  await expect(page).toHaveURL('/pgs/new')
+
+  const calm = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage()
+  const seen = []
+  await calm.exposeFunction('saw', (words) => seen.push(words))
+  await calm.addInitScript(() => new MutationObserver(() => { const h = document.querySelector('h1')?.textContent; if (h) window.saw(h) }).observe(document, { childList: true, subtree: true }))
+  await enter(calm)
+  await expect(calm).toHaveURL('/pgs/new')
+  expect(seen.filter((words) => /Divya/.test(words))).toEqual([])
+})
+
+test('the menu never says "Sign in" to somebody who is in', async ({ page }) => {
+  await newStudent(page)
+  let answer
+  await page.route('**/api/me', async (r) => { await new Promise((done) => { answer = done }); await r.continue() })
+  await page.goto('/pgs')
+  await expect(page.getByRole('heading', { name: 'All 5 PGs' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
+  answer()
+  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible()
+})
+
+test('the sign-in is dark from its first moment, and other pages are not', async ({ page }) => {
+  const first = async (path) => (await (await page.request.get(path)).text()).match(/<html[^>]*>/)[0]
+  expect(await first('/signin?in=back')).toContain('background:#0B1634')
+  expect(await first('/pgs')).not.toContain('background')
+  await page.goto('/signin')
+  await heading(page, 'Keep proof from the first day')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Compare' }).click()
+  await expect(page).toHaveURL('/compare')
+  expect(await page.evaluate(() => document.documentElement.style.background)).toBe('')
 })
