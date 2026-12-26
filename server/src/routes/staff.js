@@ -28,7 +28,7 @@ const details = z.strictObject({
   operator: optionalText(120),
   area: z.enum(AREAS),
   address: optionalText(300),
-  type: z.enum(PG_TYPES),
+  type: z.enum(PG_TYPES).optional(),
   rent: paise,
   rentDate: calendarDate.optional(),
   deposit: paise,

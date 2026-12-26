@@ -33,7 +33,7 @@ const COLUMNS = [
   ['operator', 'operator', text(120)],
   ['area', 'area', oneOf(AREAS), true],
   ['address', 'address', text(300)],
-  ['type', 'type', oneOf(PG_TYPES), true],
+  ['type', 'type', oneOf(PG_TYPES)],
   ['advertised_rent', 'rent', rupees],
   ['rent_date', 'rentDate', pastDate],
   ['public_phone', 'phone', phone],

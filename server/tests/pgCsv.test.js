@@ -74,6 +74,12 @@ describe('reading a PG list', () => {
     expect(readPgCsv(csv, { today: '2026-12-24' }).rows[0].building).toMatchObject({ rent: 700000, address: 'Shop 4, Test "Market"' })
   })
 
+  it('takes a PG when nobody knows yet if it is for boys or girls', () => {
+    const { rows, errors } = read(row({ type: '' }))
+    expect(errors).toEqual([])
+    expect(rows[0].building).not.toHaveProperty('type')
+  })
+
   it('refuses a rent of zero or below, a future check date, and a rent without its date', () => {
     expect(read(row({ rent: '0' })).errors[0]).toMatchObject({ field: 'advertised_rent' })
     expect(read(row({ rent: '-5' })).errors[0]).toMatchObject({ field: 'advertised_rent' })

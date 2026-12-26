@@ -11,7 +11,8 @@ const schema = new mongoose.Schema({
   operator: { type: mongoose.ObjectId, ref: 'Operator', index: true },
   area: { type: String, enum: AREAS, required: true },
   address: String,
-  type: { type: String, enum: PG_TYPES, required: true },
+  // Blank while nobody knows who it is for.
+  type: { type: String, enum: PG_TYPES },
   rent: paise,
   rentDate: String,
   deposit: paise,

@@ -106,6 +106,19 @@ describe('searching without an account', () => {
     expect(await names('?q=nothing')).toEqual([])
   })
 
+  it('still shows a PG to boys and to girls while nobody knows who it is for', async () => {
+    await upload(csv({ name: 'Test PG Open', type: '', walk: 1 }))
+    expect(await names('?who=girls')).toEqual(['Test PG Open', 'Test PG Mixed', 'Test PG Green'])
+    expect(await names('?who=boys')).toEqual(['Test PG Open', 'Test PG Blue', 'Test PG Mixed', 'Test PG Shut'])
+    expect((await visitor.get('/api/pgs')).body.pgs[0]).not.toHaveProperty('type')
+  })
+
+  it('says the address on the page of a PG', async () => {
+    await Building.updateOne({ name: 'Test PG Blue' }, { address: 'Test Street 1' })
+    const { id } = await Building.findOne({ name: 'Test PG Blue' })
+    expect((await visitor.get(`/api/pgs/${id}`)).body.pg).toMatchObject({ address: 'Test Street 1' })
+  })
+
   it('refuses filters it does not know', async () => {
     for (const q of ['?area=Mars', '?max=abc', '?area[$ne]=x', '?q[$regex]=.*']) expect((await visitor.get(`/api/pgs${q}`)).status).toBe(400)
   })
@@ -157,6 +170,11 @@ describe('the list for staff', () => {
       expect((await res).status).toBe(400)
     }
     expect((await Building.findById(id)).name).toBe('Test PG Old')
+  })
+
+  it('saves a PG without saying who it is for', async () => {
+    expect((await save({}, { type: undefined })).status).toBe(200)
+    expect((await Building.findById(id)).type).toBeUndefined()
   })
 
   it('changes the status, and logs it', async () => {

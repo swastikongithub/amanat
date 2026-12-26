@@ -21,6 +21,7 @@ const inList = (b) => ({ id: b._id, name: b.name, area: b.area, type: b.type, st
 const onPage = (b) => ({
   ...inList(b),
   earlierNames: b.earlierNames,
+  address: b.address,
   operator: b.operator && { id: b.operator._id, name: b.operator.name },
   rentDate: b.rentDate,
   deposit: b.deposit,
@@ -71,7 +72,8 @@ export function pgRoutes({ env, limits, now }) {
     const found = await Building.find({
       status: { $ne: 'hidden' },
       ...(area && { area }),
-      ...(who && { type: { $in: [who, 'co-living'] } }),
+      // null: nobody knows yet who it is for, so it may fit.
+      ...(who && { type: { $in: [who, 'co-living', null] } }),
     }, 'name earlierNames area type status walkMinutes rent gateCloses').lean()
     const words = plain(q).split(' ')
     const named = found.filter((b) => { const names = plain([b.name, ...b.earlierNames, b.area].join(' ')); return words.every((w) => names.includes(w)) })
