@@ -1,3 +1,4 @@
+import mongoose from 'mongoose'
 import { Building } from '../src/models/Building.js'
 import { findOrAddOperator } from '../src/models/Operator.js'
 
@@ -9,8 +10,16 @@ const PGS = [
   { name: 'Test PG 5', area: 'Law Gate', type: 'boys', walkMinutes: 9, status: 'possibly_closed' },
 ]
 
+export const REAL_LIST = 'amanat-real' // the name of the database with real PGs
+
+// Nothing made up may stand beside a real name. Everything that writes test data asks this first.
+export function onlyTestList() {
+  if (mongoose.connection.name === REAL_LIST) throw new Error('Test data may not go into the list of real PGs.')
+}
+
 // Clearly fake PGs for looking around. Never for an online database.
 export async function seedPgs(uri) {
+  onlyTestList()
   const hosts = uri.replace(/^mongodb:\/\//, '').split('/')[0].split(',')
   if (!uri.startsWith('mongodb://') || !hosts.every((h) => /^(127\.0\.0\.1|localhost):\d+$/.test(h))) {
     throw new Error('Test data may only go into the database on this computer.')

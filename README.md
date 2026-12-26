@@ -162,6 +162,13 @@ To stop, press `Ctrl` and `C` in the terminal.
 | `design/` | Pictures of every screen, drawn before it was built |
 | `docs/` | The pictures on this page |
 
+**A list of real PGs.** `npm run dev` alone starts with an empty list and without test users. It has a database and a folder for files of its own, so real names never stand beside made-up records. To fill it:
+
+1. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and your own address in `ADMIN_EMAILS` into `.env`. The return address for Google is `http://localhost:5173/api/auth/google/callback`.
+2. Sign in at http://localhost:5173/staff/signin and import a CSV file. Its columns are in [PROJECT_BRIEF.md](PROJECT_BRIEF.md), section 6. Rows without a known "boys, girls or co-living" are fine.
+
+Files in `data/` stay on your computer: Git ignores them.
+
 **Run the tests.** Once, download the test browser:
 
 | Your computer | Command |

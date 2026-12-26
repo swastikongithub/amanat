@@ -10,6 +10,7 @@ import { Stay } from '../src/models/Stay.js'
 import { StudentReview } from '../src/models/StudentReview.js'
 import { User } from '../src/models/User.js'
 import { publishMonth } from '../src/services/publish.js'
+import { onlyTestList } from './seed.js'
 
 let n = 0
 export async function addRecord({ building, movedOutOn = '2027-05-31', points = 100, returned, days = 20, state = 'counted', countedAt = '2027-06-25', proven = true, months = [], review, movedIn = '2026-08-04', student }) {
@@ -41,6 +42,7 @@ const REVIEWS = { 'Test PG 1': [[3, 4, 4, 4, 5], [2, 3, 4, 3, 3], [4, 5, 3, 5, 5
 
 // Clearly fake records for the fake PGs. seedPgs has already refused any online database.
 export async function seedRecords(now = Date.now()) {
+  onlyTestList()
   if (await Stay.exists({ room: 'R1' })) return
   const day = (days) => new Date(now - days * 86_400_000).toISOString().slice(0, 10)
   for (const [name, cases] of Object.entries(PGS)) {

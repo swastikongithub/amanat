@@ -42,4 +42,5 @@ export function s3Store(env) {
   }
 }
 
-export const createFiles = (env) => (env.S3_BUCKET ? s3Store(env) : localStore(fileURLToPath(new URL('../../../.local/uploads', import.meta.url))))
+// folder: where the files are kept on this computer, inside .local/.
+export const createFiles = (env, folder = 'uploads') => (env.S3_BUCKET ? s3Store(env) : localStore(fileURLToPath(new URL(`../../../.local/${folder}`, import.meta.url))))
