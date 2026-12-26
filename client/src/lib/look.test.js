@@ -62,6 +62,8 @@ const RULES = {
   capitals: { css: (d) => /\buppercase\b/.test(d.value), jsx: /\buppercase\b/ },
   'moves everything': { css: (d) => /^transition(-property)?$/.test(d.name) && layers(d.value).some((one) => /\ball\b(?!ow)/.test(one) || /^\s*[\d.]+m?s/.test(one)), jsx: /transition-all|transition: *['"]all/ },
   gradient: { css: (d) => /gradient\(/.test(d.full) && !/^--(sky|warm|cool|light)/.test(d.name), jsx: /-gradient\(|bg-(gradient|linear|radial)-/ },
+  // Swastik, 26 December 2026: "i dont like this yellow hover effect at all". Warm light is for money, for what works, and for the Tab key.
+  'warm under the mouse': { css: (d) => (/:hover|:active/.test(d.where) || d.name === '--touch') && /#FFF9EE|#FFE6BE|#FFC987/i.test(d.full), jsx: /(hover|active):[\w-]*warm/ },
   // A mouse or a finger never brings the look of the keyboard. Only an input shows where someone writes, and a place that code moves to shows nothing.
   'focus by mouse': { css: (d) => /:focus(?![-\w])/.test(d.where) && !/\.in\b|\binput\b|textarea/.test(d.where) && !(d.name === 'outline' && unseen(d.value)), jsx: /[\s"'`]focus:/ },
 }
@@ -112,6 +114,7 @@ describe('the test itself', () => {
     ['moves everything', '.b{transition:all .2s}', '<b className="transition-all">'],
     ['moves everything', '.b{transition:.2s ease}', '<b style={{ transition: \'all 1s\' }}>'],
     ['gradient', '.b{background:linear-gradient(red,blue)}', '<b className="bg-gradient-to-r">'],
+    ['warm under the mouse', '.b:hover{background:var(--warm-2)}', '<b className="hover:bg-warm-2">'],
     ['focus by mouse', '.b:focus{color:red}', '<b className="focus:bg-ink">'],
   ])('finds %s', (name, css, jsx) => {
     expect(inStyles(css).map((one) => one.name)).toContain(name)

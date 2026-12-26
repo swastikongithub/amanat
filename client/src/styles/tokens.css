@@ -94,31 +94,29 @@
 /* Hindi and Punjabi letters stand taller. */
 :root:is(:lang(hi), :lang(pa)) { --tall: 1.1; }
 
-/* What glass, its light and its focus look like depends on the place. A part asks for these names and never for the place.
+/* What glass, a touch on it and its focus look like depends on the place. A part asks for these names and never for the place.
    White: the page, a sheet (also one that a sky opens) and the inside of an input. */
 :root, .sheet, .in { --soft: #5F6672; --fill: #F4F5F7; --line: #E4E6EA; }
 :root, .sheet {
   --main: var(--act); --main-over: color-mix(in srgb, var(--act) 94%, black); --main-down: var(--act-2); --main-on: white;
   --pane: var(--fill); --pane-edge: none; --pane-on: var(--ink); --here: var(--fill);
-  --light: var(--warm-2); --light-on: var(--ink);
+  --touch: rgb(18 22 29/.07); --touch-on: var(--ink);
   --chosen: var(--ink); --chosen-on: white; --half-on: var(--soft); --not-yet: var(--soft);
-  --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad); --turn: color 0s;
+  --focus: var(--ink); --focus-on: var(--warm-2); --unlit: var(--line); --wrong: var(--bad);
 }
 /* A sky, the water, and the night. */
 .on-sky, .in-water, .airy > :is(.head, .stu, .skip), .night, .toast {
   --main: white; --main-over: color-mix(in srgb, white 94%, var(--night)); --main-down: color-mix(in srgb, white 88%, var(--night)); --main-on: var(--night);
   --pane: rgb(255 255 255/.14); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.2), inset 0 1px rgb(255 255 255/.28); --pane-on: currentColor; --here: rgb(255 255 255/.14);
-  --light: color-mix(in srgb, var(--warm-2) 85%, transparent); --light-on: var(--night);
+  --touch: rgb(255 255 255/.14); --touch-on: white;
   --chosen: white; --chosen-on: var(--night); --half-on: currentColor; --not-yet: color-mix(in srgb, currentColor 72%, transparent);
   --focus: var(--warm-2); --focus-on: var(--night); --unlit: rgb(255 255 255/.16); --wrong: var(--bad-wash);
   --soft: currentColor; --fill: rgb(255 255 255/.14); --line: rgb(255 255 255/.16);
-  /* The words turn dark while the light passes them, not before. */
-  --turn: color .05s linear .025s;
 }
 .night, .toast { --soft: rgb(255 255 255/.76); --half-on: var(--soft); }
 /* A light sky with dark words: what is chosen or reached is dark glass, as on white. */
 .on-sky.light-sky, .light-sky > :is(.head, .stu, .skip), .light-sky .on-sky:not(.night) {
   --pane: rgb(255 255 255/.32); --pane-edge: inset 0 0 0 1px rgb(255 255 255/.5), inset 0 1px rgb(255 255 255/.6); --here: rgb(11 22 52/.09);
-  --light-on: var(--ink); --chosen: var(--ink); --chosen-on: white; --focus: var(--ink); --focus-on: var(--warm-2); --unlit: rgb(255 255 255/.45); --wrong: color-mix(in srgb, var(--bad) 72%, black); --turn: color 0s;
+  --touch: rgb(11 22 52/.08); --touch-on: var(--ink); --chosen: var(--ink); --chosen-on: white; --focus: var(--ink); --focus-on: var(--warm-2); --unlit: rgb(255 255 255/.45); --wrong: color-mix(in srgb, var(--bad) 72%, black);
   --fill: rgb(11 22 52/.09); --line: rgb(11 22 52/.16);
 }

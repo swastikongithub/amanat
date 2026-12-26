@@ -204,6 +204,41 @@ test.describe('the shared parts', () => {
     expect((await look(sign)).words).toBe(INK)
   })
 
+  // Swastik, 26 December 2026: no yellow under the mouse, anywhere.
+  test('clear glass opens around the words under the mouse, never warm light, and turns round halfway', async ({ page }) => {
+    await open(page)
+    const layer = (thing) => thing.evaluate((el) => {
+      const { backgroundColor, opacity, clipPath } = getComputedStyle(el, '::before')
+      return { glass: backgroundColor, seen: Number(opacity), clip: clipPath, words: getComputedStyle(el).color }
+    })
+    for (const [name, glass, words] of [['On white', 'rgba(18, 22, 29, 0.07)', INK], ['On a sky', 'rgba(255, 255, 255, 0.14)', 'rgb(255, 255, 255)'], ['On a light sky', 'rgba(11, 22, 52, 0.08)', INK]]) {
+      const thing = place(page, name).getByRole('button', { name: 'Compare', exact: true })
+      expect((await layer(thing)).seen).toBe(0)
+      await thing.hover()
+      await expect.poll(async () => (await layer(thing)).seen).toBe(1)
+      expect([name, await layer(thing)]).toMatchObject([name, { glass, words }])
+      await page.mouse.move(2, 2)
+      await expect.poll(async () => (await layer(thing)).seen).toBe(0)
+    }
+    // Away again before it is open: it goes back from where it is, without a jump.
+    const thing = place(page, 'On white').getByRole('button', { name: 'Compare', exact: true })
+    const seen = await thing.evaluate(async (el) => {
+      const now = () => Number(getComputedStyle(el, '::before').opacity)
+      const frame = () => new Promise((done) => requestAnimationFrame(done))
+      el.style.setProperty('--open', 1)
+      while (now() < 0.3) await frame()
+      const before = now()
+      el.style.setProperty('--open', 0)
+      const after = now()
+      await frame()
+      const steps = [before, after]
+      while (now() > 0) { steps.push(now()); await frame() }
+      return steps
+    })
+    expect(Math.abs(seen[1] - seen[0])).toBeLessThan(0.05)
+    expect(seen.slice(1).every((v, i, all) => !i || v <= all[i - 1])).toBe(true)
+  })
+
   test('a mouse and a finger never show the look of the keyboard', async ({ page }) => {
     await open(page)
     const white = place(page, 'On white')

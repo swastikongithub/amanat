@@ -401,14 +401,14 @@ test('an answer that was not saved goes back to the old one, and says so', async
   await expect(rent.getByRole('radio', { name: 'On the 5th' })).toBeChecked()
 })
 
-test('in Settings no light rises in the two answers under the mouse', async ({ page }) => {
+test('in Settings nothing opens in the two answers under the mouse', async ({ page }) => {
   await newStudent(page)
   await page.goto('/me/settings')
   const pair = page.getByRole('radiogroup', { name: 'Remind me about rent' }).locator('.pair')
   await pair.scrollIntoViewIfNeeded()
   const before = await pair.screenshot({ animations: 'allow' })
   await pair.locator('.half').last().hover()
-  await page.waitForTimeout(400) // longer than the light needs to rise
+  await page.waitForTimeout(400) // longer than the glass needs to open
   expect((await pair.screenshot({ animations: 'allow' })).equals(before)).toBe(true)
 })
 

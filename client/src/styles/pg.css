@@ -27,7 +27,7 @@
   /* The names of the sections at the right edge of the sky, one below the other */
   .pg-names{position:absolute;z-index:3;right:calc(var(--at) - 14px);top:198px;display:grid;justify-items:end}
   .pg-names .pane{@apply text-note}
-  /* :where keeps these weaker than the shared rule for light that rises in a pane. */
+  /* :where keeps these weaker than the shared rule for a pane that is touched. */
   :where(.pg-names) .pane:not(.here){color:color-mix(in srgb,currentColor 84%,transparent)}
 
   .pg-one{@apply text-menu;position:absolute;z-index:2;padding-left:12px;white-space:nowrap;pointer-events:none}

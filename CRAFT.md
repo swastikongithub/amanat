@@ -12,7 +12,7 @@ Everything is made of four materials. If a part is made of something else, it is
 
 | Material | Means | Looks like |
 |---|---|---|
-| **Light** | Money that came back, something done, your touch | Warm `#FFE6BE` to `#FFC987`. Cool only for late |
+| **Light** | Money that came back, something done, a button that works | Warm `#FFE6BE` to `#FFC987`. Cool only for late |
 | **Glass** | Something that you can press, or that waits for light | On white: `--fill`. On a sky: white at 14%, edge at 20%. Chosen: dark glass, `--ink` |
 | **Sky and water** | The place. One first screen, or one small piece of the night | `scene.js`. A piece of the night is flat `--night` |
 | **Plain words and large numbers** | The answer | Host Grotesk, ink, a lot of white around it |
@@ -45,6 +45,7 @@ New is not the goal. A control must still be understood at first sight. Be diffe
 | | A row of stars to press | Five small lights and a word: "Good" |
 | | A pill, or a badge for its own sake | Nothing, or a word in the sentence |
 | | A box of glass around each word of a sentence that can be changed | The word in full white with a small arrow, the words between them softer |
+| | Yellow or warm light under the mouse or a finger | Clear glass opens around the words, and the arrow moves a little the way it points |
 | | A menu with three dots | The two or three actions, in words |
 | **Surfaces** | A white card with a soft shadow, or a thin border | No box. Space, or one line. For the one thing beside the page: a piece of the night |
 | | A list with blue or green ticks | The sentences, with a line between them. "Saved" as a word |
@@ -65,7 +66,7 @@ New is not the goal. A control must still be understood at first sight. Be diffe
 | | A small label above a heading, capitals, wide letters | The heading alone |
 | | A bar that floats above the page | It belongs to the bottom edge, full width, like the water |
 | **Motion** | Everything fades and slides up while you scroll | Nothing moves by itself, except light |
-| | A bounce, a pulse, a shine, a card that lifts | Light rises, glass glides, 0.15 to 0.45 s, `--ease` |
+| | A bounce, a pulse, a shine, a card that lifts | Glass opens or glides, 0.15 to 0.45 s, `--ease` |
 | **Words** | "Seamless", "powerful", "Oops", "Let's go", exclamation marks | What happens, in the words of a class 8 student |
 | | "Learn more", "Submit", "OK", "Continue" alone | "See all 12 deposits", "Save December's rent" |
 | | A middle dot, a long dash or a typed arrow between words | A comma, a full stop, or a new line |
@@ -77,12 +78,12 @@ Exact values: `design/light/kit.css`. Shown in `parts.jpg`. **There are only the
 | Part | At rest | Touched, or mouse over it | Chosen or done |
 |---|---|---|---|
 | **Main button** | 54 high, corners 14, `--act`, white, 17/550. On a sky: white with `--night` | `--act-2`, 98% while pressed | Working: light fills the button from below, the words stay |
-| **Pane** | 44 high, corners 12, `--fill`, 16/550, a small arrow if it opens something | Flat light `#FFE6BE` rises from the bottom edge, 0.25 s | "You are here": `--fill`, the others have no pane |
+| **Pane** | 44 high, corners 12, `--fill`, 16/550, a small arrow if it opens something | Clear glass opens around the words, from 6 px inside to the edges, 0.25 s, and leaves in 0.15 s. On white: `--ink` at 7%. On a sky: white at 14%. An arrow moves 3 px. 98% while pressed | "You are here": `--fill`, the others have no pane |
 | **Words with an arrow** | 550, a small arrow behind | The arrow moves 3 px | |
 | **Choices** | Panes 48 high, gap 8 | As a pane | `--ink`, white words. If several can be chosen: also a small tick |
 | **Two answers** | One pane, 44 high, both answers in real words, `--soft` | As a pane | The dark half glides to the other answer, 0.25 s. On phones both halves are equally wide, under the question |
 | **Input** | 54 high, corners 14, white, 1 px `--edge`, label above | Writing: `--warm-1` inside, 1.5 px `--ink` edge | Wrong: `--bad-wash` inside, 1.5 px `--bad`, and a sentence below that says how to fix it |
-| **Row** | Full width, a line of `--line` between rows | Light rises behind the whole row | |
+| **Row** | Full width, a line of `--line` between rows | Clear glass opens behind the whole row | |
 | **Piece of the night** | `--night`, corners 20, 28 inside, white words, lines of white at 16%. **At most one on a page** | Its controls are glass | |
 | **Sheet** | White, corners 28, the page behind gets darker. No shadow | Follows the finger | |
 | **Message** | `--night`, corners 14, no shadow, at the bottom | | Undo as glass |

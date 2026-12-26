@@ -16,8 +16,7 @@ import { SKIES, cssSky, flatSky } from '../lib/skies.js'
 // with a class instead. What stands here is therefore always what the site really does.
 const WAITS = [[/:focus-visible/g, '.is-tab'], [/:focus-within/g, '.is-writing'], [/:focus(?![-\w])/g, '.is-writing'], [/:hover/g, '.is-touched'], [/:active/g, '.is-pressed']]
 const HALFWAY = `
-  .is-rising::before{transform:scaleY(.42)!important}
-  .on-sky .is-rising{color:inherit!important}
+  .is-opening{--open:.42!important}
   .is-filling>.lit{clip-path:inset(56% 0 0)!important}
   .is-gliding .half::after{transform:translateX(46%)!important}
   .is-gliding .half+.half::after{transform:translateX(-54%)!important}`
@@ -100,7 +99,7 @@ export function PartStates() {
       </Both>
       <Both title="Quiet button: a pane of button size">
         <As name="Rest">{quiet()}</As>
-        <As name="Light rises" is="is-touched is-rising">{quiet()}</As>
+        <As name="It opens" is="is-touched is-opening">{quiet()}</As>
         <As name="Touched" is="is-touched">{quiet()}</As>
         <As name="Pressed" is="is-touched is-pressed">{quiet()}</As>
         <As name="Reached with Tab" is="is-tab">{quiet()}</As>
@@ -110,7 +109,7 @@ export function PartStates() {
       </Both>
       <Both title="Pane: everything small that can be pressed">
         <As name="Rest">{all}</As>
-        <As name="Light rises" is="is-touched is-rising">{all}</As>
+        <As name="It opens" is="is-touched is-opening">{all}</As>
         <As name="Touched" is="is-touched">{all}</As>
         <As name="Pressed" is="is-touched is-pressed">{all}</As>
         <As name="Reached with Tab" is="is-tab">{all}</As>
@@ -135,7 +134,7 @@ export function PartStates() {
       </Both>
       <Both title="Choices">
         <As name="Rest"><Choices {...WAY} options={BANK} /></As>
-        <As name="Light rises" is="is-touched is-rising" on=".chip"><Choices {...WAY} options={BANK} /></As>
+        <As name="It opens" is="is-touched is-opening" on=".chip"><Choices {...WAY} options={BANK} /></As>
         <As name="Touched" is="is-touched" on=".chip"><Choices {...WAY} options={BANK} /></As>
         <As name="Chosen"><Choices {...WAY} options={BANK} value="bank" /></As>
         <As name="With Tab" is="is-tab" on="input"><Choices {...WAY} options={BANK} value="bank" /></As>
@@ -151,7 +150,7 @@ export function PartStates() {
         <As name="It glides" is="is-gliding" on=".pair"><TwoAnswers {...REMIND} value={null} /></As>
         <As name="The other"><TwoAnswers {...REMIND} value={null} /></As>
         <As name="Nothing chosen"><TwoAnswers {...REMIND} /></As>
-        <As name="Light rises" is="is-touched is-rising" on=".half:last-child"><TwoAnswers {...REMIND} value="5" /></As>
+        <As name="It opens" is="is-touched is-opening" on=".half:last-child"><TwoAnswers {...REMIND} value="5" /></As>
         <As name="Reached with Tab" is="is-tab" on="input"><TwoAnswers {...REMIND} value="5" /></As>
         <As name="Fixed"><TwoAnswers {...REMIND} value="5" disabled /></As>
         <As name="Wrong"><TwoAnswers {...REMIND} error="Choose one of them." /></As>
@@ -172,7 +171,7 @@ export function PartStates() {
       </Night>
       <Both title="Row">
         <As wide name="Rest">{row}</As>
-        <As wide name="Light rises" is="is-touched is-rising">{row}</As>
+        <As wide name="It opens" is="is-touched is-opening">{row}</As>
         <As wide name="Touched" is="is-touched">{row}</As>
         <As wide name="Reached with Tab" is="is-tab">{row}</As>
       </Both>

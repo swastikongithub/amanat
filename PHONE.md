@@ -36,7 +36,7 @@ In Amanat light stands behind glass. So a control is glass too:
 | **Where you are** | The page's name on a pane, 40 high. The others have none | Menu, section names, staff |
 | **Row** | The whole row, an arrow at the right edge | "Compare with another PG" |
 
-**Touched: light rises in the glass.** From the bottom edge, flat `#FFE6BE`, 0.25 s, `cubic-bezier(.2,0,0,1)`. On a computer it rises to the top on hover, and on a phone while pressed. It goes down again when you leave. Use `transform: scaleY()` on one layer behind the words, so that it can turn round at any moment. On a sky it is the same light at 85%, and the words turn `--night`. With reduced motion the colour changes at once.
+**Touched: clear glass opens around the words** (Swastik, 26 December 2026: no yellow under the mouse). From 6 px inside to the edges, 0.25 s, `cubic-bezier(.2,0,0,1)`, and away in 0.15 s. On a computer on hover, and on a phone while pressed. One layer behind the words, so that it can turn round at any moment. On white it is `--ink` at 7%, on a sky white at 14%. With reduced motion the colour changes at once.
 
 It is one component, `Pane`, and it replaces every `.lnk`. The main blue button does not fill with light. Reached with the keyboard, a control turns to dark glass: `CRAFT.md`, part 5. In long texts, such as Privacy, a link is `--act`, 550, with a small arrow. Colour alone is never the only sign.
 

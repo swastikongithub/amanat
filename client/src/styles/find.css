@@ -63,7 +63,6 @@
   .say .quiet{font-weight:500;line-height:1.25;white-space:nowrap}
   .say .quiet:focus-visible{box-shadow:0 0 0 4px var(--focus)}
   .say .arrow{width:20px;height:20px;margin-left:4px;vertical-align:-.12em}
-  .say .quiet:is(:hover,:active) .arrow{transform:translateY(2px)}
   .saved{@apply text-menu;margin-top:8px}
   .first-end{display:flex;align-items:flex-end;margin-top:auto;padding-bottom:48px}
   .first-name{display:flex;flex:1 1 0;align-items:flex-end;min-width:0;min-height:var(--text-name--line-height);margin-right:32px}
@@ -75,7 +74,7 @@
   .first-act{display:flex;flex:none;gap:12px;margin-bottom:8px}
   .meaning{@apply text-menu;position:absolute;z-index:2;width:max-content;max-width:30rem;transform:translateX(-50%);font-weight:500;text-align:center;color:white}
   /* The arrows stand on the brightest part of the sky, so their glass is dark. */
-  .first .beside{--pane:color-mix(in srgb,var(--night) 58%,transparent);--pane-on:white;position:absolute;z-index:2}
+  .first .beside{--pane:color-mix(in srgb,var(--night) 58%,transparent);--pane-on:white;--touch:rgb(255 255 255/.14);--touch-on:white;position:absolute;z-index:2}
   .beside .ic{width:22px;height:22px}
   .beside[aria-disabled]{opacity:.45}
   .instead{display:flex;flex:1;align-items:flex-end;justify-content:space-between;gap:24px 40px}

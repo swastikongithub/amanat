@@ -119,7 +119,7 @@ See `parts.jpg` and `kit.css`. Build each with all its states before any screen,
 |---|---|---|
 | Main button | 54 high, corners 14, `--act`, 17/550, 28 px at the sides | Over: 6% darker. Pressed: `--act-2`, 98% size. Working: keeps its width and words, and light fills it from below. Focus: part 5 of `CRAFT.md`, no ring. On a sky: white with `--night` |
 | Quiet button | `--fill` | On a sky: white at 15% |
-| Pane, instead of a link | 44 high, corners 12, `--fill`, 16/550, a small arrow if it opens something. On a sky: white at 14% with a fine edge. **Never a line under words** | Touched: flat light, `#FFE6BE`, rises from the bottom edge, 0.25 s. See part 3 of `PHONE.md` |
+| Pane, instead of a link | 44 high, corners 12, `--fill`, 16/550, a small arrow if it opens something. On a sky: white at 14% with a fine edge. **Never a line under words** | Touched: clear glass opens around the words, 0.25 s. See part 3 of `PHONE.md` |
 | Input | 54 high, corners 14, 1 px `--edge`, label above | Typing: 2 px `--ink`. Error: 2 px `--bad`, and a sentence below that says how to fix it |
 | Choices | 48 high, corners 12, `--fill`, no outline | Chosen: `--ink` with white words, weight 550 |
 | Two answers, instead of a switch or a tick box | One pane, 44 high, corners 12, both answers in real words: "On the 5th", "Never" | The dark half glides to the other answer |
