@@ -249,6 +249,12 @@ test('Compare without a PG says what it is for, and a failed load can be tried a
   await expect(page.getByRole('row', { name: /^A month, advertised/ })).toBeVisible()
 })
 
+test('the sentence with the filters is words with arrows, never boxes of glass', async ({ page }) => {
+  await page.goto('/pgs')
+  await expect(page.locator('.say').getByRole('button')).toHaveCount(3)
+  for (const one of await page.locator('.say').getByRole('button').all()) expect(await one.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
+})
+
 test('suggesting a PG keeps the typed words through sign-in', async ({ page }) => {
   await page.goto('/pgs/new')
   await page.getByRole('button', { name: 'Send this PG' }).click()

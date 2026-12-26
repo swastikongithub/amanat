@@ -59,8 +59,11 @@
   .say{@apply text-filter;line-height:3rem;text-wrap:wrap}
   .say b{font-weight:500}
   .say>span{opacity:.76}
-  .say .pane{min-height:44px;margin-inline:2px;padding:0 11px 0 15px;font:inherit;font-weight:500;line-height:1.25;letter-spacing:inherit;vertical-align:middle;white-space:nowrap}
-  .say .arrow{width:18px;height:18px;opacity:1}
+  /* Swastik, 26 December 2026: no glass around the words that can be changed. Three boxes in one sentence crowd the page. */
+  .say .quiet{font-weight:500;line-height:1.25;white-space:nowrap}
+  .say .quiet:focus-visible{box-shadow:0 0 0 4px var(--focus)}
+  .say .arrow{width:20px;height:20px;margin-left:4px;vertical-align:-.12em}
+  .say .quiet:is(:hover,:active) .arrow{transform:translateY(2px)}
   .saved{@apply text-menu;margin-top:8px}
   .first-end{display:flex;align-items:flex-end;margin-top:auto;padding-bottom:48px}
   .first-name{display:flex;flex:1 1 0;align-items:flex-end;min-width:0;min-height:var(--text-name--line-height);margin-right:32px}

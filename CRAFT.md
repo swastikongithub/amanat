@@ -44,6 +44,7 @@ New is not the goal. A control must still be understood at first sight. Be diffe
 | | A slider with small bars for the cost | Three real amounts |
 | | A row of stars to press | Five small lights and a word: "Good" |
 | | A pill, or a badge for its own sake | Nothing, or a word in the sentence |
+| | A box of glass around each word of a sentence that can be changed | The word in full white with a small arrow, the words between them softer |
 | | A menu with three dots | The two or three actions, in words |
 | **Surfaces** | A white card with a soft shadow, or a thin border | No box. Space, or one line. For the one thing beside the page: a piece of the night |
 | | A list with blue or green ticks | The sentences, with a line between them. "Saved" as a word |

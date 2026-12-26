@@ -60,7 +60,7 @@ function Say({ value, total, loading, onOpen }) {
         if (part === 'n') return <b key={i}>{count}</b>
         if (!words[part]) return <span key={i}>{part}</span>
         const key = part === 'cost' ? 'max' : part
-        return <Pane key={i} arrow="down" aria-haspopup="dialog" aria-describedby={`ask-${key}`} onClick={() => onOpen(key)}>{words[part]}</Pane>
+        return <Pane key={i} quiet arrow="down" aria-haspopup="dialog" aria-describedby={`ask-${key}`} onClick={() => onOpen(key)}>{words[part]}</Pane>
       })}
     </h1>
   )
