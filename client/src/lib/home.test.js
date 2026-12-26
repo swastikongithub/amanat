@@ -109,6 +109,10 @@ describe('the light', () => {
     const places = placesOf(156)
     const field = createField({ places, own: places.map(() => null), phone: false })
     field.size = COMPUTER
+    // Before anyone comes, it stands on a glass and says its name.
+    field.stand()
+    field.once()
+    expect(field.near).toBeGreaterThanOrEqual(0)
     const at = onScreen(places[0], field.now, COMPUTER)
     Object.assign(field.lamp, { toX: at.left / 1440, toY: (at.foot - (SHEET.tall * at.metre) / 2) / 900 })
     field.wake()

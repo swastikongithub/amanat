@@ -53,8 +53,8 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
       if (momentAt(now.fill) !== moment) onMoment((moment = momentAt(now.fill)))
       if (field.near !== near) onName((near = field.near))
       const pg = near >= 0 && onScreen(field.places[near], now, size)
-      const half = pg ? name.current.offsetWidth / 2 + 12 : 0
-      if (pg) name.current.style.transform = `translate(${Math.max(half, Math.min(size.width - half, pg.left))}px,${Math.min(size.height - 40, pg.foot + 10)}px) translateX(-50%)`
+      // In the middle under its glass, but never over the edge. The browser knows how wide the words are, so nothing is measured here.
+      if (pg) name.current.style.transform = `translate(clamp(12px, ${pg.left}px - 50%, ${size.width - 12}px - 100%), ${Math.min(size.height - 40, pg.foot + 10)}px)`
     }
     const field = createField({ places: placesOf(pgs.length), own, phone, onStep })
     const box = track.current.firstElementChild
@@ -64,6 +64,7 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
     field.draw = flatly
     const placed = () => { const { top, height } = track.current.getBoundingClientRect(); return Math.max(0, Math.min(1, -top / Math.max(1, height - field.size.height))) * END }
     field.at = placed()
+    field.stand()
     field.once()
 
     // Until GSAP is there the picture follows the scroll directly. Then it follows a little later, which takes the steps out of a mouse wheel.
@@ -117,12 +118,8 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
       } catch { if (!gone) back() }
     })
 
-    // The lamp goes for a walk until someone takes it, at most half a minute, and never where nobody sees it.
-    const walk = setTimeout(() => { if (field.at < 0.2) { field.walks = 26; field.wake() } }, 1600)
     const point = (e) => {
       const { left, top } = box.getBoundingClientRect()
-      clearTimeout(walk)
-      field.walks = 0
       Object.assign(field.lamp, { toX: (e.clientX - left) / field.size.width, toY: (e.clientY - top) / field.size.height })
       field.wake()
     }
@@ -139,15 +136,13 @@ export function HomeStage({ track, words, amount, name, kinds, pgs, phone, onNam
     words.current.addEventListener('focusin', reach)
     const watch = new ResizeObserver(() => { measure(); if (deepOne) deepOne.resize(); field.wake() })
     watch.observe(box)
-    const hide = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) field.walks = 0 })
-    hide.observe(box)
 
     return () => {
       gone = true
       window.removeEventListener('scroll', scrolled)
       words.current?.removeEventListener('focusin', reach)
       box.removeEventListener('pointermove', point); box.removeEventListener('pointerdown', press)
-      clearTimeout(walk); clearTimeout(clear); stopWaiting(); stop3D(); watch.disconnect(); hide.disconnect(); context?.revert(); field.stop(); deepOne?.end()
+      clearTimeout(clear); stopWaiting(); stop3D(); watch.disconnect(); context?.revert(); field.stop(); deepOne?.end()
     }
   }, [pgs, phone])
   return (

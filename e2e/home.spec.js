@@ -102,18 +102,21 @@ test.describe('with less motion', () => {
   })
 })
 
-test('the picture rests when nobody touches it', async ({ page }) => {
+test('the picture rests when nobody touches it, and soon after the mouse stops', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText(/is lit yet/)).toBeVisible()
-  await page.mouse.move(700, 670)
-  await page.waitForTimeout(4500) // the light under the lamp has settled
-  const drawn = await page.evaluate(() => new Promise((done) => {
+  await expect(page.locator('.home-name.on')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(500)
+  const drawn = () => page.evaluate(() => new Promise((done) => {
     const { prototype } = CanvasRenderingContext2D, real = prototype.fillRect
     let n = 0
     prototype.fillRect = function (...args) { n++; return real.apply(this, args) }
     setTimeout(() => { prototype.fillRect = real; done(n) }, 1000)
   }))
-  expect(drawn).toBe(0)
+  expect(await drawn()).toBe(0)
+  await page.mouse.move(700, 670)
+  await page.waitForTimeout(2000)
+  expect(await drawn()).toBe(0)
 })
 
 test('“See how it works” goes one scene on, and a phone has no bar over the page', async ({ page }) => {
@@ -136,5 +139,14 @@ test('in a low window the scenes stand below each other, and no words lie over o
       return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length
     })
     expect(over).toBe(0)
+  }
+})
+
+test('the name that is there from the start never hangs over the edge', async ({ page }) => {
+  for (const width of [320, 360, 390, 412, 820]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    await expect(page.locator('.home-name.on')).toBeVisible()
+    await expect.poll(() => page.locator('.home-name').evaluate((el) => { const { left, right } = el.getBoundingClientRect(); return left >= 0 && right <= innerWidth }), { message: `${width}` }).toBe(true)
   }
 })

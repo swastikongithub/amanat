@@ -20,8 +20,8 @@ export function createField({ places, own, phone, onStep }) {
   const field = {
     places, own, phone, at: 0, now: stateAt(0, phone), size: { width: 1, height: 1 },
     examples: places.map((_, i) => exampleOf(i)), lit: new Float32Array(places.length), near: -1,
-    // The lamp in the hand of whoever looks, as a share of the screen. Until someone comes, it goes for a walk by itself.
-    lamp: { x: 0.8, y: 0.62, toX: 0.8, toY: 0.62, on: 1 }, walks: 0, draw: null, fresh: true,
+    // The lamp in the hand of whoever looks, as a share of the screen.
+    lamp: { x: 0.8, y: 0.74, toX: 0.8, toY: 0.74 }, draw: null, fresh: true,
   }
   let [frame, last, stopped] = [0, 0, false]
 
@@ -32,18 +32,12 @@ export function createField({ places, own, phone, onStep }) {
     last = ms
     const { lamp, size, lit } = field
     const now = (field.now = stateAt(field.at, phone))
-    const walking = field.walks > 0 && field.at < 0.4
-    if (walking) {
-      field.walks -= dt
-      const t = field.walks * 0.42
-      lamp.toX = 0.62 + 0.3 * Math.sin(t * 1.3); lamp.toY = now.ground - 0.03 + 0.05 * Math.sin(t * 2.1)
-    }
     const follow = 1 - Math.exp(-dt * 11)
     lamp.x += (lamp.toX - lamp.x) * follow
     lamp.y += (lamp.toY - lamp.y) * follow
-    let busy = Math.abs(lamp.toX - lamp.x) + Math.abs(lamp.toY - lamp.y) > 0.0008 || walking
+    let busy = Math.abs(lamp.toX - lamp.x) + Math.abs(lamp.toY - lamp.y) > 0.0008
     // The lamp is only there at night.
-    const strong = lamp.on * clamp(1 - (field.at - 0.45) / 0.5)
+    const strong = clamp(1 - (field.at - 0.45) / 0.5)
     let best = 0.3
     field.near = -1
     for (let i = 0; i < places.length; i++) {
@@ -58,9 +52,9 @@ export function createField({ places, own, phone, onStep }) {
         if (score > best) { best = score; field.near = i }
       }
       // Light comes quickly and goes slowly, so a moving hand leaves a trail.
-      const change = (goal - lit[i]) * (1 - Math.exp(-dt * (goal > lit[i] ? 10 : 1.5)))
+      const change = (goal - lit[i]) * (1 - Math.exp(-dt * (goal > lit[i] ? 10 : 3.5)))
       lit[i] += change
-      if (Math.abs(goal - lit[i]) > 0.004) busy = true
+      if (Math.abs(goal - lit[i]) > 0.01) busy = true
       else lit[i] = goal
     }
     onStep?.(field)
@@ -71,6 +65,14 @@ export function createField({ places, own, phone, onStep }) {
   const loop = (ms) => { frame = 0; if (stopped) return; if ((last && ms - last < 12) || step(ms)) frame = requestAnimationFrame(loop); else last = 0 }
 
   return Object.assign(field, {
+    // Until someone comes, the lamp stands still on a glass near the right side, and shows its name. It does not wander: a page that keeps moving
+    // by itself is work for a weak phone, and in Chrome on Windows it can hold up the first scroll.
+    stand() {
+      const { size, lamp, now } = field, [x, y] = [0.8 * size.width, (now.ground + 0.02) * size.height]
+      const all = places.map((one) => onScreen(one, now, size)).filter(Boolean).map((at) => ({ ...at, mid: at.foot - (SHEET.tall * at.metre) / 2 }))
+      const best = all.toSorted((a, b) => Math.hypot(a.left - x, a.mid - y) - a.metre - Math.hypot(b.left - x, b.mid - y) + b.metre)[0]
+      if (best) lamp.x = lamp.toX = best.left / size.width, lamp.y = lamp.toY = best.mid / size.height
+    },
     wake() { if (!frame && !stopped) frame = requestAnimationFrame(loop) },
     // Draws once, at once: for the first picture. The lamp shines already.
     once() { const { draw } = field; field.draw = null; for (let i = 0; i < 39; i++) step(last + 50); field.draw = draw; step(last + 50); last = 0 },
