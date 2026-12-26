@@ -83,14 +83,6 @@ test('what we keep: on a phone every answer has the whole width', async ({ page 
   await expect(page.getByRole('columnheader', { name: 'How long' })).toHaveCount(1)
 })
 
-test('the site opens on the PG list, and the logo leads there', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveURL('/pgs')
-  await page.goto('/help')
-  await page.getByRole('link', { name: 'Amanat', exact: true }).click()
-  await expect(page).toHaveURL('/pgs')
-})
-
 test('every link on every public page leads to a page that exists', async ({ page }) => {
   const seen = new Set()
   const queue = ['/pgs']

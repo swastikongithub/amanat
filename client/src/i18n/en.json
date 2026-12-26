@@ -442,6 +442,47 @@
     "done": "Thank you. We will check {{name}} before it goes on the site.",
     "back": "Back to all PGs"
   },
+  "home": {
+    "short": "Get your PG deposit back",
+    "title": "Your deposit should come back",
+    "text": "Keep your proof here from the first day.\nIt is free for PG students near LPU.",
+    "none_one": "This glass is one PG, and it is not lit yet",
+    "none_other": "Each glass is one PG. Not one of {{count}} is lit yet.",
+    "some_one": "This glass is one PG, and it is lit",
+    "some_other": "Each glass is one PG. {{lit}} of {{count}} are lit.",
+    "all": "See all PGs",
+    "open": "Open my deposit",
+    "how": "See how it works",
+    "money": "A deposit is still your money",
+    "moneyText": "Many PGs ask for a deposit on the first day. They hold it while you live there. When you leave, it should come back to you.",
+    "yours": "This light is yours",
+    "paid": "How much deposit did you pay?",
+    "paidNote": "It stays on this page. We do not save it.",
+    "word": "Without proof, it is only your word",
+    "wordText": "On the last day, a PG can say that you broke something or missed a month of rent. Photos and receipts show what really happened.",
+    "fills": "Proof fills it, step by step",
+    "moments": [
+      ["The day you move in", "Take photos of your room before you unpack. Add your agreement and the receipt for the deposit."],
+      ["Every month", "Save the rent you paid, with its screenshot. We can remind you on the 5th."],
+      ["The last day", "Take the same photos again, so everyone can see what changed and what did not."],
+      ["After you leave", "Amanat counts the days until the deposit is due. If it is late, you see what to do next."]
+    ],
+    "one": "Your result is one light",
+    "oneText": "Share how it ended, and it stands beside the lights of other students from your PG. Your name is not shown.",
+    "oneNote": "This is an example. The light on the right is yours.",
+    "kinds": ["All of it", "Late", "A part", "Nothing"],
+    "morning": "Then nobody pays in the dark",
+    "example": "Before paying, every student can see how a PG treated the ones before. These lights are made up. Today it is still night, and someone has to go first.",
+    "exampleMore": "Before paying, every student can see how a PG treated the ones before. These lights are made up. Every student who shares adds a real one.",
+    "start": "Start in three steps",
+    "steps": [
+      ["Sign in with Google", "It is free. You need to be 18 or older."],
+      ["Say which PG you live in", "Then type what you paid, and when you moved in."],
+      ["Add your first proof", "A photo of your room is enough to begin."]
+    ],
+    "asked": "Good to know before you start",
+    "more": "More questions"
+  },
   "signin": {
     "start": "Keep proof from the first day",
     "startText": "Free and private. Two short steps, and your light is on.",

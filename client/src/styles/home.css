@@ -1,0 +1,85 @@
+@layer components {
+  /* The landing page, pages/Home.jsx. One stage stands still while the page is scrolled past it. Its picture and its words follow the scroll. */
+  .home{background:var(--night)}
+  .home-stage{position:relative;overflow:clip}
+  .moves .home-stage{position:sticky;top:0;height:100svh;touch-action:pan-y}
+  .home-deep{opacity:0;transition:opacity var(--slow) var(--ease)}
+  .home-deep.there{opacity:1}
+  .home-scene{position:relative;height:100svh;min-height:600px;color:var(--on);overflow:clip}
+  .moves .home-scene{position:absolute;inset:0;height:auto;min-height:0;pointer-events:none}
+  .moves .home-scene:not(.home-0){opacity:0}
+  .moves .home-scene.on :is(a,button,input,label){pointer-events:auto}
+  .home-say{position:absolute;z-index:2;left:max(var(--side),calc(50% - 720px + var(--side)));top:clamp(104px,17svh,188px);width:min(39rem,47vw)}
+  .home-say>:is(h1,h2){@apply text-answer;text-wrap:balance;margin-left:-.035em}
+  .home-say>p{margin-top:20px;max-width:27rem;font-size:1.25rem;line-height:1.8125rem}
+  .home-say .fl{margin-top:32px}
+  .home-say .rupee{max-width:19rem}
+  .home-say .s{margin-top:12px;font-size:1rem;line-height:1.5rem}
+  .home-moments{display:grid;margin-top:32px}
+  .home-moments li{grid-area:1/1;max-width:27rem;opacity:0;transition:opacity .1s var(--ease)}
+  /* The old words are gone before the new ones come: both stand in the same place. */
+  .home-moments li.now{opacity:1;transition:opacity var(--mid) var(--ease) .1s}
+  .home-moments :is(h3){@apply text-question}
+  .home-moments p{margin-top:8px;font-size:1.25rem;line-height:1.8125rem}
+  .home:not(.moves) .home-moments{gap:20px}
+  .home:not(.moves) .home-moments li{grid-area:auto}
+  .home-low{@apply text-menu;position:absolute;z-index:2;left:max(var(--side),calc(50% - 720px + var(--side)));bottom:clamp(28px,5.5svh,60px);color:white}
+  .home-say .home-note{margin-top:16px;font-size:1rem;line-height:1.5rem;opacity:.84}
+  .home-kinds{opacity:0;pointer-events:none;color:white}
+  .home-kinds span{@apply text-menu;position:absolute;z-index:2;left:0;top:0;white-space:nowrap}
+  .home-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  /* The first screen: few words, with room around them. */
+  .home-0 .home-say>p{margin-top:24px;white-space:pre-line}
+  .home-0 .home-say .home-acts{gap:12px 28px;margin-top:36px}
+  /* On the light sky of the morning the main button is as dark as the words. */
+  .home-say .home-acts{margin-top:28px}
+  .light-sky .home-acts .btn{--main:var(--night);--main-over:color-mix(in srgb,var(--night) 90%,white);--main-down:black;--main-on:white}
+  /* The amount is drawn for a glass 200 wide, and grows with it. */
+  .home-amount{position:absolute;z-index:1;left:0;top:0;line-height:44px;font-weight:500;letter-spacing:-.045em;white-space:nowrap;color:white;opacity:0;transform-origin:50% 50%;pointer-events:none}
+  .home-amount i{position:absolute;inset:0;font-style:normal;color:var(--night)}
+  .home-name{position:absolute;z-index:3;left:0;top:0;color:white;opacity:0;transition:opacity var(--fast) var(--ease);pointer-events:none}
+  .home-name.on{opacity:1;pointer-events:auto}
+  .home-name .pane{max-width:min(22rem,calc(100vw - 24px));text-wrap:balance}
+  /* The scenes below each other, each one as high as its words and its picture need. */
+  .home:not(.moves) .home-scene{display:flex;flex-direction:column;height:auto;min-height:100svh;padding:6.5rem max(var(--side),calc(50% - 720px + var(--side))) 58svh}
+  /* The picture is one screen high and stands at the end, so long words are above the glass and never on it. */
+  .home:not(.moves) .home-scene>.layer{inset:auto 0 0;height:100svh}
+  .home:not(.moves) .home-0{padding-bottom:32px}
+  .home:not(.moves) :is(.home-say,.home-low){position:relative;inset:auto;width:auto;max-width:39rem}
+  .home:not(.moves) .home-low{margin-top:max(220px,30svh)}
+  .home-start{padding-top:96px}
+  .home-start h2{@apply text-title}
+  .home-start ol{display:grid;margin:20px 0 32px}
+  .home-start li{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.4fr);align-items:center;gap:8px 28px;padding:24px 0;border-bottom:1px solid var(--line)}
+  .home-start li:last-child{border-bottom:0}
+  .home-start h3{@apply text-question}
+  .home-start li p{color:var(--soft)}
+  .home-asked{padding-block:88px 72px}
+  .home-asked h2{@apply text-title}
+  .home-asked dl{margin:28px 0 24px}
+  .home-asked dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 56px;padding:24px 0;border-top:1px solid var(--line)}
+  .home-asked dt{@apply text-question}
+  .home-asked dd{color:var(--soft);max-width:38em}
+  @media (max-width:1040px){.home-say{width:min(30rem,54vw)}}
+  @media (max-aspect-ratio:1/1){.home-say{width:min(36rem,calc(100% - 2*var(--side)))}}
+  @media (max-height:799px) and (min-width:761px){.home-say{top:88px}.home-0 .home-say{top:clamp(96px,15svh,128px)}}
+  @media (max-width:760px){
+    .home-say{width:auto;right:var(--side);top:84px}
+    .home-say>:is(h1,h2){font-size:min(2.75rem,11.1vw);line-height:1.06}
+    .home-say>p,.home-moments p{margin-top:12px;font-size:1.0625rem;line-height:1.5625rem}
+    .home-say .fl{margin-top:20px}
+    .home-moments{margin-top:20px}
+    .home-low{right:var(--side);bottom:calc(env(safe-area-inset-bottom) + 28px)}
+    .home-say .home-acts{margin-top:20px}
+    .home-0 .home-say>p{margin-top:16px}
+    .home-0 .home-say .home-acts{margin-top:24px}
+    .home-6 .home-acts{display:grid;grid-template-columns:1fr 1fr}
+    .home-6 .home-acts :is(.btn,.btn2){padding-inline:8px}
+    .home-kinds span{font-size:.875rem}
+    .home-start{padding-top:56px}
+    .home-start li{grid-template-columns:30px minmax(0,1fr);gap:4px 20px}
+    .home-start li .light{grid-row:1/3}
+    .home-asked{padding-block:64px 48px}
+    .home-asked dl>div{grid-template-columns:minmax(0,1fr)}
+  }
+}

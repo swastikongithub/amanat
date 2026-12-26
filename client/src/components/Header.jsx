@@ -36,7 +36,7 @@ export function Header({ staff, owner }) {
   return (
     <header className="head">
       <div className="bar">
-        <Link className="logo" to={staff ? '/staff' : '/pgs'}>{staff ? t('nav.staff') : 'Amanat'}</Link>
+        <Link className="logo" to={staff ? '/staff' : '/'}>{staff ? t('nav.staff') : 'Amanat'}</Link>
         {staff || owner ? (
           <>
             <nav aria-label={t('nav.main')} className="nav many">

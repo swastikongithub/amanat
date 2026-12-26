@@ -101,7 +101,7 @@ My deposit uses the same glass: one pane for each month of rent. The sky follows
 | Help, how it works, privacy, not found | Text first, very good typography |
 | Loading, empty, error, offline | The same shapes. An empty state shows clear glass and one useful sentence |
 
-**The landing page is still not built.**
+**The landing page** is one place and seven scenes, see `DESIGN_PLAN.md`. Its lights are made up only where the words say so.
 
 ## 5. Motion, with GSAP
 

@@ -14,6 +14,7 @@
 @import './student.css';
 @import './deposit.css';
 @import './pg.css';
+@import './home.css';
 /* The bad examples in look.test.js would become real classes. */
 @source not '../**/*.test.js';
 

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation, useNavigate } from 'react-router'
+import { Outlet, ScrollRestoration, createBrowserRouter, useLocation, useNavigate } from 'react-router'
 import { Footer } from './components/Footer.jsx'
 import { Header } from './components/Header.jsx'
 import { LoadingDeposit, Shapes } from './components/Loading.jsx'
@@ -30,7 +30,8 @@ function frame(pathname, me) {
   return {
     signin, staff, student, owner,
     tabs: student && !start && pathname !== '/me/settings',
-    dock: !staff && !owner && !signin && !onePg && !start,
+    // Swastik, 26 December 2026: no bar over the landing page.
+    dock: pathname !== '/' && !staff && !owner && !signin && !onePg && !start,
   }
 }
 
@@ -88,7 +89,7 @@ export const router = createBrowserRouter([{
   element: <Frame><Outlet /><ScrollRestoration /></Frame>,
   errorElement: <Crash />,
   children: [
-    { path: '/', element: <Navigate to="/pgs" replace /> },
+    { path: '/', element: page(() => import('./pages/Home.jsx')) },
     { path: '/pgs', element: <FindPg /> },
     { path: '/pgs/new', element: page(() => import('./pages/AddPg.jsx')) },
     // Most links from WhatsApp lead here, so its code comes with the first file. It shares nearly all of it with Find a PG.
