@@ -1,5 +1,5 @@
 import helmet from 'helmet'
-import { rateLimit } from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { HttpError } from './errors.js'
 
 export const headers = ({ isDev }) => helmet({
@@ -30,7 +30,12 @@ export const sameOrigin = (env) => (req, res, next) => {
 }
 
 // shortcut: counts are kept in memory, so each server counts alone. Share them once there is more than one server.
+// Azure writes a visitor as 203.0.113.7:50001 or [2001:db8::7]:50001, with a new port for each connection.
+// Without the port, one visitor is one visitor.
+const withoutPort = (ip = '') => ip.replace(/^\[(.+)\](:\d+)?$/, '$1').replace(/^(\d+(?:\.\d+){3}):\d+$/, '$1')
+
 export const limiter = (options) => rateLimit({
+  keyGenerator: (req) => ipKeyGenerator(withoutPort(req.ip)),
   ...options,
   standardHeaders: 'draft-8',
   legacyHeaders: false,

@@ -64,6 +64,14 @@ describe('requests from other sites', () => {
 })
 
 describe('limits and headers', () => {
+  it.each([['an address', '203.0.113.7', '203.0.113.8'], ['a long address', '[2001:db8:1::7]', '[2001:db8:2::7]']])('counts one visitor as one, also where the host adds a new port each time: %s', async (_, one, other) => {
+    const app = testApp({ env: { TRUST_PROXY: '1' }, limits: { ...RULES.limits, all: { windowMs: 60_000, limit: 2 } } })
+    const from = async (address) => (await request(app).get('/api/health').set('X-Forwarded-For', address)).status
+    expect([await from(`${one}:50001`), await from(`${one}:50002`), await from(`${one}:50003`), await from(`${other}:50001`)]).toEqual([200, 200, 429, 200])
+    // An address that the visitor made up stands before the one that the host adds.
+    expect(await from(`198.51.100.1, ${one}:50004`)).toBe(429)
+  })
+
   it('stops one address that sends too much', async () => {
     const app = testApp({ limits: { ...RULES.limits, all: { windowMs: 60_000, limit: 2 } } })
     const statuses = []
