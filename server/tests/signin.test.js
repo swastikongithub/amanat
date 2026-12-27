@@ -319,7 +319,7 @@ describe('a fault on the way back from Google', () => {
 })
 
 it('keeps the cookie of the sign-in on the live site, behind a proxy that speaks https', async () => {
-  const env = { NODE_ENV: 'production', APP_URL: 'https://amanat.example', TRUST_PROXY: '1', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', ALLOW_DEV_SIGNIN: 'false' }
+  const env = { NODE_ENV: 'production', APP_URL: 'https://amanat.example', TRUST_PROXY: '1', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', BACKUP_KEY: 'b'.repeat(32), ALLOW_DEV_SIGNIN: 'false' }
   const res = await request(testApp({ env })).post('/api/auth/google/start').set({ Origin: env.APP_URL, 'X-Forwarded-Proto': 'https' }).send(known)
   expect(res.headers['set-cookie']?.[0]).toMatch(/^amanat\.sid=.+; Secure/)
 })
@@ -377,7 +377,7 @@ describe('the developer sign-in', () => {
   })
 
   it.each([
-    ['on the live site', { NODE_ENV: 'production', APP_URL: 'https://amanat.example', TRUST_PROXY: '1', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', ALLOW_DEV_SIGNIN: 'false' }],
+    ['on the live site', { NODE_ENV: 'production', APP_URL: 'https://amanat.example', TRUST_PROXY: '1', GOOGLE_CLIENT_ID: 'x', GOOGLE_CLIENT_SECRET: 'x', S3_BUCKET: 'x', S3_ENDPOINT: 'https://files.example.test', S3_ACCESS_KEY_ID: 'x', S3_SECRET_ACCESS_KEY: 'x', EMAIL_API_KEY: 'x', EMAIL_FROM: 'x', BACKUP_KEY: 'b'.repeat(32), ALLOW_DEV_SIGNIN: 'false' }],
     ['in development when it is off', { NODE_ENV: 'development', ALLOW_DEV_SIGNIN: 'false' }],
   ])('does not exist %s', async (_, env) => {
     const app = testApp({ env })
