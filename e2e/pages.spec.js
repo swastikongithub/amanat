@@ -179,3 +179,15 @@ test('the phone bar stays at the bottom of the screen, and hides where a page ha
     await expect(bar).toHaveCount(0)
   }
 })
+
+test('every icon that a browser asks for is a picture', async ({ page }) => {
+  await page.goto('/pgs')
+  const links = await page.locator('link[rel=icon], link[rel=apple-touch-icon]').evaluateAll((all) => all.map((el) => el.getAttribute('href')))
+  expect(links).toHaveLength(3)
+  for (const path of [...links, '/favicon.ico']) {
+    const res = await page.request.get(path)
+    expect([path, res.status(), res.headers()['content-type']]).toEqual([path, 200, expect.stringMatching(/^image\//)])
+    // It can really be drawn.
+    expect(await page.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i.naturalWidth > 0 }, path)).toBe(true)
+  }
+})
