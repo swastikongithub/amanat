@@ -14,6 +14,10 @@ import { growing } from '../lib/pressed.js'
 import { useMe, useSignIn } from '../lib/session.js'
 import { LIGHT, nextOf, stepOf, wayOf, wrongOf } from '../lib/signin.js'
 import { useStays } from '../lib/stays.js'
+import { stored } from '../lib/stored.js'
+
+// Somebody has signed in here before: only that, not who. Then "Sign in" goes straight to Google. Anywhere else the two questions come first.
+const beenIn = stored('amanat.beenIn', false)
 
 // The staff sign-in says the same.
 const HEADING = { start: 'signin.start', age: 'signin.age', young: 'signin.young', keep: 'signin.keep' }
@@ -103,6 +107,7 @@ export default function SignIn() {
   const to = wayOf(params, window.location.origin)
   // Until now the page was dark by itself, see index.html. From here on the sky says what lies behind it.
   useEffect(() => { document.documentElement.style.background = '' }, [])
+  useEffect(() => { if (me?.user) beenIn.set(true) }, [!!me?.user])
   if (arrives && (me?.user || isPending)) return <Arrive user={me?.user} isNew={came === 'new'} to={to} />
   // Whoever is in already goes on to where they were going.
   if (me?.user) return <Navigate to={to} replace />
@@ -190,7 +195,7 @@ function Ask({ me }) {
               {step === 'start' && (
                 <>
                   <button type="button" className="btn" onClick={() => open('1')}>{t('signin.begin')}</button>
-                  <Button className="btn2" busy={busy} onClick={() => send()}>{t('nav.signIn')}</Button>
+                  <Button className="btn2" busy={busy} onClick={() => (beenIn.get() ? send() : open('1'))}>{t('nav.signIn')}</Button>
                 </>
               )}
               {step === 'age' && [true, false].map((yes) => (

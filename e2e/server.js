@@ -39,7 +39,7 @@ const site = express()
 site.get('/test-google', ({ query: { state, nonce, same } }, res) => {
   const back = (who) => `/api/auth/google/callback?${new URLSearchParams({ state, code: `${who}.${nonce}` })}`
   if (same) return res.redirect(back(same.slice(2)))
-  const who = ['anna', 'bilal', 'chitra', 'divya'].map((name) => `<p><a href="${back(name).replaceAll('&', '&amp;')}">${name}</a></p>`)
+  const who = ['anna', 'bilal', 'chitra', 'divya', 'esha'].map((name) => `<p><a href="${back(name).replaceAll('&', '&amp;')}">${name}</a></p>`)
   res.set('Cache-Control', 'no-store').send(`<!doctype html><title>Test Google</title><h1>Choose an account</h1>${who.join('')}`)
 })
 site.use(createApp({ env, limits, reader, google, files: localStore(fileURLToPath(new URL(`../.local/e2e-uploads/${env.PORT}`, import.meta.url))), client: builtClient() }))

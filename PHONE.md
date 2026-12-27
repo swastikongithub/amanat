@@ -69,7 +69,7 @@ No card, no form, no tick boxes. The whole screen is the sky, with **one large p
 | Step 1 of 2 | "Are you 18 or older?" | Two equal panes: "Yes, I am", "No, I am younger". Neither is suggested |
 | Step 2 of 2 | "This is what Amanat keeps", three facts, "Read all of it" | "Continue, and you agree to this." with "Continue with Google", and "Not now" |
 
-- **"Sign in" goes straight to Google.** Someone who has a record never sees the two steps again
+- **"Sign in" goes straight to Google only where somebody has signed in before** (Swastik, 27 December 2026). In a new browser the two steps come first, so nobody is asked for their age after Google. The browser keeps `amanat.beenIn`, and never who it was. Birthdays are not asked from Google
 - Under 18: "You can look at every PG, but not keep a record yet", and "Find a PG". Nothing is saved
 - Back keeps the answer. Closing returns to the page they came from
 - The sentence about agreeing always stands directly beside or above the Google button. The three facts must be true: check them against what the server does

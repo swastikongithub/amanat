@@ -11,6 +11,9 @@ async function catchGoogle(page, answer = { json: { url: '/help' } }) {
   return asked
 }
 
+// A browser in which somebody has signed in before.
+const beenHere = (page) => page.addInitScript(() => localStorage.setItem('amanat.beenIn', 'true'))
+
 test('two steps lead to Google, Back keeps the answer, and both answers go to the server', async ({ page }) => {
   const asked = await catchGoogle(page)
   await page.goto('/signin?next=%2Fme%2Frent')
@@ -50,7 +53,21 @@ test('two steps lead to Google, Back keeps the answer, and both answers go to th
   await expect(google).not.toHaveAttribute('aria-busy', 'true')
 })
 
-test('"Sign in" goes straight to Google, and says only that', async ({ page }) => {
+test('"Sign in" asks the two questions before Google where nobody has signed in yet', async ({ page }) => {
+  const asked = await catchGoogle(page)
+  await page.goto('/signin?next=%2Fme')
+  await press(page, 'Sign in')
+  await expect(page).toHaveURL('/signin?next=%2Fme&step=1')
+  await heading(page, 'Are you 18 or older?')
+  expect(asked).toEqual([])
+  await press(page, 'Yes, I am')
+  await press(page, 'Continue with Google')
+  await expect(page).toHaveURL('/help')
+  expect(asked).toEqual([{ adult: true, consent: true, returnTo: '/me' }])
+})
+
+test('"Sign in" goes straight to Google where somebody has signed in before, and says only that', async ({ page }) => {
+  await beenHere(page)
   const asked = await catchGoogle(page)
   await page.goto('/signin?next=%2Fme')
   await press(page, 'Sign in')
@@ -124,6 +141,7 @@ test('every problem has its words, and is gone with the next step', async ({ pag
 })
 
 test('a sign-in that cannot start says why, and can be tried again', async ({ page, context }) => {
+  await beenHere(page)
   await page.goto('/signin')
   const signIn = page.getByRole('button', { name: 'Sign in', exact: true })
   for (const [answer, words] of [
@@ -238,17 +256,17 @@ test('a new student chooses the Google account once, sees their light and starts
   const times = atGoogle(page)
   await page.goto('/me')
   await press(page, 'Sign in')
-  await choose(page, 'anna')
   await heading(page, 'Are you 18 or older?')
   await press(page, 'Yes, I am')
   await press(page, 'Continue with Google')
+  await choose(page, 'anna')
   await heading(page, 'Your light is on, Anna')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await heading(page, 'Where do you live, and since when?')
   await expect(page).toHaveURL('/me/start')
   expect(times()).toBe(1)
 
-  // Signing out and in again: a greeting, and the page they came from. The sign-in is not in the way of Back.
+  // The browser keeps only that somebody was here. Signing out and in again: no questions, a greeting, and the page they came from. The sign-in is not in the way of Back.
   await page.request.post('/api/auth/signout', { headers: { Origin: new URL(page.url()).origin } })
   await page.goto('/pgs')
   await page.goto('/signin?next=%2Fpgs%2Fnew')
@@ -257,9 +275,35 @@ test('a new student chooses the Google account once, sees their light and starts
   await heading(page, 'Welcome back, Anna')
   await heading(page, 'Add a missing PG')
   await expect(page).toHaveURL('/pgs/new')
+  expect(await page.evaluate(() => localStorage.getItem('amanat.beenIn'))).toBe('true')
+
+  // On a new phone they answer once more, and find everything as it was.
+  await page.request.post('/api/auth/signout', { headers: { Origin: new URL(page.url()).origin } })
+  await page.evaluate(() => localStorage.removeItem('amanat.beenIn'))
+  await page.goto('/signin?next=%2Fpgs%2Fnew')
+  await press(page, 'Sign in')
+  await press(page, 'Yes, I am')
+  await press(page, 'Continue with Google')
+  await choose(page, 'anna')
+  await heading(page, 'Welcome back, Anna')
+})
+
+test('a second account on a shared computer still answers before it gets a record, and chooses only once', async ({ page }) => {
+  await beenHere(page)
+  const times = atGoogle(page)
+  await page.goto('/signin')
+  await press(page, 'Sign in')
+  await choose(page, 'esha')
+  await expect(page.getByRole('alert')).toContainText('There is no record for this Google account yet')
+  expect((await (await page.request.get('/api/me')).json()).user).toBeNull()
+  await press(page, 'Yes, I am')
+  await press(page, 'Continue with Google')
+  await heading(page, 'Your light is on, Esha')
+  expect(times()).toBe(1)
 })
 
 test('another account can be chosen when the first has no record', async ({ page }) => {
+  await beenHere(page)
   await page.goto('/signin')
   await press(page, 'Sign in')
   await choose(page, 'bilal')
