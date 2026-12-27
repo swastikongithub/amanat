@@ -72,6 +72,8 @@ export const RULES = Object.freeze({
   rentReminderDay: '05',
   limitReminderMonths: [6, 3, 1],
   emailAttempts: 5,
+  // A copy of the database is made every day and kept this long. The privacy page says "about two weeks".
+  keepBackupDays: 14,
   pdfsAtOnce: 2,
   earliestStay: '2015-01-01',
   daysAhead: 180,

@@ -13,6 +13,7 @@ const good = {
   S3_SECRET_ACCESS_KEY: 'secret',
   EMAIL_API_KEY: 'key',
   EMAIL_FROM: 'Amanat <hello@example.test>',
+  BACKUP_KEY: 'b'.repeat(32),
   TRUST_PROXY: '1',
 }
 
@@ -23,6 +24,12 @@ describe('settings', () => {
 
   it('needs private file storage on the live site', () => {
     expect(() => loadEnv({ ...good, S3_BUCKET: '' })).toThrow('S3_BUCKET: is missing')
+  })
+
+  it('needs a key for the backups on the live site, and a long one', () => {
+    expect(() => loadEnv({ ...good, BACKUP_KEY: '' })).toThrow('BACKUP_KEY: is missing')
+    expect(() => loadEnv({ ...good, BACKUP_KEY: 'short' })).toThrow('BACKUP_KEY: must be at least 32 characters')
+    expect(loadEnv({ ...good, NODE_ENV: 'development', BACKUP_KEY: '' }).BACKUP_KEY).toBeUndefined()
   })
 
   it('names every missing setting at once', () => {
