@@ -20,9 +20,10 @@ try { env = loadEnv(live) } catch (err) { stop(err.message.replace('.env:', '.en
 if (env.NODE_ENV !== 'production') stop('NODE_ENV in .env.live must be production.')
 if (git('status', '--porcelain', '--', 'client', 'server', 'package.json', 'package-lock.json', 'Dockerfile', '.dockerignore')) stop('Commit your changes first: the live site gets only what is committed.')
 
-const image = `ghcr.io/swastikongithub/amanat:${git('rev-parse', '--short', 'HEAD')}`
+const version = git('rev-parse', '--short', 'HEAD')
+const image = `ghcr.io/swastikongithub/amanat:${version}`
 console.log(`Building and uploading ${image}`)
-run(`docker build --quiet --platform linux/amd64 --provenance=false -t ${image} .`)
+run(`docker build --quiet --platform linux/amd64 --provenance=false --build-arg VERSION=${version} -t ${image} .`)
 run(`docker push --quiet ${image}`)
 
 console.log('Sending the settings and starting it')
@@ -35,11 +36,10 @@ try {
 run(`az webapp config container set ${APP} --container-image-name ${image} --container-registry-url https://ghcr.io --output none`)
 run(`az webapp restart ${APP}`)
 
-// The old version answers until the new one is ready, so compare the page itself.
-const page = execSync(`docker run --rm ${image} cat client/dist/index.html`, { cwd: root, encoding: 'utf8' })
+// The old version answers until the new one is ready, so ask which one it is.
 for (const end = Date.now() + 300_000; Date.now() < end; await new Promise((go) => { setTimeout(go, 5000) })) {
   const get = (path) => fetch(env.APP_URL + path, { signal: AbortSignal.timeout(10_000) }).catch(() => null)
-  const [health, home] = await Promise.all([get('/api/health'), get('/')])
-  if (health?.ok && home?.ok && (await home.text()) === page) { console.log(`It is live: ${env.APP_URL}`); process.exit(0) }
+  const [health, file] = await Promise.all([get('/api/health'), get('/version.txt')])
+  if (health?.ok && file?.ok && (await file.text()).trim() === version) { console.log(`It is live: ${env.APP_URL}`); process.exit(0) }
 }
 stop(`No answer from the new version after 5 minutes. Look at: az webapp log tail ${APP}`)

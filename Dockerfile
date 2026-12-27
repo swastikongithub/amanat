@@ -23,7 +23,9 @@ COPY server/scripts server/scripts
 # The PDF and the emails use the same words as the website.
 COPY client/src/i18n/en.json client/src/i18n/en.json
 COPY --from=build /app/client/dist client/dist
-RUN mkdir .local && chown node:node .local
+# npm run deploy asks the live site for this file, to know which version answers.
+ARG VERSION=local
+RUN echo "$VERSION" > client/dist/version.txt && mkdir .local && chown node:node .local
 ENV NODE_ENV=production CHROME_PATH=/usr/local/bin/chrome-for-pdf
 USER node
 EXPOSE 5173
