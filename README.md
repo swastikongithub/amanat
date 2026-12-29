@@ -6,7 +6,9 @@
 
 *Amanat* (अमानत, ਅਮਾਨਤ) is a word for something that you give to a person to keep safe, and that must come back to you. A deposit is exactly that.
 
-> The site is not open to the public yet, and no student has shared a result. So the names of the PGs in the first pictures are real, and none of them has a record: a clear glass says nothing good or bad about a PG. The pictures that show results use invented PGs, called "Test PG", with made-up people, numbers and papers.
+**Open the site: https://amanat-pg.azurewebsites.net**
+
+> The site is new, and no student has shared a result yet. So the names of the PGs in the first pictures are real, and none of them has a record: a clear glass says nothing good or bad about a PG. The pictures that show results use invented PGs, called "Test PG", with made-up people, numbers and papers.
 
 ## What is this about?
 
@@ -126,7 +128,7 @@ The average of all cases becomes a score out of 5.
 | Ratings and reviews | Built, but switched off until there are enough real, checked cases and a lawyer has read the rules |
 | Messages to ask for the money | Waiting for a lawyer. Until then, students get the facts and write in their own words |
 | Hindi and Punjabi | Planned. The site is in English today |
-| The live website | Not open yet |
+| The live website | Open at https://amanat-pg.azurewebsites.net |
 
 ## Try it on your own computer
 
