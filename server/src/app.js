@@ -31,7 +31,7 @@ export function createApp({
   app.set('trust proxy', env.TRUST_PROXY)
   // Text travels much smaller this way. Photos and PDF files are small already and are left alone.
   app.use(compression())
-  app.use(headers({ isDev: env.NODE_ENV === 'development' && !!client?.isVite }))
+  app.use(headers({ isDev: env.NODE_ENV === 'development' && !!client?.isVite, https: env.APP_URL.startsWith('https:') }))
 
   const deps = { env, limits, now, google, files, reader }
   const api = express.Router()

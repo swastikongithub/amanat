@@ -2,7 +2,7 @@ import helmet from 'helmet'
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { HttpError } from './errors.js'
 
-export const headers = ({ isDev }) => helmet({
+export const headers = ({ isDev, https }) => helmet({
   // Vite's development page needs inline scripts. The built site does not.
   contentSecurityPolicy: isDev ? false : {
     directives: {
@@ -12,6 +12,8 @@ export const headers = ({ isDev }) => helmet({
       objectSrc: ["'none'"],
       frameAncestors: ["'none'"],
       formAction: ["'self'"],
+      // Safari obeys this on http://localhost too, and then finds no script and no style of the built site.
+      ...(!https && { upgradeInsecureRequests: null }),
     },
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },

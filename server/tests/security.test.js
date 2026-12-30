@@ -85,6 +85,12 @@ describe('limits and headers', () => {
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['x-powered-by']).toBeUndefined()
   })
+
+  it('asks for https only where the site has it, because Safari obeys this on localhost too', async () => {
+    const policy = async (APP_URL) => (await request(testApp({ env: { APP_URL } })).get('/api/health')).headers['content-security-policy']
+    expect(await policy('https://amanat.example')).toContain('upgrade-insecure-requests')
+    expect(await policy('http://localhost:5173')).not.toContain('upgrade-insecure-requests')
+  })
 })
 
 describe('logs', () => {
