@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { still } from '../lib/motion.js'
+import { savedList } from '../lib/pgList.js'
 import { usePhone } from '../lib/phone.js'
 import { useSaveSettings } from '../lib/session.js'
 import { useStays } from '../lib/stays.js'
@@ -26,7 +27,10 @@ export function Tour({ me, at: page }) {
   const crosses = useRef(false)
   const { data } = useStays({ enabled: page === '/me' })
   // Owners have pages of their own.
-  const isNew = at === null && !me.user.toured && !me.owner
+  // The page comes first: on slow internet the question waits until there is something to ask about.
+  const list = savedList.use()
+  const ready = !!(page === '/me' ? data : list)
+  const isNew = ready && at === null && !me.user.toured && !me.owner
   useEffect(() => { if (isNew && tour.get() === null) { tour.go(0); save.mutate({ toured: true }) } }, [isNew])
 
   if (page === '/me') crosses.current = false

@@ -103,7 +103,7 @@ test('asks on Find a PG too, and goes to My deposit from there', async ({ page }
   await press(page, 'Show me around')
   await expect(page).toHaveURL('/me')
   await expect(tour(page)).toContainText('1 of 5')
-  expect(await lit(page)).toEqual(['rent'])
+  await expect.poll(() => lit(page)).toEqual(['rent'])
 })
 
 test('"Not now" ends it, also when someone comes back from another page', async ({ page }) => {
@@ -207,11 +207,11 @@ test('quick clicks end at the step of the last one, and a click goes through a t
 const watch = (page, act, ms = 900) => page.evaluate(async ([act, ms]) => {
   const el = document.querySelector('.tour'), seen = [], from = performance.now()
   el.querySelector(act).click()
-  while (performance.now() - from < ms) { await new Promise(requestAnimationFrame); const now = getComputedStyle(document.querySelector('.tour')); seen.push({ opacity: Number(now.opacity), transform: now.transform, visibility: now.visibility }) }
+  while (performance.now() - from < ms) { await new Promise(requestAnimationFrame); const now = getComputedStyle(document.querySelector('.tour')); const { left, top } = document.querySelector('.tour').getBoundingClientRect(); seen.push({ opacity: Number(now.opacity), transform: now.transform, visibility: now.visibility, place: `${Math.round(left)} ${Math.round(top)}` }) }
   return seen
 }, [act, ms])
 
-for (const width of [390, 1440]) {
+for (const width of [390, 820, 1024, 1180, 1440]) {
   test(`stays where it is on the way from Find a PG to My deposit, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await someoneNew(page)
@@ -222,8 +222,41 @@ for (const width of [390, 1440]) {
     await expect(page).toHaveURL('/me')
     expect(frames.length).toBeGreaterThan(10)
     expect(frames.filter((f) => f.opacity < 1 || f.transform !== 'none' || f.visibility !== 'visible')).toEqual([])
+    expect(new Set(frames.map((f) => f.place)).size).toBe(1)
   })
 }
+
+for (const [path, address] of [['/me', '**/api/stays'], ['/pgs', '**/api/pgs?*']]) {
+  test(`waits for the page on slow internet: ${path}`, async ({ page }) => {
+    await someoneNew(page)
+    let answer
+    const held = new Promise((go) => { answer = go })
+    await page.route(address, async (r) => { await held; await r.continue() })
+    await page.goto(path)
+    await page.waitForTimeout(1500)
+    await expect(tour(page)).toHaveCount(0)
+    expect((await (await page.request.get('/api/me')).json()).user.toured).toBe(false)
+    answer()
+    await expect(tour(page)).toBeVisible()
+  })
+}
+
+test('with reduced motion the words and the lights fade too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await someoneNew(page)
+  await page.goto('/me')
+  await expect(tour(page)).toBeVisible()
+  await still(page)
+  const seen = await page.evaluate(async () => {
+    const out = []
+    document.querySelector('.tour .btn').click()
+    for (let i = 0; i < 20; i++) { await new Promise(requestAnimationFrame); out.push([Number(getComputedStyle(document.querySelector('.tour-say > div')).opacity), getComputedStyle(document.querySelector('.stu [data-tour=rent]')).backgroundColor]) }
+    return out
+  })
+  expect(seen.some(([words]) => words > 0 && words < 1)).toBe(true)
+  expect(new Set(seen.map(([, light]) => light)).size).toBeGreaterThan(3)
+  expect(seen.at(-1)[0]).toBe(1)
+})
 
 test('with reduced motion it fades in its place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })

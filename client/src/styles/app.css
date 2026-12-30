@@ -302,6 +302,7 @@
   @starting-style{.am>.tour{visibility:hidden;opacity:0;transform:translateY(8px)}}
   .tour-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}
   /* The page is seen first, half a second later the question comes. Whoever comes back to a step does not wait. In it only the words change, together with the light on the page. */
+  .tour .light::before{transition-duration:var(--mid)}
   .tour-say>div{transition:opacity var(--mid) var(--ease)}
   @starting-style{.tour-say>div{opacity:0}}
   .tour-say p{min-height:3lh;margin-top:4px;color:var(--soft)}
@@ -343,14 +344,14 @@
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
     .two>.night{position:static}
   }
-  /* On My deposit the amount needs the whole width here. The tour lies along the bottom of the window, as on a phone. */
+  /* On My deposit the amount needs the whole width here. The tour lies along the bottom of the window, as on a phone, and on Find a PG too, so that it stays in one place. */
   @media (min-width:761px) and (max-width:1180px){
-    .am:has(.dep)>.tour{position:fixed;z-index:4;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) min(20rem,45%);align-items:center;gap:0 40px;width:auto;padding:16px var(--side) 24px;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0}
-    .am:has(.dep)>.tour .tour-top{grid-column:1/-1}
-    .am:has(.dep)>.tour .tour-acts{margin-top:0}
-    .am:has(.dep)>.tour.gone{transform:translateY(100%)}
-    @starting-style{.am:has(.dep)>.tour{opacity:1;transform:translateY(100%)}}
-    html:has(.dep):has(.tour:not(.gone)){scroll-padding-bottom:220px}
+    .am>.tour{position:fixed;z-index:4;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) min(20rem,45%);align-items:center;gap:0 40px;width:auto;padding:16px var(--side) 24px;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0}
+    .am>.tour .tour-top{grid-column:1/-1}
+    .am>.tour .tour-acts{margin-top:0}
+    .am>.tour.gone{transform:translateY(100%)}
+    @starting-style{.am>.tour{opacity:1;transform:translateY(100%)}}
+    html:has(.tour:not(.gone)){scroll-padding-bottom:220px}
   }
   @media (max-width:760px){
     .bar{min-height:74px;padding-top:8px;gap:0 24px}
@@ -455,7 +456,9 @@
   .sheet { transition: opacity var(--fast), overlay var(--fast) allow-discrete, display var(--fast) allow-discrete; }
   .sheet:not([open], [style*='--leave']) { opacity: 0; transform: none; }
   @starting-style { .sheet[open] { opacity: 0; transform: none; } }
-  /* The tour does not move either. */
+  /* The tour does not move either. Its words and the lights on the page fade. */
+  .tour-say > div { transition: opacity var(--fast) !important; }
+  .am:has(> .tour:not(.gone)) [data-tour]:not(:focus-visible) { transition: background-color var(--fast), color var(--fast), border-radius 0s var(--late, var(--fast)) !important; }
   .am > .tour { transition: opacity var(--fast), visibility 0s; }
   .am > .tour.gone { opacity: 0; transform: none; transition-delay: 0s, var(--fast); }
   @starting-style { .am > .tour { visibility: visible; opacity: 0; transform: none; } }
