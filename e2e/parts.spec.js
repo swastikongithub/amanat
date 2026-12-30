@@ -409,3 +409,56 @@ test('where the browser drops a closed sheet at once, as Safari and Firefox do, 
   await expect.poll(state).toEqual({ open: false, popover: 'manual', seen: true })
   await expect.poll(state).toEqual({ open: false, popover: null, seen: false })
 })
+
+test.describe('how a sheet leaves on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const pull = (box) => box.evaluate(async (el) => {
+    const send = (type, y) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : [{ clientX: 150, clientY: y }] })
+      el.querySelector('h2').dispatchEvent(e)
+    }
+    send('touchstart', 300)
+    for (const y of [301, 330, 360, 390, 420]) { send('touchmove', y); await new Promise((done) => setTimeout(done, 30)) }
+    send('touchmove', 450)
+    send('touchend')
+    // Every picture on its way out: how far down the sheet is, and how much of the dark is left.
+    const seen = []
+    const rest = innerHeight - el.offsetHeight
+    for (;;) {
+      await new Promise(requestAnimationFrame)
+      if (getComputedStyle(el).display === 'none') return seen
+      if (!el.open) seen.push([(el.getBoundingClientRect().top - rest) / el.offsetHeight, +getComputedStyle(el, '::backdrop').opacity])
+    }
+  })
+
+  test('after a swipe the dark leaves with the sheet, as far as the sheet has gone', async ({ page }) => {
+    await page.goto('/parts')
+    const box = page.locator('dialog[aria-label^="December"]')
+    await page.getByRole('button', { name: 'Open a sheet' }).tap()
+    await expect(box).toHaveCSS('transform', 'none')
+    const seen = await pull(box)
+    expect(seen.length).toBeGreaterThan(2)
+    for (const [gone, dark] of seen) expect(Math.abs(1 - gone - dark), `${gone} down, ${dark} dark`).toBeLessThan(0.1)
+  })
+})
+
+for (const [size, viewport] of [['phone', { width: 390, height: 844 }], ['computer', { width: 1440, height: 900 }]]) {
+  test(`with reduced motion a sheet fades in its place, on a ${size}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize(viewport)
+    await page.goto('/parts')
+    const box = page.locator('dialog[aria-label^="December"]')
+    await box.evaluate((el) => {
+      window.seen = { open: new Set(), shut: new Set() }
+      el.addEventListener('transitionrun', (e) => { if (e.target === el && !e.pseudoElement) window.seen[el.open ? 'open' : 'shut'].add(e.propertyName).add(`at ${getComputedStyle(el).transform}`) })
+    })
+    const seen = (when) => page.evaluate((k) => [...window.seen[k]].filter((x) => !['overlay', 'display'].includes(x)).sort(), when)
+    await page.getByRole('button', { name: 'Open a sheet' }).click()
+    await expect(box).toHaveCSS('opacity', '1')
+    expect(await seen('open')).toEqual(['at none', 'opacity'])
+    await page.keyboard.press('Escape')
+    await expect(box).toBeHidden()
+    expect(await seen('shut')).toEqual(['at none', 'opacity'])
+  })
+}

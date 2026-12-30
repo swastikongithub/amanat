@@ -270,7 +270,8 @@
   .sheet[open]{opacity:1;transform:none;transition-duration:var(--mid)}
   .sheet:not([open]){pointer-events:none}
   .sheet:focus{outline:0}
-  .sheet::backdrop{background:var(--shade);opacity:0;transition:opacity var(--fast),overlay var(--fast) allow-discrete,display var(--fast) allow-discrete}
+  /* After a swipe the dark leaves with the sheet: in the same time, at the same speed. */
+  .sheet::backdrop{--gone:var(--leave,var(--fast));background:var(--shade);opacity:0;transition:opacity var(--gone) var(--curve,ease),overlay var(--gone) allow-discrete,display var(--gone) allow-discrete}
   .sheet[open]::backdrop{opacity:var(--shown,1);transition-duration:var(--dim,var(--mid))}
   @starting-style{.sheet[open]{opacity:0;transform:scale(.96)}.sheet[open]::backdrop{opacity:var(--from,0)}}
   /* Safari and Firefox: a closed sheet goes away as a popover. See leave() in Sheet.jsx. */
@@ -430,7 +431,13 @@
 .am:has([data-at=filter]) .quiet[data-tour=filter] { border-radius: var(--radius-small); box-shadow: 0 0 0 2px var(--focus); }
 .am:has([data-at=pg]) [data-tour=pg].picture { box-shadow: 0 0 0 4px var(--focus); }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *:not(.sheet), *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  /* A sheet does not move, it fades in its place. One that a finger pulled away is gone at once: it must not come back up to fade. */
+  .sheet { transition: opacity var(--fast), overlay var(--fast) allow-discrete, display var(--fast) allow-discrete; }
+  .sheet:not([open], [style*='--leave']) { opacity: 0; transform: none; }
+  @starting-style { .sheet[open] { opacity: 0; transform: none; } }
+}
 /* High contrast on Windows takes colours and shadows away: draw the edges, and what is chosen, as lines. */
 @media (forced-colors: active) {
   .btn, .btn2, .pane, .chip, .pair, .in, .sheet, .toast, .night { border: 1px solid; }
