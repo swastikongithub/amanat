@@ -330,3 +330,26 @@ test('a sheet from the bottom is never higher than the room above the keyboard',
   await keyboard(page, 380, 320)
   await expect.poll(() => sheetOf(page).evaluate((el) => { const { top, bottom } = el.getBoundingClientRect(); return top >= 320 && bottom <= 700 })).toBe(true)
 })
+
+test('Search fades away in its place, and only a finger sends it off below', async ({ page }) => {
+  await page.goto('/pgs')
+  const search = page.getByRole('dialog', { name: 'Find a PG by name' })
+  const open = async () => {
+    await page.getByRole('button', { name: 'Search' }).tap()
+    await expect(search).toHaveCSS('opacity', '1')
+    await search.evaluate((el) => { window.ran = []; el.addEventListener('transitionrun', (e) => { if (e.target === el && !e.pseudoElement && /^(opacity|transform)$/.test(e.propertyName)) window.ran.push(e.propertyName) }) })
+  }
+  await open()
+  await page.keyboard.press('Escape')
+  await expect(search).toHaveCount(0)
+  expect(await page.evaluate(() => [...new Set(window.ran)])).toEqual(['opacity'])
+
+  await open()
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 150, y }] })
+  await touch('touchStart', 12)
+  for (let y = 12; y <= 132; y += 40) await touch('touchMove', y)
+  await touch('touchEnd')
+  await expect(search).toHaveCount(0)
+  expect(await page.evaluate(() => [...new Set(window.ran)])).toEqual(['transform'])
+})

@@ -394,6 +394,8 @@
     /* It opens in its place and does not come from below: Safari slides the page to where the field is when it gets the focus. */
     .sheet.search[open]{transition-duration:var(--mid)}
     @starting-style{.sheet.search[open]{opacity:0;transform:none}}
+    /* It leaves the same way. Only a finger that pulled it down sends it off below. */
+    .sheet.search:not([open],[style*='--leave']){opacity:0;transform:none;transition-duration:var(--fast)}
     .sheet-end{margin-bottom:calc(-24px - env(safe-area-inset-bottom))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
   }
