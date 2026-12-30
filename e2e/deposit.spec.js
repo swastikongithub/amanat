@@ -112,6 +112,10 @@ test('the line of dates follows a drag, and settles on the nearest date', async 
   await says(page, 'Due back.')
   await page.mouse.up()
   await expect.poll(mark).toBeCloseTo((4 / 6) * 100, 0)
+  // Firefox sends the last place once more after the finger has let go. The mark stays at its date.
+  await line(page).evaluate((el) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '3.8'); el.dispatchEvent(new Event('input', { bubbles: true })) })
+  await page.waitForTimeout(400)
+  expect(await mark()).toBeCloseTo((4 / 6) * 100, 0)
   await expect(line(page)).toHaveAttribute('aria-valuetext', /^30 days after you leave, Due back/)
 })
 
