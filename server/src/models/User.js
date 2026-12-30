@@ -15,6 +15,8 @@ const schema = new mongoose.Schema({
   reminders: { rent: { type: Boolean, default: true }, notice: { type: Boolean, default: true }, refund: { type: Boolean, default: true } },
   // Their files are not deleted when a case has been closed for a long time.
   keepProof: { type: Boolean, default: false },
+  // The tour of My deposit was shown to them. Once for each person, on whatever phone or computer.
+  toured: { type: Boolean, default: false },
   status: { type: String, enum: ['active', 'blocked'], default: 'active' },
 }, { timestamps: true })
 

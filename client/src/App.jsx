@@ -9,6 +9,7 @@ import { PhoneBar } from './components/PhoneBar.jsx'
 import { State } from './components/State.jsx'
 import { StudentTabs } from './components/StudentTabs.jsx'
 import { Toast } from './components/Toast.jsx'
+import { Tour } from './components/Tour.jsx'
 import { laterWords } from './lib/i18n.js'
 import { chooseRecord } from './lib/record.js'
 import { useMe } from './lib/session.js'
@@ -70,6 +71,7 @@ function Frame({ children }) {
       <a className="btn skip" href="#main">{t('nav.skip')}</a>
       <Header staff={staff} owner={owner} />
       {tabs && <StudentTabs />}
+      {me?.user && (pathname === '/me' || pathname === '/pgs') && <Tour me={me} at={pathname} />}
       <Suspense fallback={<Loading />}>{children}</Suspense>
       {!signin && !staff && <Footer />}
       <Toast />

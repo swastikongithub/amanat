@@ -27,9 +27,10 @@ const settings = z.strictObject({
     .refine((b) => b.name !== 'My colours' || b.colours, { path: ['colours'] }),
   reminders: z.strictObject({ rent: z.boolean(), notice: z.boolean(), refund: z.boolean() }),
   keepProof: z.boolean(),
+  toured: z.literal(true),
 }).partial()
 
-const showUser = (user) => ({ name: user.name, email: user.email, language: user.language, background: { name: user.background.name, colours: user.background.colours }, reminders: { rent: user.reminders.rent, notice: user.reminders.notice, refund: user.reminders.refund }, keepProof: user.keepProof })
+const showUser = (user) => ({ name: user.name, email: user.email, language: user.language, background: { name: user.background.name, colours: user.background.colours }, reminders: { rent: user.reminders.rent, notice: user.reminders.notice, refund: user.reminders.refund }, keepProof: user.keepProof, toured: user.toured })
 
 // The days that the page of settings says in words. They are decided in one place only, in rules.js.
 const rules = { rentDay: Number(RULES.rentReminderDay), daysBefore: RULES.remindDaysBefore, keepMonths: RULES.keepProofMonths }

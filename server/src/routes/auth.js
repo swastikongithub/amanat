@@ -84,9 +84,7 @@ export function authRoutes({ env, google, limits, now }) {
       : { userId: user.id, staff })
     if (intent.staff) return '/staff'
     res.clearCookie(SAME, sameCookie())
-    // Somebody new has nothing on My deposit yet, so they start with the form.
-    const asked = safePath(env, intent.returnTo) ?? '/me'
-    return `/signin?in=${isNew ? 'new' : 'back'}&next=${encodeURIComponent(isNew && asked === '/me' ? '/me/start' : asked)}`
+    return `/signin?in=${isNew ? 'new' : 'back'}&next=${encodeURIComponent(safePath(env, intent.returnTo) ?? '/me')}`
   }
 
   router.post('/google/start', (req, res) => {

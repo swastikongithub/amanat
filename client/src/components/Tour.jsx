@@ -1,47 +1,56 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { still } from '../lib/motion.js'
 import { usePhone } from '../lib/phone.js'
-import { useMe } from '../lib/session.js'
-import { place, stepsOf, toured } from '../lib/tour.js'
+import { useSaveSettings } from '../lib/session.js'
+import { useStays } from '../lib/stays.js'
+import { OVER, stepsOf, tour } from '../lib/tour.js'
 import { Icon } from './Icon.jsx'
 import { Night } from './Night.jsx'
 import { Pane } from './Pane.jsx'
 import { Progress } from './Progress.jsx'
 
-// Says once, on a first visit, what each thing on Find a PG is for. It asks first, and the page can be used all the time.
+// Says once to each person who is signed in what the parts of My deposit are for. It asks first, on whichever of the two main pages they
+// open first, and the page can be used all the time. The account remembers that it was shown, so it never comes back on another phone.
 // The thing it speaks of has `data-tour` with the name of the step, and lights up through `data-at`, see app.css.
-// ready: there are PGs to talk about. lights: some of them have records.
-export function Tour({ ready, lights }) {
+// at: the page that is open, /me or /pgs. Only the question stands on Find a PG.
+export function Tour({ me, at: page }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const isPhone = usePhone()
-  const { data: me } = useMe()
-  const [at, setAt] = useState(place.at)
-  const [over, setOver] = useState(false)
-  // Nobody who has an account is new. Until we know who this is, nothing shows.
-  const shown = at !== null && !!me && !me.user && (at > 0 || ready)
-  useEffect(() => { if (shown) toured.set(true) }, [shown])
-  if (!shown) return null
+  const at = tour.use()
+  const save = useSaveSettings()
+  const seen = useRef(null)
+  const { data } = useStays({ enabled: page === '/me' })
+  // Owners have pages of their own.
+  const isNew = at === null && !me.user.toured && !me.owner
+  useEffect(() => { if (isNew && tour.get() === null) { tour.go(0); save.mutate({ toured: true }) } }, [isNew])
+
+  const shown = at === 0 || (at > 0 && page === '/me')
+  // While it leaves, it still says what it said last.
+  if (shown) seen.current = at
+  if (seen.current === null) return null
 
   const steps = stepsOf(isPhone)
-  const step = Math.min(at, steps.length)
+  const step = Math.min(seen.current, steps.length)
   const key = step ? steps[step - 1] : 'ask'
-  const words = key === 'pg' && lights ? 'pgLit' : key
+  const last = step === steps.length
+  const begins = last && data?.stays.length === 0
   const end = () => {
-    place.at = null
-    setOver(true)
+    tour.go(OVER)
     document.getElementById('main')?.focus({ preventScroll: true })
   }
   const go = (to) => {
-    if (to > steps.length) { end(); return }
-    place.at = to
-    setAt(to)
-    // On a phone the list may have moved, or the night lies over the thing. What stands in a bar is always in view.
-    if (isPhone && to) document.querySelector(`main [data-tour=${steps[to - 1]}]`)?.scrollIntoView({ block: 'end', behavior: still() ? 'auto' : 'smooth' })
+    if (to > steps.length) { end(); if (begins) navigate('/me/start'); return }
+    tour.go(to)
+    if (page !== '/me') navigate('/me')
+    // Everything it speaks of stands at the top of the page, or in the bar at the bottom.
+    else if (to) window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
   }
   return (
     <Night
-      label={t('tour.label')} className={over ? 'tour gone' : 'tour'} inert={over} data-at={over ? undefined : key}
+      label={t('tour.label')} className={shown ? 'tour' : 'tour gone'} inert={!shown} data-at={shown ? key : undefined}
       onKeyDown={(e) => { if (e.key === 'Escape') end() }}
     >
       <div className="tour-top">
@@ -49,12 +58,14 @@ export function Tour({ ready, lights }) {
         {step > 0 && <button type="button" className="shut" aria-label={t('tour.close')} onClick={end}><Icon name="close" /></button>}
       </div>
       <div role="status" className="tour-say">
-        <h2>{t(`tour.${words}.title`)}</h2>
-        <p>{t(`tour.${words}.text`)}</p>
+        <div key={key}>
+          <h2>{t(`tour.${key}.title`)}</h2>
+          <p>{t(`tour.${key === 'find' && isPhone ? 'findPhone' : key}.text`)}</p>
+        </div>
       </div>
       <div className="tour-acts">
         <Pane onClick={() => (step ? go(step - 1) : end())}>{t(step ? 'tour.back' : 'tour.no')}</Pane>
-        <button type="button" className="btn" onClick={() => go(step + 1)}>{t(step ? `tour.next.${steps[step] ?? 'end'}` : 'tour.start')}</button>
+        <button type="button" className="btn" onClick={() => go(step + 1)}>{t(step ? `tour.next.${last ? (begins ? 'record' : 'end') : steps[step]}` : 'tour.start')}</button>
       </div>
     </Night>
   )

@@ -14,6 +14,9 @@ export function useStudentPages() {
 // These pages have no tab of their own.
 const PARENT = { '/me/last-day': '/me/leaving', '/me/case-file': '/me/refund', '/me/share': '/me/refund' }
 
+// Which step of the tour speaks of a page.
+const TOUR = { rent: 'rent', proof: 'proof', photos: 'proof', leaving: 'leaving', refund: 'leaving' }
+
 // Settings belong to the account, not to one stay.
 export const onDeposit = (pathname) => pathname.startsWith('/me') && pathname !== '/me/settings'
 
@@ -34,7 +37,7 @@ export function StudentTabs() {
     <nav aria-label={t('tabs.label')} className="stu">
       <div className="bar">
         <div ref={bar} className="tabs min-w-0 flex-1">
-          {pages.map(([to, key]) => <Link key={to} to={to} aria-current={(PARENT[pathname] ?? pathname) === to ? 'page' : undefined}>{t(`tabs.${key}`)}</Link>)}
+          {pages.map(([to, key]) => <Link key={to} to={to} data-tour={TOUR[key]} aria-current={(PARENT[pathname] ?? pathname) === to ? 'page' : undefined}>{t(`tabs.${key}`)}</Link>)}
         </div>
         {/* My deposit lists the other ones by itself. */}
         {stays?.length > 1 && pathname !== '/me' && (

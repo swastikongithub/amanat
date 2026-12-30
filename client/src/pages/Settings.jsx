@@ -13,7 +13,7 @@ import { api } from '../lib/api.js'
 import { useAtOnce } from '../lib/atOnce.js'
 import { useMe, useSaveSettings, useSignOut } from '../lib/session.js'
 import { PG_SKIES, ownSky, readable } from '../lib/skies.js'
-import { toured } from '../lib/tour.js'
+import { tour } from '../lib/tour.js'
 
 const OWN = 'My colours'
 const CHOICES = ['By date', ...PG_SKIES, OWN]
@@ -129,7 +129,7 @@ function DeleteAccount() {
   const [asking, setAsking] = useState(false)
   const remove = useMutation({
     mutationFn: () => api('/me', { method: 'DELETE', body: { sure: true } }),
-    onSuccess: () => { localStorage.clear(); sessionStorage.clear(); toured.set(true); window.location.assign('/pgs') },
+    onSuccess: () => { localStorage.clear(); sessionStorage.clear(); window.location.assign('/pgs') },
   })
   return (
     <Setting ask={t('settings.deleteAsk')} text={t('settings.deleteText')}>
@@ -160,6 +160,9 @@ function View({ user }) {
         <KeepProof user={user} rules={rules} />
         <Setting ask={t('settings.downloadAsk')} text={t('settings.downloadText')}>
           <Pane href="/api/me/data" download aria-label={t('settings.downloadAsk')}>{t('settings.download')}</Pane>
+        </Setting>
+        <Setting ask={t('settings.tourAsk')} text={t('settings.tourText')}>
+          <Pane to="/me" onClick={() => tour.go(1)}>{t('settings.tour')}</Pane>
         </Setting>
         <DeleteAccount />
         <Setting ask={t('settings.signedIn')} text={user.email}>

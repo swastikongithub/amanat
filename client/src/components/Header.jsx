@@ -47,11 +47,11 @@ export function Header({ staff, owner }) {
           </>
         ) : (
           <nav aria-label={t('nav.main')} className="nav">
-            <button type="button" data-tour="search" aria-haspopup="dialog" onClick={() => { setSearching(true); if (!Search) load() }}><Icon name="search" />{t('nav.search')}</button>
-            {page('/compare', 'compare', { ...wide, tour: 'compare' })}
-            {page('/me', 'deposit', { ...wide, tour: 'deposit', now: onDeposit(pathname) })}
+            <button type="button" data-tour="find" aria-haspopup="dialog" onClick={() => { setSearching(true); if (!Search) load() }}><Icon name="search" />{t('nav.search')}</button>
+            {page('/compare', 'compare', { ...wide, tour: 'find' })}
+            {page('/me', 'deposit', { ...wide, now: onDeposit(pathname) })}
             {me?.owner && page('/owner', 'yourPg', wide)}
-            {me?.user ? page('/me/settings', 'settings', here === '/pgs' ? wide : {}) : page(signIn, 'signIn', { className: [here === '/pgs' && 'wide-only', isPending && 'invisible'].filter(Boolean).join(' ') })}
+            {me?.user ? page('/me/settings', 'settings', { ...(here === '/pgs' && wide), tour: 'settings' }) : page(signIn, 'signIn', { className: [here === '/pgs' && 'wide-only', isPending && 'invisible'].filter(Boolean).join(' ') })}
           </nav>
         )}
       </div>

@@ -264,12 +264,12 @@ describe('nothing on the way feels broken', () => {
     const state = stateOf(await start(agent, { ...agree, same: true }))
     expect(google.asked[2].same).toBe('google:fresh1')
     const done = await agent.get(`/api/auth/google/callback?code=fresh1-2&state=${state}`)
-    expect(done.headers.location).toBe(arrive('/me/start', 'new'))
+    expect(done.headers.location).toBe(arrive('/me', 'new'))
     expect(done.headers['set-cookie'].find((c) => c.startsWith('amanat.same='))).toMatch(/amanat\.same=;/)
   })
 
   it('opens the form for somebody new, unless they were on their way to another page', async () => {
-    expect(await through(request.agent(testApp()), 'fresh2', { ...agree, returnTo: '/me' })).toBe(arrive('/me/start', 'new'))
+    expect(await through(request.agent(testApp()), 'fresh2', { ...agree, returnTo: '/me' })).toBe(arrive('/me', 'new'))
     expect(await through(request.agent(testApp()), 'fresh3', { ...agree, returnTo: '/pgs/new' })).toBe(arrive('/pgs/new', 'new'))
   })
 
@@ -341,7 +341,7 @@ describe('what somebody agreed to', () => {
     const agent = request.agent(testApp())
     await through(agent, 'reviewer', { staff: true })
     expect(await userOf('reviewer')).not.toHaveProperty('consentAt')
-    expect(await through(agent, 'reviewer', agree)).toBe(arrive('/me/start', 'new'))
+    expect(await through(agent, 'reviewer', agree)).toBe(arrive('/me', 'new'))
     expect(await userOf('reviewer')).toMatchObject({ role: 'reviewer', consentVersion: RULES.consentVersion, consentAt: expect.any(Date), adultConfirmedAt: expect.any(Date) })
   })
 
@@ -366,7 +366,7 @@ describe('the developer sign-in', () => {
     const app = testApp()
     const dev = async (body) => (await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...body })).body.url
     expect(await dev(known)).toBe('/signin?problem=no_record')
-    expect(await dev(agree)).toBe(arrive('/me/start', 'new'))
+    expect(await dev(agree)).toBe(arrive('/me', 'new'))
     expect(await dev({ ...known, returnTo: '/me' })).toBe(arrive('/me'))
     expect((await post(request.agent(app), '/api/auth/dev', { user: 'student801', ...known, ...agree })).status).toBe(400)
   })

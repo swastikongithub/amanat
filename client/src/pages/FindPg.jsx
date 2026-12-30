@@ -4,7 +4,6 @@ import { useLocation } from 'react-router'
 import { FindPhone } from '../components/FindPhone.jsx'
 import { ON_SKY, useLoading } from '../components/Loading.jsx'
 import { Page } from '../components/Page.jsx'
-import { Tour } from '../components/Tour.jsx'
 import { hasLights, savedWords } from '../lib/facts.js'
 import { useWaysOut } from '../lib/filters.js'
 import { ordersOf, recall, usualOrder } from '../lib/find.js'
@@ -89,7 +88,6 @@ export default function FindPg() {
   const [View] = useState(() => Wide ?? LazyWide)
   return (
     <>
-      <Tour ready={find.pgs.length > 0} lights={find.lights} />
       {isPhone ? <FindPhone {...find} /> : <Suspense fallback={<Dark />}><View {...find} /></Suspense>}
     </>
   )

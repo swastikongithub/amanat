@@ -1,13 +1,16 @@
-import { savedList } from './pgList.js'
-import { stored } from './stored.js'
+import { useSyncExternalStore } from 'react'
 
-// The tour of Find a PG is for someone who has never been there: no mark, and no list from an earlier visit. Read once, before this visit leaves a list itself.
-export const toured = stored('amanat.toured', false)
-const isNew = !toured.get() && !savedList.get()
-
-// Where it stands: 0 asks if someone wants it, then one number for each step, and null when it is over.
+// Where the tour stands: null before it asked, 0 while it asks, then one number for each step, and OVER.
 // It stays there while someone looks at another page, so that nobody loses the rest because they tried something.
-export const place = { at: isNew ? 0 : null }
+export const OVER = -1
+let at = null
+const listeners = new Set()
+const subscribe = (tell) => { listeners.add(tell); return () => listeners.delete(tell) }
+export const tour = {
+  get: () => at,
+  go: (to) => { at = to; listeners.forEach((tell) => tell()) },
+  use: () => useSyncExternalStore(subscribe, tour.get),
+}
 
-// Compare has no place on the list of a phone.
-export const stepsOf = (isPhone) => ['pg', 'filter', 'search', ...(isPhone ? [] : ['compare']), 'deposit']
+// On a phone the pages of a record have no tabs, so one step speaks of all of them.
+export const stepsOf = (isPhone) => (isPhone ? ['deposit', 'find', 'settings'] : ['rent', 'proof', 'leaving', 'find', 'settings'])

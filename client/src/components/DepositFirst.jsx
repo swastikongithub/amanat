@@ -43,7 +43,7 @@ export function DepositFirst({ name, big, answer, days, text, live, panes, sky: 
       <div ref={words} className="dep-words">
         <div className="dep-name">
           <h1>{name}</h1>
-          <Link className="dep-settings" to="/me/settings" aria-label={t('nav.settings')}><Icon name="settings" /></Link>
+          <Link className="dep-settings" data-tour="settings" to="/me/settings" aria-label={t('nav.settings')}><Icon name="settings" /></Link>
         </div>
         {waiting ?? (
           <div aria-live={live ? 'polite' : undefined}>

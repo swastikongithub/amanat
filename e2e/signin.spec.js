@@ -85,8 +85,8 @@ test('without a record, "Sign in" opens the first step and says why, and the way
   await press(page, 'Yes, I am')
   await expect(page.getByRole('alert')).toHaveCount(0)
   await press(page, 'student3')
-  await expect(page).toHaveURL('/me/start')
-  await heading(page, 'Where do you live, and since when?')
+  await expect(page).toHaveURL('/me')
+  await heading(page, 'My deposit')
   // Signed in, there is nothing to do here.
   await page.goto('/signin')
   await expect(page).toHaveURL('/me')
@@ -252,7 +252,7 @@ test('a student who is signed in never sees the sign-in', async ({ page }) => {
 const choose = (page, who) => page.getByRole('link', { name: who }).click()
 const atGoogle = (page) => { let times = 0; page.on('framenavigated', (f) => { if (f.url().includes('/test-google') && f === page.mainFrame()) times++ }); return () => times }
 
-test('a new student chooses the Google account once, sees their light and starts with the form', async ({ page }) => {
+test('a new student chooses the Google account once, sees their light and lands on My deposit with the tour', async ({ page }) => {
   const times = atGoogle(page)
   await page.goto('/me')
   await press(page, 'Sign in')
@@ -262,8 +262,9 @@ test('a new student chooses the Google account once, sees their light and starts
   await choose(page, 'anna')
   await heading(page, 'Your light is on, Anna')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-  await heading(page, 'Where do you live, and since when?')
-  await expect(page).toHaveURL('/me/start')
+  await heading(page, 'My deposit')
+  await expect(page).toHaveURL('/me')
+  await expect(page.getByRole('complementary', { name: 'A short tour' })).toContainText('See what each part does')
   expect(times()).toBe(1)
 
   // The browser keeps only that somebody was here. Signing out and in again: no questions, a greeting, and the page they came from. The sign-in is not in the way of Back.
@@ -316,7 +317,7 @@ test('two windows do not end each other, and going back to Google after signing 
   const other = await context.newPage()
   for (const one of [page, other]) { await one.goto('/signin?step=1'); await press(one, 'Yes, I am'); await press(one, 'Continue with Google'); await expect(one.getByRole('link', { name: 'chitra' })).toBeVisible() }
   await choose(page, 'chitra')
-  await expect(page).toHaveURL('/me/start')
+  await expect(page).toHaveURL('/me')
   await choose(other, 'chitra')
   await expect(other).toHaveURL('/me')
   await expect(other.getByRole('heading', { name: 'No deposit record yet' })).toBeVisible()

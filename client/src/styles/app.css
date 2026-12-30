@@ -294,12 +294,15 @@
   .on-sky .bad{font-weight:550}
   .two>.night{position:sticky;top:24px}
 
-  /* The tour of a first visit, components/Tour.jsx: a piece of the night in the empty sky under the menu, and on a phone on the bar at the bottom.
+  /* The tour for somebody new, components/Tour.jsx: a piece of the night in the empty sky under the menu, and on a phone on the bar at the bottom.
      It stands still, so that the button for the next step is always in the same place. Its words always have three lines of room. */
-  .am>.tour{position:absolute;z-index:3;top:9.5rem;right:max(var(--side),50% - 720px + var(--side));width:min(25rem,100% - 2*var(--side));padding:24px;transition:transform var(--mid) var(--ease),opacity var(--mid) var(--ease),visibility 0s}
+  .am>.tour{position:absolute;z-index:3;top:9.5rem;right:max(var(--side),50% - 720px + var(--side));width:min(25rem,100% - 2*var(--side));padding:24px;transition:transform var(--mid) var(--ease) .5s,opacity var(--mid) var(--ease) .5s,visibility 0s .5s}
   .am>.tour.gone{visibility:hidden;opacity:0;transform:translateY(8px);transition-duration:var(--fast),var(--fast),0s;transition-delay:0s,0s,var(--fast)}
-  @starting-style{.am>.tour{opacity:0;transform:translateY(8px)}}
+  @starting-style{.am>.tour{visibility:hidden;opacity:0;transform:translateY(8px)}}
   .tour-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}
+  /* The page is seen first, half a second later the tour comes. In it only the words change, together with the light on the page. */
+  .tour-say>div{transition:opacity var(--mid) var(--ease)}
+  @starting-style{.tour-say>div{opacity:0}}
   .tour-say p{min-height:3lh;margin-top:4px;color:var(--soft)}
   .tour-acts{display:flex;gap:8px;margin-top:20px}
   .tour-acts>.pane{min-height:54px;border-radius:var(--radius-btn)}
@@ -339,6 +342,15 @@
     .two{grid-template-columns:minmax(0,1fr);row-gap:40px}
     .two>.night{position:static}
   }
+  /* On My deposit the amount needs the whole width here. The tour lies along the bottom of the window, as on a phone. */
+  @media (min-width:761px) and (max-width:1180px){
+    .am:has(.dep)>.tour{position:fixed;z-index:4;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) min(20rem,45%);align-items:center;gap:0 40px;width:auto;padding:16px var(--side) 24px;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0}
+    .am:has(.dep)>.tour .tour-top{grid-column:1/-1}
+    .am:has(.dep)>.tour .tour-acts{margin-top:0}
+    .am:has(.dep)>.tour.gone{transform:translateY(100%)}
+    @starting-style{.am:has(.dep)>.tour{opacity:1;transform:translateY(100%)}}
+    html:has(.dep):has(.tour:not(.gone)){scroll-padding-bottom:220px}
+  }
   @media (max-width:760px){
     .bar{min-height:74px;padding-top:8px;gap:0 24px}
     .logo{font-size:1.375rem}
@@ -364,9 +376,9 @@
     .toast-box{bottom:calc(22px + env(safe-area-inset-bottom))}
     .docked .toast-box{bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}
     .toast{width:100%}
-    .am>.tour{position:fixed;inset:auto 0 calc(var(--dock) + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - var(--dock) - env(safe-area-inset-bottom));padding:20px var(--side);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;overflow:auto}
+    .am>.tour{position:fixed;z-index:4;inset:auto 0 calc(var(--dock) + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - var(--dock) - env(safe-area-inset-bottom));padding:20px var(--side);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;overflow:auto}
     .am>.tour.gone{transform:translateY(100%)}
-    @starting-style{.am>.tour{opacity:1;transform:translateY(100%)}}
+    @starting-style{.am>.tour{visibility:hidden;opacity:1;transform:translateY(100%)}}
     /* What someone reaches with the Tab key, or the tour speaks of, never lies under it. */
     html:has(.tour:not(.gone)){scroll-padding-bottom:calc(var(--dock) + 296px)}
     /* The question, and under it two answers that are equally wide. */
@@ -425,11 +437,15 @@
 /* The edge of a picture that opens something, without a gap. .picture is the link or button itself. */
 .picture:focus-visible, .swatch:focus-visible > span, .card:has(h3 a:focus-visible) .lights, .panes input:focus-visible ~ .one, .horizon > input:focus-visible ~ i { outline: 4px solid transparent; outline-offset: 0; box-shadow: 0 0 0 4px var(--focus); }
 
-/* The thing that the tour speaks of looks as if the Tab key had reached it: the same words of light, in its own place. */
-:is(.am:has([data-at=pg]) [data-tour=pg]:not(.picture), .am:has([data-at=filter]) [data-tour=filter], .am:has([data-at=search]) [data-tour=search], .am:has([data-at=compare]) [data-tour=compare], .am:has([data-at=deposit]) [data-tour=deposit]) { outline: 4px solid transparent; background: var(--focus); color: var(--focus-on); box-shadow: 0 0 0 4px var(--focus); }
-/* In a sentence the light stays close to the words. */
-.am:has([data-at=filter]) .quiet[data-tour=filter] { border-radius: var(--radius-small); box-shadow: 0 0 0 2px var(--focus); }
-.am:has([data-at=pg]) [data-tour=pg].picture { box-shadow: 0 0 0 4px var(--focus); }
+/* The thing that the tour speaks of turns to dark glass with words of light, as with the Tab key. It goes out in one thing and on in the next. */
+.am:has(>.tour) [data-tour]:not(:focus-visible) { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), transform var(--fast) var(--ease); }
+:is(.am:has([data-at=rent]) [data-tour=rent], .am:has([data-at=proof]) [data-tour=proof], .am:has([data-at=leaving]) [data-tour=leaving], .am:has([data-at=find]) [data-tour=find], .am:has([data-at=settings]) [data-tour=settings], .am:has([data-at=deposit]) [data-tour=deposit]) { opacity: 1; background: var(--focus); color: var(--focus-on); outline: 4px solid transparent; }
+/* What has no pane of its own gets one. */
+.am:has(>.tour) .dep-settings { border-radius: var(--radius-pane); }
+.am:has([data-at=find]) .dock [data-tour=find], .am:has([data-at=deposit]) .dock [data-tour=deposit] { clip-path: inset(4px 8px round 12px); }
+/* Two neighbours in one step are one piece of glass. */
+.am:has([data-at=proof]) [data-tour=proof]:has(+[data-tour=proof]), .am:has([data-at=leaving]) [data-tour=leaving]:has(+[data-tour=leaving]), .am:has([data-at=find]) [data-tour=find]:has(+[data-tour=find]) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.am:has([data-at=proof]) [data-tour=proof]+[data-tour=proof], .am:has([data-at=leaving]) [data-tour=leaving]+[data-tour=leaving], .am:has([data-at=find]) [data-tour=find]+[data-tour=find] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *:not(.sheet), *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

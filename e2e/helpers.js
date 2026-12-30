@@ -5,18 +5,20 @@ import { expect, test } from '@playwright/test'
 const WIDTHS = [320, 360, 390, 820, 1440]
 
 // Signs in a test user in this browser, through the developer sign-in.
-export async function signIn(page, user, { staff } = {}) {
+export async function signIn(page, user, { staff, tour } = {}) {
   const res = await page.request.post('/api/auth/dev', {
     headers: { Origin: new URL(test.info().project.use.baseURL).origin },
     data: { user, ...(staff ? { staff } : { adult: true, consent: true }) },
   })
   expect(res.ok()).toBe(true)
+  // Most tests are about people who know their way: no tour stands on the page. tour.spec.js begins without this.
+  if (!staff && !tour) await request(page, 'PUT', '/me/settings', { toured: true })
 }
 
 // A student of their own for each test, so that tests can run side by side.
 const own = () => [...test.info().testId].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 89_999, 7) + 10_000
-export async function newStudent(page) {
-  await signIn(page, `student${own()}`)
+export async function newStudent(page, options) {
+  await signIn(page, `student${own()}`, options)
   return `student${own()}`
 }
 

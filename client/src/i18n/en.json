@@ -252,39 +252,45 @@
     "back": "Back",
     "start": "Show me around",
     "ask": {
-      "title": "Are you new here?",
-      "text": "See what each thing on this page is for. It takes half a minute."
-    },
-    "pg": {
-      "title": "Each glass is one PG",
-      "text": "It lights up when students share how much of their deposit came back. Open a PG to see what we know about it."
-    },
-    "pgLit": {
-      "title": "The lights are students",
-      "text": "The fuller a light is, the more of the deposit came back. Open a PG to see all of its deposits."
-    },
-    "filter": {
-      "title": "Choose what fits you",
-      "text": "Say who the PG is for, which area, and what you can pay. The list changes at once."
-    },
-    "search": {
-      "title": "Search by name",
-      "text": "If you know which PG you want, type two or three letters of its name."
-    },
-    "compare": {
-      "title": "Compare PGs side by side",
-      "text": "Pick two or three, and see where they differ."
+      "title": "See what each part does",
+      "text": "It takes half a minute. We ask only once, and you can find the tour again in Settings."
     },
     "deposit": {
-      "title": "My deposit keeps your proof",
-      "text": "If you live in a PG, save your rent, photos and agreement there. They help when you ask for your money back."
+      "title": "Keep your proof here",
+      "text": "Save your rent, papers and room photos. When you leave, we count the days until your deposit is due."
+    },
+    "rent": {
+      "title": "Save your rent every month",
+      "text": "Add a screenshot or a photo of each payment. It proves that you live there."
+    },
+    "proof": {
+      "title": "Keep papers and photos",
+      "text": "Save your agreement and your deposit receipt. Photos of your room show what was already damaged."
+    },
+    "leaving": {
+      "title": "Leave, and ask for your deposit",
+      "text": "Tell us your last day. We count the days until the money is due, and help you write to your PG."
+    },
+    "find": {
+      "title": "Look for another PG",
+      "text": "Search by name, or put two or three PGs side by side."
+    },
+    "findPhone": {
+      "title": "Look for another PG",
+      "text": "See the PGs near LPU, and what we know about each one."
+    },
+    "settings": {
+      "title": "Choose your reminders",
+      "text": "Settings has your emails, a list of who opened your files, and a way to delete everything."
     },
     "next": {
-      "filter": "Next: the choices",
-      "search": "Next: Search",
-      "compare": "Next: Compare",
-      "deposit": "Next: My deposit",
-      "end": "Start looking"
+      "rent": "Next: Rent",
+      "proof": "Next: Proof",
+      "leaving": "Next: Leaving",
+      "find": "Next: other PGs",
+      "settings": "Next: Settings",
+      "record": "Start my record",
+      "end": "Done"
     }
   },
   "tray": {
@@ -1313,6 +1319,9 @@
     "downloadAsk": "Download my data",
     "downloadText": "Everything we have written down about you, in one file",
     "download": "Download",
+    "tourAsk": "The tour of My deposit",
+    "tourText": "It shows what each part is for.",
+    "tour": "See the tour",
     "deleteAsk": "Delete my account",
     "deleteText": "Your record, your proof and your photos go with it",
     "delete": "Delete",

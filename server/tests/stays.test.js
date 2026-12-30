@@ -75,6 +75,16 @@ describe('settings and personal data', () => {
     expect((await User.findOne({ email: 'student77@example.test' }).lean()).background.name).toBe('By date')
   })
 
+  it('remembers for good that somebody saw the tour, and nobody can take that back', async () => {
+    const student = await signIn(testApp(), 'student78')
+    const put = (body) => student.put('/api/me/settings').set('Origin', ORIGIN).send(body)
+    expect((await student.get('/api/me')).body.user.toured).toBe(false)
+    expect((await put({ toured: true })).status).toBe(200)
+    expect((await put({ toured: false })).status).toBe(400)
+    // On another phone too.
+    expect((await (await signIn(testApp(), 'student78')).get('/api/me')).body.user.toured).toBe(true)
+  })
+
   it('keeps the background a student picked, and refuses anything that is not a colour', async () => {
     const student = await signIn(app, 'student1')
     const put = (background) => student.put('/api/me/settings').set('Origin', ORIGIN).send({ background })
