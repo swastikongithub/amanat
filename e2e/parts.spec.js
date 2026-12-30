@@ -387,3 +387,25 @@ test.describe('the shared parts', () => {
     expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join()))).toEqual([])
   })
 })
+
+test('where the browser drops a closed sheet at once, as Safari and Firefox do, it still moves away and holds nothing up', async ({ page }) => {
+  await page.addInitScript(() => { const real = CSS.supports.bind(CSS); CSS.supports = (...a) => a[0] !== 'overlay' && real(...a) })
+  await page.goto('/parts')
+  // Slow, so that there is time to look.
+  await page.addStyleTag({ content: '.sheet:not([open]),.sheet:not([open])::backdrop{transition-duration:1.5s!important}' })
+  const opener = page.getByRole('button', { name: 'Open a sheet' })
+  const box = page.locator('dialog[aria-label^="December"]')
+  const state = () => box.evaluate((el) => ({ open: el.open, popover: el.getAttribute('popover'), seen: getComputedStyle(el).display !== 'none' }))
+  await opener.click()
+  await expect(box).toHaveCSS('opacity', '1')
+  await page.keyboard.press('Escape')
+  await expect.poll(state).toEqual({ open: false, popover: 'manual', seen: true })
+  await expect(opener).toBeFocused()
+  // Halfway out, the page already takes the click, and the sheet comes back from where it was.
+  await opener.click({ timeout: 1000 })
+  await expect.poll(state).toEqual({ open: true, popover: null, seen: true })
+  await expect(box).toHaveCSS('opacity', '1')
+  await page.keyboard.press('Escape')
+  await expect.poll(state).toEqual({ open: false, popover: 'manual', seen: true })
+  await expect.poll(state).toEqual({ open: false, popover: null, seen: false })
+})

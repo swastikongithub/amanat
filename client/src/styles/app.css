@@ -272,7 +272,9 @@
   .sheet:focus{outline:0}
   .sheet::backdrop{background:var(--shade);opacity:0;transition:opacity var(--fast),overlay var(--fast) allow-discrete,display var(--fast) allow-discrete}
   .sheet[open]::backdrop{opacity:var(--shown,1);transition-duration:var(--dim,var(--mid))}
-  @starting-style{.sheet[open]{opacity:0;transform:scale(.96)}.sheet[open]::backdrop{opacity:0}}
+  @starting-style{.sheet[open]{opacity:0;transform:scale(.96)}.sheet[open]::backdrop{opacity:var(--from,0)}}
+  /* Safari and Firefox: a closed sheet goes away as a popover. See leave() in Sheet.jsx. */
+  @starting-style{.sheet:popover-open::backdrop{opacity:var(--from,1)}}
   /* The page keeps the place of its scroll bar, in the colour of the shade, so nothing behind the sheet moves. */
   html{transition:background-color var(--fast)}
   html:has(.sheet[open]){overflow:hidden;scrollbar-gutter:stable;background:color-mix(in srgb,var(--night) 42%,white);transition-duration:var(--mid)}

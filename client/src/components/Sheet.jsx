@@ -71,6 +71,30 @@ function follow(box, close) {
   return () => { for (const [name, run] of Object.entries(all)) box.removeEventListener(name, run) }
 }
 
+// The dark behind a sheet is made anew each time it goes to the top. This tells the new one where the last one was.
+const keepDim = (dialog) => dialog.style.setProperty('--from', getComputedStyle(dialog, '::backdrop').opacity)
+
+// Safari and Firefox take a dialog off the screen the moment it closes, before it can move. There it closes at once too,
+// so the page works and has the focus again, and only its picture stays on top, as a popover, until it has gone.
+function leave(dialog) {
+  if (CSS.supports('overlay', 'auto') || !dialog.showPopover) return dialog.close()
+  keepDim(dialog)
+  // Giving the focus back looks at the styles. Without this the sheet would be gone by then, with nothing left to move.
+  dialog.style.display = 'block'
+  dialog.close()
+  const focused = document.activeElement
+  dialog.inert = true
+  dialog.popover = 'manual'
+  dialog.showPopover()
+  dialog.style.display = ''
+  if (document.activeElement !== focused) focused.focus({ preventScroll: true })
+  const moves = dialog.getAnimations()
+  // Opened again before it had gone: then it is not a popover any more, or these moves are not the last ones.
+  Promise.allSettled(moves.map((move) => move.finished)).then(() => {
+    if (!dialog.open && dialog.getAnimations().every((move) => move.playState === 'finished')) dialog.popover = null
+  })
+}
+
 // A short job that opens over the page. The browser's own dialog handles Escape, focus and the backdrop.
 // Keep it on the page and change `open`: then what was typed is still there when it opens again.
 // bare: it has no title that can be seen, and brings its own way to close.
@@ -89,12 +113,14 @@ export function Sheet({ title, open, onClose, wide, bare, className = '', childr
     if (!open) return
     const pressed = document.activeElement
     const { left, width, top, height } = pressed.getBoundingClientRect()
-    for (const name of ['--leave', '--curve']) dialog.style.removeProperty(name)
+    for (const name of ['--leave', '--curve', '--from']) dialog.style.removeProperty(name)
+    // Still on its way out: it turns around from there.
+    if (dialog.popover) { keepDim(dialog); dialog.popover = null }
     dialog.showModal()
     // In the middle of a computer it grows from what was pressed.
     dialog.style.transformOrigin = pressed === document.body ? '' : `${left + width / 2 - dialog.offsetLeft}px ${top + height / 2 - dialog.offsetTop}px`
     ;(dialog.querySelector('[data-first]') ?? dialog).focus()
-    return () => dialog.close()
+    return () => leave(dialog)
   }, [open])
 
   useEffect(() => follow(box.current, () => close.current()), [])
