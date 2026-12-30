@@ -296,3 +296,37 @@ test.describe('Compare', () => {
     await accessible(page)
   })
 })
+
+// An iPhone does not make the page smaller for its keyboard: it slides the page up behind it, and tells only visualViewport. No test browser has that keyboard, so this says the same numbers.
+const keyboard = (page, height, offsetTop) => page.evaluate((now) => {
+  for (const [name, value] of Object.entries(now)) Object.defineProperty(window.visualViewport, name, { configurable: true, value })
+  window.visualViewport.dispatchEvent(new Event('resize'))
+}, { height, offsetTop })
+
+test('the search field stays in sight above the keyboard of an iPhone', async ({ page }) => {
+  await page.goto('/pgs')
+  // Safari slides the page to where the field is at the moment it gets the focus. So it must already be in its place.
+  await page.evaluate(() => document.addEventListener('focusin', (e) => { if (e.target.type === 'search') window.stood = e.target.getBoundingClientRect().bottom }))
+  await page.getByRole('button', { name: 'Search' }).tap()
+  const field = page.getByRole('searchbox', { name: 'PG name' })
+  await expect(field).toBeFocused()
+  expect(await page.evaluate(() => window.stood)).toBeLessThan(120)
+
+  const search = page.getByRole('dialog', { name: 'Find a PG by name' })
+  const edges = () => search.evaluate((el) => { const { top, bottom } = el.getBoundingClientRect(); return [Math.round(top), Math.round(bottom)] })
+  await keyboard(page, 380, 290)
+  await expect.poll(edges).toEqual([290, 670])
+  await field.fill('pg')
+  await expect(search.getByRole('link', { name: /Test PG 5/ })).toBeAttached()
+  expect((await field.boundingBox()).y).toBeGreaterThan(290)
+  // iOS 26 forgets to slide the last few pixels back when the keyboard has gone.
+  await keyboard(page, 700, 24)
+  await expect.poll(edges).toEqual([0, 700])
+})
+
+test('a sheet from the bottom is never higher than the room above the keyboard', async ({ page }) => {
+  await page.goto('/pgs')
+  await field(page, 'Anyone, both areas, any cost').tap()
+  await keyboard(page, 380, 320)
+  await expect.poll(() => sheetOf(page).evaluate((el) => { const { top, bottom } = el.getBoundingClientRect(); return top >= 320 && bottom <= 700 })).toBe(true)
+})

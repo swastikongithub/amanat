@@ -384,13 +384,16 @@
     .wide-t .t{min-width:760px}
     .nav .ic{display:none}
 
-    .sheet,.sheet.wide{width:100%;max-height:calc(92dvh - var(--covered,0px));margin:auto 0 var(--covered,0px);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:0 80px 0 var(--color-white);opacity:1;transform:translateY(100%);transition-duration:var(--leave,.2s);transition-timing-function:var(--curve,var(--ease))}
+    .sheet,.sheet.wide{width:100%;max-height:min(92dvh - var(--covered,0px),var(--room,100dvh));margin:auto 0 var(--covered,0px);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:0 80px 0 var(--color-white);opacity:1;transform:translateY(100%);transition-duration:var(--leave,.2s);transition-timing-function:var(--curve,var(--ease))}
     /* The curve that sheets of a phone have. Unlike --ease it starts with speed, so nothing stops when the finger lets go. */
     .sheet[open]{transform:none;transition-duration:var(--slow);transition-timing-function:cubic-bezier(.32,.72,0,1)}
     @starting-style{.sheet[open]{opacity:1;transform:translateY(100%)}}
     .sheet-in{--pad:var(--side);padding-top:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
     /* Search is a page of its own on a phone: the keyboard needs the room. */
-    .sheet.search{height:calc(100dvh - var(--covered,0px));max-height:none;border-radius:0}
+    .sheet.search{height:var(--room,100dvh);max-height:none;margin:var(--above,0px) 0 auto;border-radius:0}
+    /* It opens in its place and does not come from below: Safari slides the page to where the field is when it gets the focus. */
+    .sheet.search[open]{transition-duration:var(--mid)}
+    @starting-style{.sheet.search[open]{opacity:0;transform:none}}
     .sheet-end{margin-bottom:calc(-24px - env(safe-area-inset-bottom))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
   }

@@ -99,11 +99,22 @@ export function Sheet({ title, open, onClose, wide, bare, className = '', childr
 
   useEffect(() => follow(box.current, () => close.current()), [])
 
-  // The keyboard of a phone lies over the page. The sheet stands on it.
+  // The keyboard of a phone lies over the page. The sheet stands on it. An iPhone also slides the page up behind the keyboard:
+  // then the top of the screen is not the top of the page, and the sheet needs to know where it is and how high the room is.
   useEffect(() => {
     const view = window.visualViewport
     if (!open || !view) return
-    const fit = () => box.current.style.setProperty('--covered', `${view.scale > 1 ? 0 : Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop))}px`)
+    const { style } = box.current
+    const fit = () => {
+      const zoomed = view.scale > 1
+      // Only a keyboard takes this much. iOS 26 can keep a few pixels of offsetTop after it has gone.
+      const keyboard = !zoomed && document.documentElement.clientHeight - view.height > 100
+      style.setProperty('--covered', `${zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop))}px`)
+      for (const [name, value] of [['--above', view.offsetTop], ['--room', view.height]]) {
+        if (keyboard) style.setProperty(name, `${Math.round(value)}px`)
+        else style.removeProperty(name)
+      }
+    }
     fit()
     view.addEventListener('resize', fit)
     view.addEventListener('scroll', fit)
