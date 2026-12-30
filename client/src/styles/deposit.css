@@ -103,5 +103,5 @@
   }
 }
 @media (forced-colors: active) { .time-marks > b { background: CanvasText; } }
-/* Reached with the Tab key: the mark of the shown moment becomes light, and 4 px larger. */
-.time-line > input:focus-visible ~ .time-marks > b { outline: 4px solid transparent; background: var(--focus); box-shadow: 0 0 0 4px var(--focus); }
+/* Reached with the Tab key: the mark of the shown moment becomes light, and 4 px larger. With the arrow keys it is there at once. */
+.time-line > input:focus-visible ~ .time-marks > b { outline: 4px solid transparent; background: var(--focus); box-shadow: 0 0 0 4px var(--focus); transition: none; }

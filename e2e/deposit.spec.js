@@ -70,6 +70,24 @@ test('the keyboard goes on at the new button, also when that one comes after the
   await expect(page.locator('.dep-water a.btn')).toBeFocused()
 })
 
+test('the mark is there at once with the arrow keys, and glides after a press', async ({ page }) => {
+  await newStudent(page)
+  await addStay(page, { movedIn: daysAgo(100) })
+  await page.goto('/me')
+  await says(page, 'They have it.')
+  await page.locator('.time-marks > b').evaluate((el) => { window.glides = 0; el.addEventListener('transitionrun', (e) => { if (e.propertyName === 'transform') window.glides++ }) })
+  const glides = () => page.evaluate(() => window.glides)
+  await page.getByRole('button', { name: 'The date before' }).focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(line(page)).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await says(page, 'You paid it.')
+  await page.waitForTimeout(100)
+  expect(await glides()).toBe(0)
+  await page.getByRole('button', { name: 'The date after' }).click()
+  await expect.poll(glides).toBe(1)
+})
+
 test('the edge of an arrow is the arrow, and not the end of the line', async ({ page }) => {
   await newStudent(page)
   await addStay(page, { movedIn: daysAgo(100) })
