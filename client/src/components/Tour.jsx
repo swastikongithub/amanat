@@ -22,12 +22,15 @@ export function Tour({ me, at: page }) {
   const at = tour.use()
   const save = useSaveSettings()
   const seen = useRef(null)
+  // On its way from Find a PG to My deposit. It stays where it is meanwhile.
+  const crosses = useRef(false)
   const { data } = useStays({ enabled: page === '/me' })
   // Owners have pages of their own.
   const isNew = at === null && !me.user.toured && !me.owner
   useEffect(() => { if (isNew && tour.get() === null) { tour.go(0); save.mutate({ toured: true }) } }, [isNew])
 
-  const shown = at === 0 || (at > 0 && page === '/me')
+  if (page === '/me') crosses.current = false
+  const shown = at === 0 || (at > 0 && (page === '/me' || crosses.current))
   // While it leaves, it still says what it said last.
   if (shown) seen.current = at
   if (seen.current === null) return null
@@ -43,8 +46,9 @@ export function Tour({ me, at: page }) {
   }
   const go = (to) => {
     if (to > steps.length) { end(); if (begins) navigate('/me/start'); return }
+    crosses.current = page !== '/me'
     tour.go(to)
-    if (page !== '/me') navigate('/me')
+    if (crosses.current) navigate('/me')
     // Everything it speaks of stands at the top of the page, or in the bar at the bottom.
     else if (to) window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
   }

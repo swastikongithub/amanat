@@ -296,11 +296,12 @@
 
   /* The tour for somebody new, components/Tour.jsx: a piece of the night in the empty sky under the menu, and on a phone on the bar at the bottom.
      It stands still, so that the button for the next step is always in the same place. Its words always have three lines of room. */
-  .am>.tour{position:absolute;z-index:3;top:9.5rem;right:max(var(--side),50% - 720px + var(--side));width:min(25rem,100% - 2*var(--side));padding:24px;transition:transform var(--mid) var(--ease) .5s,opacity var(--mid) var(--ease) .5s,visibility 0s .5s}
+  .am>.tour{position:absolute;z-index:3;top:9.5rem;right:max(var(--side),50% - 720px + var(--side));width:min(25rem,100% - 2*var(--side));padding:24px;transition:transform var(--mid) var(--ease) var(--wait,0s),opacity var(--mid) var(--ease) var(--wait,0s),visibility 0s var(--wait,0s)}
+  .am>.tour[data-at=ask]{--wait:.5s}
   .am>.tour.gone{visibility:hidden;opacity:0;transform:translateY(8px);transition-duration:var(--fast),var(--fast),0s;transition-delay:0s,0s,var(--fast)}
   @starting-style{.am>.tour{visibility:hidden;opacity:0;transform:translateY(8px)}}
   .tour-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}
-  /* The page is seen first, half a second later the tour comes. In it only the words change, together with the light on the page. */
+  /* The page is seen first, half a second later the question comes. Whoever comes back to a step does not wait. In it only the words change, together with the light on the page. */
   .tour-say>div{transition:opacity var(--mid) var(--ease)}
   @starting-style{.tour-say>div{opacity:0}}
   .tour-say p{min-height:3lh;margin-top:4px;color:var(--soft)}
@@ -438,21 +439,26 @@
 .picture:focus-visible, .swatch:focus-visible > span, .card:has(h3 a:focus-visible) .lights, .panes input:focus-visible ~ .one, .horizon > input:focus-visible ~ i { outline: 4px solid transparent; outline-offset: 0; box-shadow: 0 0 0 4px var(--focus); }
 
 /* The thing that the tour speaks of turns to dark glass with words of light, as with the Tab key. It goes out in one thing and on in the next. */
-.am:has(>.tour) [data-tour]:not(:focus-visible) { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), transform var(--fast) var(--ease); }
-:is(.am:has([data-at=rent]) [data-tour=rent], .am:has([data-at=proof]) [data-tour=proof], .am:has([data-at=leaving]) [data-tour=leaving], .am:has([data-at=find]) [data-tour=find], .am:has([data-at=settings]) [data-tour=settings], .am:has([data-at=deposit]) [data-tour=deposit]) { opacity: 1; background: var(--focus); color: var(--focus-on); outline: 4px solid transparent; }
+/* Its shape stays until the colour is gone. Once the tour is over, everything has its usual speed again. */
+.am:has(>.tour:not(.gone)) [data-tour]:not(:focus-visible) { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), transform var(--fast) var(--ease), border-radius 0s var(--late, var(--mid)); }
+:is(.am:has([data-at=rent]) [data-tour=rent], .am:has([data-at=proof]) [data-tour=proof], .am:has([data-at=leaving]) [data-tour=leaving], .am:has([data-at=find]) [data-tour=find], .am:has([data-at=settings]) [data-tour=settings], .am:has([data-at=deposit]) [data-tour=deposit]) { --late: 0s; opacity: 1; background: var(--focus); color: var(--focus-on); outline: 4px solid transparent; }
 /* What has no pane of its own gets one. */
 .am:has(>.tour) .dep-settings { border-radius: var(--radius-pane); }
-.am:has([data-at=find]) .dock [data-tour=find], .am:has([data-at=deposit]) .dock [data-tour=deposit] { clip-path: inset(4px 8px round 12px); }
+.am:has(>.tour:not(.gone)) .dock [data-tour]:not(:focus-visible) { clip-path: inset(4px 8px round 12px); }
 /* Two neighbours in one step are one piece of glass. */
 .am:has([data-at=proof]) [data-tour=proof]:has(+[data-tour=proof]), .am:has([data-at=leaving]) [data-tour=leaving]:has(+[data-tour=leaving]), .am:has([data-at=find]) [data-tour=find]:has(+[data-tour=find]) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .am:has([data-at=proof]) [data-tour=proof]+[data-tour=proof], .am:has([data-at=leaving]) [data-tour=leaving]+[data-tour=leaving], .am:has([data-at=find]) [data-tour=find]+[data-tour=find] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.sheet), *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  *:not(.sheet, .tour), *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   /* A sheet does not move, it fades in its place. One that a finger pulled away is gone at once: it must not come back up to fade. */
   .sheet { transition: opacity var(--fast), overlay var(--fast) allow-discrete, display var(--fast) allow-discrete; }
   .sheet:not([open], [style*='--leave']) { opacity: 0; transform: none; }
   @starting-style { .sheet[open] { opacity: 0; transform: none; } }
+  /* The tour does not move either. */
+  .am > .tour { transition: opacity var(--fast), visibility 0s; }
+  .am > .tour.gone { opacity: 0; transform: none; transition-delay: 0s, var(--fast); }
+  @starting-style { .am > .tour { visibility: visible; opacity: 0; transform: none; } }
 }
 /* High contrast on Windows takes colours and shadows away: draw the edges, and what is chosen, as lines. */
 @media (forced-colors: active) {

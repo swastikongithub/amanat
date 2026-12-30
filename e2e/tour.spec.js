@@ -202,3 +202,57 @@ test('quick clicks end at the step of the last one, and a click goes through a t
   const under = await next.evaluate((el, [x, y]) => { el.closest('.tour').querySelector('.shut').click(); return new Promise((r) => requestAnimationFrame(() => r(!!document.elementFromPoint(x, y).closest('.tour')))) }, [left + 20, top + 20])
   expect(under).toBe(false)
 })
+
+// What the tour looks like in every frame of the next moments, while `act` happens.
+const watch = (page, act, ms = 900) => page.evaluate(async ([act, ms]) => {
+  const el = document.querySelector('.tour'), seen = [], from = performance.now()
+  el.querySelector(act).click()
+  while (performance.now() - from < ms) { await new Promise(requestAnimationFrame); const now = getComputedStyle(document.querySelector('.tour')); seen.push({ opacity: Number(now.opacity), transform: now.transform, visibility: now.visibility }) }
+  return seen
+}, [act, ms])
+
+for (const width of [390, 1440]) {
+  test(`stays where it is on the way from Find a PG to My deposit, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await someoneNew(page)
+    await page.goto('/pgs')
+    await expect(tour(page)).toBeVisible()
+    await still(page)
+    const frames = await watch(page, '.btn')
+    await expect(page).toHaveURL('/me')
+    expect(frames.length).toBeGreaterThan(10)
+    expect(frames.filter((f) => f.opacity < 1 || f.transform !== 'none' || f.visibility !== 'visible')).toEqual([])
+  })
+}
+
+test('with reduced motion it fades in its place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 700 })
+  await someoneNew(page)
+  await page.goto('/me')
+  await expect(tour(page)).toBeVisible()
+  await still(page)
+  const frames = await watch(page, '.pane', 500)
+  expect(frames.some((f) => f.opacity > 0 && f.opacity < 1)).toBe(true)
+  expect(frames.every((f) => f.transform === 'none')).toBe(true)
+  expect(frames.at(-1).visibility).toBe('hidden')
+})
+
+test('a light keeps its shape until it is out, and afterwards the tabs are as quick as before', async ({ page }) => {
+  await someoneNew(page)
+  await page.goto('/me')
+  await press(page, 'Show me around')
+  await press(page, 'Next: Proof')
+  await still(page)
+  const corners = await page.evaluate(async () => {
+    const tab = document.querySelector('.stu [data-tour=proof]'), seen = []
+    document.querySelector('.tour .btn').click()
+    for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); const now = getComputedStyle(tab); seen.push([Number(now.backgroundColor.match(/, ([\d.]+)\)$/)?.[1] ?? 1), now.borderTopRightRadius]) }
+    return seen
+  })
+  expect(corners.filter(([light, corner]) => light > 0.05 && light < 1 && corner !== '0px')).toEqual([])
+  expect(corners.at(-1)[1]).not.toBe('0px')
+  await press(page, 'Close the tour')
+  const speeds = await page.locator('.stu a').evaluateAll((all) => [...new Set(all.map((el) => getComputedStyle(el).transition))])
+  expect(speeds).toHaveLength(1)
+})
